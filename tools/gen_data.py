@@ -691,7 +691,7 @@ def build(items):
               'boss': True, 'respawn': 0, 'hitR': 3.2, 'drops': [], 'potions': [['p_hp3', 1.0]], 'style': {'model': 'uzayli', 'aura': '#c03aff', 'breath': '#9dff3a'}})
     q['hp'] = q['hp'] * 3
     mobs['zkralice'] = q
-    maps.append({'id': len(maps), 'name': 'Karanlık Mağara', 'minLevel': 30, 'theme': 'swamp', 'village': False, 'hidden': True, 'dungeon': True,
+    maps.append({'id': len(maps), 'name': 'Karanlık Mağara', 'minLevel': 30, 'theme': 'dungeon', 'village': False, 'hidden': True, 'dungeon': True,
                  'tier': 4, 'seed': 6161, 'bounds': [-15, 65], 'spawns': [], 'bosses': [], 'stoneDrops': [], 'stones': 0,
                  'spawn': [25, -8], 'portals': []})
     # dünya boss'u: haftada bir (Pazar 21:00) bütün sunucu birlikte vurur; can katılanların gücüne göre büyür

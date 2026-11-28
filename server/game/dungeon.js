@@ -7,9 +7,7 @@ const MAP = R.MAPS.findIndex((m) => m.dungeon);
 const DEF = R.MAPS[MAP];
 const MIN_LEVEL = 30, TIME_LIMIT = 25 * 60e3, COOLDOWN = 30 * 60e3, EXIT_AFTER = 60e3, GATHER = 25;
 const WAVES = [
-  { name: 'Mağaranın girişi', mobs: [['zorumcek', 12]] },
-  { name: 'Zehirli yuvalar', mobs: [['zorumcek', 8], ['zzehir', 6]] },
-  { name: 'Kraliçenin odası', mobs: [['zkralice', 1], ['zzehir', 4]], boss: 'zkralice' },
+  { name: 'Mağara Canavarı', mobs: [['zkralice', 1]], boss: 'zkralice' },
 ];
 // kraliçenin sandığı: her üyeye ayrı ganimet
 const CHEST = [['kutsama', 1, 0.8], ['efsun', 2, 0.6], ['tas_*_1', 1, 0.5], ['tas_*_2', 1, 0.12], ['yaprak_*', 4, 0.7], ['p_hp3', 10, 1], ['efsun_degis', 2, 0.3]];
@@ -30,7 +28,7 @@ function createDungeons(W) {
       const spot = boss ? [25, 42] : [25 + (Math.random() - 0.5) * 50, 18 + Math.random() * 34];
       run.zone.spawnMob(key, spot);
     }
-    run.zone.emit('announce', `${run.stage + 1}. dalga: ${w.name}!${w.boss ? ' Mağara Canavarı uyandı!' : ''}`);
+    run.zone.emit('announce', 'Mağara Canavarı uyandı!');
     send(run);
   }
   function onKill(run, m, owner) {

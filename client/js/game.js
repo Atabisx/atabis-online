@@ -678,12 +678,13 @@ function attach(p, info, mesh) {
 // +5'ten +15'e her seviyenin kendi rengi ve gücü var; +9'dan sonra "plus9" (daha büyük halka ve kıvılcım), +15'te gökkuşağı
 const UP_AURA = { 5: ['#9fd0ff', 0.3], 6: ['#7fe0ff', 0.4], 7: ['#6fffd0', 0.5], 8: ['#b6ff6a', 0.65], 9: ['#8fd8ff', 0.95], 10: ['#ffe36a', 1.05], 11: ['#ffb23a', 1.15], 12: ['#ff7a3a', 1.25], 13: ['#ff4a6a', 1.35], 14: ['#d05aff', 1.45], 15: ['#ffffff', 1.6] };
 const RAINBOW = ['#ff5a5a', '#ffd23f', '#7dff6a', '#5ad8ff', '#b06bff', '#ff6adf'];
-function auraOf(def, up = 0) {
+function brighten(c) { return '#' + new THREE.Color(c).lerp(new THREE.Color('#ffffff'), 0.28).getHexString(); }
+function auraOf(def, up = 0, wcol = null) {
   if (!def || def.tier == null) return null;
   const base = auraOfTier(def);
   if (up < 5) return base;
   const [color, k] = UP_AURA[Math.min(up, 15)];
-  const r = { color: up >= 9 || !base ? color : base.color, k: (base ? base.k * 0.6 : 0) + k, plus9: up >= 9 };
+  const r = { color: up >= 9 && wcol ? brighten(wcol) : up >= 9 || !base ? color : base.color, k: (base ? base.k * 0.6 : 0) + k, plus9: up >= 9 };
   if (up >= 15) r.rainbow = true;
   return r;
 }
@@ -712,7 +713,8 @@ function setupAuras(p, wMesh, w, a) {
   p.auraMats = [];
   p.weaponAura = null; p.armorAura = null;
   const ups = (p.look && p.look.up) || {};
-  const wa = auraOf(w, ups.weapon || 0), aa = auraOf(a, ups.armor || 0);
+  const wcol = w && w.color && w.color !== '#ffffff' ? w.color : null;
+  const wa = auraOf(w, ups.weapon || 0, wcol), aa = auraOf(a, ups.armor || 0, wcol);   // +9 ve üstü: silahın kendi rengiyle parlar
   if (wa && wMesh) {
     p.weaponAura = { ...wa, mesh: wMesh, len: (w.len || 1.0) + 0.1, acc: 0 };
     const go = () => addGlowShell(wMesh, wa.color, p.auraMats);
@@ -778,7 +780,7 @@ function applyLook(p, look) {
     // giyilebilir kostüm/zırh karakterin üstünde görünür (kostüm zırhı örter); öbür kostümler kıyafeti boyar
     const wornOf = (d) => (d && d.model && WORN.has(d.model) ? d.model : null);
     const cosWorn = wornOf(cos);
-    dressWorn(p, cosWorn || wornOf(a));
+    dressWorn(p, cosWorn);   // zırh karakterde görünmez: sadece takılır ve güç verir; yalnız kostüm görünür
     p.model.traverse((o) => {
       if (!o.isMesh || o.userData.outline) return;
       for (const m of [].concat(o.material)) {
@@ -804,14 +806,14 @@ function applyLook(p, look) {
   if (p.model && p.model.parent && cl) { const base = 1 / calib.k; p.model.parent.scale.set(base * cl.bulk, base, base * cl.bulk); }
   p.capes = [];
   p.robe = null;
-  const outfit = cl ? buildOutfit(p.cls, { metal: cos && cos.tint ? cos.tint : a && a.color && a.color !== '#ffffff' ? a.color : null, tier: a ? a.tier : null, legendary: (a && a.rarity >= 2) || !!cos, hasHelmet: false }) : [];
+  const outfit = cl ? buildOutfit(p.cls, { metal: cos && cos.tint ? cos.tint : null, tier: null, legendary: !!cos, hasHelmet: false }) : [];
   for (const [where, mesh] of outfit) {
     if (!calib[where]) continue;
     attach(p, calib[where], mesh);
     if (mesh.userData.cape) p.capes.push(mesh);
     if (mesh.userData.robe) p.robe = mesh;
   }
-  if (a && a.plate) {
+  if (false && a && a.plate) {
     // sınıflı karakterde zırh, takımın kendisidir (renk ve süs); sınıfsızlarda eski göğüslük
     if (!CLASS_LOOK[p.cls]) { attach(p, calib.chest, chestMesh(a)); attach(p, calib.padL, padMesh(a)); attach(p, calib.padR, padMesh(a)); }
   }
@@ -1053,13 +1055,28 @@ function updateCosmetics(p, dt, t) {
   pet.root.visible = !p.dead && p.group.visible;
   // sahibinin sol arkasında dur
   const f = p.group.rotation.y - FACE_OFFSET, gp = p.group.position;
-  const tx = gp.x - Math.sin(f) * 1.4 + Math.cos(f) * 1.0, tz = gp.z - Math.cos(f) * 1.4 - Math.sin(f) * 1.0;
+  let tx = gp.x - Math.sin(f) * 1.4 + Math.cos(f) * 1.0, tz = gp.z - Math.cos(f) * 1.4 - Math.sin(f) * 1.0;
+  // boşta gezinti: sahip durunca 2-3 adım (kuşta 2-3 kanat çırpışı) atıp geri döner
+  const ownerMoved = Math.hypot(gp.x - (pet.lx ?? gp.x), gp.z - (pet.lz ?? gp.z)) > 0.02; pet.lx = gp.x; pet.lz = gp.z;
+  if (ownerMoved || p.dead) { pet.wd = null; pet.idle = 0; }
+  else if (!pet.wd) {
+    pet.idle = (pet.idle || 0) + dt;
+    if (pet.idle > (pet.nextIdle ??= 2 + Math.random() * 3)) {
+      const a = Math.random() * 6.283, r = pet.fly ? 2.4 + Math.random() * 1.6 : 1.2 + Math.random() * 1.0;
+      pet.wd = { x: tx + Math.cos(a) * r, z: tz + Math.sin(a) * r, back: false, t0: pet.t }; pet.idle = 0; pet.nextIdle = 3 + Math.random() * 4;
+    }
+  }
+  if (pet.wd) {
+    const w = pet.wd;
+    if (!w.back) { tx = w.x; tz = w.z; if (Math.hypot(tx - pet.root.position.x, tz - pet.root.position.z) < 0.25 || pet.t - w.t0 > 3) w.back = true; }
+    else if (Math.hypot(tx - pet.root.position.x, tz - pet.root.position.z) < 0.3) pet.wd = null;
+  }
   const dx = tx - pet.root.position.x, dz = tz - pet.root.position.z, d = Math.hypot(dx, dz);
   const moving = d > 0.25;
   if (d > 25) pet.root.position.set(tx, 0, tz);
   else if (moving) { const k = Math.min(1, dt * (2 + d * 1.6)); pet.root.position.x += dx * k; pet.root.position.z += dz * k; pet.root.rotation.y = angleLerp(pet.root.rotation.y, Math.atan2(dx, dz), 1 - Math.exp(-8 * dt)); }
   pet.t += dt;
-  pet.root.position.y = (pet.fly ? 1.1 + Math.sin(pet.t * 3) * 0.15 : 0) + groundH(pet.root.position.x, pet.root.position.z);
+  pet.root.position.y = (pet.fly ? 1.1 + (pet.wd ? 0.45 + Math.abs(Math.sin(pet.t * 9)) * 0.35 : Math.sin(pet.t * 3) * 0.15) : 0) + groundH(pet.root.position.x, pet.root.position.z);
   if (pet.v.update) pet.v.update(pet.t, moving, 0, dt);
   // evrimleşen evcil hayvanın etrafında kademesinin renginde kıvılcımlar (Genç mavi, Olgun mor, Efsanevi altın)
   if (pet.evo > 0 && pet.root.visible) {
@@ -2749,10 +2766,10 @@ function enterMap(data) {
   if (ambient) { ambient.dispose(); ambient = null; }
   try { ambient = buildAmbient(scene, currentMap, themeOf(currentMap)); } catch (e) { console.warn('ambiyans', e); }
   // Crimson Dragon arenası: uzak kale için derin görüş, kızıl atmosfer ışığı
-  { const arena = currentMap.theme === 'crimson_arena';
+  { const arena = currentMap.theme === 'crimson_arena', dng = currentMap.theme === 'dungeon';
     camera.far = arena ? 520 : 220; camera.updateProjectionMatrix();
-    hemi.color.set(arena ? '#ff9a7a' : '#dfefff'); hemi.groundColor.set(arena ? '#40100c' : '#4a6a35'); hemi.intensity = arena ? 0.85 : 0.9;
-    sun.color.set(arena ? '#ffb48a' : '#fff3dc'); sun.intensity = arena ? 2.2 : 2.0; }
+    hemi.color.set(arena ? '#ff9a7a' : dng ? '#8a7aa0' : '#dfefff'); hemi.groundColor.set(arena ? '#40100c' : dng ? '#1c1612' : '#4a6a35'); hemi.intensity = arena ? 0.85 : dng ? 1.5 : 0.9;
+    sun.color.set(arena ? '#ffb48a' : dng ? '#9a8ac8' : '#fff3dc'); sun.intensity = arena ? 2.2 : dng ? 1.3 : 2.0; }
   // açık renkli gökyüzü (kar, çöl): efektler normal karışımla çizilsin ki renkleri seçilsin
   { const c = scene.background; fx.setBright(c && (0.299 * c.r + 0.587 * c.g + 0.114 * c.b) > 0.62); }
   setWeather(mapInfo.weather);

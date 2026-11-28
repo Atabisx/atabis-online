@@ -841,3 +841,9 @@ Limon Tacı Civcivi, Altın Boynuzlu Emberkit, Mavi Ejder Yavrusu (dik durması 
 
 ### 9.23 Haritalarda canlılık (ambiyans)
 - `client/js/world/ambient.js`: gradyanlı gökyüzü kubbesi, güneş/ay parıltısı, süzülen bulutlar; temaya göre ateş böceği, toz, kor, buz parıltısı, sis bulutları; rüzgârda sallanan çimen tutamları (sisli orman, bataklık, kayalık, çöl). Telefonda sayılar azalır. Köy, model haritalar ve Crimson Arena kendi görünümünü korur.
+
+### 9.24 Zindan yenileme, zırh gizleme, +9 parlaması, evcil hayvan hareketi
+- Zırhlar karakterin üstünde görünmez, sadece kuşanılır (kostümler görünür).
+- +9 eşyalar silahın rengiyle parlar.
+- Karanlık Mağara: tek büyük boss (Mağara Canavarı); taş zemin, tuğla duvarlar, meşaleli payandalar, sütunlar, hücreler, kemikler, ağlar, rünlü boss sunağı.
+- Evcil hayvanlar sahip durunca 2-3 adım atıp geri döner; kuş/ejderha tipleri kanat çırpıp kısa uçuş yapar.

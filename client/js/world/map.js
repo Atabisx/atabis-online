@@ -24,6 +24,7 @@ const THEMES = {
   castle: { ground: '#5a6a48', ground2: '#566645', path: '#8a877e', sky: '#9aa8b8', fog: [35, 100], props: { wallseg: 16, tower: 9, banner: 14, pine: 14, rock: 10, m_pano: 5, m_ejder_heykeli: 3, m_s_isik: 3, m_s_nobetci: 3, m_c_kizil: 2 } },
   ada: { ground: '#6f9a4c', ground2: '#678f46', path: '#b8996a', sky: '#a9cfe8', fog: [70, 170], props: { tree: 26, pine: 18, rock: 8 } },
   pagoda: { ground: '#5d7d4e', ground2: '#587849', path: '#a39a86', sky: '#8eaed6', fog: [80, 190], props: { tree: 18, pine: 16, rock: 6 } },
+  dungeon: { ground: '#25211d', ground2: '#221e1a', path: '#2a2622', sky: '#0a0810', fog: [30, 90], props: {} },
   crimson_arena: { ground: '#1a0d0d', ground2: '#160a0a', path: '#2a1210', sky: '#2a0a0c', fog: [70, 320], props: {} },
   arena: { ground: '#5f7a48', ground2: '#5a7444', path: '#9a978e', sky: '#9fb4c8', fog: [60, 140], props: {} },
   village_green: { ground: '#6c9b4b', ground2: '#689748', path: '#b8996a', sky: '#9cc6e4', fog: [45, 95], village: { wall: '#e6d7b6', roofs: ['#3d5a80', '#a8452f'] }, props: { tree: 14, pine: 10, rock: 6 } },
@@ -494,6 +495,104 @@ function buildOuterVillage(th, rnd, R, def = {}) {
     wavingFlag(tx + 0.07, 8.6, tz, 1.8, -a);
     circles.push({ x: tx, z: tz, r: 1.6 });
   }
+}
+
+
+// ---------- ZİNDAN: kapalı taş avlu — tuğla duvarlar, meşaleli payandalar, sütun sıraları, hücreler, kemikler, ağlar ve boss sunağı ----------
+function brickTex(base) {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+  if (g && g.fillRect) {
+    g.fillStyle = '#17120e'; g.fillRect(0, 0, 256, 256);
+    const col = new THREE.Color(base);
+    for (let r = 0; r < 8; r++) for (let i = -1; i < 4; i++) {
+      const o = r % 2 ? 32 : 0, v = (Math.random() - 0.5) * 0.12, cc = col.clone().offsetHSL(0, 0, v);
+      g.fillStyle = '#' + cc.getHexString(); g.fillRect(o + i * 64 + 2, r * 32 + 2, 60, 28);
+      g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(o + i * 64 + 2, r * 32 + 22, 60, 8);
+    }
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(10, 1.4); return t;
+}
+function runeDecal(color) {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+  if (g && g.fillRect) {
+    g.strokeStyle = color; g.lineWidth = 5; g.beginPath(); g.arc(128, 128, 118, 0, 6.283); g.stroke(); g.lineWidth = 3; g.beginPath(); g.arc(128, 128, 92, 0, 6.283); g.stroke();
+    for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283; g.beginPath(); g.moveTo(128 + Math.cos(a) * 92, 128 + Math.sin(a) * 92); g.lineTo(128 + Math.cos(a + 2.09) * 92, 128 + Math.sin(a + 2.09) * 92); g.stroke(); }
+    g.lineWidth = 2; for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283; g.beginPath(); g.moveTo(128 + Math.cos(a) * 102, 128 + Math.sin(a) * 102); g.lineTo(128 + Math.cos(a) * 112, 128 + Math.sin(a) * 112); g.stroke(); }
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function buildDungeon(th, rnd, def) {
+  const [b0, b1] = def.bounds, W = b1 - b0, cx = (b0 + b1) / 2, H = 9;
+  const stone = texMat(stoneTex('#7a736a')), wall = texMat(brickTex('#6a5a4c')), dark = mat('#2a2420'), iron = new THREE.MeshStandardMaterial({ color: '#3a3d42', metalness: 0.8, roughness: 0.45 });
+  const boneM = mat('#cfc6ad');
+  plane(b0, b0, b1, b1, '#7a736a', 0.03, stone);
+  // dış duvarlar
+  const wl = (w, d, x, z) => { tbox(w, H, d, wall, x, H / 2, z); colliders.push({ x0: x - w / 2, z0: z - d / 2, x1: x + w / 2, z1: z + d / 2 }); };
+  wl(W + 4, 2, cx, b0 - 1); wl(W + 4, 2, cx, b1 + 1); wl(2, W + 4, b0 - 1, cx); wl(2, W + 4, b1 + 1, cx);
+  // payandalar + meşaleler (duvar boyunca her 10 birimde); sadece birkaçında gerçek ışık
+  let lights = 0;
+  const torch = (x, y, z, real) => {
+    add(new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 0.7, 6), iron), x, y, z, false);
+    add(new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.6, 7), glowMat('#ff8a2a', 1)), x, y + 0.6, z, false);
+    if (real && lights < 14) { lights++; const l = new THREE.PointLight('#ff9a4a', 22, 30, 1.5); l.position.set(x, y + 0.9, z); group.add(l); }
+  };
+  for (let k = 0; k <= 8; k++) {
+    const p = b0 + k * (W / 8);
+    for (const [x, z, tx, tz] of [[p, b0 + 0.6, p, b0 + 1.4], [p, b1 - 0.6, p, b1 - 1.4], [b0 + 0.6, p, b0 + 1.4, p], [b1 - 0.6, p, b1 - 1.4, p]]) {
+      tbox(1.4, H, 1.4, texMat(stoneTex('#3f3a35')), x, H / 2, z);
+      tbox(1.8, 0.5, 1.8, dark, x, H - 0.25, z);
+      torch(tx, 3.6, tz, k % 2 === 1);
+    }
+  }
+  // sütun sıraları: orta yolu açık bırakır (savaş alanı serbest)
+  for (const x of [b0 + 14, b1 - 14]) for (let z = 4; z <= 40; z += 9) {
+    add(new THREE.Mesh(new THREE.CylinderGeometry(0.85, 1.0, H, 10), texMat(stoneTex('#5a544c'))), x, H / 2, z);
+    add(new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.3, 0.5, 10), dark), x, 0.25, z, false);
+    add(new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.0, 0.6, 10), dark), x, H - 0.3, z, false);
+    circles.push({ x, z, r: 1.1 });
+  }
+  // batı duvarı: demir parmaklıklı hücreler, içlerinde kemikler
+  for (let z = 8; z <= 36; z += 14) {
+    for (let i = -3; i <= 3; i++) add(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 4.6, 5), iron), b0 + 6, 2.3, z + i * 0.9, false);
+    tbox(0.2, 0.2, 6.6, iron, b0 + 6, 4.6, z, false); tbox(0.2, 0.2, 6.6, iron, b0 + 6, 0.2, z, false);
+    colliders.push({ x0: b0 + 5.8, z0: z - 3.4, x1: b0 + 6.2, z1: z + 3.4 });
+    for (let k = 0; k < 7; k++) { const b = box(rnd(0.4, 0.9), 0.1, 0.12, '#cfc6ad', b0 + rnd(1.5, 4.5), 0.1, z + rnd(-2.5, 2.5), false); b.rotation.y = rnd(0, 6.28); }
+    add(new THREE.Mesh(new THREE.SphereGeometry(0.28, 8, 6), boneM), b0 + 3, 0.28, z + rnd(-1, 1), false);
+  }
+  // doğu duvarı: fıçılar, sandıklar, silah rafları
+  for (let z = 6; z <= 40; z += 8) {
+    if (rnd(0, 1) < 0.6) barrel(b1 - 2, z, false); else crate(b1 - 2.2, z, 1.1, false);
+    if (rnd(0, 1) < 0.5) barrel(b1 - 3.4, z + 1.5, false);
+  }
+  for (let z = 10; z <= 34; z += 12) { tbox(0.5, 3, 5, texMat(woodTex('#5a3d24', 3)), b1 - 1.4, 2.0, z); for (let i = -2; i <= 2; i++) box(0.08, 2.4, 0.08, '#8a8f99', b1 - 1.7, 2.2, z + i * 0.9, false); }
+  // asılı zincirler
+  for (let i = 0; i < 14; i++) { const x = b0 + 6 + rnd(0, W - 12), z = b0 + 3 + rnd(0, W - 6); if (Math.abs(x - cx) < 5 && z > 38) continue; add(new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, rnd(2, 4), 4), iron), x, H - 1.5, z, false); }
+  // kemik ve kafatası yığınları (yürüyüşü engellemez)
+  for (let i = 0; i < 70; i++) {
+    const x = rnd(b0 + 2, b1 - 2), z = rnd(b0 + 2, b1 - 2);
+    if (Math.hypot(x - def.spawn[0], z - def.spawn[1]) < 5) continue;
+    if (rnd(0, 1) < 0.35) add(new THREE.Mesh(new THREE.SphereGeometry(0.22, 7, 6), boneM), x, 0.22, z, false);
+    else { const b = box(rnd(0.4, 0.8), 0.08, 0.1, '#cfc6ad', x, 0.07, z, false); b.rotation.y = rnd(0, 6.28); }
+  }
+  // örümcek ağları: köşelerde yarı saydam üçgenler
+  const webM = new THREE.MeshBasicMaterial({ color: '#e8e8f0', transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false });
+  for (const [x, z, a] of [[b0 + 0.3, b0 + 0.3, 0], [b1 - 0.3, b0 + 0.3, 1], [b0 + 0.3, b1 - 0.3, 3], [b1 - 0.3, b1 - 0.3, 2]]) {
+    const tri = new THREE.Mesh(new THREE.CircleGeometry(4.6, 3), webM); tri.position.set(x, H - 3, z); tri.rotation.set(0.3, a * Math.PI / 2 + Math.PI / 4, 0.1); group.add(tri);
+  }
+  // boss sunağı: mor rünlü çember, dört mangal
+  const bx = cx, bz = 44;
+  const decal = new THREE.Mesh(new THREE.PlaneGeometry(26, 26), new THREE.MeshBasicMaterial({ map: runeDecal('#c03aff'), transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false }));
+  decal.rotation.x = -Math.PI / 2; add(decal, bx, 0.06, bz, false);
+  for (const [dx, dz] of [[-10, -9], [10, -9], [-10, 9], [10, 9]]) {
+    add(new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.3, 1.6, 8), iron), bx + dx, 0.8, bz + dz);
+    add(new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.4, 0.5, 10), iron), bx + dx, 1.8, bz + dz, false);
+    add(new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.2, 8), glowMat('#b45aff', 1)), bx + dx, 2.5, bz + dz, false);
+    circles.push({ x: bx + dx, z: bz + dz, r: 0.7 });
+    if (lights < 12) { lights++; const l = new THREE.PointLight('#a040ff', 10, 18, 1.8); l.position.set(bx + dx, 3, bz + dz); group.add(l); }
+  }
+  // giriş kapısı (güney): demir kapı kemeri
+  for (const dx of [-3.5, 3.5]) { tbox(1.2, 7, 1.2, wall, def.spawn[0] + dx, 3.5, b0 + 1.2); }
+  tbox(9, 1.2, 1.2, wall, def.spawn[0], 7, b0 + 1.2);
 }
 
 // ---------- Pazar Yeri: köyün batısında ayrı, taş döşeli meydan; oyuncu tezgâhları sadece buradaki yuvalara kurulur ----------
@@ -1191,6 +1290,8 @@ export function loadMap(scene, def) {
     stall(LAKE_NPCS[1].x - 3.5, LAKE_NPCS[1].z - 4.5, '#3d7fc4', '#f4efe4', ['#7fb3c4', '#7fb3c4', '#c8c0b0']);
     for (const n of LAKE_NPCS) npcs.push({ ...n });
   }
+
+  if (def.dungeon) buildDungeon(th, rnd, def);
 
   // doğa: köy merkezinden, yoldan ve geçitlerden uzak
   const blocked = (x, z) => {
