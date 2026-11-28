@@ -846,7 +846,7 @@ function createWorld(io) {
         return;
       }
       if (it.key === 'olta' || it.key === 'yem') { notice(p, 'Balık tutmak için Gümüş Göl kıyısına git.'); return; }
-      if (it.key === 'kazma') { notice(p, 'Dağ, kanyon ve mağara haritalarında Kaz düğmesini kullan.'); return; }
+      if (it.key === 'kazma') { notice(p, 'Madencilik kaldırıldı; kazma artık kullanılmıyor.'); return; }
       if (it.key === 'efsun') { notice(p, 'Efsunlamak istediğin ekipmana dokun ve "Efsunla"ya bas.'); return; }
       if (it.key === 'isin_yuzugu') { socket.emit('openTeleport'); return; }
       if (it.key === 'efsun_degis') { notice(p, 'Efsunlu bir ekipmana dokun ve "Efsun Değiştir"e bas.'); return; }

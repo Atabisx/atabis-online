@@ -810,3 +810,8 @@ Limon Tacı Civcivi, Altın Boynuzlu Emberkit, Mavi Ejder Yavrusu (dik durması 
 ### 9.16 Bilgisayarda beceri çubuğu
 - Fare + klavye cihazlarda (`hover:hover` + `pointer:fine`) beceriler altta ortada yatay dizilir; her düğmede tuş numarası görünür.
 - Kısayollar: **1-6** beceri, **Tab** beceri sayfası değiştirir. Mobil/tablette düzen eskisi gibi sağ altta kalır.
+
+### 9.17 Madencilik kaldırıldı
+- Kaz düğmesi, kazma hediyesi ve madenli haritalar kaldırıldı; Meslekler'de yalnız Simya ve Zanaat kalır.
+- Cevherler artık Sv. 10+ yaratıklardan düşer (normal %5, boss %60 ve 3 adet); tür, yaratık seviyesine göre seçilir. Zanaat tarifleri aynen çalışır.
+- Yeni karakterler zaten Sv. 70'te başlar (`START_LEVEL`).

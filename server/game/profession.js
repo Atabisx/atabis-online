@@ -4,7 +4,7 @@ const R = require('./rules');
 
 const MAX_LV = 10;
 const need = (lv) => 20 * lv * lv;               // bir sonraki seviye için gereken tecrübe
-const PROFS = { mine: 'Madencilik', alch: 'Simya', craft: 'Zanaat' };
+const PROFS = { alch: 'Simya', craft: 'Zanaat' };   // madencilik kaldırıldı: cevherler yaratıklardan düşer
 const MINE_SEC = (lv) => Math.max(2, 4 - lv * 0.2);
 // cevher tablosu: [anahtar, gereken meslek sv., gereken harita sv., ağırlık, tecrübe]
 const ORES = [['cevher_bakir', 1, 0, 40, 2], ['cevher_demir', 1, 20, 30, 3], ['cevher_gumus', 3, 36, 18, 5], ['cevher_altin', 5, 50, 9, 8], ['cevher_mithril', 7, 64, 3, 14]];
@@ -53,6 +53,8 @@ function createProfession(W) {
 
   // ---- madencilik ----
   function mineStart(p) {
+    notice(p, 'Madencilik kaldırıldı. Cevherler artık yaratıklardan düşer.'); return;
+    // eslint-disable-next-line no-unreachable
     const z = p.zone;
     if (!z || p.dead || !z.def.mining) { notice(p, 'Burada maden çıkarılmaz. Dağ, kanyon, mağara ve taş haritalarını dene.'); return; }
     if (countItem(p, 'kazma') < 1) { notice(p, 'Kazman yok. 10. seviyede alırsın.'); return; }
@@ -96,6 +98,13 @@ function createProfession(W) {
   // yaratık kesince nadiren ot düşer
   function onKill(p, m) {
     if (!m || (m.d && m.d.lv < 10)) return;
+    // cevher: yaratıktan düşer (yaratık seviyesine uygun türler; boss 3 adet, daha bol)
+    if (Math.random() < (m.d.boss ? 0.6 : 0.05)) {
+      const ok = ORES.filter((o) => o[2] <= (m.d.lv || 0));
+      let r = Math.random() * ok.reduce((a, o) => a + o[3], 0), ore = ok[0];
+      for (const o of ok) { r -= o[3]; if (r <= 0) { ore = o; break; } }
+      if (ore && addItem(p, ore[0], m.d.boss ? 3 : 1)) { notice(p, `${R.ITEMS[ore[0]].name} düştü.`); sendInv(p); }
+    }
     if (Math.random() < (m.d.boss ? 0.5 : 0.03)) {
       let r = Math.random() * 100, key = HERB_TABLE[0][0];
       for (const [k, w] of HERB_TABLE) { r -= w; if (r <= 0) { key = k; break; } }
@@ -103,7 +112,7 @@ function createProfession(W) {
     }
   }
   function onLevel(p) {
-    if (p.level >= 10 && !st(p).given) { if (addItem(p, 'kazma', 1)) { st(p).given = true; notice(p, 'Bir Kazma kazandın! Dağ ve mağara haritalarında Kaz düğmesini kullan.'); sendInv(p); } }
+    // kazma artık verilmez (madencilik kaldırıldı)
   }
   function onConnect(p, socket) {
     st(p); onLevel(p);

@@ -3644,7 +3644,7 @@ wingWin.addEventListener('click', (e) => {
   if (e.target.closest('#wingEvoBtn') && socket) { sfx.click(); socket.emit('wingEvolve'); }
 });
 // ---------- meslekler paneli ----------
-let profInfo = null, profTab = 'mine';
+let profInfo = null, profTab = 'alch';
 const profWin = document.getElementById('profwin');
 function renderProf() {
   const box = document.getElementById('profBody'), d = profInfo;
@@ -3656,7 +3656,7 @@ function renderProf() {
   if (profTab === 'mine') {
     h += `<p class="pethint">${d.pick ? 'Kazman var.' : 'Kazma 10. seviyede verilir.'} Taş Vadisi, Kızıl Kanyon, Karlı Dağlar, Buz Mağarası, Volkan Ovası ve Karanlık Mağara'da Kaz düğmesini kullan. Seviye ve harita yükseldikçe daha değerli cevher çıkar; her seviye %5 çifte cevher şansı verir.</p>`;
   } else {
-    h += `<p class="pethint">${profTab === 'alch' ? 'Yaratıklardan düşen otlarla iksir yap. (Sv. 10+ yaratıklar)' : 'Madencilikle çıkan cevherlerden değerli eşya üret.'}</p>`;
+    h += `<p class="pethint">${profTab === 'alch' ? 'Yaratıklardan düşen otlarla iksir yap. (Sv. 10+ yaratıklar)' : 'Yaratıklardan düşen cevherlerden değerli eşya üret. (Sv. 10+ yaratıklar)'}</p>`;
     h += d.recipes.filter((r) => r.prof === profTab).map((r) => {
       const ok = pr.lv >= r.lv && r.in.every((i) => i.have >= i.n);
       return `<div class="ach${ok ? ' ready' : ''}"><div class="achrow"><b>${esc(r.name)}</b><small>Sv. ${r.lv}</small></div><small>${r.in.map((i) => `${esc(i.name)} ${i.have}/${i.n}`).join(' · ')} · ${r.cost.toLocaleString('tr-TR')} Yang</small><button data-cm="${r.key}" ${ok ? '' : 'disabled'}>Üret</button></div>`;
