@@ -1788,6 +1788,7 @@ function iconBuilder(key, def) {
   if (key === 'olta') return () => icons.rodMesh();
   if (key === 'yem') return () => icons.wormMesh();
   if (key === 'istiridye') return () => icons.shellMesh();
+  if (key === 'pet_persomen') return () => tiltScroll(icons.scrollMesh());
   if (key === 'pet_sandik') return () => icons.chestBoxMesh('#5a3a6a', '#ffd36b');
   if (def.timed && def.timed.kind === 'expring') return () => icons.ringMesh('#ffd23f');
   if (def.timed) return () => icons.potionMesh({ ...def, color: def.color });

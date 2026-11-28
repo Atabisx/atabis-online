@@ -807,6 +807,16 @@ function createWorld(io) {
         sendInv(p);
         return;
       }
+      if (it.key === 'pet_persomen') {
+        const pi = p.equip.pet;
+        if (!pi) { notice(p, 'Önce bir evcil hayvan kuşan.'); return; }
+        if (R.petLv(pi) >= R.PET_MAX) { notice(p, `${R.ITEMS[pi.key].name} zaten son seviyede.`); return; }
+        consume(it);
+        pi.plv = R.petLv(pi) + 1; pi.pexp = 0;
+        notice(p, `${R.ITEMS[pi.key].name} ${R.petLv(pi)}. seviye oldu!`);
+        recalc(p); sendInv(p); sendHp(p); sendMp(p); ach.check(p); p.socket.emit('pet', R.petInfo(pi));
+        return;
+      }
       if (it.key === 'pet_yumurta') {
         if (p.inventory.length >= R.invSize(p)) { notice(p, 'Envanterin dolu!'); return; }
         const key = roll(PET_BOX), pq = R.rollPetQuality();

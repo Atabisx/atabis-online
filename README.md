@@ -815,3 +815,7 @@ Limon Tacı Civcivi, Altın Boynuzlu Emberkit, Mavi Ejder Yavrusu (dik durması 
 - Kaz düğmesi, kazma hediyesi ve madenli haritalar kaldırıldı; Meslekler'de yalnız Simya ve Zanaat kalır.
 - Cevherler artık Sv. 10+ yaratıklardan düşer (normal %5, boss %60 ve 3 adet); tür, yaratık seviyesine göre seçilir. Zanaat tarifleri aynen çalışır.
 - Yeni karakterler zaten Sv. 70'te başlar (`START_LEVEL`).
+
+### 9.18 Metin Avcısı görevi ve Pet Geliştirme Perşömeni
+- Ana görev "Metin Avcısı" (Sv. 10+): 50 metin taşı kır → ödül 1 **Pet Geliştirme Perşömeni** (Menü › Görevler'den alınır).
+- Perşömen: kuşanılı evcil hayvanı 1 seviye atlatır (en çok Sv. 30; her seviye +%4 pet gücü). Kuşanılı pet yoksa kullanılmaz.

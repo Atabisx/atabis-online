@@ -10,6 +10,8 @@ const MAIN = [
     reward: 'Envanterin 3. sayfası açılır (+45 yuva).' },
   { id: 'warhorse', name: 'Savaş Kaplanı', lv: 50, needHorse: true, text: 'Seviyesi 45 ve üstü 100 canavar yen. (Önce Seyis\'in at görevini bitirmiş olmalısın.)',
     goals: { kill45: 100 }, reward: 'Savaş Kaplanı Mührü: zırhlı kaplana binersin; üstündeyken saldırabilirsin ve attan hızlı koşar.' },
+  { id: 'petmetin', name: 'Metin Avcısı', lv: 10, text: '50 metin taşı kır.', goals: { stone: 50 },
+    reward: 'Pet Geliştirme Perşömeni: kuşandığın evcil hayvan 1 seviye atlar.' },
 ];
 const LABEL = { kill: 'Canavar', kill45: 'Canavar (Sv. 45+)', stone: 'Metin', boss: 'Boss' };
 
@@ -64,6 +66,7 @@ function createMainQuests(W) {
       if (!W.addItem(p, 'savas_muhru', 1)) { if (old >= 0) W.addItem(p, 'at_muhru', 1); W.notice(p, 'Envanterinde yer aç.'); return; }
       p.quests.warhorse = 'done';
     }
+    if (id === 'petmetin') { if (!W.addItem(p, 'pet_persomen', 1)) { W.notice(p, 'Envanterinde yer aç.'); return; } }
     s.st = 'done';
     W.notice(p, `${q.name} ödülü: ${q.reward}`);
     W.sendInv(p); W.save(p);
