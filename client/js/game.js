@@ -3,7 +3,8 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { mat, esc } from './util.js';
-import { loadMap, updateMap, setMapQuality, colliders, circles, BOUNDS, groundH, blockedAt, hasGround, setGroundEnabled } from './world/map.js';
+import { buildAmbient } from './world/ambient.js';
+import { themeOf, loadMap, updateMap, setMapQuality, colliders, circles, BOUNDS, groundH, blockedAt, hasGround, setGroundEnabled } from './world/map.js';
 import { buildMob } from './entities/mobs.js';
 import { itemModel, ITEM_MODELS, attachMountModel, MOUNT, WORN, loadWorn, loadModel } from './entities/models.js';
 import { buildOutfit, undersuitColor } from './entities/outfits.js';
@@ -2745,6 +2746,8 @@ function enterMap(data) {
   clearWorld();
   currentMap = MAPS[data.map];
   mapInfo = loadMap(scene, currentMap);
+  if (ambient) { ambient.dispose(); ambient = null; }
+  try { ambient = buildAmbient(scene, currentMap, themeOf(currentMap)); } catch (e) { console.warn('ambiyans', e); }
   // Crimson Dragon arenası: uzak kale için derin görüş, kızıl atmosfer ışığı
   { const arena = currentMap.theme === 'crimson_arena';
     camera.far = arena ? 520 : 220; camera.updateProjectionMatrix();
@@ -3357,6 +3360,7 @@ function duelBanner(text, kind) {
 }
 
 // ---------- giriş ve karakter seçme sahnesi (Metin2 tarzı) ----------
+let ambient = null;
 const lobby = { st: null, mode: 'off', char: null, charKey: null, show: [], t: 0, yaw: 0, drag: 0 };
 // mode: 'login' (kamera sunağın çevresinde döner), 'select' (seçili karakter sunakta), 'off'
 export function lobbyMode(mode) {
@@ -3581,6 +3585,7 @@ function loop() {
   fx.updateFx(dt, (o) => players[o.id] === o);
   updateWeather(dt);
   updateMap(performance.now() / 1000);
+  if (ambient) { const me = players[myId]; ambient.update(performance.now() / 1000, me ? me.group.position.x : 25, me ? me.group.position.z : 25, camera.position); }
   updateSkillCooldowns();
   renderer.render(scene, camera);
 }

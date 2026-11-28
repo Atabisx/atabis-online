@@ -47,6 +47,7 @@ const THEMES = {
 let group = null;
 let MQ = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) ? 0 : 1;   // 0 düşük (telefon): hafif model ve az efekt
 export function setMapQuality(q) { MQ = q; }
+export const themeOf = (def) => THEMES[def.theme] || THEMES.village_green;
 let arenaTick = null;
 // ---------- model haritaları (köy adası, arena): zemin yüksekliği ve engel ızgarası ----------
 // tools/mapglb.py üretir: h (dm), engel ve modelin kendi yüzeyi (core) RLE; ızgara model merkezine göre metre

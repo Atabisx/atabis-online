@@ -838,3 +838,6 @@ Limon Tacı Civcivi, Altın Boynuzlu Emberkit, Mavi Ejder Yavrusu (dik durması 
 ### 9.22 Köy güzelleştirme ve Pazar Yeri
 - Köyün batısında ayrı bir **Pazar Yeri** var (taş döşeli meydan, ortada çeşme, "PAZAR YERİ" tabelalı kırmızı giriş kapısı, bayraklı sırtlar). Oyuncu tezgâhları artık sadece buradaki 12 yuvaya kurulur; sunucu en yakın boş yuvayı seçer (`server/game/market.js`, `maps.json` → `market`).
 - Köyün kuzey-batısında üç katlı **tapınak pagodası**, torii kapısı ve fenerli taş yol; ana yollar boyunca fener direkleri (`buildMarket`, `buildShrine`, `lampRoads` in `client/js/world/map.js`).
+
+### 9.23 Haritalarda canlılık (ambiyans)
+- `client/js/world/ambient.js`: gradyanlı gökyüzü kubbesi, güneş/ay parıltısı, süzülen bulutlar; temaya göre ateş böceği, toz, kor, buz parıltısı, sis bulutları; rüzgârda sallanan çimen tutamları (sisli orman, bataklık, kayalık, çöl). Telefonda sayılar azalır. Köy, model haritalar ve Crimson Arena kendi görünümünü korur.
