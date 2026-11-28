@@ -687,8 +687,8 @@ def build(items):
     mobs['zzehir'] = dict(mob_stats(35), name='Zehirli Yaratık', shape='spider', color='#4f8a2a', scale=0.95, aggro=12, speed=5.8,
                           range=2.4, cd=1400, respawn=0, drops=[], potions=[['p_hp2', 0.2]], style={'model': 'uzayli', 'tint': '#7fcf4a', 'aura': '#7dff3a'})
     q = mob_stats(40, boss=True)
-    q.update({'name': 'Mağara Canavarı', 'shape': 'spider', 'color': '#5a1a4a', 'scale': 2.6, 'aggro': 0, 'speed': 4.6, 'range': 6.0, 'cd': 1800,
-              'boss': True, 'respawn': 0, 'hitR': 3.2, 'drops': [], 'potions': [['p_hp3', 1.0]], 'style': {'model': 'uzayli', 'aura': '#c03aff', 'breath': '#9dff3a'}})
+    q.update({'name': 'Mağara Golemi', 'shape': 'golem', 'color': '#8d8a82', 'scale': 2.4, 'aggro': 0, 'speed': 4.6, 'range': 6.0, 'cd': 1800,
+              'boss': True, 'respawn': 0, 'hitR': 3.2, 'drops': [], 'potions': [['p_hp3', 1.0]], 'style': {'model': 'golem', 'aura': '#c03aff'}})
     q['hp'] = q['hp'] * 3
     mobs['zkralice'] = q
     maps.append({'id': len(maps), 'name': 'Karanlık Mağara', 'minLevel': 30, 'theme': 'dungeon', 'village': False, 'hidden': True, 'dungeon': True,

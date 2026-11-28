@@ -1,4 +1,4 @@
-// Zindan: Karanlık Mağara. Her grup kendi kopyasına girer: 3 dalga, sonunda Mağara Canavarı.
+// Zindan: Karanlık Mağara. Her grup kendi kopyasına girer: 3 dalga, sonunda Mağara Golemi.
 // Menü > Zindan'dan grup lideri (ya da tek başına oyuncu) yakındaki grup üyeleriyle girer. 25 dakika süre, 30 dakika bekleme.
 const R = require('./rules');
 const { Zone } = require('./zone');
@@ -7,7 +7,7 @@ const MAP = R.MAPS.findIndex((m) => m.dungeon);
 const DEF = R.MAPS[MAP];
 const MIN_LEVEL = 30, TIME_LIMIT = 25 * 60e3, COOLDOWN = 30 * 60e3, EXIT_AFTER = 60e3, GATHER = 25;
 const WAVES = [
-  { name: 'Mağara Canavarı', mobs: [['zkralice', 1]], boss: 'zkralice' },
+  { name: 'Mağara Golemi', mobs: [['zkralice', 1]], boss: 'zkralice' },
 ];
 // kraliçenin sandığı: her üyeye ayrı ganimet
 const CHEST = [['kutsama', 1, 0.8], ['efsun', 2, 0.6], ['tas_*_1', 1, 0.5], ['tas_*_2', 1, 0.12], ['yaprak_*', 4, 0.7], ['p_hp3', 10, 1], ['efsun_degis', 2, 0.3]];
@@ -28,7 +28,7 @@ function createDungeons(W) {
       const spot = boss ? [25, 42] : [25 + (Math.random() - 0.5) * 50, 18 + Math.random() * 34];
       run.zone.spawnMob(key, spot);
     }
-    run.zone.emit('announce', 'Mağara Canavarı uyandı!');
+    run.zone.emit('announce', 'Mağara Golemi uyandı!');
     send(run);
   }
   function onKill(run, m, owner) {
@@ -43,7 +43,7 @@ function createDungeons(W) {
     // zindan bitti: ödüller
     run.done = true;
     const names = [...run.zone.players.values()].map((p) => p.name);
-    io.emit('announce', `${names.join(', ')} ${DEF.name}'nı temizledi ve Mağara Canavarı'nı yendi!`);
+    io.emit('announce', `${names.join(', ')} ${DEF.name}'nı temizledi ve Mağara Golemi'nı yendi!`);
     for (const p of run.zone.players.values()) {
       p.quests.dungeonDone = Date.now(); p.quests.dungeons = (p.quests.dungeons || 0) + 1;
       for (const [key, n, ch] of CHEST) {
