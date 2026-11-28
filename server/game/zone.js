@@ -492,11 +492,11 @@ class Zone {
       }
       if (m.state === 'idle') {
         if (now > m.nextWander) {
-          m.nextWander = now + rand(3000, 8000);
-          const a = rand(0, Math.PI * 2), r = rand(1, 6);
+          m.nextWander = now + (d.boss ? rand(1500, 4500) : rand(3000, 8000));
+          const a = rand(0, Math.PI * 2), r = d.boss ? rand(4, 14) : rand(1, 6);
           m.wx = m.homeX + Math.cos(a) * r; m.wz = m.homeZ + Math.sin(a) * r;
         }
-        if (Math.hypot(m.x - m.wx, m.z - m.wz) > 0.4) { tx = m.wx; tz = m.wz; speed = d.speed * 0.35; }
+        if (Math.hypot(m.x - m.wx, m.z - m.wz) > 0.4) { tx = m.wx; tz = m.wz; speed = d.speed * (d.boss ? 0.5 : 0.35); }
       }
       m.moving = false;
       if (tx !== null) {

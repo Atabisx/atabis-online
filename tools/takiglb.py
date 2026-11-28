@@ -90,6 +90,8 @@ def rot(ax, deg):
     return {'x': np.array([[1, 0, 0], [0, c, -s], [0, s, c]]), 'y': np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]]),
             'z': np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]])}[ax]
 P = P @ (rot('z', a.rz) @ rot('y', a.ry) @ rot('x', a.rx)).T
+_h0 = float(P[:, 1].max() - P[:, 1].min())
+if _h0 < 0.05 or _h0 > 200: P = P * (1.9 / _h0); print('boyut normalleştirildi:', _h0, '-> 1.9')   # birimi garip modeller (cm, 1e-4 ...)
 
 # bağlı parçalar (aynı konumdaki dikiş kopyaları birleşik sayılır)
 if a.list or a.part:

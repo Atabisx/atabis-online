@@ -20,7 +20,7 @@ export const MOB_MODELS = {
   buyucu:      { kind: 'robe', size: 1.8, legTop: 0, armX: 0.2, armMin: 0.5, shoulder: 0.78, headY: 0.9, freq: 4, amp: 0.3 },
   yilan:       { kind: 'snake', size: 1.0, headY: 0.62, freq: 6, amp: 0.3 },
   // köy hayvanları: gerçek boylarında; boşta otlar / yere gagalar
-  tavuk:       { kind: 'bird', size: 0.45, legTop: 0.24, armX: 0.24, armMin: 0.3, shoulder: 0.62, headY: 0.68, tail: 0.25, freq: 14, amp: 0.55, graze: 0.9, grazeRate: 1.6 },
+  tavuk:       { flutter: true, kind: 'bird', size: 0.45, legTop: 0.24, armX: 0.24, armMin: 0.3, shoulder: 0.62, headY: 0.68, tail: 0.25, freq: 14, amp: 0.55, graze: 0.9, grazeRate: 1.6 },
   horoz:       { kind: 'bird', size: 0.55, legTop: 0.22, armX: 9, armMin: 0.3, shoulder: 0.62, headY: 0.7, tail: 0.32, freq: 13, amp: 0.55, graze: 0.8, grazeRate: 1.3 },
   domuz:       { kind: 'quad', size: 0.75, legTop: 0.28, head: 0.24, tail: 0.08, freq: 11, amp: 0.45, graze: 0.45, grazeRate: 0.7 },
   inek:        { kind: 'quad', size: 1.45, legTop: 0.36, head: 0.25, tail: 0.12, freq: 7, amp: 0.38, graze: 0.75, grazeRate: 0.45 },
@@ -37,14 +37,14 @@ export const MOB_MODELS = {
   ejder:       { kind: 'skel', size: 2.2, clips: { idle: 'All', walk: 'All' } },
   // evcil Ejder Yavrusu: kullanıcının getirdiği gerçekçi ejder (köşe renkli, ~80 bin üçgen); bacaklar ve kuyruk yürürken sallanır
   // evcil hayvanlar: kullanıcının getirdiği 4 model (köşe renkli, ~120 bin üçgen); ayaklar ve kuyruk yürürken oynar
-  limon_civciv: { kind: 'sit', size: 1.1, legTop: 0.16, head: 0.2, tail: 0.0, freq: 11, amp: 0.45 },
-  emberkit:    { kind: 'sit', size: 1.3, legTop: 0.2, head: 0.2, tail: 0.0, freq: 9, amp: 0.35 },
-  mavi_ejder:  { kind: 'sit', size: 1.3, legTop: 0.2, head: 0.2, tail: 0.0, freq: 9, amp: 0.35 },
-  efsane_ejder: { kind: 'sit', size: 1.4, legTop: 0.2, head: 0.2, tail: 0.0, freq: 8, amp: 0.3 },
+  limon_civciv: { kind: 'bird', size: 1.1, legTop: 0.17, armX: 9, armMin: 0.3, shoulder: 0.5, headY: 0.64, tail: 0.0, freq: 13, amp: 0.55, hop: 1.1, wings: { green: true, y0: 0.1, y1: 0.72 } },
+  emberkit:    { kind: 'sit', size: 1.3, legTop: 0.2, head: 0.2, tail: 0.0, freq: 10, amp: 0.4, hop: 1.4 },
+  mavi_ejder:  { kind: 'sit', size: 1.3, legTop: 0.2, head: 0.2, tail: 0.0, freq: 9, amp: 0.35, hop: 1.1, wings: { x: 0.32, y0: 0.3, y1: 0.8 } },
+  efsane_ejder: { kind: 'sit', size: 1.4, legTop: 0.2, head: 0.2, tail: 0.0, freq: 8, amp: 0.3, hop: 0.9, flutter: true },
   ejder_yavru: { kind: 'quad', size: 1.5, legTop: 0.34, head: 0.2, tail: 0.28, tailFirst: true, freq: 8, amp: 0.38 },
   uzayli:      { kind: 'skel', size: 1.4, clips: { idle: 'Idle', walk: 'Walk', run: 'Run', atk: ['Atk', 'Atk2'], die: 'Die' }, walkRate: 1.2 },
   kuzgun:      { kind: 'skel', size: 1.1, clips: {}, flap: /^(shoulder|Wing)/, flapAxis: [0, 0, 1], hover: 0.9 },
-  sekreter:    { kind: 'bird', size: 2.0, legTop: 0.42, armX: 0.12, armMin: 0.45, shoulder: 0.7, headY: 0.82, tail: 0.2, freq: 12, amp: 0.5, graze: 0.6, grazeRate: 1.2 },
+  sekreter:    { flutter: true, kind: 'bird', size: 2.0, legTop: 0.42, armX: 0.12, armMin: 0.45, shoulder: 0.7, headY: 0.82, tail: 0.2, freq: 12, amp: 0.5, graze: 0.6, grazeRate: 1.2 },
   masal_tilki: { kind: 'humanoid', size: 1.1, legTop: 0.12, armX: 0.2, armMin: 0.3, shoulder: 0.5, headY: 0.6, tail: 0.3, freq: 9, amp: 0.4 },
   golem:       { kind: 'skel', size: 2.2, clips: { idle: 'Idle', walk: 'Walk', atk: 'Attack' }, walkRate: 1.1 },
   kara_sovalye: { kind: 'humanoid', size: 2.0, legTop: 0.45, armX: 0.17, armMin: 0.4, shoulder: 0.76, headY: 0.86, freq: 7, amp: 0.35 },
@@ -172,6 +172,26 @@ export function rig(geo, spec) {
       if (isHead(i)) { part[i] = 7; w[i] = clamp01((y(i) - headY) / (0.1 * H)); piv[i * 3 + 1] = headY; piv[i * 3 + 2] = sz / (c || 1) - 0.1 * H; }
     }
   }
+  // kanatlı evcil hayvanlar: kanat köşelerini (renge ya da gövdenin yanına taşmaya göre) 5/6. bölgeye ayır, kökten çırpılsın
+  if (spec.wings) {
+    const Wg = spec.wings, col = geo.attributes.color, sel = [];
+    for (let i = 0; i < n; i++) {
+      if (part[i] !== 0) continue;
+      const dx = x(i) - xc, fy = (y(i) - bb.min.y) / H;
+      if (fy < Wg.y0 || fy > Wg.y1) continue;
+      let ok;
+      if (Wg.green && col) { const r = col.getX(i), g = col.getY(i), b = col.getZ(i); ok = g > r * 1.12 && g > b * 1.3 && Math.abs(dx) > 0.05 * H; }
+      else ok = Math.abs(dx) > (Wg.x || 0.3) * H;
+      if (!ok) continue;
+      part[i] = dx < 0 ? 5 : 6; w[i] = Wg.green ? 1 : clamp01((Math.abs(dx) - Wg.x * H) / (0.05 * H)); sel.push(i);
+    }
+    const root = { 5: [Infinity, 0, 0, 0], 6: [Infinity, 0, 0, 0] };
+    for (const i of sel) { const r = root[part[i]]; r[0] = Math.min(r[0], Math.abs(x(i) - xc)); r[1] += y(i); r[2] += z(i); r[3]++; }
+    for (const i of sel) {
+      const r = root[part[i]], c = r[3] || 1;
+      piv[i * 3] = xc + (part[i] === 5 ? -r[0] : r[0]); piv[i * 3 + 1] = r[1] / c + 0.04 * H; piv[i * 3 + 2] = r[2] / c;
+    }
+  }
   geo.setAttribute('aPart', new THREE.BufferAttribute(part, 1));
   geo.setAttribute('aW', new THREE.BufferAttribute(w, 1));
   geo.setAttribute('aPiv', new THREE.BufferAttribute(piv, 3));
@@ -182,7 +202,7 @@ export function rig(geo, spec) {
 // ---------- ekran kartı kodu: bölgeleri döndür ----------
 const HEAD = /* glsl */`
 attribute float aPart; attribute float aW; attribute vec3 aPiv;
-uniform float uTime, uMove, uAtk, uFreq, uAmp, uKind, uH, uMinY, uGraze;
+uniform float uTime, uMove, uAtk, uFreq, uAmp, uKind, uH, uMinY, uGraze, uFlap;
 vec3 rotX(vec3 p, vec3 c, float a) { vec2 d = p.yz - c.yz; float s = sin(a), k = cos(a); return vec3(p.x, c.y + d.x * k - d.y * s, c.z + d.x * s + d.y * k); }
 vec3 rotZ(vec3 p, vec3 c, float a) { vec2 d = p.xy - c.xy; float s = sin(a), k = cos(a); return vec3(c.x + d.x * k - d.y * s, c.y + d.x * s + d.y * k, p.z); }
 `;
@@ -201,9 +221,11 @@ const BODY = /* glsl */`
     // kollar: yürürken zıt bacakla sallanır; sağ kol saldırıda kalkar
     float right = aPart < 5.5 ? 1.0 : 0.0;
     float s = sin(cyc + (right > 0.5 ? 0.0 : 3.14159));
-    if (uKind > 3.5) {
-      // kuş kanatları: yürürken ve saldırırken çırpar
-      float flap = uAtk * 0.9 + uMove * abs(sin(uTime * 16.0)) * 0.35 + abs(sin(uTime * 0.7)) * 0.04;
+    if (uKind > 3.5 || uFlap > 0.5) {
+      // kuş/kanatlı evcil kanatları: yürürken hızlı çırpar, boşta ara ara çırpıp sallanır
+      float burst = max(0.0, sin(uTime * 0.9 + 1.0) - 0.7) * 3.3;
+      float flap = uAtk * 0.9 + uMove * (0.3 + 0.6 * abs(sin(uTime * 18.0))) * (0.5 + 0.5 * uFlap) + abs(sin(uTime * 0.7)) * 0.04
+                 + uFlap * (0.1 + 0.08 * sin(uTime * 3.0) + burst * abs(sin(uTime * 20.0)) * 0.5) * (1.0 - uMove);
       float side = right > 0.5 ? -1.0 : 1.0;
       transformed = rotZ(transformed, aPiv, side * flap * aW);
     } else if (uKind > 1.5 && uKind < 2.5) {
@@ -252,7 +274,7 @@ export function animatedInstance(scene, spec) {
   const model = scene.clone(true);
   let rigInfo = null;
   const u = { uTime: { value: 0 }, uMove: { value: 0 }, uAtk: { value: 0 }, uFreq: { value: spec.freq || 8 },
-    uAmp: { value: spec.amp || 0.4 }, uKind: { value: KIND[spec.kind] || 0 }, uH: { value: 1 }, uMinY: { value: 0 }, uGraze: { value: 0 } };
+    uAmp: { value: spec.amp || 0.4 }, uKind: { value: KIND[spec.kind] || 0 }, uH: { value: 1 }, uMinY: { value: 0 }, uGraze: { value: 0 }, uFlap: { value: (spec.wings || spec.flutter) ? 1 : 0 } };
   const phase = Math.random() * 20;   // sürüdeki hayvanlar aynı anda otlamasın
   model.traverse((o) => {
     if (!o.isMesh) return;
@@ -290,9 +312,18 @@ export function animatedInstance(scene, spec) {
     else if (spec.kind === 'sit') y = Math.abs(Math.sin(cyc * 0.5)) * 0.18 * size * move;   // oturan köpek zıplayarak ilerler
     else if (spec.kind === 'humanoid' || spec.kind === 'bird') y = Math.abs(Math.sin(cyc)) * 0.03 * size * move;
     else if (spec.kind === 'robe') y = 0.12 * size + Math.sin(t * 1.6) * 0.05 * size;      // büyücü havada süzülür
+    if (spec.hop) {
+      // evcil hayvan: yürürken zıplayarak, sağa sola sallanarak ilerler; boşta nefes alır
+      const hc = t * (spec.freq || 9) * 0.7;
+      y = Math.abs(Math.sin(hc)) * 0.2 * size * move * spec.hop + Math.sin(t * 2.2) * 0.01 * size * (1 - move);
+      holder.rotation.z = Math.sin(hc) * 0.1 * move;
+      holder.rotation.x = -0.1 * move + Math.sin(t * 1.3) * 0.02;
+      const sq = 1 + Math.sin(hc * 2 + 1.2) * 0.05 * move + Math.sin(t * 2.2) * 0.015 * (1 - move);
+      holder.scale.set(1 / Math.sqrt(sq), sq, 1 / Math.sqrt(sq));
+    }
     holder.position.y = y;
     holder.position.z = (atk || 0) * 0.18 * size;                                            // saldırıda öne atılma
-    holder.rotation.x = spec.kind === 'sit' ? -Math.sin(cyc * 0.5) * 0.12 * move : 0;
+    if (!spec.hop) holder.rotation.x = spec.kind === 'sit' ? -Math.sin(cyc * 0.5) * 0.12 * move : 0;
   }
   return { holder, update, size };
 }

@@ -794,3 +794,9 @@ Her silah +9'da demircide sıradakine dönüşür (`gen_data.py` → `EVO_WEAPON
 
 ### 9.13 Yeni evcil hayvanlar
 Limon Tacı Civcivi, Altın Boynuzlu Emberkit, Mavi Ejder Yavrusu (dik durması için `--rx -90`), Efsanevi Ejder Yavrusu. Modeller `takiglb.py --vcol --cell 0.0075` ile ~120 bin üçgene indirildi (`models/mobs/`). Metin taşı düşüşü, pet sandığı, premium dükkân ve pet becerileri eklendi.
+
+### 9.14 Evcil hayvan hareketi
+- Pet'ler yürürken zıplar, sağa sola sallanır; boşta nefes alır (`spec.hop`, models.js).
+- Kanatlı pet ve kuşlar (Limon Civcivi, Mavi Ejder, tavuk, sekreter) yürürken hızlı, boşta ara ara kanat çırpar (`spec.wings`: kanat köşeleri renge ya da gövde dışına taşmaya göre ayrılır).
+- Boss'lar durduğu yerde beklemez: yakın çevrede daha geniş ve sık dolaşır.
+- `takiglb.py` birimi garip modelleri (1e-4 gibi) otomatik 1,9 boya getirir.
