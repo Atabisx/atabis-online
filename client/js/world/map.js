@@ -447,7 +447,7 @@ function buildVillage(th, rnd) {
 
 // ---------- büyük köy: dış ev halkası ve dört kapılı ahşap çit (Metin2 köyleri gibi geniş) ----------
 const VC = 25;   // köy merkezi
-function buildOuterVillage(th, rnd, R) {
+function buildOuterVillage(th, rnd, R, def = {}) {
   const v = th.village;
   const roof = (i) => v.roofs[i % v.roofs.length];
   // dış halka evleri: yollara (doğu-batı, kuzey-güney) denk gelmeyen açılarda
@@ -492,6 +492,112 @@ function buildOuterVillage(th, rnd, R) {
     add(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 3.2, 6), mat('#c9ccd2')), tx, 7.8, tz, false);
     wavingFlag(tx + 0.07, 8.6, tz, 1.8, -a);
     circles.push({ x: tx, z: tz, r: 1.6 });
+  }
+}
+
+// ---------- Pazar Yeri: köyün batısında ayrı, taş döşeli meydan; oyuncu tezgâhları sadece buradaki yuvalara kurulur ----------
+function signTex(text, bg = '#3a2414', fg = '#ffd977') {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 128; const g = c.getContext('2d');
+  if (g && g.fillRect) {
+    g.fillStyle = bg; g.fillRect(0, 0, 512, 128); g.strokeStyle = '#c9a14a'; g.lineWidth = 8; g.strokeRect(6, 6, 500, 116);
+    g.fillStyle = fg; g.font = 'bold 64px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 256, 68);
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function fountain(X, Z, snow) {
+  const stoneM = texMat(stoneTex('#9a958b'));
+  add(new THREE.Mesh(new THREE.CylinderGeometry(3.3, 3.5, 0.9, 20), stoneM), X, 0.45, Z);
+  add(new THREE.Mesh(new THREE.CylinderGeometry(2.8, 2.8, 0.1, 20), new THREE.MeshStandardMaterial({ color: snow ? '#7fb3d0' : '#3d86b0', roughness: 0.1, metalness: 0.3 })), X, 0.86, Z, false);
+  add(new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.6, 2.6, 10), stoneM), X, 1.8, Z);
+  add(new THREE.Mesh(new THREE.CylinderGeometry(1.4, 0.7, 0.5, 14), stoneM), X, 3.0, Z);
+  add(new THREE.Mesh(new THREE.SphereGeometry(0.42, 10, 8), glowMat('#9fd8ff', 1)), X, 3.55, Z, false);
+  const pl = new THREE.PointLight('#9fd8ff', 3.5, 11, 1.8); pl.position.set(X, 3.8, Z); group.add(pl);
+  circles.push({ x: X, z: Z, r: 3.6 });
+}
+function buildMarket(th, rnd, MK) {
+  const snow = !!th.snow, X = MK.x, Z = MK.z, h = MK.r + 1;
+  const cob = texMat(cobbleTex('#9a948a', snow));
+  plane(X - h, Z - h, X + h, Z + h, '#9a948a', 0.03, cob);
+  // süslü iç halka: koyu taş çerçeve ve altın şerit
+  const ring = new THREE.Mesh(new THREE.RingGeometry(4.3, 4.6, 40), mat('#c9a14a')); ring.rotation.x = -Math.PI / 2; add(ring, X, 0.05, Z, false);
+  fountain(X, Z, snow);
+  // kenar bordürü: doğu ve kuzey yönünde girişler
+  const curb = (x0, z0, x1, z1) => { const w = Math.abs(x1 - x0) || 0.6, d = Math.abs(z1 - z0) || 0.6; tbox(w, 0.5, d, texMat(stoneTex('#7d7970')), (x0 + x1) / 2, 0.25, (z0 + z1) / 2); };
+  curb(X - h, Z - h, X + h, Z - h + 0.6); curb(X - h, Z + h - 0.6, X + h, Z + h);
+  curb(X - h, Z - h, X - h + 0.6, Z + h);
+  curb(X + h - 0.6, Z - h, X + h, Z - 2.6); curb(X + h - 0.6, Z + 2.6, X + h, Z + h);
+  colliders.push({ x0: X - h, z0: Z - h, x1: X + h, z1: Z - h + 0.7 }, { x0: X - h, z0: Z + h - 0.7, x1: X + h, z1: Z + h }, { x0: X - h, z0: Z - h, x1: X - h + 0.7, z1: Z + h },
+    { x0: X + h - 0.7, z0: Z - h, x1: X + h, z1: Z - 2.6 }, { x0: X + h - 0.7, z0: Z + 2.6, x1: X + h, z1: Z + h });
+  // tezgâh yuvaları: kuzey ve güney sıra; altın çerçeveli koyu taş zemin, arkada direk ve fener
+  const lamps = [];
+  for (const [sx, sz] of MK.slots) {
+    plane(sx - 1.5, sz - 1.2, sx + 1.5, sz + 1.2, '#4a443c', 0.045);
+    for (const [bx, bz, bw, bd] of [[0, -1.2, 3, 0.12], [0, 1.2, 3, 0.12], [-1.5, 0, 0.12, 2.4], [1.5, 0, 0.12, 2.4]]) box(bw, 0.06, bd, '#c9a14a', sx + bx, 0.07, sz + bz, false);
+  }
+  for (const rowZ of [Z - 7 - 2.4, Z + 7 + 2.4]) {
+    const dir = rowZ < Z ? 1 : -1;
+    for (let k = 0; k <= 6; k++) {
+      const px = X - 9 + k * 3;
+      add(new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 3.6, 8), mat('#5a3d24')), px, 1.8, rowZ);
+      add(new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.55, 0.42), glowMat('#ff8a3c', 1)), px, 3.4, rowZ + dir * 0.3, false);
+      lamps.push([px, rowZ]);
+      circles.push({ x: px, z: rowZ, r: 0.3 });
+    }
+    // sırt çit ve renkli sancaklar
+    tbox(18, 1.2, 0.3, texMat(woodTex('#6b4a2e', 6)), X, 0.6, rowZ - dir * 0.6);
+    colliders.push({ x0: X - 9.2, z0: rowZ - dir * 0.6 - 0.2, x1: X + 9.2, z1: rowZ - dir * 0.6 + 0.2 });
+    for (let k = 0; k < 6; k++) { const bn = box(1.4, 2.2, 0.06, ['#b2312a', '#2a5a9a', '#c9a14a'][k % 3], X - 7.5 + k * 3, 2.6, rowZ - dir * 0.9, false); bn.rotation.y = 0; }
+  }
+  for (const rowZ of [Z - 9.4, Z + 9.4]) bunting(X - 9, 3.8, rowZ, X + 9, 3.8, rowZ, 0.7);
+  for (const pz of [Z - 9.4, Z + 9.4]) for (const px of [X - 9, X + 9]) void pz, px;
+  // doğu giriş kapısı: iki kalın direk, kiriş ve "PAZAR YERİ" tabelası
+  const gx = X + h + 0.4;
+  for (const dz of [-3.4, 3.4]) { add(new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.42, 6.2, 10), mat('#a8322a')), gx, 3.1, Z + dz); circles.push({ x: gx, z: Z + dz, r: 0.6 }); }
+  tbox(0.8, 0.5, 8.6, mat('#3a2a22'), gx, 6.2, Z);
+  tbox(0.8, 0.35, 7.2, mat('#a8322a'), gx, 5.5, Z);
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 1.3), new THREE.MeshBasicMaterial({ map: signTex('PAZAR YERİ'), side: THREE.DoubleSide }));
+  add(sign, gx, 4.6, Z, false); sign.rotation.y = Math.PI / 2;
+  for (const dz of [-2.4, 2.4]) add(new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.65, 0.5), glowMat('#ffb347', 1)), gx, 4.9, Z + dz, false);
+  // köşe ağaçları, bankler, fıçı ve sandıklar
+  for (const [dx, dz] of [[-h + 1.6, -h + 1.6], [-h + 1.6, h - 1.6]]) (snow ? pine(X + dx, Z + dz, '#264b2a', true) : tree(X + dx, Z + dz));
+  bench(X - 3.2, Z - 3.6, 0, snow); bench(X + 3.2, Z + 3.6, Math.PI, snow); bench(X - 3.6, Z + 3.2, Math.PI / 2, snow); bench(X + 3.6, Z - 3.2, -Math.PI / 2, snow);
+  barrel(X - h + 1.6, Z - 1.4, snow); barrel(X - h + 2.1, Z - 0.7, snow); crate(X - h + 1.7, Z + 1.6, 0.9, snow);
+  if (snow) for (const [dx, dz, s2] of [[-h + 0.2, -3, 1.2], [3, -h + 0.5, 1.0], [-6, h - 0.6, 1.1]]) snowpile(X + dx, Z + dz, s2);
+}
+// ---------- tapınak köşesi: kuzey-batıda üç katlı pagoda, torii kapısı, taş fenerler ----------
+function buildShrine(th, rnd, SX, SZ) {
+  const snow = !!th.snow, stoneM = texMat(stoneTex('#8d8a82')), wood = mat('#a8322a'), dark = mat('#3a2a22');
+  const roofM = texMat(roofTex('#2f3a4a', snow));
+  tbox(10, 0.5, 10, stoneM, SX, 0.25, SZ); tbox(8.4, 0.4, 8.4, stoneM, SX, 0.7, SZ);
+  let y = 0.9, w = 5.6;
+  for (let i = 0; i < 3; i++) {
+    tbox(w, 3.0, w, wood, SX, y + 1.5, SZ);
+    for (const [dx, dz] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) tbox(0.35, 3.0, 0.35, dark, SX + dx * w / 2, y + 1.5, SZ + dz * w / 2, false);
+    tbox(w + 0.2, 0.28, w + 0.2, dark, SX, y + 3.0, SZ, false);
+    for (const sg of [-1, 1]) { const win = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 1.4), new THREE.MeshBasicMaterial({ color: '#ffb35a' })); add(win, SX, y + 1.6, SZ + sg * (w / 2 + 0.02), false); win.rotation.y = sg > 0 ? 0 : Math.PI; }
+    const roof = add(new THREE.Mesh(new THREE.ConeGeometry(w * 0.95, 1.7, 4), roofM), SX, y + 3.0 + 0.85 + 0.15, SZ); roof.rotation.y = Math.PI / 4;
+    if (snow) { const sc = add(new THREE.Mesh(new THREE.ConeGeometry(w * 0.7, 0.5, 4), mat('#f4f8fb')), SX, y + 3.0 + 1.6, SZ, false); sc.rotation.y = Math.PI / 4; }
+    y += 3.7; w *= 0.78;
+  }
+  add(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.14, 3.2, 8), mat('#c9a14a')), SX, y + 1.2, SZ);
+  colliders.push({ x0: SX - 5, z0: SZ - 5, x1: SX + 5, z1: SZ + 5 });
+  // güneydeki torii (taş yola bakar)
+  const tz = SZ + 9;
+  for (const dx of [-3, 3]) { add(new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.38, 5.4, 10), wood), SX + dx, 2.7, tz); circles.push({ x: SX + dx, z: tz, r: 0.5 }); }
+  tbox(8.4, 0.5, 0.7, dark, SX, 5.5, tz); tbox(7.0, 0.32, 0.5, wood, SX, 4.5, tz);
+  plane(SX - 1.4, SZ + 5, SX + 1.4, tz + 5, '#8a867c', 0.04, texMat(cobbleTex('#9a948a', snow)));
+  for (const dx of [-2.4, 2.4]) for (const dz of [2, 6.5]) { lantern(SX + dx, SZ + 5 + dz); }
+  if (snow) for (const [dx, dz] of [[-7, -4], [7, -4], [-7, 3], [7, 3]]) pine(SX + dx, SZ + dz, '#264b2a', true);
+  else for (const [dx, dz] of [[-7, -4], [7, -4]]) tree(SX + dx, SZ + dz);
+}
+// ---------- ana yollar boyunca fener direkleri ----------
+function lampRoads(R, skip) {
+  for (let r = 24; r < R - 4; r += 11) {
+    for (const [dx, dz, sd] of [[1, 0, 1], [-1, 0, -1], [0, 1, 1], [0, -1, -1]]) {
+      const x = VC + dx * r + (dz ? 3.3 * sd : 0), z = VC + dz * r + (dx ? 3.3 * sd : 0);
+      if (skip(x, z)) continue;
+      lantern(x, z);
+    }
   }
 }
 // köprülü nehir (kışın buzlu): köprü ana yolun üstünde
@@ -1063,7 +1169,10 @@ export function loadMap(scene, def) {
   } else if (def.village && th.village) {
     const main = group; group = new THREE.Group();
     buildVillage(th, rnd);
-    if (def.villageR) buildOuterVillage(th, rnd, def.villageR);
+    if (def.villageR) buildOuterVillage(th, rnd, def.villageR, def);
+    if (def.market) buildMarket(th, rnd, def.market);
+    if (def.shrine) buildShrine(th, rnd, def.shrine[0], def.shrine[1]);
+    if (def.villageR) lampRoads(def.villageR, (x, z) => !!(def.market && Math.hypot(x - def.market.x, z - def.market.z) < def.market.r + 3));
     const vg = group; group = main;
     group.add(mergeStatic(vg));
     for (const m of dynamic) group.add(m);

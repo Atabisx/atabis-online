@@ -834,3 +834,7 @@ Limon Tacı Civcivi, Altın Boynuzlu Emberkit, Mavi Ejder Yavrusu (dik durması 
 ### 9.21 Giriş ve karakter ekranı (Metin2 tarzı)
 - Sahne yenilendi (`client/js/lobby.js`): yıldızlı gökyüzü ve dev ay, katmanlı dağlar, uzak ışıklı pagodalar, lake kırmızı sütunlar ve dev kapı, taş fenerler, sunağın iki yanında ejder heykelleri, sakura ağaçları, süzülen yapraklar, alçak sis, dönen rün çemberi ve ışık sütunu. Telefonda ışık ve parçacık sayısı azalır.
 - Arayüz: altın köşeli süslü çerçeveler, kabartmalı altın butonlar, parlayan logo ve "OYUNA GİR" düğmesi, süslü karakter kartları.
+
+### 9.22 Köy güzelleştirme ve Pazar Yeri
+- Köyün batısında ayrı bir **Pazar Yeri** var (taş döşeli meydan, ortada çeşme, "PAZAR YERİ" tabelalı kırmızı giriş kapısı, bayraklı sırtlar). Oyuncu tezgâhları artık sadece buradaki 12 yuvaya kurulur; sunucu en yakın boş yuvayı seçer (`server/game/market.js`, `maps.json` → `market`).
+- Köyün kuzey-batısında üç katlı **tapınak pagodası**, torii kapısı ve fenerli taş yol; ana yollar boyunca fener direkleri (`buildMarket`, `buildShrine`, `lampRoads` in `client/js/world/map.js`).

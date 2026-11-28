@@ -652,6 +652,11 @@ def build(items):
         if m.get('village'):
             entry['river'] = VILLAGE_RIVER
             entry['villageR'] = VILLAGE_RADIUS
+            # Pazar Yeri: köyün batısında; tezgâh yuvaları kuzey ve güney sıralarda (sunucu en yakın boş yuvaya oturtur)
+            MKX, MKZ = -2, 34
+            entry['market'] = {'x': MKX, 'z': MKZ, 'r': 10,
+                               'slots': [[MKX - 7.5 + k * 3, MKZ + sz] for sz in (-7, 7) for k in range(6)]}
+            entry['shrine'] = [4, 10]
         if i == 1:
             # Kızılçam Ormanı: ortasında kullanıcının getirdiği Uyanış Adası modeli (tools/takiglb.py + tools/mapglb.py)
             entry['model'] = {'file': 'ada_koy', 'scale': 70, 'x': 25, 'z': 25}

@@ -37,6 +37,16 @@ function createMarket(W) {
     p.socket.emit('stalls', [...stalls.values()].filter((s) => s.mapId === zone.id).map(pub));
   }
 
+  // pazar yuvaları: dolu olmayan, oyuncuya en yakın yuva
+  function freeSlot(z, p) {
+    let best = null, bd = Infinity;
+    for (const sl of z.def.market.slots) {
+      if ([...stalls.values()].some((s) => s.mapId === z.id && Math.hypot(s.x - sl[0], s.z - sl[1]) < 1.5)) continue;
+      const d = Math.hypot(sl[0] - p.x, sl[1] - p.z);
+      if (d < bd) { bd = d; best = sl; }
+    }
+    return best;
+  }
   function onConnect(p, socket) {
     mine(p);
     socket.on('stallMine', () => mine(p));
@@ -46,8 +56,17 @@ function createMarket(W) {
       if (!z || !z.def.village) { notice(p, 'Tezgâh sadece köylerde açılabilir.'); return; }
       if (stalls.has(p.charId)) { notice(p, 'Zaten açık bir tezgâhın var.'); return; }
       if (p.trade || p.dead) return;
-      if (Math.hypot(p.x - 25, p.z - 25) < 6) { notice(p, 'Köy meydanının tam ortasına tezgâh kurulamaz, biraz kenara geç.'); return; }
-      for (const s of stalls.values()) if (s.mapId === z.id && Math.hypot(s.x - p.x, s.z - p.z) < MIN_GAP) { notice(p, 'Burada başka bir tezgâh var, biraz uzaklaş.'); return; }
+      let slot = null;
+      const mk = z.def.market;
+      if (mk) {
+        // tezgâhlar sadece Pazar Yeri'ndeki boş yuvalara kurulur: en yakın boş yuva seçilir
+        if (Math.hypot(p.x - mk.x, p.z - mk.z) > mk.r + 4) { notice(p, 'Tezgâh sadece Pazar Yeri\'nde (köyün batısı) kurulabilir.'); return; }
+        slot = freeSlot(z, p);
+        if (!slot) { notice(p, 'Pazar Yeri şu an dolu, biraz sonra tekrar dene.'); return; }
+      } else {
+        if (Math.hypot(p.x - 25, p.z - 25) < 6) { notice(p, 'Köy meydanının tam ortasına tezgâh kurulamaz, biraz kenara geç.'); return; }
+        for (const s of stalls.values()) if (s.mapId === z.id && Math.hypot(s.x - p.x, s.z - p.z) < MIN_GAP) { notice(p, 'Burada başka bir tezgâh var, biraz uzaklaş.'); return; }
+      }
       const list = Array.isArray(d && d.items) ? d.items.slice(0, MAX_ITEMS) : [];
       const picked = [];
       for (const x of list) {
@@ -58,7 +77,7 @@ function createMarket(W) {
         picked.push({ it, price });
       }
       if (!picked.length) { notice(p, 'Tezgâha en az bir eşya koymalısın.'); return; }
-      const s = { charId: p.charId, owner: p.name, mapId: z.id, x: p.x, z: p.z, title: clean(d.title) || `${p.name} tezgâhı`, items: [], earnings: 0, log: [] };
+      const s = { charId: p.charId, owner: p.name, mapId: z.id, x: slot ? slot[0] : p.x, z: slot ? slot[1] : p.z, title: clean(d.title) || `${p.name} tezgâhı`, items: [], earnings: 0, log: [] };
       let sid = 1;
       for (const { it, price } of picked) {
         p.inventory.splice(p.inventory.indexOf(it), 1);
