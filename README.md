@@ -847,3 +847,7 @@ Limon Tacı Civcivi, Altın Boynuzlu Emberkit, Mavi Ejder Yavrusu (dik durması 
 - +9 eşyalar silahın rengiyle parlar.
 - Karanlık Mağara: tek büyük boss (Mağara Canavarı); taş zemin, tuğla duvarlar, meşaleli payandalar, sütunlar, hücreler, kemikler, ağlar, rünlü boss sunağı.
 - Evcil hayvanlar sahip durunca 2-3 adım atıp geri döner; kuş/ejderha tipleri kanat çırpıp kısa uçuş yapar.
+
+### 9.25 Kadim eşyalar: Efsun Nesnesi, Değiştirme Taşı, Kutsama Kağıdı
+- Üç eşya yeni prosedürel 3D modellerle yenilendi (`client/js/world/relics.js`): envanter ikonu ve yerdeki model aynı kaynaktan; yerde nadirlik efekti (parlama, halka, ışık sütunu, kıvılcım).
+- `design/relics/`: 512x512 şeffaf ikonlar, 5 nadirlik kademesi, GLB modeller, tasarım sistemi (`TASARIM_SISTEMI.md`).

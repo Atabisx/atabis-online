@@ -16,6 +16,7 @@ import { buildStage, updateStage } from './lobby.js';
 import * as social from './social.js';
 import * as settings from './settings.js';
 import { buildWings, buildPet } from './entities/cosmetics.js';
+import { relicMesh, KIND_OF as RELIC_KIND, DEFAULT_TIER as RELIC_TIER } from './world/relics.js';
 
 let FACE_OFFSET = Math.PI;     // model yüklenince otomatik hesaplanır
 // ---------- uyarlanabilir çözünürlük (FPS'e göre) ----------
@@ -1694,8 +1695,11 @@ function dropMesh(d) {
   const g = new THREE.Group();
   const def = d.key ? ITEMS[d.key] : null;
   const rarity = def ? def.rarity : 0;
-  let shape;
-  if (!def) {
+  let shape, relic = null;
+  if (def && RELIC_KIND[d.key]) {
+    relic = relicMesh(RELIC_KIND[d.key], { tier: RELIC_TIER[RELIC_KIND[d.key]], fx: true, ground: true });
+    relic.scale.setScalar(0.42); relic.position.y = relic.userData.h * 0.5 * 0.42 + 0.22; shape = relic.userData.item;
+  } else if (!def) {
     shape = new THREE.Group();
     for (let i = 0; i < 3; i++) {
       const c = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.05, 10),
@@ -1722,15 +1726,15 @@ function dropMesh(d) {
     shape = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.05, 6, 14), new THREE.MeshStandardMaterial({ color: def.color, metalness: 0.8, roughness: 0.25 }));
     shape.position.y = 0.3;
   }
-  g.add(shape);
-  if (def) {
+  g.add(relic || shape);
+  if (def && !relic) {
     const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.3, 4, 10, 1, true),
       new THREE.MeshBasicMaterial({ color: RARITY[rarity], transparent: true, opacity: 0.25, depthWrite: false, side: THREE.DoubleSide }));
     beam.position.y = 2;
     g.add(beam);
   }
   g.position.set(d.x, 0, d.z);
-  return { group: g, spin: shape };
+  return { group: g, spin: shape, relic };
 }
 function createDrop(d) {
   if (drops[d.id]) return;
@@ -1803,10 +1807,8 @@ function iconBuilder(key, def) {
   if (s === 'fish') return () => (key === 'b_cizme' ? icons.bootsMesh({ color: '#5a4a3a' }) : icons.fishMesh({ ...def, key }));
   if (s === 'stone') return () => (def.model && ITEM_MODELS[def.model] ? itemModel(def.model, icons.spiritStoneMesh(def.color, def.stone.grade)) : icons.spiritStoneMesh(def.color, def.stone.grade));
   if (s === 'material') return () => icons.leafMesh(def.color);
-  if (key === 'kutsama') return () => icons.scrollMesh();
+  if (RELIC_KIND[key]) return () => relicMesh(RELIC_KIND[key], { tier: RELIC_TIER[RELIC_KIND[key]], fx: false });
   const tiltScroll = (m) => { const t = new THREE.Group(); m.rotation.set(1.0, 0, -0.35); t.add(m); return t; };   // parşömen simgede yukarıdan görünsün, taşı belli olsun
-  if (key === 'efsun') return () => tiltScroll(itemModel('efsun_nesnesi', icons.crystalMesh('#c86bff')));
-  if (key === 'efsun_degis') return () => tiltScroll(itemModel('efsun_degistirme', icons.crystalMesh('#4fd1c5', true)));
   if (key === 'olta') return () => icons.rodMesh();
   if (key === 'yem') return () => icons.wormMesh();
   if (key === 'istiridye') return () => icons.shellMesh();
@@ -3587,8 +3589,9 @@ function loop() {
   if (hasGround()) for (const s of Object.values(stallObjs)) s.group.position.y = groundH(s.x, s.z);
   for (const d of Object.values(drops)) {
     d.t += dt;
-    d.spin.rotation.y += dt * 1.5;
-    d.group.position.y = Math.sin(d.t * 3) * 0.08 + groundH(d.group.position.x, d.group.position.z);
+    d.spin.rotation.y += dt * (d.relic ? 0.9 : 1.5);
+    if (d.relic) d.relic.userData.update(clock.elapsedTime);
+    d.group.position.y = (d.relic ? 0 : Math.sin(d.t * 3) * 0.08) + groundH(d.group.position.x, d.group.position.z);
     placeLabel(d.label, d.x, 1.3, d.z);
   }
   for (const pt of mapInfo.portals) {
