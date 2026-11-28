@@ -806,3 +806,7 @@ Limon Tacı Civcivi, Altın Boynuzlu Emberkit, Mavi Ejder Yavrusu (dik durması 
 - Telefon / zayıf cihazda parçacık sınırı 1100 (PC'de 2400).
 - Tablet ve büyük ekranda joystick/arayüz ölçeklenir; yön değişiminde otomatik yeniden boyutlanma.
 - Envanterde evcil hayvanlar gerçek 3B modelleriyle gösterilir.
+
+### 9.16 Bilgisayarda beceri çubuğu
+- Fare + klavye cihazlarda (`hover:hover` + `pointer:fine`) beceriler altta ortada yatay dizilir; her düğmede tuş numarası görünür.
+- Kısayollar: **1-6** beceri, **Tab** beceri sayfası değiştirir. Mobil/tablette düzen eskisi gibi sağ altta kalır.

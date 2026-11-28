@@ -2327,11 +2327,12 @@ function renderSkillbar() {
     const mp = sk.mp + sk.mpLv * Math.max(0, lv - 1);
     const icon = SKILL_ICONS[sk.key] || '<circle cx="12" cy="12" r="6"/>';
     const col = skColor(sk, lv);
+    const hk = list.indexOf(sk) + 1;
     return `<button class="skb${lv ? ' ready' : ' locked'}${fx.masteryOf(lv) ? ' m' + fx.masteryOf(lv) : ''}" data-sk="${sk.key}" aria-label="${esc(sk.name)}" style="--c:${col};--c2:${lighten(col, 0.45)}">` +
       `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg>` +
       `<span class="cd" id="cd_${sk.key}"></span><span class="cdt" id="cdt_${sk.key}"></span>` +
-      (lv ? `<span class="lv">${skLabel(lv)}</span><span class="mp">${mp}</span>` : '') + '</button>';
-  }).join('') + (pages > 1 ? `<button class="skpage" id="skPage" aria-label="Beceri sayfası">${skPage + 1}/${pages}</button>` : '');
+      `<span class="kb">${hk}</span>` + (lv ? `<span class="lv">${skLabel(lv)}</span><span class="mp">${mp}</span>` : '') + '</button>';
+  }).join('') + (pages > 1 ? `<button class="skpage" id="skPage" aria-label="Beceri sayfası">${skPage + 1}/${pages}<small class="kb2">Tab</small></button>` : '');
   const pts = document.getElementById('skillPts');
   pts.textContent = skillState.points; pts.style.display = skillState.points > 0 && myLevel >= skillState.unlock ? '' : 'none';
 }
@@ -2446,6 +2447,13 @@ window.addEventListener('keydown', (e) => {
   const k = keyOf(e);
   keys[k] = true;
   if (e.key === ' ') attack();
+  // bilgisayar: 1-6 beceriler, Tab beceri sayfasını değiştirir
+  const dg = /^(?:Digit|Numpad)([1-6])$/.exec(e.code || '');
+  if (dg && !e.repeat && document.body.classList.contains('ingame')) {
+    const all = mySkills(), list = all.length > 6 ? all.slice(skPage * 6, skPage * 6 + 6) : all, sk = list[+dg[1] - 1];
+    if (sk) { const b = skillbarEl.querySelector(`[data-sk="${sk.key}"]`); if (b) { b.classList.remove('press'); void b.offsetWidth; b.classList.add('press'); setTimeout(() => b.classList.remove('press'), 360); } useSkill(sk.key); }
+  }
+  if (e.key === 'Tab' && document.body.classList.contains('ingame')) { e.preventDefault(); if (mySkills().length > 6 && !e.repeat) { skPage++; renderSkillbar(); } }
   if (k === 'i' && !e.repeat) document.getElementById('invbtn').click();
 });
 window.addEventListener('keyup', (e) => { keys[keyOf(e)] = false; keys[String(e.key || '').toLowerCase()] = false; });
@@ -3581,6 +3589,10 @@ function uiScale() {
   document.documentElement.style.setProperty('--ui', s >= 720 ? '1.18' : s >= 560 ? '1.08' : '1');
 }
 uiScale();
+// fare + klavye (bilgisayar): beceri çubuğu altta ortada, tuş numaraları görünür
+const deskMQ = window.matchMedia ? window.matchMedia('(hover: hover) and (pointer: fine)') : null;
+const setDesk = () => document.body.classList.toggle('desk', !!(deskMQ && deskMQ.matches));
+setDesk(); if (deskMQ && deskMQ.addEventListener) deskMQ.addEventListener('change', setDesk);
 
 // ---------- topluluk: menü, grup, görevler ----------
 const MENU_SOON = {};

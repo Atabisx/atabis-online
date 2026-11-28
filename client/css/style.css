@@ -736,3 +736,13 @@ body.ingame #autoBtn { display: flex; }
 @media (pointer: coarse) { button { -webkit-tap-highlight-color: transparent; } body { overscroll-behavior: none; } }
 @media (pointer: coarse) and (min-width: 720px) and (min-height: 560px) { #joy { transform: scale(var(--ui)); transform-origin: bottom left; } }
 @media (min-width: 1500px) { html { font-size: 17px; } }
+
+/* bilgisayar: beceriler altta ortada, 1-6 tuşlarıyla; mobilde eski yerinde */
+.skb .kb, .skpage .kb2 { display: none; }
+body.desk .skb { bottom: 18px !important; right: auto !important; width: 60px; height: 60px; }
+body.desk .skb:nth-child(1) { left: calc(50% - 196px); } body.desk .skb:nth-child(2) { left: calc(50% - 130px); } body.desk .skb:nth-child(3) { left: calc(50% - 64px); }
+body.desk .skb:nth-child(4) { left: calc(50% + 2px); } body.desk .skb:nth-child(5) { left: calc(50% + 68px); } body.desk .skb:nth-child(6) { left: calc(50% + 134px); }
+body.desk .skpage { left: calc(50% + 202px); right: auto; bottom: 28px; width: 44px; height: 40px; border-radius: 10px; line-height: 1; }
+body.desk .skpage .kb2 { display: block; font-size: 9px; color: #c9a35a; }
+body.desk .skb .kb { display: block; position: absolute; left: 50%; top: -9px; transform: translateX(-50%); min-width: 18px; height: 18px; border-radius: 5px; background: rgba(10,10,8,.9); border: 1px solid #c9a35a; color: #ffe08a; font-size: 11px; font-weight: 800; line-height: 16px; text-align: center; z-index: 5; }
+body.desk #mineBtn { bottom: 100px; }
