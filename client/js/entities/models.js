@@ -36,6 +36,11 @@ export const MOB_MODELS = {
   iblis:       { kind: 'skel', size: 2.3, clips: { idle: 'Idle', walk: 'Walk', run: 'Run', atk: 'Atk', die: 'Death' } },
   ejder:       { kind: 'skel', size: 2.2, clips: { idle: 'All', walk: 'All' } },
   // evcil Ejder Yavrusu: kullanıcının getirdiği gerçekçi ejder (köşe renkli, ~80 bin üçgen); bacaklar ve kuyruk yürürken sallanır
+  // evcil hayvanlar: kullanıcının getirdiği 4 model (köşe renkli, ~120 bin üçgen); ayaklar ve kuyruk yürürken oynar
+  limon_civciv: { kind: 'sit', size: 1.1, legTop: 0.16, head: 0.2, tail: 0.0, freq: 11, amp: 0.45 },
+  emberkit:    { kind: 'sit', size: 1.3, legTop: 0.2, head: 0.2, tail: 0.0, freq: 9, amp: 0.35 },
+  mavi_ejder:  { kind: 'sit', size: 1.3, legTop: 0.2, head: 0.2, tail: 0.0, freq: 9, amp: 0.35 },
+  efsane_ejder: { kind: 'sit', size: 1.4, legTop: 0.2, head: 0.2, tail: 0.0, freq: 8, amp: 0.3 },
   ejder_yavru: { kind: 'quad', size: 1.5, legTop: 0.34, head: 0.2, tail: 0.28, tailFirst: true, freq: 8, amp: 0.38 },
   uzayli:      { kind: 'skel', size: 1.4, clips: { idle: 'Idle', walk: 'Walk', run: 'Run', atk: ['Atk', 'Atk2'], die: 'Die' }, walkRate: 1.2 },
   kuzgun:      { kind: 'skel', size: 1.1, clips: {}, flap: /^(shoulder|Wing)/, flapAxis: [0, 0, 1], hover: 0.9 },

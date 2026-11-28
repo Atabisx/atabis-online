@@ -791,3 +791,6 @@ Her silah +9'da demircide sıradakine dönüşür (`gen_data.py` → `EVO_WEAPON
 - Sitedeki Şövalye, Suikastçı ve Lanetli sınıf resimleri boştu (tamamen şeffaf); yeniden render edildi.
 - Kanatlar artık sınıfa göre sırta oturur: omurga kemiğinin yüksekliği ve göğüs hizasındaki gerçek arka yüzey ölçülür (`wingAnchor`, game.js).
 - Kam ve Ejder Fatihi zırhları (`models/worn/*_saman|okcu`) yeni gövdelere göre yeniden üretildi (`CLS=saman,okcu python3 tools/wornglb.py`).
+
+### 9.13 Yeni evcil hayvanlar
+Limon Tacı Civcivi, Altın Boynuzlu Emberkit, Mavi Ejder Yavrusu (dik durması için `--rx -90`), Efsanevi Ejder Yavrusu. Modeller `takiglb.py --vcol --cell 0.0075` ile ~120 bin üçgene indirildi (`models/mobs/`). Metin taşı düşüşü, pet sandığı, premium dükkân ve pet becerileri eklendi.
