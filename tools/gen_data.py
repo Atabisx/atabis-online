@@ -698,6 +698,12 @@ def build(items):
     maps.append({'id': len(maps), 'name': 'Ejder Yuvası', 'minLevel': 10, 'theme': 'volcanic', 'village': False, 'hidden': True, 'worldBoss': True,
                  'tier': 10, 'seed': 7171, 'bounds': [-25, 75], 'spawns': [], 'bosses': [], 'stoneDrops': [], 'stones': 0,
                  'spawn': [25, -14], 'portals': []})
+    # Crimson Dragon PvP arenası: etkinlik penceresinden girilir; herkes herkese, bekleme platformu güvenli
+    maps.append({'id': len(maps), 'name': 'Crimson Dragon Arenası', 'minLevel': 20, 'theme': 'crimson_arena', 'village': False, 'hidden': True,
+                 'pvp': True, 'tier': 0, 'seed': 9191, 'bounds': [-67, 117], 'spawns': [], 'bosses': [], 'stoneDrops': [], 'stones': 0,
+                 'spawn': [25, -29], 'arenaSpawns': [[25, -29], [25, 79]], 'waitZone': {'x': -31, 'z': 25, 'r': 13},
+                 'portals': [{'to': 13, 'x': 89, 'z': 25}, {'to': 0, 'x': -39, 'z': 25}],
+                 'model': {'file': 'crimson_arena', 'lod': 'crimson_arena_lod', 'scale': 1, 'x': 25, 'z': 25, 'noSkirt': True, 'fx': 'crimson'}})
     return mobs, maps
 
 

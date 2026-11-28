@@ -24,6 +24,7 @@ const THEMES = {
   castle: { ground: '#5a6a48', ground2: '#566645', path: '#8a877e', sky: '#9aa8b8', fog: [35, 100], props: { wallseg: 16, tower: 9, banner: 14, pine: 14, rock: 10, m_pano: 5, m_ejder_heykeli: 3, m_s_isik: 3, m_s_nobetci: 3, m_c_kizil: 2 } },
   ada: { ground: '#6f9a4c', ground2: '#678f46', path: '#b8996a', sky: '#a9cfe8', fog: [70, 170], props: { tree: 26, pine: 18, rock: 8 } },
   pagoda: { ground: '#5d7d4e', ground2: '#587849', path: '#a39a86', sky: '#8eaed6', fog: [80, 190], props: { tree: 18, pine: 16, rock: 6 } },
+  crimson_arena: { ground: '#1a0d0d', ground2: '#160a0a', path: '#2a1210', sky: '#2a0a0c', fog: [70, 320], props: {} },
   arena: { ground: '#5f7a48', ground2: '#5a7444', path: '#9a978e', sky: '#9fb4c8', fog: [60, 140], props: {} },
   village_green: { ground: '#6c9b4b', ground2: '#689748', path: '#b8996a', sky: '#9cc6e4', fog: [45, 95], village: { wall: '#e6d7b6', roofs: ['#3d5a80', '#a8452f'] }, props: { tree: 14, pine: 10, rock: 6 } },
   village_pine: { ground: '#5e8a45', ground2: '#5a8642', path: '#a8895a', sky: '#a8c8dc', fog: [40, 90], village: { wall: '#d9c39a', roofs: ['#7d2f20', '#5a3d24'] }, props: { pine: 30, tree: 6, rock: 8 } },
@@ -44,6 +45,9 @@ const THEMES = {
 };
 
 let group = null;
+let MQ = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) ? 0 : 1;   // 0 düşük (telefon): hafif model ve az efekt
+export function setMapQuality(q) { MQ = q; }
+let arenaTick = null;
 // ---------- model haritaları (köy adası, arena): zemin yüksekliği ve engel ızgarası ----------
 // tools/mapglb.py üretir: h (dm), engel ve modelin kendi yüzeyi (core) RLE; ızgara model merkezine göre metre
 let HM = null;
@@ -263,6 +267,7 @@ function wavingFlag(X, Y, Z, W, ry = 0) {
   return m;
 }
 export function updateMap(t) {
+  if (arenaTick) arenaTick(t);
   for (const f of wavers) {
     const pos = f.m.geometry.attributes.position, b = f.base, W = f.W;
     for (let i = 0; i < pos.count; i++) {
@@ -837,12 +842,13 @@ function makeHills(def, rnd, bmin, bmax) {
 function buildModelMap(def, th, onReady) {
   const M = def.model, holder = new THREE.Group(), token = {};
   holder.userData.token = token; group.add(holder);
-  const base = `models/maps/${M.file}`;
+  const base = `models/maps/${M.file}`, glb = `models/maps/${MQ === 0 && M.lod ? M.lod : M.file}`;
   fetch(base + '.json').then((r) => r.json()).then((d) => {
     if (group !== holder.parent) return;   // bu arada harita değişti
     const n = d.nx * d.nz, h = new Float32Array(d.h);
     HM = { ...d, h, block: unRle(d.block, n), core: unRle(d.core, n), cx: M.x, cz: M.z };
     // etek örgüsü: adanın dışında yerden kenara yükselen toprak; modelin kendi yüzeyinin altına gömülür
+    if (M.noSkirt) { if (onReady) onReady(); return loadArenaModel(); }
     const step = 2, sx = Math.floor((d.nx - 1) / step), sz = Math.floor((d.nz - 1) / step);
     const geo = new THREE.PlaneGeometry(sx * step * d.cell, sz * step * d.cell, sx, sz);
     geo.rotateX(-Math.PI / 2);
@@ -857,7 +863,19 @@ function buildModelMap(def, th, onReady) {
     skirt.position.set(ox, 0, oz); skirt.receiveShadow = true;
     holder.add(skirt);
     if (onReady) onReady();
-    return loadModel(base + '.glb').then((src) => {
+    function loadArenaModel() {
+      return loadModel(glb + '.glb').then((src) => {
+        if (group !== holder.parent) return;
+        const m = src.clone(true);
+        m.scale.setScalar(M.scale);
+        m.position.set(M.x, -d.y0 * M.scale, M.z);
+        m.traverse((o) => { if (o.isMesh) { o.receiveShadow = true; o.castShadow = false; o.userData.shared = true; } });
+        holder.add(m);
+        if (M.fx === 'crimson') crimsonFx(m, holder, M);
+      });
+    }
+    if (M.noSkirt) return;
+    return loadModel(glb + '.glb').then((src) => {
       if (group !== holder.parent) return;
       const m = src.clone(true);
       m.scale.setScalar(M.scale);
@@ -867,12 +885,134 @@ function buildModelMap(def, th, onReady) {
     });
   }).catch((e) => console.warn('Harita modeli yüklenemedi:', M.file, e));
 }
+
+// ---------- Crimson Dragon arenası: hareketli lav, rün parıltısı, kor, enerji dalgaları, ışık huzmeleri, gökte ejder siluetleri ----------
+function glowTexture(inner = 'rgba(255,255,255,1)') {
+  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
+  const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, inner); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function beamTexture() {
+  const c = document.createElement('canvas'); c.width = 32; c.height = 128; const g = c.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.3, 'rgba(255,255,255,0.8)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 32, 128);
+  const gx = g.createLinearGradient(0, 0, 32, 0); gx.addColorStop(0, 'rgba(0,0,0,1)'); gx.addColorStop(0.5, 'rgba(0,0,0,0)'); gx.addColorStop(1, 'rgba(0,0,0,1)');
+  g.globalCompositeOperation = 'destination-out'; g.fillStyle = gx; g.fillRect(0, 0, 32, 128);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function lavaMaterial(src) {
+  const tex = src && src.map ? src.map : null;
+  const mat = new THREE.ShaderMaterial({
+    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uTime: { value: 0 }, uTex: { value: tex } }]), fog: true,
+    vertexShader: `varying vec2 vUv;
+      #include <fog_pars_vertex>
+      void main(){ vUv = uv; vec4 mvPosition = modelViewMatrix * vec4(position,1.0); gl_Position = projectionMatrix * mvPosition;
+      #include <fog_vertex>
+      }`,
+    fragmentShader: `uniform float uTime; uniform sampler2D uTex; varying vec2 vUv;
+      #include <fog_pars_fragment>
+      void main(){
+        float a = texture2D(uTex, vUv*0.7 + vec2(uTime*0.020, uTime*0.012)).r;
+        float b = texture2D(uTex, vUv*1.3 - vec2(uTime*0.015, -uTime*0.020)).r;
+        float c = texture2D(uTex, vUv*2.9 + vec2(sin(uTime*0.1+vUv.y*3.0)*0.02, uTime*0.03)).r;
+        float h = a*0.45 + b*0.35 + c*0.2;
+        float crust = smoothstep(0.50, 0.68, h);
+        vec3 hot = mix(vec3(1.0,0.80,0.22), vec3(1.0,0.26,0.03), smoothstep(0.15,0.55,1.0-h));
+        vec3 col = mix(hot, vec3(0.10,0.015,0.012), crust*0.9);
+        col *= 0.85 + 0.25*sin(uTime*1.4 + h*9.0);
+        gl_FragColor = vec4(col, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+        #include <fog_fragment>
+      }`,
+  });
+  return mat;
+}
+function crimsonFx(model, holder, M) {
+  const low = MQ === 0, anims = [], cx = M.x, cz = M.z, FY = 3.2;
+  const rocks = [], flames = [], runes = [], portals = [];
+  let lava = null;
+  model.traverse((o) => {
+    if (!o.isMesh) return;
+    const n = o.name || '', mname = n.split('__')[1] || '';
+    if (mname === 'Lava') { o.material = lava = lavaMaterial(o.material); o.castShadow = false; o.receiveShadow = false; }
+    else if (/^Rune|^SpawnRune/.test(mname)) { o.material = o.material.clone(); o.material.polygonOffset = true; o.material.polygonOffsetFactor = -3; o.material.polygonOffsetUnits = -3; runes.push(o); }
+    else if (mname === 'Flame') { o.material = o.material.clone(); flames.push(o); }
+    else if (/^FloatRock/.test(mname)) { rocks.push({ o, ph: Math.random() * 6.28, amp: 0.6 + Math.random() * 0.9, sp: 0.2 + Math.random() * 0.3 }); }
+    else if (/^Portal/.test(mname)) { o.material = o.material.clone(); o.material.depthWrite = false; o.renderOrder = 4; portals.push(o); }
+    if (n.startsWith('Cast_') && !low) o.castShadow = true;
+  });
+  // kor: yükselen ateş parçacıkları
+  const NP = low ? 160 : 420, pos = new Float32Array(NP * 3), vel = new Float32Array(NP * 3);
+  const seed = (i, fresh) => {
+    const a = Math.random() * 6.283, r = Math.sqrt(Math.random()) * 85;
+    pos[i * 3] = cx + Math.cos(a) * r; pos[i * 3 + 1] = fresh ? Math.random() * 40 : 0.3; pos[i * 3 + 2] = cz + Math.sin(a) * r;
+    vel[i * 3] = (Math.random() - 0.5) * 0.6; vel[i * 3 + 1] = 1.2 + Math.random() * 2.4; vel[i * 3 + 2] = (Math.random() - 0.5) * 0.6;
+  };
+  for (let i = 0; i < NP; i++) seed(i, true);
+  const eg = new THREE.BufferGeometry(); eg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const embers = new THREE.Points(eg, new THREE.PointsMaterial({ map: glowTexture('rgba(255,170,70,1)'), color: '#ff7a2a', size: 0.55, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.9, fog: false }));
+  embers.frustumCulled = false; holder.add(embers);
+  // kırmızı enerji dalgaları: ana platformda halka halka yayılır
+  const waves = [];
+  for (let i = 0; i < (low ? 2 : 3); i++) {
+    const w = new THREE.Mesh(new THREE.RingGeometry(0.96, 1, 64), new THREE.MeshBasicMaterial({ color: '#ff3a22', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false }));
+    w.rotation.x = -Math.PI / 2; w.position.set(cx, FY + 0.14, cz); w.renderOrder = 3; holder.add(w); waves.push(w);
+  }
+  // volumetrik ışık huzmeleri (çapraz iki düzlem, eklemeli)
+  const beams = [];
+  if (!low) {
+    const bt = beamTexture();
+    for (let i = 0; i < 7; i++) {
+      const a = i / 7 * 6.283 + 0.3, r = 36 + (i % 2) * 14;
+      const g = new THREE.Group(); g.position.set(cx + Math.cos(a) * r, 34, cz + Math.sin(a) * r);
+      for (let k = 0; k < 2; k++) {
+        const p = new THREE.Mesh(new THREE.PlaneGeometry(9, 76), new THREE.MeshBasicMaterial({ map: bt, color: i % 3 === 0 ? '#ffb070' : '#ff4a2a', transparent: true, opacity: 0.16, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false }));
+        p.rotation.y = k * Math.PI / 2 + i; g.add(p);
+      }
+      holder.add(g); beams.push(g);
+    }
+  }
+  // gökyüzünde kızıl ejder siluetleri (uzak, koyu): arenanın çevresinde süzülür
+  const dragons = [];
+  loadModel('models/props/ejder_heykeli.glb').then((src) => {
+    if (group !== holder.parent) return;
+    for (let i = 0; i < (low ? 1 : 2); i++) {
+      const d = src.clone(true);
+      const b = new THREE.Box3().setFromObject(d), sz = b.getSize(new THREE.Vector3()), sc = 46 / Math.max(sz.x, sz.y, sz.z);
+      d.scale.setScalar(sc);
+      d.traverse((o) => { if (o.isMesh) { o.material = new THREE.MeshBasicMaterial({ color: i ? '#1a0508' : '#240608', fog: false }); o.castShadow = false; o.receiveShadow = false; o.userData.shared = true; } });
+      const g = new THREE.Group(); g.add(d); d.position.y = -b.min.y * sc - sz.y * sc * 0.5;
+      holder.add(g); dragons.push({ g, ph: i * 3.1, r: 125 + i * 35, h: 78 + i * 22, sp: 0.045 - i * 0.012 });
+    }
+  }).catch(() => {});
+  arenaTick = (t) => {
+    if (lava) lava.uniforms.uTime.value = t;
+    const pulse = 1.6 + Math.sin(t * 1.7) * 0.55;
+    for (const r of runes) r.material.emissiveIntensity = pulse;
+    for (const f of flames) f.material.emissiveIntensity = 1.4 + Math.sin(t * 9 + f.id) * 0.4 + Math.sin(t * 23 + f.id * 2) * 0.25;
+    for (const p of portals) { p.material.opacity = 0.45 + Math.sin(t * 2.2) * 0.12; p.material.emissiveIntensity = 2.2 + Math.sin(t * 3.1) * 0.6; }
+    for (const r of rocks) { r.o.position.y = Math.sin(t * r.sp + r.ph) * r.amp; }
+    const dt = 1 / 60;
+    for (let i = 0; i < NP; i++) {
+      pos[i * 3] += (vel[i * 3] + Math.sin(t + i) * 0.25) * dt; pos[i * 3 + 1] += vel[i * 3 + 1] * dt; pos[i * 3 + 2] += vel[i * 3 + 2] * dt;
+      if (pos[i * 3 + 1] > 42) seed(i, false);
+    }
+    eg.attributes.position.needsUpdate = true;
+    waves.forEach((w, i) => { const k = ((t * 0.22 + i / waves.length) % 1), s = 1 + k * 25.5; w.scale.set(s, s, s); w.material.opacity = Math.sin(Math.min(1, k * 1.15) * Math.PI) * 0.5 * (1 - k * 0.4); });
+    beams.forEach((g, i) => { for (const p of g.children) p.material.opacity = 0.12 + Math.sin(t * 0.6 + i * 1.7) * 0.06; });
+    for (const d of dragons) {
+      const a = t * d.sp + d.ph; d.g.position.set(cx + Math.cos(a) * d.r, d.h + Math.sin(t * 0.3 + d.ph) * 4, cz + Math.sin(a) * d.r);
+      d.g.rotation.y = -a; d.g.rotation.z = Math.sin(t * 0.5 + d.ph) * 0.08;
+    }
+  };
+}
 export function loadMap(scene, def) {
   if (group) {
     scene.remove(group);
     group.traverse((o) => { if (o.geometry && !o.userData.shared) o.geometry.dispose(); });
   }
-  colliders.length = 0; circles.length = 0; wavers.length = 0; dynamic = []; HM = null;
+  colliders.length = 0; circles.length = 0; wavers.length = 0; dynamic = []; HM = null; arenaTick = null;
   group = new THREE.Group();
   const [bmin, bmax] = def.bounds || [-15, 65];
   BOUNDS.min = bmin; BOUNDS.max = bmax;

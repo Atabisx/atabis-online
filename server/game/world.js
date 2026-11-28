@@ -14,6 +14,7 @@ const { createDungeons } = require('./dungeon');
 const { createMainQuests } = require('./mainq');
 const { createDepot } = require('./depot');
 const { createWorldBoss } = require('./worldboss');
+const { createArena } = require('./arena');
 const { createPremium } = require('./premium');
 const { createEvents, EVENT_TYPES } = require('./events');
 const { createRanking } = require('./ranking');
@@ -436,7 +437,7 @@ function createWorld(io) {
     },
     // vurulabilecek oyuncular: düello rakibi + savaş meydanında düşman krallık
     enemies(p) {
-      const list = realm.enemies(p);
+      const list = realm.enemies(p).concat(arena.enemies(p));
       const o = hooks.duelOpponent(p);
       if (o && !list.includes(o)) list.push(o);
       return list;
@@ -444,11 +445,12 @@ function createWorld(io) {
     pvpDamage(p, t, dmg, crit) {
       if (t.dead) return;
       const inDuel = p.duel && p.duel.with === t;
-      if (!inDuel && !realm.isEnemy(p, t)) return;
+      const inArena = !inDuel && arena.isEnemy(p, t);
+      if (!inDuel && !inArena && !realm.isEnemy(p, t)) return;
       if (!inDuel) {
         const left = Math.max(0, t.hp - dmg);
         if (p.zone) p.zone.emit('hit', { id: t.id, kind: 'player', dmg, crit, hp: left, max: t.maxHp, by: p.id });
-        if (left <= 0) { realm.onKill(p, t); hooks.damagePlayer(t, dmg); return; }
+        if (left <= 0) { if (inArena) arena.onKill(p, t); else realm.onKill(p, t); hooks.damagePlayer(t, dmg); return; }
         t.hp = left; t.lastHurt = Date.now(); sendHp(t);
         return;
       }
@@ -479,6 +481,7 @@ function createWorld(io) {
   W.expBonus = (p) => realm.expBonus(p) + events.expBonus(p) + premium.expBonus(p);
   for (const def of R.MAPS) zones.push(new Zone(io, def, hooks));
   const premium = createPremium({ db, players, notice, sendInv, addItem, freeSlotsFor, save, sendHp, sendMp });
+  const arena = createArena({ io, zones, notice, moveToZone, villageFor });
   const worldboss = createWorldBoss({ db, io, players, zones, notice, moveToZone, sendInv, addItem, save, villageFor, hooks, addEp: (p, n) => premium.addEp(p, n), giveExp: (p, n) => expRaw(p, n, false, false) });
 
   // seviye ödülleri: 25'te at görevi, 30'da olta
@@ -678,6 +681,7 @@ function createWorld(io) {
     mainq.onConnect(p, socket);
     depot.onConnect(p, socket);
     worldboss.onConnect(p, socket);
+    arena.onConnect(p, socket);
     premium.onConnect(p, socket);
     guilds.onConnect(p, socket);
     realm.onConnect(p, socket);
@@ -1054,6 +1058,7 @@ function createWorld(io) {
       const z = p.zone; if (!z || p.dead) return;
       const portal = z.def.portals.find((pt) => pt.to === Number(to));
       if (!portal || Math.hypot(portal.x - p.x, portal.z - p.z) > 5) return;
+      if (z.def.pvp && portal.to === 0) { moveToZone(p, villageFor(0)); return; }
       const target = R.MAPS[portal.to];
       if (!p.gm && p.level < target.minLevel) { notice(p, `${target.name} için en az ${target.minLevel}. seviye olmalısın.`); return; }
       // karşı haritada bu haritaya dönen geçidin biraz içinde belir
@@ -1081,7 +1086,7 @@ function createWorld(io) {
       const here = opt && opt.here;
       if (here && Date.now() - (p.diedAt || 0) < 5000) { notice(p, 'Burada başlamak için biraz bekle.'); return; }
       p.dead = false; p.mounted = false;
-      const warPos = realm.respawnPos(p) || worldboss.respawnPos(p);   // savaş meydanı ve ejder yuvası kendi başlangıcında
+      const warPos = realm.respawnPos(p) || worldboss.respawnPos(p) || arena.respawnPos(p);   // savaş meydanı ve ejder yuvası kendi başlangıcında
       if (warPos) { p.x = warPos[0]; p.z = warPos[1]; }
       if ((here || warPos) && p.zone) {
         p.hp = Math.round(p.maxHp * (warPos ? 1 : 0.5)); p.mp = Math.round(p.maxMp * (warPos ? 1 : 0.5));

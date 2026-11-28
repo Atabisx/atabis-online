@@ -28,6 +28,7 @@ export function setup(ctx) {
   });
   $('rewardOk').addEventListener('click', () => $('rewardwin').classList.remove('open'));
   $('wbJoinBtn').addEventListener('click', () => { if (socket) socket.emit('wbJoin'); $('eventwin').classList.remove('open'); C.sfx.click(); });
+  $('arJoinBtn').addEventListener('click', () => { if (socket) socket.emit('arenaJoin'); $('eventwin').classList.remove('open'); C.sfx.click(); });
   $('wbLeave').addEventListener('click', () => { if (socket) socket.emit('wbLeave'); C.sfx.click(); });
   setInterval(() => { if (wbs && wbs.active) { renderWbHud(); if ($('eventwin').classList.contains('open')) renderWb(); } }, 1000);
   setupGuild();
@@ -72,7 +73,7 @@ export function askEmpire() {
   $('empirewin').classList.add('open');
 }
 const EMP_TEXT = { 1: 'Ateşin ve cesaretin krallığı', 2: 'Bilgeliğin ve zenginliğin krallığı', 3: 'Göklerin ve bozkırın krallığı' };
-export function openEvents() { if (socket) { socket.emit('warGet'); socket.emit('eventsGet'); socket.emit('wbGet'); } renderEvents(); $('eventwin').classList.add('open'); }
+export function openEvents() { if (socket) { socket.emit('warGet'); socket.emit('eventsGet'); socket.emit('wbGet'); socket.emit('arenaGet'); } renderEvents(); $('eventwin').classList.add('open'); }
 const fmtLeft = (ms) => { const m = Math.max(0, Math.round(ms / 60000)); return m >= 60 * 24 ? `${Math.floor(m / 1440)} gün ${Math.floor((m % 1440) / 60)} sa` : m >= 60 ? `${Math.floor(m / 60)} sa ${m % 60} dk` : `${m} dk`; };
 function renderEvents() {
   if (war) {
@@ -83,6 +84,11 @@ function renderEvents() {
     $('warJoin').style.display = war.active ? '' : 'none';
   }
   $('eventList').innerHTML = (events || []).map((e) => `<div class="evcard${e.active ? ' on' : ''}"><div class="evh"><b>${C.esc(e.icon + ' ' + e.name)}</b><span>${e.active ? `<b style="color:#ff6a3d">SÜRÜYOR</b> · ${fmtLeft(e.ends - Date.now())} kaldı` : e.next ? `Sonraki: ${fmtLeft(e.next - Date.now())} sonra` : ''}</span></div><small class="gtxt">${C.esc(e.desc)}</small></div>`).join('');
+}
+// ---------- Crimson Dragon arenası ----------
+function renderArena(a) {
+  if (a.online !== undefined) $('arStatus').textContent = `${a.online} savaşçı`;
+  $('arBoard').innerHTML = (a.board || []).map((r, i) => `<div>${i + 1}. ${C.esc(r.name)} <small>${r.kills} öldürme · ${r.deaths} ölüm</small></div>`).join('');
 }
 // ---------- dünya boss'u ----------
 let wbs = null, wbr = null;
@@ -330,6 +336,8 @@ export function bind(sock) {
   socket.on('loginReward', (r) => showLoginReward(r));
   socket.on('guild', (g) => { guild = g; renderGuild(); });
   socket.on('warState', (w) => { war = w; renderEvents(); renderWarHud(); C.onWar && C.onWar(w); });
+  socket.on('arenaState', (a) => renderArena(a));
+  socket.on('arenaBoard', (b) => renderArena({ board: b }));
   socket.on('events', (list) => { events = list; renderEvents(); });
   socket.on('wbState', (w) => { wbs = w; if (!w.active) wbr = null; renderWb(); renderWbHud(); });
   socket.on('wbRank', (r) => { wbr = r; renderWbHud(); });

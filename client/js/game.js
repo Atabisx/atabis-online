@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { mat, esc } from './util.js';
-import { loadMap, updateMap, colliders, circles, BOUNDS, groundH, blockedAt, hasGround, setGroundEnabled } from './world/map.js';
+import { loadMap, updateMap, setMapQuality, colliders, circles, BOUNDS, groundH, blockedAt, hasGround, setGroundEnabled } from './world/map.js';
 import { buildMob } from './entities/mobs.js';
 import { itemModel, ITEM_MODELS, attachMountModel, MOUNT, WORN, loadWorn, loadModel } from './entities/models.js';
 import { buildOutfit, undersuitColor } from './entities/outfits.js';
@@ -925,6 +925,7 @@ function setEmpireTag(obj, e) {
 // savaş meydanında düşman krallıktan oyuncular kırmızı halka ve isimle görünür
 function isWarFoe(p) {
   const w = social.warState();
+  if (currentMap && currentMap.pvp) { const z = currentMap.waitZone; return !!(p && !p.npc && p.id !== myId && !(z && Math.hypot(p.group.position.x - z.x, p.group.position.z - z.z) <= z.r)); }
   return !!(w && w.active && currentMap && currentMap.war && p && !p.npc && p.id !== myId && p.empire && myEmpire && p.empire !== myEmpire);
 }
 function refreshFoes() { for (const p of Object.values(players)) if (!p.npc && p.id !== myId) markFoe(p.id, p.id === duelFoe || isWarFoe(p)); social.refreshWar(); }
@@ -2741,6 +2742,11 @@ function enterMap(data) {
   clearWorld();
   currentMap = MAPS[data.map];
   mapInfo = loadMap(scene, currentMap);
+  // Crimson Dragon arenası: uzak kale için derin görüş, kızıl atmosfer ışığı
+  { const arena = currentMap.theme === 'crimson_arena';
+    camera.far = arena ? 520 : 220; camera.updateProjectionMatrix();
+    hemi.color.set(arena ? '#ff9a7a' : '#dfefff'); hemi.groundColor.set(arena ? '#40100c' : '#4a6a35'); hemi.intensity = arena ? 0.85 : 0.9;
+    sun.color.set(arena ? '#ffb48a' : '#fff3dc'); sun.intensity = arena ? 2.2 : 2.0; }
   // açık renkli gökyüzü (kar, çöl): efektler normal karışımla çizilsin ki renkleri seçilsin
   { const c = scene.background; fx.setBright(c && (0.299 * c.r + 0.587 * c.g + 0.114 * c.b) > 0.62); }
   setWeather(mapInfo.weather);
@@ -3858,7 +3864,7 @@ settings.setup({
   setQuality: (q) => {
     // bilgisayarda ekran çözünürlüğünün üstünde çizilir (kenarlar ve dokular daha keskin), gölgeler daha net
     const r = HQ_CHARS ? Math.max(window.devicePixelRatio, [1, 1.5, 2][q] || 1.5) : Math.min(window.devicePixelRatio, [0.85, 1.5, 2.25][q] || 1.5);
-    baseRatio = Math.min(r, 2.5); resScale = 1; applyRatio();
+    baseRatio = Math.min(r, 2.5); resScale = 1; applyRatio(); setMapQuality(q);
     const sm = HQ_CHARS && q >= 1 ? 2048 : 1024;
     if (sun.shadow.mapSize.x !== sm) { sun.shadow.mapSize.set(sm, sm); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
   },

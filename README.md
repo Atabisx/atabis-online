@@ -819,3 +819,9 @@ Limon Tacı Civcivi, Altın Boynuzlu Emberkit, Mavi Ejder Yavrusu (dik durması 
 ### 9.18 Metin Avcısı görevi ve Pet Geliştirme Perşömeni
 - Ana görev "Metin Avcısı" (Sv. 10+): 50 metin taşı kır → ödül 1 **Pet Geliştirme Perşömeni** (Menü › Görevler'den alınır).
 - Perşömen: kuşanılı evcil hayvanı 1 seviye atlatır (en çok Sv. 30; her seviye +%4 pet gücü). Kuşanılı pet yoksa kullanılmaz.
+
+### 9.19 Crimson Dragon PvP Arenası
+- Harita 19, etkinlik penceresindeki "Arenaya gir" ile girilir (Sv. 20+). Herkese karşı PvP; bekleme platformu güvenli, doğuşta 4 sn koruma, seri öldürme duyuruları ve skor tablosu (`server/game/arena.js`).
+- Model `tools/arenaglb.py` ile üretilir (`client/models/maps/crimson_arena.glb`, telefon için `crimson_arena_lod.glb`, çarpışma/yükseklik `crimson_arena.json`): dev dairesel ana platform, köprüler/merdivenler, ejder heykelleri, altın işlemeli sütunlar, lav nehirleri, yüzen kayalar, uzak kale, tribünler, boss kapısı.
+- Efektler (`map.js` `crimsonFx`): hareketli lav shader'ı, rün parıltısı, yükselen kor, kızıl enerji dalgaları, ışık huzmeleri, gökte ejder siluetleri. Telefonda hafif model ve az parçacık.
+- Savaş alanında oyuncuyu engelleyen nesne yok; süs yalnızca kenarlarda.
