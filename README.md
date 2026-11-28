@@ -786,3 +786,8 @@ Her silah +9'da demircide sıradakine dönüşür (`gen_data.py` → `EVO_WEAPON
 ### 9.11 Boss sadeleştirmesi ve Kızıl Ejder Savaş Lordu becerileri
 - Yalnızca 8 boss kaldı: Kaplan Adam, Cehennem Şövalyesi, Buz Devi, Lav Canavarı (Boss Vadisi) ve Sırtlan Reisi, Kadim Taş Golem, Kurbağa Kralı, Çürük Ağaç Ruhu (Ejder Boss Vadisi). Olay sistemleri için zindan (zkralice) ve dünya boss'u (dunyaboss) korundu.
 - Ejder Fatihi (okcu) 6 yeni beceri: Ejder Kesiği, Kızıl Ejder Patlaması, Ejder Meteoru, Cehennem Ejder Nefesi (geri savurma), Ejder Hayaleti, Kızıl Kıyamet. Anahtarlar `w_*`; efekt fx.js, animasyon game.js MOVES, ses audio.js.
+
+### 9.12 Site resimleri, kanat konumu ve zırh uyumu
+- Sitedeki Şövalye, Suikastçı ve Lanetli sınıf resimleri boştu (tamamen şeffaf); yeniden render edildi.
+- Kanatlar artık sınıfa göre sırta oturur: omurga kemiğinin yüksekliği ve göğüs hizasındaki gerçek arka yüzey ölçülür (`wingAnchor`, game.js).
+- Kam ve Ejder Fatihi zırhları (`models/worn/*_saman|okcu`) yeni gövdelere göre yeniden üretildi (`CLS=saman,okcu python3 tools/wornglb.py`).

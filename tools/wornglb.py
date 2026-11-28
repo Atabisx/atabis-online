@@ -16,7 +16,7 @@ import glbrig
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'client', 'models')
 CELL = float(os.environ.get('CELL', 0.006)); UVCELL = float(os.environ.get('UVCELL', 0.015))
-CLASSES = ['savasci', 'ninja', 'sura', 'saman', 'okcu']
+CLASSES = os.environ.get('CLS', 'savasci,ninja,sura,saman,okcu').split(',')
 ITEMS = {
     'zirh_kemik': {'bottom': 'thigh', 'wide': 1.2, 'deep': 1.3},
     'zirh_paladin': {'bottom': 'thigh', 'wide': 1.25, 'deep': 1.3},

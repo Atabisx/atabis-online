@@ -962,6 +962,32 @@ function pickStallAt(cx, cy) {
 const PET_SCALE = [1, 1.2, 1.45, 1.75], PET_COLORS = ['#ffffff', '#6fa8ff', '#b06bff', '#ffd23f'];
 const WING_SCALE = [1, 1.1, 1.22, 1.38], WING_GLOW = ['#ffffff', '#ffd6f0', '#9fd8ff', '#ffd23f'];
 const TF_COLORS = { savasci: '#ff3b2f', ninja: '#7a5cff', sura: '#b01cff', saman: '#3fd0ff', okcu: '#ff3b5c' };
+// kanadın sırta oturacağı nokta: omurga kemiğinin yüksekliği, göğüs hizasında gövdenin gerçek arka yüzü (sınıfa göre bir kez ölçülür)
+const wingAnchorCache = {};
+function wingAnchor(p) {
+  if (wingAnchorCache[p.cls]) return wingAnchorCache[p.cls];
+  const res = { y: (p.labelY || 2.2) * 0.58, z: -0.22 };
+  try {
+    const chest = p.bones && (p.bones.chest || p.bones.spine), mesh = p.bodyMesh;
+    if (chest && mesh && mesh.geometry.attributes.position) {
+      p.group.updateMatrixWorld(true);
+      const inv = new THREE.Matrix4().copy(p.group.matrixWorld).invert();
+      const cp = new THREE.Vector3(); chest.getWorldPosition(cp); cp.applyMatrix4(inv);
+      const m = new THREE.Matrix4().multiplyMatrices(inv, mesh.matrixWorld), pos = mesh.geometry.attributes.position, v = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
+      const zs = [];
+      for (let i = 0; i < pos.count; i += 2) {
+        v.fromBufferAttribute(pos, i).applyMatrix4(m).applyAxisAngle(Y, FACE_OFFSET);   // kanat çerçevesi: -z sırt
+        if (Math.abs(v.y - cp.y) < 0.2 && Math.abs(v.x) < 0.26) zs.push(v.z);
+      }
+      if (zs.length > 20) {
+        zs.sort((a, b) => a - b);
+        const back = zs[Math.floor(zs.length * 0.06)];
+        res.y = cp.y + 0.04; res.z = Math.max(-0.7, Math.min(-0.06, back - 0.03));
+      }
+    }
+  } catch (e) { console.warn('kanat konumu', e); }
+  return (wingAnchorCache[p.cls] = res);
+}
 function applyCosmetics(p) {
   const tf = !!p.look.tf;
   if (!!p.tfOn !== tf) { p.tfOn = tf; p.group.scale.setScalar(tf ? 1.3 : 1); }
@@ -975,9 +1001,10 @@ function applyCosmetics(p) {
       // kanat sırtta: karakterin baktığı yönün tersine, omuz hizasında
       const holder = new THREE.Group();
       holder.rotation.y = -FACE_OFFSET;
-      w.position.set(0, (p.labelY || 2.2) * 0.58, -0.22);
+      const an = wingAnchor(p), ws = WING_SCALE[wevo] || 1;
+      w.position.set(0, an.y / ws, an.z / ws);
       holder.add(w);
-      holder.scale.setScalar(WING_SCALE[wevo] || 1);
+      holder.scale.setScalar(ws);
       p.group.add(holder);
       p.wings = holder; p.wingMesh = w; p.wingEvo = wevo;
     }
