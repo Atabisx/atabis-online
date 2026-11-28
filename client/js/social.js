@@ -29,6 +29,8 @@ export function setup(ctx) {
   $('rewardOk').addEventListener('click', () => $('rewardwin').classList.remove('open'));
   $('wbJoinBtn').addEventListener('click', () => { if (socket) socket.emit('wbJoin'); $('eventwin').classList.remove('open'); C.sfx.click(); });
   $('arJoinBtn').addEventListener('click', () => { if (socket) socket.emit('arenaJoin'); $('eventwin').classList.remove('open'); C.sfx.click(); });
+  $('gwChBtn').addEventListener('click', () => { const n = $('gwName').value.trim(); if (socket && n) socket.emit('gwChallenge', n); C.sfx.click(); });
+  $('gwJoinBtn').addEventListener('click', () => { if (socket) socket.emit('gwJoin'); $('eventwin').classList.remove('open'); C.sfx.click(); });
   $('wbLeave').addEventListener('click', () => { if (socket) socket.emit('wbLeave'); C.sfx.click(); });
   setInterval(() => { if (wbs && wbs.active) { renderWbHud(); if ($('eventwin').classList.contains('open')) renderWb(); } }, 1000);
   setupGuild();
@@ -84,6 +86,16 @@ function renderEvents() {
     $('warJoin').style.display = war.active ? '' : 'none';
   }
   $('eventList').innerHTML = (events || []).map((e) => `<div class="evcard${e.active ? ' on' : ''}"><div class="evh"><b>${C.esc(e.icon + ' ' + e.name)}</b><span>${e.active ? `<b style="color:#ff6a3d">SÜRÜYOR</b> · ${fmtLeft(e.ends - Date.now())} kaldı` : e.next ? `Sonraki: ${fmtLeft(e.next - Date.now())} sonra` : ''}</span></div><small class="gtxt">${C.esc(e.desc)}</small></div>`).join('');
+}
+// ---------- lonca savaşı ----------
+let gw = { active: false };
+export const gwState = () => gw;
+export const myGuildName = () => (guild ? guild.name : null);
+function renderGw() {
+  $('gwStatus').innerHTML = gw.active ? `<b style="color:#ff6a3d">SÜRÜYOR</b> · ${fmtLeft(gw.ends - Date.now())} kaldı` : '';
+  $('gwScore').innerHTML = gw.active ? `<b>${C.esc(gw.a)}</b> ${gw.score.a} - ${gw.score.b} <b>${C.esc(gw.b)}</b>` : gw.last ? `Son savaş: ${C.esc(gw.last.a)} ${gw.last.score.a} - ${gw.last.score.b} ${C.esc(gw.last.b)}` : '';
+  const mine = gw.active && guild && (guild.name === gw.a || guild.name === gw.b);
+  $('gwJoinBtn').style.display = mine ? '' : 'none';
 }
 // ---------- Crimson Dragon arenası ----------
 function renderArena(a) {
@@ -336,6 +348,11 @@ export function bind(sock) {
   socket.on('loginReward', (r) => showLoginReward(r));
   socket.on('guild', (g) => { guild = g; renderGuild(); });
   socket.on('warState', (w) => { war = w; renderEvents(); renderWarHud(); C.onWar && C.onWar(w); });
+  socket.on('gwState', (s) => { gw = s; renderGw(); C.onGw && C.onGw(s); });
+  socket.on('gwInvite', (d) => {
+    if (d.join) { C.askBox('Lonca savaşı başladı! Crimson Dragon Arenası\'na katılmak ister misin?', (ok) => { if (ok && socket) socket.emit('gwJoin'); }, 'Katıl', 'Sonra', true); return; }
+    C.askBox(`${d.from} loncası sana meydan okudu! Lonca savaşını kabul ediyor musun?`, (ok) => { if (socket) socket.emit('gwAnswer', !!ok); }, 'Kabul', 'Reddet', true);
+  });
   socket.on('arenaState', (a) => renderArena(a));
   socket.on('arenaBoard', (b) => renderArena({ board: b }));
   socket.on('events', (list) => { events = list; renderEvents(); });

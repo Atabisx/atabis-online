@@ -34,7 +34,8 @@ function createArena(W) {
     rec(p);
   }
 
-  const isEnemy = (p, t) => !!(p !== t && inArena(p) && t.zone === p.zone && !p.dead && !t.dead && !inWait(p) && !inWait(t) && !shielded(p) && !shielded(t));
+  const gw = () => W.guildwar;
+  const isEnemy = (p, t) => !!(p !== t && !(gw() && gw().friendly(p, t)) && inArena(p) && t.zone === p.zone && !p.dead && !t.dead && !inWait(p) && !inWait(t) && !shielded(p) && !shielded(t));
   function enemies(p) {
     if (!inArena(p) || inWait(p) || shielded(p)) return [];
     const list = [];
@@ -42,6 +43,7 @@ function createArena(W) {
     return list;
   }
   function onKill(p, t) {
+    if (gw()) gw().onKill(p, t);
     const a = rec(p), b = rec(t);
     a.kills++; a.streak++; a.best = Math.max(a.best, a.streak);
     b.deaths++; b.streak = 0;
@@ -54,7 +56,7 @@ function createArena(W) {
   function respawnPos(p) {
     if (!inArena(p)) return null;
     p.arenaShield = Date.now() + SHIELD_MS;
-    return nextSpawn();
+    return (gw() && gw().spawnFor(p)) || nextSpawn();
   }
   function leave(p) { if (inArena(p) && !p.dead) moveToZone(p, villageFor(0)); }
 
@@ -65,6 +67,7 @@ function createArena(W) {
       socket.on('arenaLeave', () => leave(p));
       socket.on('arenaGet', () => socket.emit('arenaState', state()));
     },
+    setGuildWar(g) { W.guildwar = g; },
     isEnemy, enemies, onKill, respawnPos, state, ARENA_MAP,
   };
 }

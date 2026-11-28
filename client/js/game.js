@@ -925,7 +925,10 @@ function setEmpireTag(obj, e) {
 // savaş meydanında düşman krallıktan oyuncular kırmızı halka ve isimle görünür
 function isWarFoe(p) {
   const w = social.warState();
-  if (currentMap && currentMap.pvp) { const z = currentMap.waitZone; return !!(p && !p.npc && p.id !== myId && !(z && Math.hypot(p.group.position.x - z.x, p.group.position.z - z.z) <= z.r)); }
+  if (currentMap && currentMap.pvp) {
+    const gs = social.gwState(), me = social.myGuildName(), tg = p.label && p.label.el.querySelector('.gtag');
+    if (gs && gs.active && me && tg && tg.textContent === `[${me}]` && (me === gs.a || me === gs.b)) return false;   // lonca savaşında takım arkadaşı
+    const z = currentMap.waitZone; return !!(p && !p.npc && p.id !== myId && !(z && Math.hypot(p.group.position.x - z.x, p.group.position.z - z.z) <= z.r)); }
   return !!(w && w.active && currentMap && currentMap.war && p && !p.npc && p.id !== myId && p.empire && myEmpire && p.empire !== myEmpire);
 }
 function refreshFoes() { for (const p of Object.values(players)) if (!p.npc && p.id !== myId) markFoe(p.id, p.id === duelFoe || isWarFoe(p)); social.refreshWar(); }

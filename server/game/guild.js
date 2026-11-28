@@ -223,7 +223,8 @@ function createGuilds(W) {
   setInterval(() => { const d = dirty; dirty = new Set(); for (const g of d) persist(g); }, 15000);
   async function saveAll() { await Promise.all([...guilds.values()].map(persist)); }
 
-  return { onConnect, onDisconnect, addExp, chat, onLevel, expBonus: (p) => expBonus(p.guild), saveAll, guilds, load, sendAll };
+  return { onConnect, onDisconnect, addExp, chat, onLevel, expBonus: (p) => expBonus(p.guild), saveAll, guilds, load, sendAll,
+  reward(g, yang) { g.yang += yang; g.wins++; dirty.add(g); sendAll(g); }, byName: (n) => [...guilds.values()].find((x) => x.name.toLowerCase() === String(n).trim().toLowerCase()) };
 }
 
 module.exports = { createGuilds };

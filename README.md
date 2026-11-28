@@ -825,3 +825,8 @@ Limon Tacı Civcivi, Altın Boynuzlu Emberkit, Mavi Ejder Yavrusu (dik durması 
 - Model `tools/arenaglb.py` ile üretilir (`client/models/maps/crimson_arena.glb`, telefon için `crimson_arena_lod.glb`, çarpışma/yükseklik `crimson_arena.json`): dev dairesel ana platform, köprüler/merdivenler, ejder heykelleri, altın işlemeli sütunlar, lav nehirleri, yüzen kayalar, uzak kale, tribünler, boss kapısı.
 - Efektler (`map.js` `crimsonFx`): hareketli lav shader'ı, rün parıltısı, yükselen kor, kızıl enerji dalgaları, ışık huzmeleri, gökte ejder siluetleri. Telefonda hafif model ve az parçacık.
 - Savaş alanında oyuncuyu engelleyen nesne yok; süs yalnızca kenarlarda.
+
+### 9.20 Lonca savaşları
+- Lider/subay Etkinlikler penceresinden rakip lonca adını yazıp meydan okur; karşı loncanın çevrimiçi lider/subayı kabul ederse 15 dakikalık savaş başlar (`server/game/guildwar.js`).
+- Savaş Crimson Dragon Arenası'nda takım olarak yapılır: iki lonca kuzey/güney doğuş noktalarında başlar, takım arkadaşları birbirine vuramaz, rakip loncaya her öldürme 1 puan.
+- Kazanan loncanın kasasına 500.000 Yang ve +1 galibiyet; berabere biterse ödül yok. Anlık skor etkinlik penceresinde görünür.

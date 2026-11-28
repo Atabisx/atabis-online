@@ -15,6 +15,7 @@ const { createMainQuests } = require('./mainq');
 const { createDepot } = require('./depot');
 const { createWorldBoss } = require('./worldboss');
 const { createArena } = require('./arena');
+const { createGuildWar } = require('./guildwar');
 const { createPremium } = require('./premium');
 const { createEvents, EVENT_TYPES } = require('./events');
 const { createRanking } = require('./ranking');
@@ -482,6 +483,8 @@ function createWorld(io) {
   for (const def of R.MAPS) zones.push(new Zone(io, def, hooks));
   const premium = createPremium({ db, players, notice, sendInv, addItem, freeSlotsFor, save, sendHp, sendMp });
   const arena = createArena({ io, zones, notice, moveToZone, villageFor });
+  const guildwar = createGuildWar({ io, players, notice, moveToZone, guilds });
+  arena.setGuildWar(guildwar);
   const worldboss = createWorldBoss({ db, io, players, zones, notice, moveToZone, sendInv, addItem, save, villageFor, hooks, addEp: (p, n) => premium.addEp(p, n), giveExp: (p, n) => expRaw(p, n, false, false) });
 
   // seviye ödülleri: 25'te at görevi, 30'da olta
@@ -682,6 +685,7 @@ function createWorld(io) {
     depot.onConnect(p, socket);
     worldboss.onConnect(p, socket);
     arena.onConnect(p, socket);
+    guildwar.onConnect(p, socket);
     premium.onConnect(p, socket);
     guilds.onConnect(p, socket);
     realm.onConnect(p, socket);
