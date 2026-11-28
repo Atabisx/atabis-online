@@ -746,3 +746,38 @@ body.desk .skpage { left: calc(50% + 202px); right: auto; bottom: 28px; width: 4
 body.desk .skpage .kb2 { display: block; font-size: 9px; color: #c9a35a; }
 body.desk .skb .kb { display: block; position: absolute; left: 50%; top: -9px; transform: translateX(-50%); min-width: 18px; height: 18px; border-radius: 5px; background: rgba(10,10,8,.9); border: 1px solid #c9a35a; color: #ffe08a; font-size: 11px; font-weight: 800; line-height: 16px; text-align: center; z-index: 5; }
 body.desk #mineBtn { bottom: 100px; }
+
+/* ---------- giriş / karakter ekranı cilası (Metin2 tarzı süslü çerçeveler) ---------- */
+.lobbyscr .glass:not(.slots) { position: relative; }
+.lobbyscr .glass { border: 2px solid #8a6a2a; border-radius: 6px; background: linear-gradient(180deg, rgba(34,24,14,.92), rgba(14,10,8,.94));
+  box-shadow: 0 0 0 1px #000, 0 0 0 4px rgba(232,181,74,.18), 0 14px 40px rgba(0,0,0,.75), inset 0 0 0 2px rgba(0,0,0,.6), inset 0 0 24px rgba(232,181,74,.08); }
+.lobbyscr .glass::before, .lobbyscr .glass::after { content: ''; position: absolute; width: 22px; height: 22px; border: 3px solid #e8b54a; pointer-events: none; filter: drop-shadow(0 0 4px rgba(232,181,74,.6)); }
+.lobbyscr .glass::before { left: -6px; top: -6px; border-right: 0; border-bottom: 0; border-top-left-radius: 8px; }
+.lobbyscr .glass::after { right: -6px; bottom: -6px; border-left: 0; border-top: 0; border-bottom-right-radius: 8px; }
+.slotshead { background: linear-gradient(90deg, transparent, rgba(232,181,74,.22), transparent); text-shadow: 0 0 8px rgba(232,181,74,.6), 0 1px 2px #000; padding: 6px 0; letter-spacing: .22em; }
+.lobbyscr .card .tabs button { border-radius: 4px; background: linear-gradient(180deg, #2a2118, #17120d); border: 1px solid #4a3a1c; }
+.lobbyscr .card .tabs button.on { background: linear-gradient(180deg, #5a4216, #2c200a); border-color: #e8b54a; color: #ffe9a8; box-shadow: 0 0 10px rgba(232,181,74,.4), inset 0 1px 0 rgba(255,235,170,.3); }
+.lobbyscr input { border-radius: 4px; border: 1px solid #6a5222; background: linear-gradient(180deg, #0c0a07, #1a140c); box-shadow: inset 0 2px 6px rgba(0,0,0,.8); color: #ffe9b8; }
+.lobbyscr input:focus { outline: none; border-color: #ffd977; box-shadow: inset 0 2px 6px rgba(0,0,0,.8), 0 0 10px rgba(255,217,119,.5); }
+.lobbyscr .btn { border-radius: 4px; border: 1px solid #3a2810; background: linear-gradient(180deg, #ffe08a 0%, #e8b54a 45%, #b07a22 100%); color: #2a1a04; font-weight: 800; letter-spacing: .08em; text-shadow: 0 1px 0 rgba(255,240,190,.6);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 -2px 0 rgba(0,0,0,.25), 0 3px 8px rgba(0,0,0,.6); }
+.lobbyscr .btn:active { transform: translateY(1px); filter: brightness(.92); }
+.lobbyscr .btn.alt { background: linear-gradient(180deg, #3a3a34, #1c1c18); color: #e8e0c8; text-shadow: none; border-color: #55503f; }
+.lobbyscr .btn.danger { background: linear-gradient(180deg, #5a2218, #2a0e0a); color: #ffb0a0; text-shadow: none; border-color: #7a2a1c; }
+.lobbyscr .btn.big { animation: playGlow 2.4s ease-in-out infinite; }
+@keyframes playGlow { 0%, 100% { box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 0 14px rgba(232,181,74,.45), 0 3px 8px #000; } 50% { box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 0 30px rgba(255,200,90,.9), 0 3px 8px #000; } }
+.slotlist .charcard { border-radius: 4px; border: 1px solid #4a3a1c; background: linear-gradient(90deg, rgba(40,30,16,.9), rgba(18,14,10,.9)); transition: transform .12s, border-color .12s; }
+.slotlist .charcard:hover { border-color: #b8923a; transform: translateX(2px); }
+.slotlist .charcard.sel { border: 1px solid #ffd977; background: linear-gradient(90deg, rgba(110,78,20,.92), rgba(40,28,10,.92)); box-shadow: 0 0 14px rgba(232,181,74,.55), inset 0 0 12px rgba(255,217,119,.15); }
+.slotlist .charcard .cico { box-shadow: inset 0 -3px 6px rgba(0,0,0,.35), 0 0 0 2px #1a1208, 0 0 0 3px rgba(232,181,74,.6); }
+.logo { animation: logoIn 1.2s ease-out both; }
+@keyframes logoIn { from { opacity: 0; transform: translateY(-14px) scale(.96); filter: blur(4px) drop-shadow(0 4px 10px #000); } to { opacity: 1; } }
+.logo-a { filter: drop-shadow(0 0 14px rgba(255,190,70,.55)); animation: logoShine 5s ease-in-out infinite; }
+@keyframes logoShine { 0%, 100% { filter: drop-shadow(0 0 10px rgba(255,190,70,.4)); } 50% { filter: drop-shadow(0 0 22px rgba(255,210,100,.85)); } }
+.logo-sub::before, .logo-sub::after { content: '◆'; color: #e8b54a; margin: 0 10px; font-size: 8px; vertical-align: middle; }
+.selinfo b { font-size: 28px; text-shadow: 0 0 14px rgba(232,181,74,.7), 0 2px 6px #000; }
+.selinfo span { padding: 2px 12px; border-top: 1px solid rgba(232,181,74,.5); border-bottom: 1px solid rgba(232,181,74,.5); letter-spacing: .12em; text-transform: uppercase; font-size: 12px; margin-top: 2px; }
+.lobbyscr { background: radial-gradient(ellipse at 50% 55%, rgba(0,0,0,0) 45%, rgba(0,0,0,.7) 100%) !important; }
+
+.slots { overflow-x: hidden; scrollbar-width: thin; scrollbar-color: #8a6a2a transparent; }
+.slots::-webkit-scrollbar { width: 5px; } .slots::-webkit-scrollbar-thumb { background: #8a6a2a; border-radius: 3px; }

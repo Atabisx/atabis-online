@@ -830,3 +830,7 @@ Limon Tacı Civcivi, Altın Boynuzlu Emberkit, Mavi Ejder Yavrusu (dik durması 
 - Lider/subay Etkinlikler penceresinden rakip lonca adını yazıp meydan okur; karşı loncanın çevrimiçi lider/subayı kabul ederse 15 dakikalık savaş başlar (`server/game/guildwar.js`).
 - Savaş Crimson Dragon Arenası'nda takım olarak yapılır: iki lonca kuzey/güney doğuş noktalarında başlar, takım arkadaşları birbirine vuramaz, rakip loncaya her öldürme 1 puan.
 - Kazanan loncanın kasasına 500.000 Yang ve +1 galibiyet; berabere biterse ödül yok. Anlık skor etkinlik penceresinde görünür.
+
+### 9.21 Giriş ve karakter ekranı (Metin2 tarzı)
+- Sahne yenilendi (`client/js/lobby.js`): yıldızlı gökyüzü ve dev ay, katmanlı dağlar, uzak ışıklı pagodalar, lake kırmızı sütunlar ve dev kapı, taş fenerler, sunağın iki yanında ejder heykelleri, sakura ağaçları, süzülen yapraklar, alçak sis, dönen rün çemberi ve ışık sütunu. Telefonda ışık ve parçacık sayısı azalır.
+- Arayüz: altın köşeli süslü çerçeveler, kabartmalı altın butonlar, parlayan logo ve "OYUNA GİR" düğmesi, süslü karakter kartları.
