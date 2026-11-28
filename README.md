@@ -800,3 +800,9 @@ Limon Tacı Civcivi, Altın Boynuzlu Emberkit, Mavi Ejder Yavrusu (dik durması 
 - Kanatlı pet ve kuşlar (Limon Civcivi, Mavi Ejder, tavuk, sekreter) yürürken hızlı, boşta ara ara kanat çırpar (`spec.wings`: kanat köşeleri renge ya da gövde dışına taşmaya göre ayrılır).
 - Boss'lar durduğu yerde beklemez: yakın çevrede daha geniş ve sık dolaşır.
 - `takiglb.py` birimi garip modelleri (1e-4 gibi) otomatik 1,9 boya getirir.
+
+### 9.15 Performans (mobil / tablet / PC)
+- Uyarlanabilir çözünürlük: FPS 28 altına düşerse çizim çözünürlüğü kademeli azalır (min %60), 56 üstünde geri yükselir.
+- Telefon / zayıf cihazda parçacık sınırı 1100 (PC'de 2400).
+- Tablet ve büyük ekranda joystick/arayüz ölçeklenir; yön değişiminde otomatik yeniden boyutlanma.
+- Envanterde evcil hayvanlar gerçek 3B modelleriyle gösterilir.

@@ -8,6 +8,8 @@ const FACE = { value: 0 };   // game.js'deki FACE_OFFSET
 
 // ---------- parçacık sistemi ----------
 const MAXP = 2400;
+// telefon/zayıf cihaz: parçacık sınırı düşük (GPU yükü)
+const LIMP = (/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) || (navigator.hardwareConcurrency || 8) <= 4) ? 1100 : MAXP;
 const P = {
   n: 0,
   pos: new Float32Array(MAXP * 3), col: new Float32Array(MAXP * 3), size: new Float32Array(MAXP), alpha: new Float32Array(MAXP),
@@ -80,7 +82,7 @@ function makePoints() {
 
 // tek parçacık
 export function emit(x, y, z, o = {}) {
-  if (P.n >= MAXP) return;
+  if (P.n >= LIMP) return;
   const i = P.n++;
   P.pos[i * 3] = x; P.pos[i * 3 + 1] = y + groundFn(x, z); P.pos[i * 3 + 2] = z;
   P.vel[i * 3] = o.vx || 0; P.vel[i * 3 + 1] = o.vy || 0; P.vel[i * 3 + 2] = o.vz || 0;

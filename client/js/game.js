@@ -17,6 +17,18 @@ import * as settings from './settings.js';
 import { buildWings, buildPet } from './entities/cosmetics.js';
 
 let FACE_OFFSET = Math.PI;     // model yüklenince otomatik hesaplanır
+// ---------- uyarlanabilir çözünürlük (FPS'e göre) ----------
+let baseRatio = Math.min(window.devicePixelRatio, 1.75), resScale = 1, fpsAcc = 0, fpsN = 0, fpsCool = 0;
+function applyRatio() { renderer.setPixelRatio(Math.max(0.6, baseRatio * resScale)); renderer.setSize(window.innerWidth, window.innerHeight); }
+function adaptRes(rawDt) {
+  if (document.hidden || rawDt > 0.5) return;            // sekme arka planda / takılma: ölçme
+  fpsAcc += rawDt; fpsN++;
+  if (fpsAcc < 2) return;                                // 2 saniyede bir karar ver
+  const fps = fpsN / fpsAcc; fpsAcc = 0; fpsN = 0;
+  if (fpsCool > 0) { fpsCool--; return; }
+  if (fps < 28 && resScale > 0.6) { resScale = Math.max(0.6, resScale - 0.15); applyRatio(); fpsCool = 1; }
+  else if (fps > 56 && resScale < 1) { resScale = Math.min(1, resScale + 0.1); applyRatio(); fpsCool = 2; }
+}
 const SPEED = 6;               // metre / saniye
 const ATTACK_RANGE = 4.4;
 
@@ -1754,6 +1766,11 @@ function iconBuilder(key, def) {
   if (s === 'helmet') return () => (def.model && ITEM_MODELS[def.model] ? itemModel(def.model, helmetMesh(def)) : helmetMesh(def));
   if (s === 'shield' && def.model && ITEM_MODELS[def.model]) return () => itemModel(def.model, null);
   if (s === 'wings' && def.wing && def.wing.model) return () => { const g = buildWings(def.wing); g.children[0].rotation.y = 0; return g; };   // simgede süslü yüz öne
+  if (s === 'pet' && def.pet && def.pet.model) return () => {   // evcil hayvan simgesi: oyundaki gerçek modeli
+    const g = new THREE.Group();
+    g.userData.ready = loadModel(`models/mobs/${def.pet.model}.glb`).then((scene) => { g.add(SkeletonUtils.clone(scene)); }).catch(() => {});
+    return g;
+  };
   if (s === 'costume' && def.model && ITEM_MODELS[def.model]) return () => itemModel(def.model, null);
   if (s === 'shoes') return () => icons.bootsMesh(def);
   if (s === 'bracelet') return () => (def.model && ITEM_MODELS[def.model] ? itemModel(def.model, null) : icons.braceletMesh(def));
@@ -1789,7 +1806,7 @@ function mountIcon(file) {
   return g;
 }
 const MOUNT_ICON_POSE = { ry: -1.05, rx: 0.12 };
-const ICON_POSE = { weapon: { rz: -0.8, ry: 0.35 }, armor: { ry: 0.45, rx: 0.08 }, helmet: { ry: 0.65, rx: 0.1 }, shield: { ry: 0.35, rx: 0.05 }, shoes: { ry: 0.55, rx: 0.2 },
+const ICON_POSE = { pet: { ry: 0.45, rx: 0.06 }, weapon: { rz: -0.8, ry: 0.35 }, armor: { ry: 0.45, rx: 0.08 }, helmet: { ry: 0.65, rx: 0.1 }, shield: { ry: 0.35, rx: 0.05 }, shoes: { ry: 0.55, rx: 0.2 },
   bracelet: { ry: 0.3 }, earring: { ry: 0.4 }, necklace: { ry: 0.25, rx: 0.1 }, wings: { ry: 0.25, rx: 0.15 }, potion: { ry: 0.3, rx: 0.1 }, fish: { ry: 0.5 }, gem: { rx: 0.5 }, use: { ry: 0.5, rx: 0.15 }, stone: { rx: 0.4, ry: 0.3 }, material: { rx: 0.3, ry: 0.4 } };
 function itemIcon(key, def, size = 26, slot) {
   if (def && key) {
@@ -3420,7 +3437,8 @@ function angleLerp(a, b, t) {
 let actionCheck = 0;
 function loop() {
   requestAnimationFrame(loop);
-  const dt = Math.min(clock.getDelta(), 0.05);
+  const rawDt = clock.getDelta(); adaptRes(rawDt);
+  const dt = Math.min(rawDt, 0.05);
   const now = performance.now();
   const me = players[myId];
   updateCamVectors();
@@ -3554,7 +3572,15 @@ window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
+  uiScale();
 });
+window.addEventListener('orientationchange', () => setTimeout(() => window.dispatchEvent(new Event('resize')), 250));
+// tablet / büyük ekran: arayüz biraz büyür (dokunmatik hedefler rahat olsun)
+function uiScale() {
+  const s = Math.min(window.innerWidth, window.innerHeight);
+  document.documentElement.style.setProperty('--ui', s >= 720 ? '1.18' : s >= 560 ? '1.08' : '1');
+}
+uiScale();
 
 // ---------- topluluk: menü, grup, görevler ----------
 const MENU_SOON = {};
@@ -3819,7 +3845,7 @@ settings.setup({
   setQuality: (q) => {
     // bilgisayarda ekran çözünürlüğünün üstünde çizilir (kenarlar ve dokular daha keskin), gölgeler daha net
     const r = HQ_CHARS ? Math.max(window.devicePixelRatio, [1, 1.5, 2][q] || 1.5) : Math.min(window.devicePixelRatio, [0.85, 1.5, 2.25][q] || 1.5);
-    renderer.setPixelRatio(Math.min(r, 2.5)); renderer.setSize(window.innerWidth, window.innerHeight);
+    baseRatio = Math.min(r, 2.5); resScale = 1; applyRatio();
     const sm = HQ_CHARS && q >= 1 ? 2048 : 1024;
     if (sun.shadow.mapSize.x !== sm) { sun.shadow.mapSize.set(sm, sm); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
   },

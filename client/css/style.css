@@ -730,3 +730,9 @@ body.ingame #autoBtn { display: flex; }
 #mineBtn { position: fixed; left: 50%; bottom: 30px; transform: translateX(-50%); min-width: 140px; min-height: 52px; border-radius: 26px; border: 2px solid #c9a35a; background: rgba(14,16,13,0.85); color: #ffe08a; font: inherit; font-weight: 800; font-size: 16px; z-index: 5; }
 #mineBtn.bite { background: #6b4a2e; color: #fff; }
 .ach button:disabled { opacity: 0.4; }
+
+/* tablet / büyük dokunmatik ekran */
+:root { --ui: 1; }
+@media (pointer: coarse) { button { -webkit-tap-highlight-color: transparent; } body { overscroll-behavior: none; } }
+@media (pointer: coarse) and (min-width: 720px) and (min-height: 560px) { #joy { transform: scale(var(--ui)); transform-origin: bottom left; } }
+@media (min-width: 1500px) { html { font-size: 17px; } }
