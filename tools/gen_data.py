@@ -68,7 +68,7 @@ def earring_model(i):
 
 def necklace_model(i):
     # kullanıcının getirdiği kolyeler: inci dizisi -> mücevher büstündeki inci kolye
-    return 'kolye_inci' if i <= 4 else 'kolye_kum' if i <= 6 else 'kolye_damla' if i <= 9 else 'kolye_kurt'
+    return 'kolye_inci' if i <= 3 else 'kolye_kum' if i <= 7 else 'kolye_damla' if i <= 11 else 'kolye_kurt'
 
 
 # Sv. 70-99 evrim zinciri: her basamakta başka bir tam zırh (karakterin üstünde giyili görünür)
