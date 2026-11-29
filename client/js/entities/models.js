@@ -505,6 +505,8 @@ export const ITEM_MODELS = {
   kirmizi_bilezik: { armor: true, fit: 0.5, y: 0 }, yilan_bilezik: { armor: true, fit: 0.5, y: 0 }, boho_bilezik: { armor: true, fit: 0.55, y: 0 },
   boho_kupe: { armor: true, fit: 0.5, y: 0 }, damla_kupe: { armor: true, fit: 0.5, y: 0 }, gunes_kupe: { armor: true, fit: 0.5, y: 0 },
   inci: { armor: true, fit: 0.42, y: 0 },
+  mucevher: { armor: true, fit: 0.5, y: 0 },
+  iksir: { armor: true, fit: 0.62, y: 0 },
   kupe_halka: { armor: true, fit: 0.5, y: 0 }, kupe_mavi: { armor: true, fit: 0.5, y: 0 }, kolye_inci: { armor: true, fit: 0.55, y: 0 }, kolye_kum: { armor: true, fit: 0.55, y: 0 }, kolye_damla: { armor: true, fit: 0.55, y: 0 }, kolye_kurt: { armor: true, fit: 0.55, y: 0 },
   maske: { armor: true, height: 0.32, y: -0.04, fit: 0.5 }, istiridye: { armor: true, fit: 0.5, y: 0 },
   gumus_tac: { armor: true, fit: 0.5, y: 0 }, kutsal_tac: { armor: true, fit: 0.5, y: 0 },

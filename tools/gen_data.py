@@ -224,6 +224,11 @@ def build_items():
                       'desc': 'Balıklardan (%25) ve istiridyeden çıkar. 5 tanesi demircide +9 evrimi için gerekir. ' + {
                           'inci_beyaz': '5 Beyaz İnci → 1 Mavi İnci dönüştürülebilir.', 'inci_mavi': '5 Mavi İnci → 1 Kırmızı İnci dönüştürülebilir.',
                           'inci_kirmizi': '5 Kırmızı İnci → 3 Kutsama Kağıdı ve 2 Efsun Değiştirme dönüştürülebilir.'}[key]}
+    # değerli taşlar: tek modelin renklendirilmiş hâlleri; balıklardan nadiren çıkar, satılır
+    for key, name, value, color in [('tas_yakut', 'Yakut', 20000, '#e0243c'), ('tas_safir', 'Safir', 20000, '#2a6bff'),
+                                     ('tas_zumrut', 'Zümrüt', 20000, '#22c55e'), ('tas_ametist', 'Ametist', 20000, '#a55bff')]:
+        items[key] = {'name': name, 'slot': 'gem', 'model': 'mucevher', 'lv': 1, 'price': value * 4, 'rarity': 3, 'color': color, 'stack': 200,
+                      'desc': 'Nadir değerli taş. Balıklardan (%5) çıkar; tüccara satılır.'}
     # at
     # Işınlanma Yüzüğü: her yerden ışınlanma penceresi; kullanınca bitmez, pahalı
     items['isin_yuzugu'] = {'name': 'Işınlanma Yüzüğü', 'slot': 'use', 'desc': 'Her yerden ışınlanma penceresini açar. Kullanınca bitmez.',

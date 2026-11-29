@@ -1822,7 +1822,13 @@ function iconBuilder(key, def) {
   if (s === 'bracelet') return () => (def.model && ITEM_MODELS[def.model] ? itemModel(def.model, null) : icons.braceletMesh(def));
   if (s === 'earring') return () => (def.model && ITEM_MODELS[def.model] ? itemModel(def.model, null) : icons.earringMesh(def));
   if (s === 'necklace') return () => (def.model && ITEM_MODELS[def.model] ? itemModel(def.model, null) : icons.necklaceMesh(def));
-  if (s === 'potion') return () => icons.potionMesh(def);
+  if (s === 'potion') return () => {
+    if (!def.color || def.buff) return icons.potionMesh(def);
+    const g = itemModel('iksir', icons.potionMesh(def));
+    // sıvı rengi iksirin rengine boyanır (kırmızı can, mavi mana)
+    g.userData.ready.then(() => g.traverse((o) => { if (o.isMesh && o.material && o.material.name === 'sivi') { o.material = o.material.clone(); o.material.color.set(def.color); o.material.emissive.set(def.color); o.material.emissiveIntensity = 0.25; } }));
+    return g;
+  };
   if (s === 'gem') return () => {
     if (!(def.model && ITEM_MODELS[def.model])) return icons.pearlMesh(def.color);
     const g = itemModel(def.model, icons.pearlMesh(def.color));

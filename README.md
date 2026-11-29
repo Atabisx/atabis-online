@@ -882,3 +882,7 @@ Limon Tacı Civcivi, Altın Boynuzlu Emberkit, Mavi Ejder Yavrusu (dik durması 
 - Orijinal modelin rastgele tel renkleri çatı/duvar/kaya/ağaç gibi rollere göre yeniden boyandı; modelin dokusu yok.
 - NPC'ler, doğuş noktası, pazar tezgâhları ve Işınlayıcı kapısı adanın açık teraslarına yerleştirildi (`tools/gen_data.py`, harita 0).
 - `tools/glbrig.py` normalsiz GLB'yi okuyabiliyor.
+
+### 9.30 Değerli taşlar ve yeni iksir modeli
+- `mucevher.glb` (07_Gem): Yakut, Safir, Zümrüt, Ametist eşyaları (slot `gem`); model tek, renk eşyaya göre boyanır. Balıklardan %5 düşer, tüccara satılır.
+- `iksir.glb` (Mana Potion, ≈2,6 bin üçgen): cam şişe saydam, sıvı `sivi` malzemesi iksirin rengine boyanır (can iksirleri kırmızı, mana iksirleri mavi). Süreli güçlendirme iksirleri eski çizimi kullanır.
