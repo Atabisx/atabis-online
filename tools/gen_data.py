@@ -572,7 +572,6 @@ def build(items):
             m['name'], m['lv'], m['stoneLv'], m['tier'] = METIN_MAPS[i]
             m['mobCount'], m['stones'] = 0, 28      # sadece metin taşları, haritaya dengeli dağılmış
             m['bosses'] = []   # metin haritalarında boss yok
-            if i == 11: m['theme'], m['pumpkin'] = 'dark_throne', 0.35   # karanlık harita; taşların %35'i Kabak Metini
         if i in LEVEL_MAPS:
             m['name'], m['lv'], m['theme'], m['tier'], new = LEVEL_MAPS[i]
             # eski boss'lar ve yaratıklar doğmaz ama verileri kalır
@@ -718,6 +717,10 @@ def build(items):
                  'spawn': [25, -29], 'arenaSpawns': [[25, -29], [25, 79]], 'waitZone': {'x': -31, 'z': 25, 'r': 13},
                  'portals': [{'to': 13, 'x': 89, 'z': 25}, {'to': 0, 'x': -39, 'z': 25}],
                  'model': {'file': 'crimson_arena', 'lod': 'crimson_arena_lod', 'scale': 1, 'x': 25, 'z': 25, 'noSkirt': True, 'fx': 'crimson'}})
+    # Kabak Diyarı: sadece Kabak Şenliği etkinliğinde açılır; lavlı karanlık harita, bütün metinler Kabak Metini
+    maps.append({'id': len(maps), 'name': 'Kabak Diyarı', 'minLevel': 20, 'theme': 'kabak', 'village': False, 'hidden': True, 'kabak': True,
+                 'tier': 10, 'seed': 3131, 'bounds': [-25, 75], 'spawns': [], 'bosses': [], 'stoneDrops': [], 'stones': 0, 'stoneCount': 14,
+                 'stoneLv': [60, 69], 'pumpkin': 1.0, 'spawn': [25, 25], 'portals': []})
     return mobs, maps
 
 

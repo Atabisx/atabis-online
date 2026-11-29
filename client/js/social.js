@@ -85,7 +85,8 @@ function renderEvents() {
     $('warScore').innerHTML = [1, 2, 3].map((e) => `<div style="color:${EMPIRES[e].color}${war.winner === e ? ';box-shadow:0 0 0 2px ' + EMPIRES[e].color : ''}"><b>${war.score[e] || 0}</b>${EMPIRES[e].name}${war.winner === e ? '<br><small>+%20 tecrübe</small>' : ''}</div>`).join('');
     $('warJoin').style.display = war.active ? '' : 'none';
   }
-  $('eventList').innerHTML = (events || []).map((e) => `<div class="evcard${e.active ? ' on' : ''}"><div class="evh"><b>${C.esc(e.icon + ' ' + e.name)}</b><span>${e.active ? `<b style="color:#ff6a3d">SÜRÜYOR</b> · ${fmtLeft(e.ends - Date.now())} kaldı` : e.next ? `Sonraki: ${fmtLeft(e.next - Date.now())} sonra` : ''}</span></div><small class="gtxt">${C.esc(e.desc)}</small></div>`).join('');
+  $('eventList').innerHTML = (events || []).map((e) => `<div class="evcard${e.active ? ' on' : ''}"><div class="evh"><b>${C.esc(e.icon + ' ' + e.name)}</b><span>${e.active ? `<b style="color:#ff6a3d">SÜRÜYOR</b> · ${fmtLeft(e.ends - Date.now())} kaldı` : e.next ? `Sonraki: ${fmtLeft(e.next - Date.now())} sonra` : ''}</span></div><small class="gtxt">${C.esc(e.desc)}</small>${e.key === 'kabak' && e.active ? '<button class="btn" data-kabak="1">🎃 Kabak Diyarı\'na git</button>' : ''}</div>`).join('');
+  $('eventList').onclick = (ev) => { if (ev.target.closest('[data-kabak]') && socket) { socket.emit('kabakJoin'); $('eventwin').classList.remove('open'); C.sfx.click(); } };
 }
 // ---------- lonca savaşı ----------
 let gw = { active: false };

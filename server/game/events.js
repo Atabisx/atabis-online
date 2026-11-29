@@ -10,6 +10,8 @@ const TYPES = {
     schedule: [{ days: [5, 6, 0], hour: 19, minute: 0 }] },
   boss: { name: 'Boss İstilası', icon: '👹', min: 20, desc: 'Her vahşi haritada ek boss\'lar ortaya çıkar. Grubunu topla!',
     schedule: [{ days: [0, 1, 2, 3, 4, 5, 6], hour: 22, minute: 0 }] },
+  kabak: { name: 'Kabak Şenliği', icon: '🎃', min: 30, desc: 'Lavlı karanlık Kabak Diyarı açılır! Kabak Metinlerini kır: bol iksir, zor düşen Kutsama, Efsun ve Efsun Değiştirme, çok nadir Cadı Kabağı peti. Sv. 20+.',
+    schedule: [{ days: [5, 6, 0], hour: 20, minute: 30 }] },
   drop: { name: 'Ganimet Bereketi', icon: '💰', min: 60, desc: 'Canavarlardan eşya düşme şansı 2 katına çıkar.',
     schedule: [{ days: [2, 4], hour: 20, minute: 30 }] },
 };
@@ -18,6 +20,7 @@ function createEvents(W) {
   const { io, zones } = W;
   const active = {};                     // tür -> bitiş zamanı
   const fired = new Set();
+  const kabakZone = () => zones.find((z) => z.def.kabak);
   const wild = () => zones.filter((z) => !z.def.village && !z.def.hidden && !z.def.safe && !z.def.fishing);
 
   function nextOf(type) {
@@ -42,6 +45,7 @@ function createEvents(W) {
     active[type] = Date.now() + (minutes || t.min) * 60e3;
     if (type === 'metin') for (const z of wild()) for (let i = 0; i < 6; i++) z.spawnExtraStone();
     if (type === 'boss') for (const z of wild()) for (const key of z.def.bosses) { const m = z.spawnMob(key, null); m.event = true; }
+    if (type === 'kabak') { const z = kabakZone(); if (z) { z.eventOn = true; for (let i = 0; i < (z.def.stoneCount || 14); i++) z.spawnStone(); } }
     io.emit('announce', `${t.icon} ${t.name} başladı! ${minutes || t.min} dakika sürecek. ${t.desc}`);
     broadcast();
     return true;
@@ -49,6 +53,7 @@ function createEvents(W) {
   function stop(type) {
     if (!active[type]) return;
     delete active[type];
+    if (type === 'kabak') { const z = kabakZone(); if (z) { z.eventOn = false; z.clearStones(); for (const q of [...z.players.values()]) { W.notice(q, 'Kabak Şenliği sona erdi, köye dönüyorsun.'); W.moveToZone(q, W.villageFor(0)); } } }
     if (type === 'metin' || type === 'boss') for (const z of wild()) z.removeExtras();
     io.emit('announce', `${TYPES[type].name} sona erdi.`);
     broadcast();
@@ -67,6 +72,14 @@ function createEvents(W) {
   function onConnect(p, socket) {
     socket.emit('events', list());
     socket.on('eventsGet', () => socket.emit('events', list()));
+    socket.on('kabakJoin', () => {
+      const z = kabakZone();
+      if (!z || !active.kabak) { W.notice(p, 'Kabak Şenliği şu an açık değil.'); return; }
+      if (p.level < z.def.minLevel && !p.gm) { W.notice(p, `Katılmak için ${z.def.minLevel}. seviye olmalısın.`); return; }
+      if (p.dead || p.trade || p.duel || (p.zone && (p.zone.def.dungeon || p.zone.def.war || p.zone.def.pvp || p.zone.def.worldBoss))) { W.notice(p, 'Önce bulunduğun yerden çık.'); return; }
+      W.moveToZone(p, z.id);
+    });
+    socket.on('kabakLeave', () => { if (p.zone && p.zone.def.kabak && !p.dead) W.moveToZone(p, W.villageFor(0)); });
   }
   function gm(p, args) {
     if (args[0] === 'bitir') { stop(args[1]); return; }

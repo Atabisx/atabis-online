@@ -897,6 +897,7 @@ Limon Tacı Civcivi, Altın Boynuzlu Emberkit, Mavi Ejder Yavrusu (dik durması 
 - `pet_kabak`: can +350, mana +200, saldırı +12; becerisi "Hasat Bereketi" (EXP). Pet sandığı/yumurtası, pazar (140 elmas) ve metin taşı düşüşlerine eklendi.
 - `fbx2glb.py` artık hiyerarşi, düz malzeme rengi ve `CELL` (ızgara sadeleştirme) destekliyor. Kullanılamayanlar: kedi OBJ'si ve iki STL (takı/madalya/disk; hayvan değil).
 
-### 9.33 Kabak Metini (karanlık metin haritası)
-- Lanetli Metin Harabesi (harita 11) teması `dark_throne` (karanlık) yapıldı; bu haritadaki taşların %35'i **Kabak Metini** (`kind: 'kabak'`, `maps.json` → `pumpkin: 0.35`). Taş yerine `kabak.glb` parlayan turuncu kabak olarak çizilir.
-- Ganimeti (`zone.js`): kırmızı/mavi iksir (üst kademe), yeşil ve hız iksiri sık; **Kutsama %1,2, Efsun Nesnesi %2, Efsun Değiştirme %1,5** (büyük kabakta iki kat). Diğer taş ganimeti (ruh taşı, özel zırh vb.) normal taşlarda aynen sürer.
+### 9.33 Kabak Şenliği (etkinlik) ve Kabak Diyarı
+- **Etkinlik:** `Kabak Şenliği` (`events.js`): Cuma-Cumartesi-Pazar 20:30, 30 dakika; GM `/etkinlik kabak [dakika]`. Etkinlik penceresinde "Kabak Diyarı'na git" düğmesi çıkar (`kabakJoin` / `kabakLeave`). Bitince haritadaki herkes köye döner, taşlar silinir.
+- **Harita 20 "Kabak Diyarı"** (gizli, Sv. 20+): lavlı karanlık `kabak` teması (lav gölleri, dikenler, kızıl çember). Etkinlik sürerken 14 **Kabak Metini** (Sv. 60-69) doğar, kırılınca 15 sn sonra yenisi çıkar; etkinlik dışında taş yoktur.
+- **Ganimet** (`zone.js`, `kind: 'kabak'`): iksirler bol; **Kutsama %1,2, Efsun Nesnesi %2, Efsun Değiştirme %1,5, Cadı Kabağı peti %0,8** (büyük kabakta iki kat). Lanetli Metin Harabesi eski haline döndü (kabak yok).

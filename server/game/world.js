@@ -475,7 +475,7 @@ function createWorld(io) {
   const realm = createRealm({ db, io, players, notice, moveToZone, sendInv, addItem, save, villageFor });
   const market = createMarket({ db, players, notice, sendInv, addItem, save, zones });
   const dungeons = createDungeons({ io, players, notice, moveToZone, hooks, villageFor });
-  const events = createEvents({ io, zones, notice });
+  const events = createEvents({ io, zones, notice, moveToZone, villageFor });
   const mainq = createMainQuests({ notice, sendInv, addItem, save });
   const depot = createDepot({ db, notice, sendInv, addItem, freeSlotsFor, save });
   const ranking = createRanking({ db });

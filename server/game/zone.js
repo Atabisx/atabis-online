@@ -81,7 +81,7 @@ class Zone {
     this.river = def.river || null;
     this.villageR = def.villageR || 22;
     this.bossSpots = bossSpots(this.bounds, Math.max(3, def.bosses.length), this.river);
-    this.stoneSpots = this.makeStoneSpots((def.stones ?? 5) + 3);
+    this.stoneSpots = this.makeStoneSpots(Math.max(def.stones ?? 5, def.stoneCount || 0) + 3);
     for (const sp of def.spawns) for (let i = 0; i < sp.count; i++) this.spawnMob(sp.mob, null);
     def.bosses.forEach((key, i) => this.spawnMob(key, this.bossSpots[i % this.bossSpots.length]));
     for (let i = 0; i < (def.stones ?? 5); i++) this.spawnStone();
@@ -196,6 +196,10 @@ class Zone {
     this.emit('stoneSpawn', s);
     return s;
   }
+  // etkinlik haritası: tüm taşları kaldır
+  clearStones() {
+    for (const s of [...this.stones.values()]) { this.stones.delete(s.id); this.emit('stoneGone', { id: s.id }); }
+  }
   removeExtras() {
     for (const s of [...this.stones.values()]) if (s.extra) { this.stones.delete(s.id); this.emit('stoneGone', { id: s.id }); }
     for (const m of [...this.mobs.values()]) if (m.event) { this.mobs.delete(m.id); this.emit('mobGone', { id: m.id }); }
@@ -305,8 +309,9 @@ class Zone {
         if (Math.random() < 0.25) at('p_speed', 1);
         const rare = [['kutsama', 0.012], ['efsun', 0.02], ['efsun_degis', 0.015]];
         for (const [key, ch] of rare) if (R.ITEMS[key] && Math.random() < ch * k) { at(key, 1); this.hooks.announce(`${p.name}, ${best.name} kırarak ${R.ITEMS[key].name} buldu!`, this); }
+        if (this.def.kabak && Math.random() < 0.008 * k && R.ITEMS.pet_kabak) { at('pet_kabak', 1); this.hooks.announce(`${p.name}, ${best.name} kırarak Cadı Kabağı evcil hayvanını buldu!`, this); }
         this.makeDrop(best.x, best.z, p.id, null, Math.round((50 + best.lv * 30) * (k + Math.random())));
-        if (!best.extra) setTimeout(() => this.spawnStone(), 15000);
+        if (!best.extra && (!this.def.kabak || this.eventOn)) setTimeout(() => { if (!this.def.kabak || this.eventOn) this.spawnStone(); }, 15000);
         return;
       }
       const own = this.def.stoneDrops;
