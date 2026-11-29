@@ -53,7 +53,7 @@ def helmet_model(i):
 
 def shield_model(i):
     # kullanıcının getirdiği 9 runik kalkan (tahta -> demir -> gümüş -> altın -> kara)
-    return 'kalkan' + str({0: 1, 1: 1, 2: 2, 3: 2, 4: 3, 5: 3, 6: 4, 7: 4, 8: 5, 9: 6, 10: 6, 11: 7, 12: 7, 13: 8, 14: 8}.get(i, 9))
+    return 'kalkan' + str({0: 1, 1: 1, 2: 2, 3: 2, 4: 3, 5: 3, 6: 3, 7: 3, 8: 5, 9: 5, 10: 5}.get(i, 7))
 
 
 def bracelet_model(i):
@@ -63,7 +63,7 @@ def bracelet_model(i):
 
 def earring_model(i):
     # kullanıcının getirdiği küpeler: damla zincir -> mavi damla -> güneş halka -> altın halka -> boho taşlı halka
-    return ('damla_kupe' if i <= 2 else 'kupe_mavi' if i <= 4 else 'gunes_kupe' if i <= 7 else 'kupe_halka' if i <= 9 or i in (11, 13) else 'boho_kupe')
+    return ('damla_kupe' if i <= 2 else 'kupe_mavi' if i <= 4 else 'gunes_kupe' if i <= 7 else 'kupe_halka')
 
 
 def necklace_model(i):
