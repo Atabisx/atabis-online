@@ -72,7 +72,7 @@ def necklace_model(i):
 
 
 # Sv. 70-99 evrim zinciri: her basamakta başka bir tam zırh (karakterin üstünde giyili görünür)
-EVO_ARMORS = {9: 'zirh_paladin', 10: 'zirh_altin_pul', 11: 'zirh_kizil_pul', 12: 'zirh_yildiz', 13: 'zirh_altin_paladin', 14: 'zirh_ejderplaka'}
+EVO_ARMORS = {9: 'zirh_paladin', 10: 'zirh_altin_paladin', 11: 'zirh_yildiz', 12: 'zirh_auric', 13: 'zirh_agir_plaka', 14: 'zirh_ejderplaka'}
 
 
 def armor_model(i):
