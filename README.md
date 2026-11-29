@@ -884,3 +884,8 @@ Limon Tacı Civcivi, Altın Boynuzlu Emberkit, Mavi Ejder Yavrusu (dik durması 
 ### 9.30 Değerli taşlar ve yeni iksir modeli
 - `mucevher.glb` (07_Gem): Yakut, Safir, Zümrüt, Ametist eşyaları (slot `gem`); model tek, renk eşyaya göre boyanır. Balıklardan %5 düşer, tüccara satılır.
 - `iksir.glb` (Mana Potion, ≈2,6 bin üçgen): cam şişe saydam, sıvı `sivi` malzemesi iksirin rengine boyanır (can iksirleri kırmızı, mana iksirleri mavi). Süreli güçlendirme iksirleri eski çizimi kullanır.
+
+### 9.31 Japon tapınak seti (köy)
+- Kullanıcının getirdiği FBX modelleri `tools/fbx2glb.py` ile küçük dokulu GLB'ye çevrildi (doku 256 px JPEG, `client/models/props/j_*.glb`, toplam ~2 MB): torii kapısı, küçük tapınak, geleneksel ev, taş fener, kâğıt fener, bank, bambu, ema panosu, saman sepet, kulübe.
+- `map.js` → `buildJapanese()`: dört yolda torii kapısı, meydanda bank, yol kenarı fenerleri, güneyde tapınak + bambu, batıda ve kuzey-doğuda ev öbekleri. Modeller köy birleştirildikten sonra eklenir (asenkron yükleme).
+- Kullanılamayanlar: `.rar` (açılamadı), `.dwg` (CAD); `Home_2` (47 bin üçgen) ve `tree.fbx` (24 MB) mobil için ağır olduğundan eklenmedi.

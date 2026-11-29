@@ -1027,6 +1027,12 @@ const MODEL_PROPS = {
   c_element: { f: 's_elemental-runic-circle', w: 8, r: 0, v: 0.2, tint: ['#5a6068', '#5ad8ff'] },
   c_yesil: { f: 's_verdant-runic-circle', w: 7, r: 0, v: 0.2, tint: ['#3e4a38', '#6aff6a'] },
   agac_banyan: { h: 9, r: 0.06, v: 0.1 }, cali_genis: { h: 1.9, r: 0.2, v: 0.3 },
+  // Japon tapınak seti (kullanıcının modelleri; dokulu, ~250 KB'a kadar)
+  j_tori_gate: { h: 7, r: 0, v: 0 }, j_small_temple: { h: 6.5, r: 0.28, v: 0 }, j_home_1: { h: 7.5, r: 0.7, v: 0.05 },
+  j_lamp_1: { h: 2.6, r: 0.1, v: 0.1 }, j_lighting: { h: 2.2, r: 0.12, v: 0.1 }, j_bench: { h: 1.0, r: 0.5, v: 0 },
+  j_bamboo_1: { h: 7, r: 0, v: 0.35 }, j_bamboo_3: { h: 6, r: 0, v: 0.3 }, j_ema_1_stand: { h: 2.8, r: 0.3, v: 0.05 },
+  j_straw_1_basket: { h: 0.9, r: 0.3, v: 0.2 }, j_shed: { h: 3.4, r: 0.6, v: 0.05 }, j_entrance_wall: { h: 4.2, r: 0.25, v: 0 },
+  j_fence_1: { h: 1.2, r: 0, v: 0 }, j_fence_1_column: { h: 1.4, r: 0.2, v: 0 },
   c_kizil: { f: 's_crimson-runed-circle', w: 7, r: 0, v: 0.2, tint: ['#352a2c', '#ff3a3a'] },
 };
 const SUM_MATS = new Map();
@@ -1052,10 +1058,10 @@ function paintSummon(m, cfg, key) {
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
   });
 }
-function modelProp(name, x, z, rnd) {
+function modelProp(name, x, z, rnd, rot) {
   const cfg = MODEL_PROPS[name], holder = new THREE.Group();
   holder.userData.prop = name;
-  holder.rotation.y = rnd() * Math.PI * 2;
+  holder.rotation.y = rot !== undefined ? rot : rnd() * Math.PI * 2;
   const H = (cfg.h || cfg.w) * (1 - cfg.v / 2 + rnd() * cfg.v);
   add(holder, x, 0, z, false);
   loadModel(`models/props/${cfg.f || name}.glb`).then((src) => {
@@ -1070,6 +1076,27 @@ function modelProp(name, x, z, rnd) {
   }).catch((e) => console.warn('Süs modeli yüklenemedi:', name, e));
   // çarpışma: modelin boyuna göre tahmini yarıçap (yükleme beklenmeden)
   if (cfg.r) circles.push({ x, z, r: (cfg.h || cfg.w) * cfg.r });
+}
+
+// Japon tapınak seti: köy meydanı, yol girişleri, tapınak ve ev öbekleri (dünya koordinatları, merkez VC=25)
+function buildJapanese(rnd) {
+  const P = (n, x, z, rot) => modelProp(n, x, z, rnd, rot);
+  const H = Math.PI / 2;
+  // dört yolda torii kapısı (kuzey/güney yolu Z boyunca, doğu/batı yolu X boyunca)
+  P('j_tori_gate', 25, -16, 0); P('j_tori_gate', 25, 66, 0); P('j_tori_gate', 66, 25, H); P('j_tori_gate', -16, 25, H);
+  // meydan: bankları ve fenerler
+  P('j_bench', 18.5, 31, 0.3); P('j_bench', 32, 19, Math.PI + 0.3);
+  for (const [x, z] of [[21.5, -2], [28.5, -2], [21.5, 52], [28.5, 52], [54, 21.5], [54, 28.5], [-4, 21.5], [-4, 28.5]]) P('j_lamp_1', x, z, 0);
+  // küçük tapınak ve çevresi (güney)
+  const tx = 16.3, tz = 74.2;
+  P('j_small_temple', tx, tz, -0.35);
+  P('j_ema_1_stand', tx + 6, tz - 1.5, -0.35); P('j_lighting', tx - 4.5, tz - 4, 0); P('j_lighting', tx + 3.5, tz - 5.5, 0);
+  P('j_lamp_1', tx - 3, tz - 8, 0); P('j_lamp_1', tx + 2, tz - 9, 0);
+  for (let i = 0; i < 6; i++) P(i % 2 ? 'j_bamboo_3' : 'j_bamboo_1', tx - 9 + (i % 3) * 1.3 + rnd(), tz + 3 + Math.floor(i / 3) * 1.5 + rnd(), rnd() * 6.28);
+  // iki geleneksel ev: batı ve kuzey-doğu
+  P('j_home_1', -23.9, 42.8, 0.5); P('j_straw_1_basket', -17, 36, 0); P('j_straw_1_basket', -16, 37.2, 0);
+  P('j_home_1', 37.9, -23.3, -0.4); P('j_shed', 52, -22, -0.4); P('j_straw_1_basket', 44, -14, 0);
+  for (let i = 0; i < 5; i++) P(i % 2 ? 'j_bamboo_3' : 'j_bamboo_1', 30 + rnd() * 3 + (i % 2) * 1.2, -33 + i * 1.1 + rnd(), rnd() * 6.28);
 }
 
 // ---------- yılbaşı süsü (kış köyü) ----------
@@ -1466,6 +1493,7 @@ export function loadMap(scene, def) {
     const vg = group; group = main;
     if (globalThis.__keepRaw) globalThis.__keepRaw.raw = vg;   // araç: birleştirilmemiş (düzenlenebilir) köyü dışa aktarmak için
     group.add(mergeStatic(vg));
+    if (def.villageR) buildJapanese(rnd);   // birleştirmeden sonra: modeller asenkron yüklenir
     if (th.snow) {
       XMAS.mats.length = 0; XMAS.star = null;
       const T = [[5.5, 5.5, 3.4], [14.5, 5.5, 3.4], [5.5, 14.5, 3.4], [14.5, 14.5, 3.4], [22, 24, 4.2], [30, 24, 3.6], [26, 31, 3.2]];

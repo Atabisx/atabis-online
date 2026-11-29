@@ -1,0 +1,98 @@
+# FBX (Blender çıktısı) -> küçük dokulu GLB. Kullanım: fbx2glb.py girdi.fbx çıktı.glb dokuklasoru [boyut=256]
+import sys, io, os, re, json, struct, math
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import numpy as np, fbx
+from PIL import Image
+src, dst, texdir = sys.argv[1:4]; TS = int(sys.argv[4]) if len(sys.argv) > 4 else 256
+ver, top = fbx.parse(src)
+ob = [t for t in top if t['name'] == 'Objects'][0]; cn = [t for t in top if t['name'] == 'Connections'][0]
+byid = {o['props'][0]: o for o in ob['ch']}
+def nm(o): return o['props'][1].split('\x00')[0]
+conn = [c['props'] for c in cn['ch']]
+files = {f.lower(): f for f in os.listdir(texdir)}
+def texfor(mname):
+    base = re.sub(r'\.\d+$', '', mname)
+    for suf in ('_Diffuse.png', '_Diffuse.jpg', '_BaseColor.jpg'):
+        k = (base + suf).lower()
+        if k in files: return os.path.join(texdir, files[k])
+    return None
+def prop(o, name):
+    p = fbx.child(o, 'Properties70')
+    if p:
+        for q in p['ch']:
+            if q['props'][0] == name: return [float(x) for x in q['props'][4:7]]
+def trs(o):
+    t = prop(o, 'Lcl Translation') or [0, 0, 0]; r = prop(o, 'Lcl Rotation') or [0, 0, 0]; s = prop(o, 'Lcl Scaling') or [1, 1, 1]
+    rx, ry, rz = [math.radians(x) for x in r]
+    Rx = np.array([[1, 0, 0], [0, math.cos(rx), -math.sin(rx)], [0, math.sin(rx), math.cos(rx)]])
+    Ry = np.array([[math.cos(ry), 0, math.sin(ry)], [0, 1, 0], [-math.sin(ry), 0, math.cos(ry)]])
+    Rz = np.array([[math.cos(rz), -math.sin(rz), 0], [math.sin(rz), math.cos(rz), 0], [0, 0, 1]])
+    return (Rz @ Ry @ Rx) @ np.diag(s), np.array(t)
+prims = {}  # texkey -> [pos, nrm, uv]
+for mo in [o for o in ob['ch'] if o['name'] == 'Model']:
+    mid = mo['props'][0]
+    geo = next((byid[c[1]] for c in conn if c[0] == 'OO' and c[2] == mid and c[1] in byid and byid[c[1]]['name'] == 'Geometry'), None)
+    if not geo: continue
+    mats = [byid[c[1]] for c in conn if c[0] == 'OO' and c[2] == mid and c[1] in byid and byid[c[1]]['name'] == 'Material']
+    M, T = trs(mo)
+    V = fbx.child(geo, 'Vertices')['props'][0].reshape(-1, 3); PI = fbx.child(geo, 'PolygonVertexIndex')['props'][0]
+    ln = fbx.child(geo, 'LayerElementNormal'); lu = fbx.child(geo, 'LayerElementUV'); lm = fbx.child(geo, 'LayerElementMaterial')
+    N = fbx.child(ln, 'Normals')['props'][0].reshape(-1, 3); NI = fbx.child(ln, 'NormalsIndex'); NI = NI['props'][0] if NI else None
+    U = fbx.child(lu, 'UV')['props'][0].reshape(-1, 2); UI = fbx.child(lu, 'UVIndex')['props'][0]
+    MI = fbx.child(lm, 'Materials')['props'][0]
+    # çokgenleri üçgenle
+    polys = []; cur = []
+    for k, i in enumerate(PI):
+        cur.append((k, i if i >= 0 else ~i))
+        if i < 0: polys.append(cur); cur = []
+    for pi, pl in enumerate(polys):
+        mi = int(MI[pi]) if len(MI) > 1 else int(MI[0])
+        mname = nm(mats[mi]) if mi < len(mats) else 'x'
+        tp = texfor(mname)
+        key = tp or ('#' + mname)
+        P = prims.setdefault(key, [[], [], []])
+        for t in range(1, len(pl) - 1):
+            for (k, vi) in (pl[0], pl[t], pl[t + 1]):
+                P[0].append(M @ V[vi] + T)
+                P[1].append(M @ (N[NI[k]] if NI is not None else N[k]))
+                P[2].append(U[UI[k]])
+# yaz
+binb = bytearray(); bvs = []; accs = []; imgs = []; texs = []; mats_j = []; meshp = []
+def addbuf(data, target=None):
+    while len(binb) % 4: binb.append(0)
+    o = len(binb); binb.extend(data); bv = {'buffer': 0, 'byteOffset': o, 'byteLength': len(data)}
+    if target: bv['target'] = target
+    bvs.append(bv); return len(bvs) - 1
+allp = np.concatenate([np.array(p[0]) for p in prims.values()])
+print('bbox', allp.min(0).round(2), allp.max(0).round(2), 'tris', len(allp) // 3, 'mats', len(prims))
+for key, (pp, nn, uu) in prims.items():
+    pp = np.array(pp, np.float32); nn = np.array(nn, np.float32); uu = np.array(uu, np.float32)
+    nl = np.linalg.norm(nn, axis=1, keepdims=True); nn = nn / np.maximum(nl, 1e-9)
+    uu[:, 1] = 1 - uu[:, 1]
+    # kaynak noktaları birleştir (aynı konum+uv+normal)
+    q = np.concatenate([pp, nn, uu], 1); q = np.round(q * 1000).astype(np.int64)
+    _, idx, inv = np.unique(q, axis=0, return_index=True, return_inverse=True)
+    pp, nn, uu = pp[idx], nn[idx], uu[idx]; ind = inv.reshape(-1).astype(np.uint32)
+    ab = []
+    for arr, ty, tg in ((pp, 'VEC3', 34962), (nn, 'VEC3', 34962), (uu, 'VEC2', 34962)):
+        bi = addbuf(arr.tobytes(), tg)
+        a = {'bufferView': bi, 'componentType': 5126, 'count': len(arr), 'type': ty}
+        if ty == 'VEC3' and arr is pp: a['min'] = pp.min(0).tolist(); a['max'] = pp.max(0).tolist()
+        accs.append(a); ab.append(len(accs) - 1)
+    bi = addbuf(ind.tobytes(), 34963); accs.append({'bufferView': bi, 'componentType': 5125, 'count': len(ind), 'type': 'SCALAR'}); ai = len(accs) - 1
+    m = {'pbrMetallicRoughness': {'metallicFactor': 0.0, 'roughnessFactor': 0.9}}
+    if key.startswith('#'): m['pbrMetallicRoughness']['baseColorFactor'] = [0.55, 0.5, 0.45, 1]
+    else:
+        im = Image.open(key).convert('RGB'); im = im.resize((TS, TS), Image.LANCZOS)
+        buf = io.BytesIO(); im.save(buf, 'JPEG', quality=80); bi = addbuf(buf.getvalue())
+        imgs.append({'bufferView': bi, 'mimeType': 'image/jpeg'}); texs.append({'source': len(imgs) - 1, 'sampler': 0})
+        m['pbrMetallicRoughness']['baseColorTexture'] = {'index': len(texs) - 1}
+    mats_j.append(m)
+    meshp.append({'attributes': {'POSITION': ab[0], 'NORMAL': ab[1], 'TEXCOORD_0': ab[2]}, 'indices': ai, 'material': len(mats_j) - 1})
+j = {'asset': {'version': '2.0'}, 'scene': 0, 'scenes': [{'nodes': [0]}], 'nodes': [{'mesh': 0}], 'meshes': [{'primitives': meshp}],
+     'materials': mats_j, 'accessors': accs, 'bufferViews': bvs, 'buffers': [{'byteLength': len(binb)}]}
+if imgs: j['images'] = imgs; j['textures'] = texs; j['samplers'] = [{'magFilter': 9729, 'minFilter': 9987, 'wrapS': 10497, 'wrapT': 10497}]
+js = json.dumps(j, separators=(',', ':')).encode(); js += b' ' * ((4 - len(js) % 4) % 4)
+while len(binb) % 4: binb.append(0)
+out = struct.pack('<III', 0x46546C67, 2, 12 + 8 + len(js) + 8 + len(binb)) + struct.pack('<II', len(js), 0x4E4F534A) + js + struct.pack('<II', len(binb), 0x004E4942) + bytes(binb)
+open(dst, 'wb').write(out); print(dst, len(out) // 1024, 'KB')
