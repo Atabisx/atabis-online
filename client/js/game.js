@@ -3498,7 +3498,7 @@ function clearLine() {
   if (lobby.onLayout) lobby.onLayout([]);
 }
 export function lobbyOnLayout(fn) { lobby.onLayout = fn; }
-function lineXs(n) { const portrait = camera.aspect < 1, sp = portrait ? 1.35 : 2.1; return Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * sp); }
+function lineXs(n) { const portrait = camera.aspect < 1, sp = portrait ? 1.1 : 2.1; return Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * sp); }
 function makePed() {
   const g = new THREE.Group();
   const stone = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.2, 0.9, 20), new THREE.MeshStandardMaterial({ color: '#241a18', roughness: 0.7, metalness: 0.3 }));
@@ -3581,9 +3581,9 @@ function lineUpdate(dt) {
   lobby.selLight.position.set(lobby.beam.position.x, 3.4, lobby.beam.position.z + 2); lobby.selLight.intensity = sel ? 9 + Math.sin(t * 5) * 2 + (lobby.punch || 0) * 14 : 0;
   // sinematik kamera: seçilene yaklaşır, seçim anında kısa itiş
   lobby.punch = Math.max(0, (lobby.punch || 0) - dt * 1.3);
-  const total = lobby.line.length + (lobby.neu && lobby.neu.plus ? 1 : 0), span = Math.max(1, total - 1) * (portrait ? 1.35 : 2.1);
-  const baseZ = (portrait ? 8.6 : 11) * far, selZ = portrait ? 7.2 : 9.7;
-  const tz = sel ? selZ - lobby.punch * 0.9 : baseZ, fx0 = sel ? sel.x * (portrait ? 1 : 0.12) : 0, shift = portrait ? 0 : 1.0;
+  const total = lobby.line.length + (lobby.neu && lobby.neu.plus ? 1 : 0), span = Math.max(1, total - 1) * (portrait ? 1.1 : 2.1);
+  const fitZ = Math.max(8, (Math.max(1, total - 1) * 0.55 + 0.8) / (Math.tan(camera.fov * Math.PI / 360) * camera.aspect)), baseZ = portrait ? fitZ : 11, selZ = portrait ? fitZ - 0.6 : 9.7;
+  const tz = sel ? selZ - lobby.punch * 0.9 : baseZ, fx0 = sel ? sel.x * (portrait ? 0 : 0.12) : 0, shift = portrait ? 0 : 1.0;
   const cam = lobby.cam || (lobby.cam = { x: 0, y: 2.4, z: 9, lx: 0 });
   const k = Math.min(1, dt * 2.6);
   cam.x += (fx0 + shift + Math.sin(t * 0.22) * 0.35 - cam.x) * k; cam.z += (tz + Math.sin(t * 0.17) * 0.25 - cam.z) * k; cam.y += ((portrait ? 2.1 : 2.2) + Math.sin(t * 0.3) * 0.12 - cam.y) * k;
