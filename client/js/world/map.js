@@ -16,7 +16,7 @@ export const circles = [];     // {x,z,r}
 const THEMES = {
   // tek köy: karlı kış köyü, üzerine kar yağar
   village_winter: { ground: '#eef3f6', ground2: '#e6edf1', path: '#b9c3cc', plaza: '#cfd8df', sky: '#c9d6e2', fog: [40, 100], snow: true,
-    village: { wall: '#e4d6bc', roofs: ['#7a3b2a', '#4a5868', '#6a4a32'], snowRoof: true }, props: { snowpine: 34, rock: 6, snowman: 4, snowpile: 14 } },
+    village: { wall: '#f0e8d6', roofs: ['#8c3a2b', '#3b4650', '#6e3b2a'], snowRoof: true, asian: true }, props: { snowpine: 34, rock: 6, snowman: 4, snowpile: 14 } },
   pine_forest: { ground: '#5e8a45', ground2: '#5a8642', path: '#8a7a55', sky: '#a8c8dc', fog: [35, 95], props: { pine: 70, tree: 12, rock: 14, mushroom: 14, log: 10, m_totem: 2, m_c_yesil: 3, m_s_sarmasik: 2 } },
   // iki ayrı çöl: sarı kum tepeleri ve kızıl kanyon
   desert_dunes: { ground: '#e6c27a', ground2: '#e0bc74', path: '#cfa860', sky: '#f6e3b4', fog: [50, 125], props: { dune: 26, cactus: 34, bones: 14, sandrock: 10, palm: 6, m_boynuz: 8, m_s_isik: 4, m_c_catlak: 3 } },
@@ -154,8 +154,108 @@ function roofOn(X, Z, W, D, baseY, RH, roofColor, wall, snow, rnd) {
   tbox(0.75, RH + 1.2, 0.75, texMat(stoneTex('#8a8278')), cx, baseY + (RH + 1.2) / 2 + 0.2, cz);
   tbox(0.95, 0.15, 0.95, mat(snow ? '#f4f8fb' : '#5a5650'), cx, baseY + RH + 1.45, cz);
 }
+
+// ---------- Metin2 (Joan) tarzı yapılar: kırmızı sütunlu, kıvrık kiremit çatılı saray evleri ----------
+let ASIAN = false;
+const RED = '#9a2a20', RED2 = '#7a1f18', GOLD = '#d9a93a', DARKW = '#3a2a22';
+// kıvrık kalçalı (hip) çatı: eğri yamaçlar, köşelerde yukarı kalkık saçaklar. L x Dd saçak dikdörtgeni, RH yükseklik, rl mahya boyu
+function curvedRoof(L, Dd, RH, rl, up, material) {
+  const pos = [], uv = [], idx = [], nu = 10, nv = 5;
+  const face = (fn, fl, sl) => {
+    const b = pos.length / 3;
+    for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) {
+      const sU = i / nu, r = j / nv, [x, z] = fn(sU, r);
+      const lip = Math.pow(Math.abs(2 * sU - 1), 2.2), y = RH * Math.pow(r, 1.55) + up * lip * Math.pow(1 - r, 2.5);
+      pos.push(x, y, z); uv.push(sU * fl, r * sl);
+    }
+    for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = b + j * (nu + 1) + i, c = a + nu + 1; idx.push(a, c, a + 1, a + 1, c, c + 1); }
+  };
+  const lerp = (a, b, t) => a + (b - a) * t, sl1 = Math.hypot(Dd / 2, RH), sl2 = Math.hypot(L / 2 - rl / 2, RH);
+  for (const sg of [1, -1]) {
+    face((sU, r) => [lerp(-L / 2 + L * sU, -rl / 2 + rl * sU, r), sg * lerp(Dd / 2, 0, r)], L, sl1);
+    face((sU, r) => [sg * lerp(L / 2, rl / 2, r), lerp(-Dd / 2 + Dd * sU, 0, r)], Dd, sl2);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx); g.computeVertexNormals();
+  return new THREE.Mesh(g, material);
+}
+function latticeWindow(x, y, z, nx, nz, w = 1.1, h = 1.3) {
+  const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = Math.atan2(nx, nz); group.add(g);
+  const put = (m, px, py, pz) => { m.position.set(px, py, pz); m.castShadow = false; g.add(m); return m; };
+  put(new THREE.Mesh(new THREE.BoxGeometry(w + 0.2, h + 0.2, 0.12), mat(RED2)), 0, 0, 0.02);
+  put(new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.06), glowMat('#ffd88a', 0.55)), 0, 0, 0.07);
+  for (let i = 1; i < 3; i++) { put(new THREE.Mesh(new THREE.BoxGeometry(0.05, h, 0.08), mat(DARKW)), -w / 2 + w * i / 3, 0, 0.1); put(new THREE.Mesh(new THREE.BoxGeometry(w, 0.05, 0.08), mat(DARKW)), 0, -h / 2 + h * i / 3, 0.1); }
+}
+function asianHouse(x, z, w, d, h, rh, roof, wall, opts = {}) {
+  const X = u(x), Z = u(z), W = u(w), D = u(d), H = Math.min(u(h) * 1.1, 3.6);
+  const rnd = opts.rnd || Math.random, snow = !!opts.snow;
+  const stoneM = texMat(stoneTex('#8f8c85')), plaster = texMat(plasterTex(wall));
+  const F = 0.8;                                                   // taş kaide
+  tbox(W + 1.2, F, D + 1.2, stoneM, X + W / 2, F / 2, Z + D / 2);
+  tbox(W + 1.4, 0.12, D + 1.4, snow ? mat('#f4f8fb') : stoneM, X + W / 2, F + 0.02, Z + D / 2, false);
+  tbox(W, H, D, plaster, X + W / 2, F + H / 2, Z + D / 2);
+  // kırmızı lake sütunlar ve kirişler
+  const posts = Math.max(2, Math.round(W / 2.4));
+  for (const zz of [Z - 0.05, Z + D + 0.05]) for (let i = 0; i <= posts; i++) {
+    const c = add(new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.2, H, 8), mat(RED)), X + (W * i) / posts, F + H / 2, zz, false);
+    add(new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.28, 0.12, 8), mat('#3a3633')), X + (W * i) / posts, F + 0.06, zz, false); void c;
+  }
+  for (const xx of [X - 0.05, X + W + 0.05]) for (const zz of [Z, Z + D]) add(new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.2, H, 8), mat(RED)), xx, F + H / 2, zz, false);
+  const top = F + H;
+  for (const zz of [Z - 0.05, Z + D + 0.05]) { tbox(W + 0.5, 0.26, 0.3, mat(RED2) && texMat(woodTex(RED2, 2)), X + W / 2, top - 0.14, zz, false); }
+  for (const xx of [X - 0.05, X + W + 0.05]) tbox(0.3, 0.26, D + 0.4, texMat(woodTex(RED2, 2)), xx, top - 0.14, Z + D / 2, false);
+  // konsol (dougong) sırası: altın-yeşil küçük kutular
+  for (const zz of [Z - 0.35, Z + D + 0.35]) for (let i = 0; i <= posts * 2; i++) add(new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.2, 0.4), mat(i % 2 ? '#2f7a6a' : GOLD)), X + (W * i) / (posts * 2), top + 0.04, zz, false);
+  // kapı: çift kanatlı kırmızı, altın çiviler, taş basamaklar
+  const dx = X + W / 2;
+  tbox(1.9, 2.45, 0.16, texMat(woodTex(RED2, 2)), dx, F + 1.22, Z + D + 0.07, false);
+  for (const sg of [-1, 1]) {
+    tbox(0.85, 2.2, 0.1, texMat(woodTex(RED, 3)), dx + sg * 0.46, F + 1.1, Z + D + 0.14, false);
+    add(new THREE.Mesh(new THREE.SphereGeometry(0.07, 6, 5), mat(GOLD)), dx + sg * 0.12, F + 1.1, Z + D + 0.22, false);
+  }
+  tbox(2.6, 0.25, 0.9, stoneM, dx, F - 0.12, Z + D + 0.85); tbox(2.2, 0.25, 0.9, stoneM, dx, F - 0.25, Z + D + 1.3);
+  add(new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 6), glowMat('#ff6a3a', 0.95)), dx - 1.5, F + 2.3, Z + D + 0.5, false);
+  add(new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 6), glowMat('#ff6a3a', 0.95)), dx + 1.5, F + 2.3, Z + D + 0.5, false);
+  // pencereler (kafesli, ışıklı kağıt)
+  const nw = Math.max(0, Math.floor((W - 3.2) / 2.4));
+  for (let i = 0; i < nw; i++) for (const sg of [-1, 1]) latticeWindow(dx + sg * (1.9 + i * 1.8), F + H * 0.55, Z + D + 0.12, 0, 1, 0.9, 1.1);
+  for (const zz of [Z - 0.12]) latticeWindow(X + W / 2, F + H * 0.55, zz, 0, -1);
+  latticeWindow(X + W + 0.1, F + H * 0.55, Z + D / 2, 1, 0); latticeWindow(X - 0.1, F + H * 0.55, Z + D / 2, -1, 0);
+  // kıvrık çatı: büyük evlerde çift katlı (üst köşk + ikinci çatı)
+  const rmat = texMat(roofTex(roof, snow)); rmat.side = THREE.DoubleSide;
+  const RH = Math.max(1.6, u(rh) * 0.95), o = 1.15, L = W + 2 * o, Dd = D + 2 * o;
+  const rf = curvedRoof(L, Dd, RH, Math.max(0.8, L - Dd * 0.9), 0.55, rmat); rf.position.set(X + W / 2, top + 0.2, Z + D / 2); rf.castShadow = true; group.add(rf);
+  let ridgeY = top + 0.2 + RH, rl = Math.max(0.8, L - Dd * 0.9), pavil = W >= 6 && D >= 4.4;
+  if (pavil) {
+    const W2 = W * 0.52, D2 = D * 0.5, H2 = 1.9, y0 = top + 0.2 + RH * 0.55;
+    tbox(W2, H2, D2, plaster, X + W / 2, y0 + H2 / 2, Z + D / 2);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) add(new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.15, H2, 8), mat(RED)), X + W / 2 + sx * W2 / 2, y0 + H2 / 2, Z + D / 2 + sz * D2 / 2, false);
+    latticeWindow(X + W / 2, y0 + H2 / 2, Z + D / 2 + D2 / 2 + 0.06, 0, 1, 1.3, 1.0);
+    const L2 = W2 + 2.1, D3 = D2 + 2.1, RH2 = RH * 0.8, rl2 = Math.max(0.6, L2 - D3 * 0.9);
+    const r2 = curvedRoof(L2, D3, RH2, rl2, 0.5, rmat); r2.position.set(X + W / 2, y0 + H2, Z + D / 2); r2.castShadow = true; group.add(r2);
+    ridgeY = y0 + H2 + RH2; rl = rl2;
+  }
+  // mahya ve uç süsleri
+  tbox(rl + 0.8, 0.34, 0.42, texMat(woodTex(RED2, 2)), X + W / 2, ridgeY + 0.1, Z + D / 2, false);
+  for (const sg of [-1, 1]) { const c = add(new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.7, 6), mat(GOLD)), X + W / 2 + sg * (rl / 2 + 0.55), ridgeY + 0.5, Z + D / 2, false); c.rotation.z = -sg * 0.35; }
+  if (snow) tbox(rl + 0.7, 0.14, 0.56, mat('#f4f8fb'), X + W / 2, ridgeY + 0.34, Z + D / 2, false);
+  colliders.push({ x0: X - 0.9, z0: Z - 0.9, x1: X + W + 0.9, z1: Z + D + 0.9 });
+}
+function stoneLantern(X, Z, snow) {
+  const st = mat('#8a867e');
+  add(new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.4, 0.3, 8), st), X, 0.15, Z);
+  add(new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 1.5, 8), st), X, 1.0, Z);
+  add(new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.3, 0.2, 8), st), X, 1.8, Z);
+  add(new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.5, 0.46), glowMat('#ffb347', 1)), X, 2.15, Z, false);
+  const cap = add(new THREE.Mesh(new THREE.ConeGeometry(0.62, 0.42, 4), st), X, 2.6, Z); cap.rotation.y = Math.PI / 4;
+  if (snow) { const sc = add(new THREE.Mesh(new THREE.ConeGeometry(0.5, 0.22, 4), mat('#f4f8fb')), X, 2.74, Z, false); sc.rotation.y = Math.PI / 4; }
+  add(new THREE.Mesh(new THREE.SphereGeometry(0.1, 6, 5), st), X, 2.9, Z, false);
+  circles.push({ x: X, z: Z, r: 0.45 });
+}
 // iki katlı yarı ahşap ev: taş temel, sıvalı duvar, ahşap kirişler, ışıklı pencereler, kapı, karlı/kiremitli çatı
 function house(x, z, w, d, h, rh, roof, wall, opts = {}) {
+  if (ASIAN) return asianHouse(x, z, w, d, h, rh, roof, wall, opts);
   const X = u(x), Z = u(z), W = u(w), D = u(d), H = u(h) * 1.25, RH = u(rh) * 0.95;
   const rnd = opts.rnd || Math.random, snow = !!opts.snow, shutter = opts.shutter || '#3d6a4a';
   const plaster = texMat(plasterTex(wall)), wood = WOOD(), stoneM = texMat(stoneTex('#8d8a82'));
@@ -358,6 +458,7 @@ function stall(X, Z, c1, c2, goods) {
   colliders.push({ x0: X - 0.3, z0: Z - 0.3, x1: X + 3.8, z1: Z + 2.5 });
 }
 function lantern(X, Z) {
+  if (ASIAN) return stoneLantern(X, Z, true);
   add(new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.16, 3.4, 8), mat('#2a2a2e')), X, 1.7, Z);
   add(new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.22, 0.25, 8), mat('#2a2a2e')), X, 0.12, Z);
   add(new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.6, 0.5), glowMat('#ffb347', 1)), X, 3.65, Z, false);
@@ -406,7 +507,7 @@ function forge(x, z) {
   circles.push({ x: x - 0.4, z: z - 0.6, r: 1.2 }, { x: x + 1.2, z: z + 0.9, r: 0.8 });
 }
 function buildVillage(th, rnd) {
-  const v = th.village;
+  const v = th.village; ASIAN = !!v.asian;
   const snow = !!v.snowRoof, cob = texMat(cobbleTex('#9a948a', snow));
   area(6.5, 6.5, 13.5, 13.5, '#9a948a', 0.03, cob);
   area(9.2, 13, 10.8, 26, th.path, 0.02, cob); area(9.2, -6, 10.8, 7, th.path, 0.02, cob);
@@ -453,7 +554,7 @@ function buildVillage(th, rnd) {
 // ---------- büyük köy: dış ev halkası ve dört kapılı ahşap çit (Metin2 köyleri gibi geniş) ----------
 const VC = 25;   // köy merkezi
 function buildOuterVillage(th, rnd, R, def = {}) {
-  const v = th.village;
+  const v = th.village; ASIAN = !!v.asian;
   const roof = (i) => v.roofs[i % v.roofs.length];
   // dış halka evleri: yollara (doğu-batı, kuzey-güney) denk gelmeyen açılarda
   const ring = [[28, 36], [52, 40], [75, 44], [118, 38], [145, 42], [205, 40], [232, 44], [256, 38], [300, 42], [328, 38]];
@@ -488,7 +589,27 @@ function buildOuterVillage(th, rnd, R, def = {}) {
     for (let k = 0; k <= 3; k++) { const t = k / 3; circles.push({ x: x0 + (x1 - x0) * t, z: z0 + (z1 - z0) * t, r: 0.9 }); }
     void post;
   }
-  for (const g of gates) for (const s of [-1, 1]) {
+  ASIAN = !!v.asian;
+  if (ASIAN) for (const g of gates) {
+    // paifang kapısı: iki kırmızı sütun kulesi, üstte kıvrık çatılı levha ve köy adı
+    const pts = [-1, 1].map((sg) => { const a = g + sg * gate; return [VC + Math.cos(a) * R, VC + Math.sin(a) * R]; });
+    const [mx, mz] = [(pts[0][0] + pts[1][0]) / 2, (pts[0][1] + pts[1][1]) / 2], rot = -Math.atan2(pts[1][1] - pts[0][1], pts[1][0] - pts[0][0]);
+    const gw = Math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]);
+    const rmat = texMat(roofTex(v.roofs[0], !!v.snowRoof)); rmat.side = THREE.DoubleSide;
+    for (const [tx, tz] of pts) {
+      tbox(3.0, 1.0, 3.0, texMat(stoneTex('#8a857c')), tx, 0.5, tz);
+      for (const dx of [-0.8, 0.8]) for (const dz of [-0.8, 0.8]) add(new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 6.2, 8), mat(RED)), tx + dx, 4.1, tz + dz);
+      tbox(2.4, 0.5, 2.4, texMat(woodTex(RED2, 2)), tx, 7.1, tz);
+      const rf = curvedRoof(5.2, 4.8, 1.9, 1.4, 0.8, rmat); rf.position.set(tx, 7.35, tz); rf.castShadow = true; group.add(rf);
+      add(new THREE.Mesh(new THREE.ConeGeometry(0.25, 0.9, 6), mat(GOLD)), tx, 9.7, tz, false);
+      circles.push({ x: tx, z: tz, r: 1.9 });
+    }
+    const beam = tbox(gw, 0.7, 0.7, texMat(woodTex(RED, 2)), mx, 6.4, mz); beam.rotation.y = rot;
+    const sign = new THREE.Mesh(new THREE.BoxGeometry(Math.min(gw * 0.5, 7), 1.5, 0.2), new THREE.MeshLambertMaterial({ map: signTex('ATABİS KÖYÜ', '#6e1c14', '#ffd977') }));
+    add(sign, mx, 7.3, mz, false).rotation.y = rot;
+    for (const sg of [-1, 1]) { const f = wavingFlag(mx + Math.cos(rot) * sg * gw * 0.25, 9.0, mz - Math.sin(rot) * sg * gw * 0.25, 1.8, -g); void f; }
+  }
+  else for (const g of gates) for (const s of [-1, 1]) {
     const a = g + s * gate;
     const tx = VC + Math.cos(a) * R, tz = VC + Math.sin(a) * R;
     tbox(2.6, 2.4, 2.6, texMat(stoneTex('#8a857c')), tx, 1.2, tz);
@@ -1327,6 +1448,7 @@ export function loadMap(scene, def) {
     if (def.shrine) buildShrine(th, rnd, def.shrine[0], def.shrine[1]);
     if (def.villageR) lampRoads(def.villageR, (x, z) => !!(def.market && Math.hypot(x - def.market.x, z - def.market.z) < def.market.r + 3));
     const vg = group; group = main;
+    if (globalThis.__keepRaw) globalThis.__keepRaw.raw = vg;   // araç: birleştirilmemiş (düzenlenebilir) köyü dışa aktarmak için
     group.add(mergeStatic(vg));
     if (th.snow) {
       XMAS.mats.length = 0; XMAS.star = null;

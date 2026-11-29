@@ -7,7 +7,7 @@ export function exportGLB(root) {
   const bin = [], bv = [], acc = [], meshes = [], nodes = [], mats = [], matMap = new Map(), texs = [], imgs = [], samplers = [{ magFilter: 9729, minFilter: 9987, wrapS: 10497, wrapT: 10497 }], texMap = new Map(); let off = 0;
   const push = (u8, target) => { const start = off; bin.push(u8); off += u8.byteLength; const padn = pad4(off) - off; if (padn) { bin.push(new Uint8Array(padn)); off += padn; } bv.push({ buffer: 0, byteOffset: start, byteLength: u8.byteLength, ...(target ? { target } : {}) }); return bv.length - 1; };
   const addAcc = (arr, type, comp, count, target, minmax) => { const bi = push(new Uint8Array(arr.buffer, arr.byteOffset, arr.byteLength), target); const a = { bufferView: bi, componentType: comp, count, type }; if (minmax) { a.min = minmax[0]; a.max = minmax[1]; } acc.push(a); return acc.length - 1; };
-  const texIdx = (t) => { if (!t || !t.image) return undefined; if (texMap.has(t)) return texMap.get(t); const url = t.image.toDataURL('image/png'), b = atob(url.split(',')[1]), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); const bi = push(u); imgs.push({ bufferView: bi, mimeType: 'image/png' }); texs.push({ source: imgs.length - 1, sampler: 0 }); texMap.set(t, texs.length - 1); return texs.length - 1; };
+  const texIdx = (t) => { if (!t || !t.image) return undefined; if (texMap.has(t)) return texMap.get(t); let im = t.image; if (!im.toDataURL) { try { const cv = document.createElement('canvas'); cv.width = im.width || im.videoWidth; cv.height = im.height || im.videoHeight; cv.getContext('2d').drawImage(im, 0, 0); im = cv; } catch (e) { return undefined; } } const url = im.toDataURL('image/png'), b = atob(url.split(',')[1]), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); const bi = push(u); imgs.push({ bufferView: bi, mimeType: 'image/png' }); texs.push({ source: imgs.length - 1, sampler: 0 }); texMap.set(t, texs.length - 1); return texs.length - 1; };
   const matIdx = (m) => {
     if (matMap.has(m)) return matMap.get(m); const o = { name: m.type }; const ext = {};
     const c = m.color || new THREE.Color(1, 1, 1), lin = c.clone();
@@ -32,7 +32,7 @@ export function exportGLB(root) {
     if (uv) prim.attributes.TEXCOORD_0 = addAcc(new Float32Array(uv.array.slice(0, n * 2)), 'VEC2', 5126, n, 34962);
     const idx = g.index ? Uint32Array.from(g.index.array) : Uint32Array.from({ length: n }, (_, i) => i);
     prim.indices = addAcc(idx, 'SCALAR', 5125, idx.length, 34963);
-    meshes.push({ primitives: [prim] }); nodes.push({ mesh: meshes.length - 1 });
+    meshes.push({ primitives: [prim] }); nodes.push(ob.name ? { name: ob.name, mesh: meshes.length - 1 } : { mesh: meshes.length - 1 });
   });
   const json = { asset: { version: '2.0', generator: 'atabis glbmin' }, scene: 0, scenes: [{ nodes: nodes.map((_, i) => i) }], nodes, meshes, materials: mats, accessors: acc, bufferViews: bv, buffers: [{ byteLength: off }], ...(texs.length ? { textures: texs, images: imgs, samplers } : {}), ...(mats.some((m) => m.extensions) ? { extensionsUsed: ['KHR_materials_unlit'] } : {}) };
   let js = new TextEncoder().encode(JSON.stringify(json)); const jl = pad4(js.length), js2 = new Uint8Array(jl).fill(32); js2.set(js);
