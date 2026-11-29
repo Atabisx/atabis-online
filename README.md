@@ -877,20 +877,9 @@ Limon Tacı Civcivi, Altın Boynuzlu Emberkit, Mavi Ejder Yavrusu (dik durması 
 - Köy NPC'leri (Silahçı, Market, Seyis, Kostümcü, Zırhçı, Demirci, Depo, Kâhin) dış halkadaki boş evlerin önüne dağıtıldı (aralarında ≥ 19 birim); Işınlayıcı meydanda kaldı.
 
 
-### 9.29 Tapınak Adası köyü
-- Atabis Köyü (harita 0) artık kullanıcının getirdiği Tapınak Adası (OC) modeli: `client/models/maps/koy_oc.glb` (≈90 bin üçgen, köşe renkli, tek parça) + `koy_oc.json` (yürünebilir yükseklik ızgarası, `tools/mapglb.py --steep 12`).
-- Model gerçek haliyle: OC.obj'nun kendi renkleri; üçgen sayısı 1,3 milyondan ≈430 bine indirildi. Köşeler 16 bit sıkıştırılmış (KHR_mesh_quantization): 7 MB, gzip ile ≈2,5 MB.
-- Ölçek: model oyuncuya göre devdi (sütunlar 10 m); ölçek 0,1 → 0,05 yapıldı, yürünebilir ızgara yeniden üretildi, NPC/doğuş/kapı/pazar yeniden yerleştirildi. Kış teması sisi açıldı (90–260).
-- NPC'ler, doğuş noktası, pazar tezgâhları ve Işınlayıcı kapısı adanın açık teraslarına yerleştirildi (`tools/gen_data.py`, harita 0).
-- `tools/glbrig.py` normalsiz GLB'yi okuyabiliyor.
-- **Harita akışı (streaming)**: köy modeli 126 MB'lık OBJ'den 8 m'lik 83 parçaya bölündü (`tools/mapchunks.py`, `client/models/maps/koy_oc/`): taban (zemin ve kaya, hep yüklü) + her bölge için tam ayrıntılı LOD0 ve yarı üçgenli LOD1 GLB. Toplam 23 MB, oyuna girişte yalnız doğuş noktasının çevresi (≈6 MB) iner.
-- Dosya adları içerik özeti taşır (`c_1_2_0.<özet>.glb`): sunucu bir yıl `immutable` önbellek verir. `manifest.json`: ızgara, parça kutuları, her dosyanın boyutu, sha256 ve crc32'si.
-- İstemci (`client/js/world/mapstream.js`): dosyalar IndexedDB'de saklanır (http'de de çalışır), bir kez inen bir daha inmez; yarım kalan indirme `Range` ile sürer; boyut + sha256 (http'de crc32) doğrulanır, bozuksa yeniden iner. Oyuncuya 2 parça yarıçapında LOD0, 6'da LOD1 yüklenir, 8'den uzak olanlar bellekten (geometri ve malzeme dispose) silinir. Görüş dışı parçalar frustum culling ile çizilmez. Wi-Fi'da kalan parçalar arka planda iner; mobil veride ve veri tasarrufunda yalnız gerekenler iner, 15 MB üstü ilk indirmede onay istenir.
-- İndirme ekranı (`client/js/mapdl.js`): logo, yüzde, MB, hız, çubuk, ağ türü; bağlantı koparsa kaldığı yerden devam eder. Dosyalar yerelde varsa ekran hiç açılmaz.
-- Sunucu: `server/gzip.js` Range isteğinde sıkıştırmayı atlar (206), hash'li dosyalara `immutable` başlığı verir.
-- Renkler: modelin neon tel renkleri uyumlu palete çevrildi (çatı koyu mavi, duvar kiremit, zemin çimen, kaya kahve); geometri değiştirilmedi.
-- Yapılmayanlar: modelde doku olmadığı için texture atlas gerekmedi (köşe rengi kullanılıyor); occlusion culling yok (three.js WebGL'de ucuz bir çözümü yok; uzaklık+frustum culling kullanılıyor).
-
+### 9.29 Tapınak Adası köyü (kaldırıldı)
+- Tapınak Adası modeli denendi, beğenilmediği için Atabis Köyü yeniden kodla çizilen normal köy oldu (harita 0 `model` yok).
+- Duran altyapı: `tools/mapchunks.py` (büyük modeli parçalara böler), `client/js/world/mapstream.js` ve `client/js/mapdl.js` (parçalı harita akışı, yerel önbellek, devam eden indirme, indirme ekranı). Bir harita `model.chunks` manifesti verirse otomatik kullanılır.
 
 ### 9.30 Değerli taşlar ve yeni iksir modeli
 - `mucevher.glb` (07_Gem): Yakut, Safir, Zümrüt, Ametist eşyaları (slot `gem`); model tek, renk eşyaya göre boyanır. Balıklardan %5 düşer, tüccara satılır.
