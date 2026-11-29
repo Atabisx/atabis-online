@@ -928,6 +928,43 @@ function dragonSpirit(pathFn, color, dur, o = {}) {
     bodyM.opacity = 0.5 * fade; coreM.opacity = 0.42 * fade;
   });
 }
+// ---------- kılıç beceri animasyonu: hazır sprite sayfaları (img/vfx) kare kare oynatılır ----------
+const SHEETS = { slash: { url: 'img/vfx/slash.png', cols: 4, rows: 2, frames: 8 }, crescent: { url: 'img/vfx/crescent.png', cols: 9, rows: 9, frames: 54 }, hit: { url: 'img/vfx/hit.png', cols: 8, rows: 8, frames: 40 } };
+const sheetImg = {};
+function sheet(name) {
+  const d = SHEETS[name];
+  if (!sheetImg[name]) { const im = new Image(); im.src = d.url; sheetImg[name] = im; }
+  const im = sheetImg[name], tex = new THREE.Texture(im); tex.colorSpace = THREE.SRGBColorSpace;
+  if (im.complete && im.naturalWidth) tex.needsUpdate = true; else im.addEventListener('load', () => { tex.needsUpdate = true; }, { once: true });
+  return { d, tex };
+}
+// pos: dünya konumu; size: dünya birimi; rot: ekran düzleminde dönüş; flip: yatay çevir; tint: renk çarpanı
+function spriteAnim(name, pos, size, dur, o = {}) {
+  if (typeof Image === 'undefined') return;   // tarayıcı dışı (test) ortamı
+  const { d, tex } = sheet(name); tex.repeat.set(1 / d.cols, 1 / d.rows);
+  const mat = new THREE.MeshBasicMaterial({ map: tex, color: o.tint || '#ffffff', ...add(), opacity: 1 });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(size * (o.flip ? -1 : 1), size), mat); m.userData.shared = false;
+  const g = new THREE.Group(); g.position.set(pos.x, o.y ?? 1.2, pos.z); g.add(m);
+  let last = -1;
+  addFx(g, dur, (k, dt, e) => {
+    if (o.follow) { g.position.x = o.follow.x + (o.dx || 0); g.position.z = o.follow.z + (o.dz || 0); }
+    if (camera) { m.quaternion.copy(camera.quaternion); if (o.rot) m.rotateZ(o.rot); }
+    const fr = Math.min(d.frames - 1, Math.floor(k * d.frames));
+    if (fr !== last) { last = fr; const cx = fr % d.cols, cy = Math.floor(fr / d.cols); tex.offset.set(cx / d.cols, 1 - (cy + 1) / d.rows); }
+  }, { onEnd: () => tex.dispose() });
+}
+// kılıç/hançer becerileri: karakterin önünde hilal kesik animasyonu, hedeflerde vuruş patlaması
+function bladeAnim(sk, c, f, face, follow, T, K) {
+  if (!/^[sun]_/.test(sk.key)) return;
+  const n = sk.key === 's_ucluk' ? 3 : sk.key === 's_firtina' ? 4 : 2;
+  const R = Math.max(2.2, Math.min(5.5, (sk.radius || 3) * 0.9)) * (K > 1 ? 1.15 : 1);
+  for (let i = 0; i < n; i++) later(() => {
+    const a = face + (n > 1 ? (i - (n - 1) / 2) * 0.35 : 0), d = 1.3 + i * 0.25;
+    const pos = { x: f.x + Math.sin(a) * d, z: f.z + Math.cos(a) * d };
+    spriteAnim(i % 2 ? 'crescent' : 'slash', pos, R, i % 2 ? 0.42 : 0.3, { y: 1.15 + i * 0.12, rot: [0.5, -2.6, 0.2, 2.2][i % 4], flip: i % 2 === 1, tint: i === n - 1 ? '#ffe9a8' : '#ffffff', follow: sk.key === 's_firtina' && follow ? follow : null, dx: Math.sin(a) * d, dz: Math.cos(a) * d });
+  }, i * 110);
+  for (const t of T) later(() => spriteAnim('hit', t, 2.4 * Math.min(1.4, K), 0.5, { y: 1.1, tint: c }), 200);
+}
 function skillBody(sk0, ctx, tier) {
   const K = tier ? MASTERY[tier].k : 1;
   const sk = { ...sk0, radius: (sk0.radius || 3) * K };
@@ -938,6 +975,7 @@ function skillBody(sk0, ctx, tier) {
   const hand = { x: f.x + Math.sin(face) * 0.6, y: 1.3, z: f.z + Math.cos(face) * 0.6 };
   const Q = 1 + Math.min(20, ctx.lv || 1) / 20;      // seviye arttıkça efekt büyür
   masteryFx(tier, f, follow, c, sk.radius);
+  try { bladeAnim(sk, c, f, face, follow, T, K); } catch (e) { /* animasyon hata verirse beceri yine de çalışır */ }
   try { styleLayer(sk, c, f, follow, T, K); } catch (e) { /* süs katmanı hata verirse beceri yine de çalışır */ }
   switch (sk.key) {
     // ----- savaşçı -----
