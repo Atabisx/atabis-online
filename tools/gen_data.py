@@ -62,13 +62,14 @@ def bracelet_model(i):
 
 
 def earring_model(i):
-    # kullanıcının getirdiği küpeler: damla zincir -> mavi damla -> güneş halka -> altın halka -> boho taşlı halka
-    return ('damla_kupe' if i <= 2 else 'kupe_mavi' if i <= 4 else 'gunes_kupe' if i <= 7 else 'kupe_halka')
+    # küpe dönüşümü: Demir -> Buz -> Zehir -> Gümüş
+    return ['damla_kupe', 'kupe_halka', 'gunes_kupe', 'kupe_mavi'][min(i // 4, 3)]
 
 
 def necklace_model(i):
-    # kullanıcının getirdiği kolyeler: inci dizisi -> mücevher büstündeki inci kolye
-    return 'kolye_inci' if i <= 3 else 'kolye_kum' if i <= 7 else 'kolye_damla' if i <= 11 else 'kolye_kurt'
+    # kolye dönüşümü: İblis -> Demir -> Akrep -> Buz
+    return ['kolye_kurt', 'kolye_inci', 'kolye_kum', 'kolye_damla'][min(i // 4, 3)]
+
 
 
 # Sv. 70-99 evrim zinciri: her basamakta başka bir tam zırh (karakterin üstünde giyili görünür)
