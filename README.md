@@ -876,3 +876,9 @@ Limon Tacı Civcivi, Altın Boynuzlu Emberkit, Mavi Ejder Yavrusu (dik durması 
 - Yan çevrilmiş telefonda karakter seçme: bilgi paneli sağda kompakt, karakterler panelin solundaki alana sığacak şekilde kamera mesafesi hesaplanır.
 - Köy NPC'leri (Silahçı, Market, Seyis, Kostümcü, Zırhçı, Demirci, Depo, Kâhin) dış halkadaki boş evlerin önüne dağıtıldı (aralarında ≥ 19 birim); Işınlayıcı meydanda kaldı.
 
+
+### 9.29 Tapınak Adası köyü
+- Atabis Köyü (harita 0) artık kullanıcının getirdiği Tapınak Adası (OC) modeli: `client/models/maps/koy_oc.glb` (≈90 bin üçgen, köşe renkli, tek parça) + `koy_oc.json` (yürünebilir yükseklik ızgarası, `tools/mapglb.py --steep 12`).
+- Orijinal modelin rastgele tel renkleri çatı/duvar/kaya/ağaç gibi rollere göre yeniden boyandı; modelin dokusu yok.
+- NPC'ler, doğuş noktası, pazar tezgâhları ve Işınlayıcı kapısı adanın açık teraslarına yerleştirildi (`tools/gen_data.py`, harita 0).
+- `tools/glbrig.py` normalsiz GLB'yi okuyabiliyor.

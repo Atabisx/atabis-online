@@ -43,7 +43,7 @@ def read_glb(path):
         dt = {5126: np.float32, 5125: np.uint32, 5123: np.uint16, 5121: np.uint8}[a['componentType']]
         return np.frombuffer(BIN, dt, a['count'] * n, bv.get('byteOffset', 0) + a.get('byteOffset', 0)).reshape(-1, n)
     p = j['meshes'][0]['primitives'][0]
-    P = acc(p['attributes']['POSITION']).astype(np.float64); N = acc(p['attributes']['NORMAL']).astype(np.float64)
+    P = acc(p['attributes']['POSITION']).astype(np.float64); N = acc(p['attributes']['NORMAL']).astype(np.float64) if 'NORMAL' in p['attributes'] else np.zeros_like(P)
     U = acc(p['attributes']['TEXCOORD_0']).astype(np.float64) if 'TEXCOORD_0' in p['attributes'] else None
     T = acc(p['indices']).reshape(-1, 3).astype(np.int64)
     global VC; VC = acc(p['attributes']['COLOR_0']).astype(np.float32) if 'COLOR_0' in p['attributes'] else None   # köşe rengi (takiglb --vcol)

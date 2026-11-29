@@ -658,6 +658,18 @@ def build(items):
             entry['market'] = {'x': MKX, 'z': MKZ, 'r': 10,
                                'slots': [[MKX - 7.5 + k * 3, MKZ + sz] for sz in (-7, 7) for k in range(6)]}
             entry['shrine'] = [4, 10]
+        if i == 0:
+            # Atabis Köyü: kullanıcının getirdiği Tapınak Adası modeli (OC); kodla çizilen köy kurulmaz
+            entry['model'] = {'file': 'koy_oc', 'scale': 0.1, 'x': 25, 'z': 25}
+            entry['spawn'] = [11.3, -16]
+            entry['bounds'] = [-70, 125]
+            entry['portals'] = [p for p in entry['portals'] if p['to'] != 0]
+            entry['portals'] = [{'to': p['to'], 'x': 72.8, 'z': -38} for p in entry['portals']]
+            entry['npcs'] = {'market': [24.8, 11.5], 'weapons': [1.8, 11], 'armor': [48.8, 8.5], 'teleport': [17, -16],
+                             'stable': [-23.7, 11.5], 'blacksmith': [-31.2, 30], 'cosmetic': [-30.7, 51],
+                             'depot': [-12.2, 14.5], 'oracle': [45.8, 24]}
+            entry['market'] = {'x': 20.8, 'z': 4, 'r': 9, 'slots': [[20.8 - 7 + k * 2.8, 4 + sz] for sz in (-3, 3) for k in range(6)]}
+            entry.pop('villageR', None); entry.pop('river', None); entry.pop('shrine', None)
         if i == 1:
             # Kızılçam Ormanı: ortasında kullanıcının getirdiği Uyanış Adası modeli (tools/takiglb.py + tools/mapglb.py)
             entry['model'] = {'file': 'ada_koy', 'scale': 70, 'x': 25, 'z': 25}
