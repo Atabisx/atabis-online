@@ -3425,9 +3425,9 @@ export function lobbyMode(mode) {
   }
   if (!lobby.st) lobby.st = buildStage();
   if (!lobby.st.group.parent) scene.add(lobby.st.group);
-  scene.background = new THREE.Color('#0a0f1e');
+  scene.background = new THREE.Color('#0a0508');
   fx.setBright(false);
-  scene.fog = new THREE.Fog('#0a0f1e', 22, 95);
+  scene.fog = new THREE.Fog('#0a0508', 22, 95);
   hemi.intensity = 0.35; sun.intensity = 0.45;
   sun.position.set(-10, 20, 8); sun.target.position.set(0, 0, 0);
   if (lobby.mode === 'off') lobby.t = 0;
@@ -3437,6 +3437,7 @@ export function lobbyMode(mode) {
 const lookFromEquip = (e) => ({ weapon: e && e.weapon ? e.weapon.key : null, armor: e && e.armor ? e.armor.key : null, helmet: e && e.helmet ? e.helmet.key : null, shield: e && e.shield ? e.shield.key : null });
 // c: { id, name, class, level, equip } — sunakta gösterilecek karakter (null: kimse)
 export async function lobbyShowChar(c) {
+  if (lobby.lineOn) clearLine();
   const key = c ? `${c.id}|${c.class}|${JSON.stringify(lookFromEquip(c.equip))}` : null;
   if (key === lobby.charKey) { if (c) lobbyFlourish(); return; }
   lobby.charKey = key;
@@ -3457,7 +3458,7 @@ const LOBBY_SKILLS = { savasci: [1, 0, 3], ninja: [2, 0, 1], sura: [2, 0, 3], sa
 function lobbyFlourish(appear) {
   const o = lobby.char; if (!o) return;
   const list = SKILLS[o.cls] || [], order = LOBBY_SKILLS[o.cls] || [1, 0];
-  const sk = list[order[(lobby.skIdx = ((lobby.skIdx || 0) + (appear ? 0 : 1))) % order.length]] || list[1] || list[0];
+  const sk = lobby.lineOn ? (list[0] || list[1]) : (list[order[(lobby.skIdx = ((lobby.skIdx || 0) + (appear ? 0 : 1))) % order.length]] || list[1] || list[0]);
   const now = lobby.t;
   lobby.show = [];
   lobby.nextShow = now + 99;
@@ -3470,13 +3471,133 @@ function lobbyFlourish(appear) {
   });
   const tSkill = (appear ? 0.8 : 0.3) + hits * 0.42 + 0.35;
   if (sk) at(tSkill, () => {
-    const fa = o.ry - FACE_OFFSET, self = sk.target === 'self' || sk.target === 'heal';
-    const tg = self ? [{ x: 0, y: 0.9, z: 0, obj: o }] : [{ x: Math.sin(fa) * 3, y: 0.9, z: Math.cos(fa) * 3 }];
-    try { fx.playSkill(sk, { caster: o, from: { x: 0, z: 0 }, facing: fa, targets: tg, lv: 18 + (lobby.skIdx % 3) * 0.01 }); } catch (e) { console.warn(e); }
+    const fa = o.ry - FACE_OFFSET, self = sk.target === 'self' || sk.target === 'heal', px = o.group.position.x, pz = o.group.position.z;
+    const tg = self ? [{ x: px, y: 0.9, z: pz, obj: o }] : [{ x: px + Math.sin(fa) * 3, y: 0.9, z: pz + Math.cos(fa) * 3 }];
+    try { fx.playSkill(sk, { caster: o, from: { x: px, z: pz }, facing: fa, targets: tg, lv: 18 + (lobby.skIdx % 3) * 0.01 }); } catch (e) { console.warn(e); }
     startMove(o, sk);
     sfx.skill(sk, o.group.position);
     lobby.nextShow = lobby.t + 5.5;       // gösteri bitince birkaç saniye bekleyip sıradaki beceriyle tekrar
   });
+}
+
+// ---------- karakter seçme: dörde kadar karakter yan yana, seçilen öne çıkar ----------
+const LINE_FLARE = { savasci: ['#ffd36b'], ninja: ['#bfe6ff', '#ffb0b0'], saman: ['#9dffb0'], sura: ['#c77dff'], okcu: ['#ff6a4a'] };
+let flareTex = null;
+function flareTexture() {
+  if (flareTex) return flareTex;
+  const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+  const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = g; x.fillRect(0, 0, 64, 64); x.fillStyle = 'rgba(255,255,255,.9)'; x.fillRect(31, 2, 2, 60); x.fillRect(2, 31, 60, 2);
+  flareTex = new THREE.CanvasTexture(c); return flareTex;
+}
+function clearLine() {
+  if (lobby.st) { for (const m of lobby.st.altar) m.visible = true; for (const m of lobby.st.lamps) m.visible = true; lobby.st.ground.material.color.set('#ffffff'); }
+  for (const e of lobby.line || []) removePlayer(e.o.id);
+  if (lobby.fxg) { scene.remove(lobby.fxg); lobby.fxg.traverse((m) => { if (m.geometry) m.geometry.dispose(); }); }
+  lobby.line = []; lobby.fxg = null; lobby.lineOn = false; lobby.lineKey = ''; lobby.sel = null; lobby.char = null; lobby.charKey = null; lobby.show = [];
+  if (lobby.onLayout) lobby.onLayout([]);
+}
+export function lobbyOnLayout(fn) { lobby.onLayout = fn; }
+function lineXs(n) { const portrait = camera.aspect < 1, sp = portrait ? 1.35 : 2.1; return Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * sp); }
+function makePed() {
+  const g = new THREE.Group();
+  const stone = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.2, 0.9, 20), new THREE.MeshStandardMaterial({ color: '#241a18', roughness: 0.7, metalness: 0.3 }));
+  stone.position.y = 0.45; g.add(stone);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.06, 0.05, 8, 40), new THREE.MeshBasicMaterial({ color: '#7a1612' }));
+  ring.rotation.x = Math.PI / 2; ring.position.y = 0.9; g.add(ring);
+  const glowd = new THREE.Mesh(new THREE.CircleGeometry(1.4, 28), new THREE.MeshBasicMaterial({ color: '#ff3a1a', transparent: true, opacity: 0.12, blending: THREE.AdditiveBlending, depthWrite: false }));
+  glowd.rotation.x = -Math.PI / 2; glowd.position.y = 0.04; g.add(glowd);
+  g.userData = { ring, glowd };
+  return g;
+}
+// list: [{id,name,class,level,equip}], selId: seçili karakter (yoksa null)
+export async function lobbyLineup(list, selId) {
+  const key = list.map((c) => `${c.id}|${c.class}|${JSON.stringify(lookFromEquip(c.equip))}`).join(';');
+  if (!lobby.lineOn || key !== lobby.lineKey) {
+    clearLine();
+    if (lobby.char) { removePlayer(lobby.char.id); lobby.char = null; lobby.charKey = null; }
+    lobby.lineOn = true; lobby.lineKey = key; lobby.show = [];
+    lobby.fxg = new THREE.Group(); scene.add(lobby.fxg);
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(15, 48), new THREE.MeshStandardMaterial({ color: '#1a0f0e', roughness: 0.55, metalness: 0.35 }));
+    floor.rotation.x = -Math.PI / 2; floor.position.y = 0.02; floor.receiveShadow = true; lobby.fxg.add(floor);
+    for (const [r, w, col] of [[14.8, 0.08, '#8a6a2a'], [9.5, 0.04, '#5a1c1c']]) { const rg = new THREE.Mesh(new THREE.RingGeometry(r - w, r, 64), new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide })); rg.rotation.x = -Math.PI / 2; rg.position.y = 0.04; lobby.fxg.add(rg); }
+    const total = list.length + (list.length < 4 ? 1 : 0), xs = lineXs(total);
+    lobby.beam = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.1, 9, 24, 1, true), new THREE.MeshBasicMaterial({ color: '#ffd36b', transparent: true, opacity: 0.0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+    lobby.beam.position.y = 4.5; lobby.fxg.add(lobby.beam);
+    lobby.selLight = new THREE.PointLight('#ffcf70', 0, 11, 1.6); lobby.fxg.add(lobby.selLight);
+    lobby.neu = { ped: makePed(), x: 0, z: -0.6 };
+    for (let i = 0; i < total; i++) {
+      const ped = makePed(); ped.position.set(xs[i], 0, -0.6); lobby.fxg.add(ped);
+      if (i < list.length) lobby.line.push({ c: list[i], ped, x: xs[i], z: -0.6, o: null });
+      else { lobby.neu = { ped, x: xs[i], z: -0.6, plus: true }; ped.userData.ring.material.color.set('#4a3a1c'); }
+    }
+    if (lobby.neu.plus) { const plus = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.05, 6, 24), new THREE.MeshBasicMaterial({ color: '#e8b54a' })); plus.position.y = 1.7; lobby.neu.ped.add(plus); lobby.neu.mark = plus; }
+    await modelReady;
+    if (lobby.lineKey !== key || lobby.mode === 'off') return;
+    lobby.line.forEach((e) => {
+      const c = e.c, o = createPlayer({ id: 'lobby:' + c.id, name: '', cls: c.class, x: e.x, z: e.z, ry: FACE_OFFSET, level: c.level || 1, look: lookFromEquip(c.equip) });
+      o.target.set(e.x, 0.9, e.z); o.group.position.set(e.x, 0.9, e.z);
+      for (const ch of o.group.children) if (ch.geometry && ch.geometry.type === 'RingGeometry') ch.visible = false;
+      e.o = o; e.ph = Math.random() * 6; e.flares = [];
+      (LINE_FLARE[c.class] || ['#ffd36b']).forEach((col, k, arr) => {
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: flareTexture(), color: col, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+        sp.position.set((arr.length > 1 ? (k ? -0.42 : 0.42) : 0.46), 1.05 + k * 0.1, 0.32); sp.scale.setScalar(0.01); o.group.add(sp); e.flares.push({ sp, ph: Math.random() * 6 + k * 2.2 });
+      });
+    });
+    lobby.lineReady = true;
+  }
+  lobbySelect(selId);
+}
+export function lobbySelect(id) {
+  const e = lobby.line.find((x) => x.c.id === id) || null;
+  const was = lobby.sel;
+  lobby.sel = e;
+  lobby.char = e ? e.o : null; lobby.charKey = e ? 'line' : null;
+  if (e && e !== was && e.o) { lobby.yaw = 0; lobby.punch = 1; lobbyFlourish(true); sfx.click(); }
+}
+function lineUpdate(dt) {
+  for (const m of lobby.st.altar) m.visible = false; for (const m of lobby.st.lamps) m.visible = false; lobby.st.ground.material.color.set('#3a2e2a');
+  const t = lobby.t, portrait = camera.aspect < 1, far = portrait ? 1.35 : 1, sel = lobby.sel;
+  // karakterler: seçilen öne çıkar ve büyür; diğerleri yavaşça sağa-sola döner
+  lobby.line.forEach((e, i) => {
+    const on = e === sel, o = e.o; if (!o) return;
+    const tz = on ? 0.25 : -0.7;
+    e.z += (tz - e.z) * Math.min(1, dt * 5); e.ped.position.z = e.z; o.target.set(e.x, 0.9, e.z);
+    const k = on ? 1.1 : 1, s = o.group.scale.x + (k - o.group.scale.x) * Math.min(1, dt * 6); o.group.scale.setScalar(s);
+    const busy = on && (lobby.show.length || t < (lobby.nextShow || 0) - 3.8);
+    const sway = on ? (busy ? 0 : Math.sin(t * 0.6) * 0.5) : Math.sin(t * 0.35 + e.ph) * 0.55;
+    o.ry = FACE_OFFSET + (on ? lobby.yaw : 0) + sway + (on ? 0 : (e.x > 0 ? -0.18 : 0.18));
+    const { ring, glowd } = e.ped.userData, pulse = 0.5 + 0.5 * Math.sin(t * 3);
+    ring.material.color.set(on ? '#ffd36b' : '#7a1612'); ring.scale.setScalar(on ? 1 + pulse * 0.04 : 1);
+    glowd.material.color.set(on ? '#ffc04a' : '#ff3a1a'); glowd.material.opacity = on ? 0.3 + pulse * 0.2 : 0.1;
+    for (const f of e.flares) { const tw = Math.pow(Math.max(0, Math.sin(t * 1.9 + f.ph)), 8); f.sp.scale.setScalar((on ? 0.35 : 0.2) + tw * (on ? 1.4 : 0.8)); f.sp.material.opacity = 0.35 + tw * 0.65; }
+    if (Math.random() < (on ? 0.5 : 0.12)) fx.emit(e.x + (Math.random() - 0.5) * 1.6, 1, e.z + (Math.random() - 0.5) * 1.2, { vy: 0.8 + Math.random(), vx: (Math.random() - 0.5) * 0.3, vz: 0, color: on ? '#ffd36b' : '#ff5a1f', size: on ? 0.2 : 0.14, life: 1.4, drag: 0.4, grow: -0.1 });
+  });
+  const n = lobby.neu; if (n && n.plus) { n.ped.userData.glowd.material.opacity = 0.1 + 0.06 * Math.sin(t * 2); n.mark.rotation.y = t; n.mark.position.y = 1.7 + Math.sin(t * 2) * 0.08; }
+  // seçili karakterin altın ışığı ve sütunu
+  const bx = sel ? sel.x : 0, bz = sel ? sel.z : 0;
+  lobby.beam.position.x += (bx - lobby.beam.position.x) * Math.min(1, dt * 8); lobby.beam.position.z += (bz - lobby.beam.position.z) * Math.min(1, dt * 8);
+  lobby.beam.material.opacity = sel ? 0.06 + 0.03 * Math.sin(t * 2.4) : 0;
+  lobby.selLight.position.set(lobby.beam.position.x, 3.4, lobby.beam.position.z + 2); lobby.selLight.intensity = sel ? 9 + Math.sin(t * 5) * 2 + (lobby.punch || 0) * 14 : 0;
+  // sinematik kamera: seçilene yaklaşır, seçim anında kısa itiş
+  lobby.punch = Math.max(0, (lobby.punch || 0) - dt * 1.3);
+  const total = lobby.line.length + (lobby.neu && lobby.neu.plus ? 1 : 0), span = Math.max(1, total - 1) * (portrait ? 1.35 : 2.1);
+  const baseZ = (portrait ? 8.6 : 11) * far, selZ = portrait ? 7.2 : 9.7;
+  const tz = sel ? selZ - lobby.punch * 0.9 : baseZ, fx0 = sel ? sel.x * (portrait ? 1 : 0.12) : 0, shift = portrait ? 0 : 1.0;
+  const cam = lobby.cam || (lobby.cam = { x: 0, y: 2.4, z: 9, lx: 0 });
+  const k = Math.min(1, dt * 2.6);
+  cam.x += (fx0 + shift + Math.sin(t * 0.22) * 0.35 - cam.x) * k; cam.z += (tz + Math.sin(t * 0.17) * 0.25 - cam.z) * k; cam.y += ((portrait ? 2.1 : 2.2) + Math.sin(t * 0.3) * 0.12 - cam.y) * k;
+  cam.lx += (fx0 + shift * 0.9 - cam.lx) * k;
+  camera.position.set(cam.x, cam.y, cam.z); camera.lookAt(cam.lx, portrait ? 0.7 : 1.55, 0);
+  // ekran konumları: isim levhaları için
+  if (lobby.onLayout) {
+    camera.updateMatrixWorld();
+    const W = innerWidth, H = innerHeight, v = new V3(), out = [];
+    const proj = (x, y, z) => { v.set(x, y, z).project(camera); return [(v.x * 0.5 + 0.5) * W, (-v.y * 0.5 + 0.5) * H]; };
+    for (const e of lobby.line) { const [x, yb] = proj(e.x, 0.9, e.z), [, yt] = proj(e.x, 3.2, e.z); out.push({ id: e.c.id, x, top: yt, bottom: yb }); }
+    if (lobby.neu && lobby.neu.plus) { const [x, yb] = proj(lobby.neu.x, 0.9, lobby.neu.z), [, yt] = proj(lobby.neu.x, 3.2, lobby.neu.z); out.push({ id: 'new', x, top: yt, bottom: yb }); }
+    lobby.onLayout(out);
+  }
 }
 export function lobbyRotate(dx) { lobby.yaw += dx * 0.01; }
 export function lobbyReplay() { lobbyFlourish(false); }
@@ -3484,8 +3605,11 @@ function lobbyUpdate(dt) {
   lobby.t += dt;
   updateStage(lobby.st, dt);
   for (let i = lobby.show.length - 1; i >= 0; i--) if (lobby.t >= lobby.show[i][0]) { const f = lobby.show[i][1]; lobby.show.splice(i, 1); f(); }
-  if (lobby.char) { lobby.char.ry = FACE_OFFSET + lobby.yaw; if (lobby.mode === 'select' && !lobby.show.length && lobby.t > (lobby.nextShow || 1e9)) lobbyFlourish(false); }
-  if (lobby.mode === 'login') {
+  if (lobby.char && !lobby.lineOn) { lobby.char.ry = FACE_OFFSET + lobby.yaw; if (lobby.mode === 'select' && !lobby.show.length && lobby.t > (lobby.nextShow || 1e9)) lobbyFlourish(false); }
+  if (lobby.lineOn && lobby.mode === 'select') {
+    if (!lobby.show.length && lobby.sel && lobby.t > (lobby.nextShow || 1e9)) lobbyFlourish(false);
+    lineUpdate(dt);
+  } else if (lobby.mode === 'login') {
     const a = lobby.t * 0.08;
     camera.position.set(Math.sin(a) * 13, 4.6 + Math.sin(lobby.t * 0.3) * 0.5, Math.cos(a) * 13);
     camera.lookAt(0, 2.2, 0);

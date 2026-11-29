@@ -529,16 +529,30 @@
 <!-- ===== karakter seçimi (Metin2 tarzı: solda karakterler, ortada seçili karakter) ===== -->
 <div id="charScreen" class="screen lobbyscr">
   <div class="logo small" aria-hidden="true"><span class="logo-a">ATABİS</span><span class="logo-b">ONLINE</span></div>
-  <div class="slots panel glass">
+  <div class="slots panel glass" id="charSlots">
     <div class="slotshead">KARAKTERLER</div>
     <div id="charList" class="slotlist"></div>
     <p class="sub" id="accountName"></p>
   </div>
+  <div id="lineup" class="lineup"></div>
+  <aside id="charInfo" class="cinfo" aria-live="polite">
+    <div class="ci-top"><span id="ciClass" class="ci-class"></span><b id="ciName" class="ci-name"></b></div>
+    <div class="ci-lv"><i>SEVİYE</i><b id="ciLv">-</b></div>
+    <div class="ci-bars">
+      <div class="ci-row"><span>Saldırı</span><em><u id="ciAtk"></u></em><b id="ciAtkV"></b></div>
+      <div class="ci-row"><span>Savunma</span><em><u id="ciDef"></u></em><b id="ciDefV"></b></div>
+      <div class="ci-row"><span>Hız</span><em><u id="ciSpd"></u></em><b id="ciSpdV"></b></div>
+      <div class="ci-row"><span>Can</span><em><u id="ciHp"></u></em><b id="ciHpV"></b></div>
+      <div class="ci-row"><span>Mana</span><em><u id="ciMp"></u></em><b id="ciMpV"></b></div>
+    </div>
+    <p id="ciDesc" class="ci-desc"></p>
+  </aside>
   <div class="selinfo"><b id="selName"></b><span id="selSub"></span></div>
   <div class="selbar">
     <button id="logoutBtn" class="btn alt">Çıkış</button>
-    <button id="playBtn" class="btn big" disabled>OYUNA GİR</button>
+    <button id="newCharBtn" class="btn alt">Yeni karakter</button>
     <button id="deleteBtn" class="btn danger" disabled>Sil</button>
+    <button id="playBtn" class="btn big" disabled>OYUNA BAŞLA</button>
   </div>
   <div id="charMsg" class="msg selmsg" role="alert"></div>
 </div>

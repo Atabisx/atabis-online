@@ -1,5 +1,5 @@
 // Ekran akışı: giriş/kayıt → karakter seçimi/oluşturma → oyun
-import { ready, startGame, modelLoaded, lobbyMode, lobbyShowChar, lobbyRotate, lobbyReplay } from './game.js';
+import { ready, startGame, modelLoaded, lobbyMode, lobbyShowChar, lobbyLineup, lobbyOnLayout, lobbyRotate, lobbyReplay } from './game.js';
 import './install.js';
 import { initLogin } from './loginfx.js';
 
@@ -89,8 +89,8 @@ async function openCharacters() {
   characters = data.characters;
   $('accountName').textContent = `Hesap: ${data.username}`;
   if (!characters.find((c) => c.id === selectedChar)) selectedChar = characters[0] ? characters[0].id : null;
-  renderCharacters();
   show('charScreen');
+  renderCharacters();
 }
 function renderCharacters() {
   const list = $('charList');
@@ -119,9 +119,48 @@ function renderCharacters() {
   const c = characters.find((x) => x.id === selectedChar);
   $('selName').textContent = c ? c.name : '';
   $('selSub').textContent = c ? `${(CLASSES[c.class] || {}).name || c.class} · Seviye ${c.level}` : '';
-  lobbyShowChar(c || null);
+  lobbyLineup(characters, selectedChar);
+  renderInfo(c || null);
+  $('newCharBtn').style.display = characters.length < 4 ? '' : 'none';
   $('charMsg').textContent = characters.length ? '' : 'Henüz karakterin yok. Yeni bir karakter oluştur.';
 }
+// ---- sağ bilgi paneli ve sahnedeki isim levhaları ----
+const STAT_MAX = { atk: 1.2, def: 7, spd: 1.2, hp: 230, mp: 150 };
+function renderInfo(c) {
+  const box = $('charInfo'); box.classList.toggle('empty', !c);
+  if (!c) { $('ciClass').textContent = 'KAHRAMAN SEÇ'; $('ciName').textContent = ''; $('ciLv').textContent = '-'; $('ciDesc').textContent = 'Yeni bir karakter oluştur ya da bir kahramanı seç.'; for (const k of ['Atk', 'Def', 'Spd', 'Hp', 'Mp']) { $('ci' + k).style.width = '0'; $('ci' + k + 'V').textContent = ''; } return; }
+  const cl = CLASSES[c.class] || {};
+  const v = { atk: cl.atk || 1, def: cl.def || 0, spd: cl.speed || 1, hp: cl.hp || 0, mp: cl.mp || 0 };
+  $('ciClass').textContent = (cl.name || c.class).toUpperCase(); $('ciName').textContent = c.name; $('ciLv').textContent = c.level;
+  $('ciDesc').textContent = cl.desc || '';
+  box.style.setProperty('--cc', cl.color || '#c0392b');
+  const set = (k, val, txt) => { $('ci' + k).style.width = Math.min(100, (val / STAT_MAX[k.toLowerCase()]) * 100) + '%'; $('ci' + k + 'V').textContent = txt; };
+  set('Atk', v.atk, '%' + Math.round(v.atk * 100)); set('Def', v.def, v.def); set('Spd', v.spd, '%' + Math.round(v.spd * 100)); set('Hp', v.hp, v.hp); set('Mp', v.mp, v.mp);
+}
+const lineupEl = $('lineup'), plates = new Map();
+lobbyOnLayout((list) => {
+  const seen = new Set();
+  for (const it of list) {
+    seen.add(it.id);
+    let el = plates.get(it.id);
+    if (!el) {
+      el = document.createElement('div'); el.className = 'lslot' + (it.id === 'new' ? ' new' : '');
+      el.innerHTML = '<button class="hit" tabindex="-1" aria-hidden="true"></button><button class="plate"><b></b><small></small></button>';
+      const pick = () => { if (it.id === 'new') openCreate(); else { selectedChar = it.id; renderCharacters(); } };
+      el.querySelector('.hit').addEventListener('click', pick); el.querySelector('.plate').addEventListener('click', pick);
+      el.querySelector('.plate').addEventListener('dblclick', () => { if (it.id !== 'new') { selectedChar = it.id; enterGame(); } });
+      el._id = it.id; lineupEl.appendChild(el); plates.set(it.id, el);
+    }
+    const c = it.id === 'new' ? null : characters.find((x) => x.id === it.id);
+    if (c && el._k !== c.name + c.level + c.class) { el._k = c.name + c.level + c.class; el.querySelector('b').textContent = c.name; el.querySelector('small').textContent = `${(CLASSES[c.class] || {}).name || c.class} · Sv. ${c.level}`; }
+    if (!c && !el._k) { el._k = 'n'; el.querySelector('b').textContent = '+ Yeni karakter'; el.querySelector('small').textContent = 'Kahramanını oluştur'; }
+    el.classList.toggle('sel', it.id === selectedChar);
+    const h = Math.max(60, it.bottom - it.top);
+    el.style.cssText = `left:${it.x.toFixed(1)}px;top:${it.top.toFixed(1)}px;height:${h.toFixed(1)}px`;
+  }
+  for (const [id, el] of plates) if (!seen.has(id)) { el.remove(); plates.delete(id); }
+});
+$('newCharBtn').addEventListener('click', () => openCreate());
 $('playBtn').addEventListener('click', () => enterGame());
 let deleteArmed = false;
 $('deleteBtn').addEventListener('click', async () => {

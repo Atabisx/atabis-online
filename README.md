@@ -867,3 +867,10 @@ Limon Tacı Civcivi, Altın Boynuzlu Emberkit, Mavi Ejder Yavrusu (dik durması 
 - Yan bloklar: duyurular, etkinlikler, sunucu seçimi (Aktif/Bakımda, `/api/status` ile canlı), Discord, sürüm bilgisi. İçerik `client/js/loginconf.js` dosyasından düzenlenir (Discord bağlantısı için `DISCORD_URL`).
 - Giriş başarılı olunca kaleye uçuş + altın parlama geçişi, ardından karakter seçimi.
 
+### 9.28 AAA karakter seçme ekranı
+- Hesaptaki karakterler (en çok 4) sahnede yan yana, taş kaideler üzerinde durur; kırmızı-siyah-altın sahne, kor parçacıkları, titreşen silah parıltıları.
+- Seçilen karakter öne çıkar, büyür, altın halka/sütun/ışık alır; kamera ona yaklaşır (seçim anında kısa itiş), seçimde sınıfına özel gösteri oynar. Diğerleri bekleme animasyonuyla yavaşça döner.
+- İsim levhaları karakterlerin altında (tıklayınca seçilir, çift tıklayınca oyuna girer); boş yuvada "+ Yeni karakter" levhası.
+- Sağda bilgi paneli: sınıf, ad, seviye, Saldırı/Savunma/Hız/Can/Mana çubukları ve açıklama (sınıf değerleri `shared/classes.json`'dan).
+- Altta: Çıkış, Yeni karakter, Sil (iki dokunuşla onay), OYUNA BAŞLA. Karakter oluşturma ekranı eskisi gibi çalışır.
+

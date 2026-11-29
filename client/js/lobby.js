@@ -33,7 +33,7 @@ function glow(color = '#fff', inner = 1) {
 // gökyüzü: dikey renk geçişi (zenit lacivert, ufuk mor-kızıl) ve yıldızlar
 function skyDome() {
   const tex = canvasTex(16, 256, (x, w, h) => {
-    const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#05081a'); g.addColorStop(0.45, '#0d1535'); g.addColorStop(0.72, '#2a1a3e'); g.addColorStop(0.9, '#6a2a3a'); g.addColorStop(1, '#a8503a');
+    const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#050204'); g.addColorStop(0.45, '#14070a'); g.addColorStop(0.72, '#3a0d12'); g.addColorStop(0.9, '#701a16'); g.addColorStop(1, '#b8541f');
     x.fillStyle = g; x.fillRect(0, 0, w, h);
   });
   const m = new THREE.Mesh(new THREE.SphereGeometry(300, 24, 16), new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide, fog: false, depthWrite: false }));
@@ -96,6 +96,7 @@ export function buildStage() {
   const path = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 34), M('#ffffff', { map: stoneTex('#6a655a', [1, 9]) }));
   path.rotation.x = -Math.PI / 2; path.position.set(0, 0.02, 17); path.receiveShadow = true; g.add(path);
   // sunak: üç basamaklı sekizgen, altın şerit, ortada parlayan büyü çemberi
+  const altarFrom = g.children.length;
   add(new THREE.Mesh(new THREE.CylinderGeometry(4.2, 4.5, 0.35, 8), dark), 0, 0.17, 0);
   add(new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.7, 0.3, 8), stone), 0, 0.5, 0);
   add(new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.8, 0.25, 8), stone), 0, 0.77, 0);
@@ -115,6 +116,7 @@ export function buildStage() {
   const pillar = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.5, 14, 20, 1, true), new THREE.MeshBasicMaterial({ color: '#ffcf80', transparent: true, opacity: 0.07, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
   pillar.position.y = 7.5; g.add(pillar);
 
+  const altar = g.children.slice(altarFrom);
   // arkada yarım daire lake sütunlar: altın bantlı, üstü kirişli, aralarda sancaklar
   const red = M('#8e1f18', { side: THREE.DoubleSide, emissive: '#200402' });
   const banners = [];
@@ -145,14 +147,14 @@ export function buildStage() {
   const pa = pagoda(7, 2.2); pa.position.set(-26, -1, -70); g.add(pa);
   const pb = pagoda(5, 1.7); pb.position.set(34, -1, -78); g.add(pb);
   const pc = pagoda(4, 1.2); pc.position.set(6, -1, -52); g.add(pc);
-  g.add(ridge(105, 34, '#161d33', 1.2, -2), ridge(150, 52, '#10162a', 4.7, -3), ridge(215, 80, '#0b1022', 8.1, -4));
+  g.add(ridge(105, 34, '#1f0d10', 1.2, -2), ridge(150, 52, '#150a0d', 4.7, -3), ridge(215, 80, '#0c0507', 8.1, -4));
   // ay + hale
-  const moon = new THREE.Mesh(new THREE.CircleGeometry(9, 40), new THREE.MeshBasicMaterial({ color: '#f6efd6', fog: false }));
+  const moon = new THREE.Mesh(new THREE.CircleGeometry(9, 40), new THREE.MeshBasicMaterial({ color: '#f0c9a0', fog: false }));
   moon.position.set(-60, 62, -190); g.add(moon);
-  const moonGlow = new THREE.Mesh(new THREE.CircleGeometry(30, 40), new THREE.MeshBasicMaterial({ map: glow('rgba(160,185,255,1)'), transparent: true, opacity: 0.5, fog: false, depthWrite: false, blending: THREE.AdditiveBlending }));
+  const moonGlow = new THREE.Mesh(new THREE.CircleGeometry(30, 40), new THREE.MeshBasicMaterial({ map: glow('rgba(255,120,90,1)'), transparent: true, opacity: 0.5, fog: false, depthWrite: false, blending: THREE.AdditiveBlending }));
   moonGlow.position.set(-60, 62, -191); g.add(moonGlow);
   // yol boyunca taş fenerler (ışıklı)
-  const lights = [];
+  const lights = [], lampFrom = g.children.length;
   const tint = M('#8a8274', { map: stoneTex('#8c8476', [1, 1]) });
   for (let i = 0; i < 6; i++) for (const sx of [-2.4, 2.4]) {
     const L = lantern(tint, gold); L.position.set(sx, 0, 6 + i * 5); L.scale.setScalar(1.15); g.add(L);
@@ -160,8 +162,9 @@ export function buildStage() {
     const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow('rgba(255,190,100,1)'), transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
     halo.scale.setScalar(2.4); halo.position.set(sx, 1.62, 6 + i * 5); g.add(halo);
   }
+  const lamps = g.children.slice(lampFrom); lamps.push(path);
   // ağaçlar: sakura (pembe tepeli) siluetleri sahnenin iki yanında
-  const trunk = M('#2a1a14'), blossom = M('#b86a88', { emissive: '#2a0c18', roughness: 1, flatShading: true });
+  const trunk = M('#2a1a14'), blossom = M('#5a1620', { emissive: '#1a0306', roughness: 1, flatShading: true });
   for (let i = 0; i < 14; i++) {
     const ang = (i / 14) * 6.283 + rnd(-0.15, 0.15), rr = rnd(19, 30), x = Math.cos(ang) * rr, z = Math.sin(ang) * rr, s = rnd(1.1, 1.7);
     if (z < -8 && Math.abs(x) < 15) continue;   // kapı ve pagodalar görünsün
@@ -178,19 +181,20 @@ export function buildStage() {
     }
   }).catch(() => {});
   // mangallar ve titreyen ışıkları
-  const braziers = [];
+  const braziers = [], brazFrom = g.children.length;
   for (const sx of [-3.6, 3.6]) {
     add(new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.18, 1.4, 8), dark), sx, 1.6, 2.2);
     add(new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.3, 0.45, 10), gold), sx, 2.45, 2.2);
     const light = new THREE.PointLight('#ff9a3c', 18, 14, 1.6); light.position.set(sx, 3.2, 2.2); g.add(light);
     braziers.push({ x: sx, z: 2.2, light });
   }
+  lamps.push(...g.children.slice(brazFrom));
   const spot = new THREE.SpotLight('#ffe2b0', 40, 20, 0.5, 0.6, 1.2);
   spot.position.set(0, 9, 5); spot.target.position.set(0, 0.8, 0); g.add(spot, spot.target);
   // karakterin arkasından soğuk kenar ışığı (siluet derinliği)
-  const rim = new THREE.PointLight('#7a9aff', 14, 12, 1.5); rim.position.set(-2.5, 3.2, -3); g.add(rim);
+  const rim = new THREE.PointLight('#d8362a', 16, 12, 1.5); rim.position.set(-2.5, 3.2, -3); g.add(rim);
   // alçak sis katmanları (zeminde kayan yumuşak bulutlar)
-  const fogTex = glow('rgba(190,200,255,1)', 1), mist = [];
+  const fogTex = glow('rgba(200,140,120,1)', 1), mist = [];
   for (let i = 0; i < (LOW ? 8 : 16); i++) {
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: fogTex, transparent: true, opacity: 0.16, depthWrite: false, fog: false }));
     s.scale.set(rnd(14, 24), rnd(3, 5), 1); s.position.set(rnd(-30, 30), rnd(0.8, 2), rnd(-25, 18)); s.userData.sp = rnd(0.15, 0.5) * (Math.random() < 0.5 ? -1 : 1);
@@ -199,7 +203,7 @@ export function buildStage() {
   // sakura yaprakları (süzülen)
   const NP = LOW ? 60 : 160, petals = [];
   for (let i = 0; i < NP; i++) petals.push({ x: rnd(-14, 14), y: rnd(0, 12), z: rnd(-8, 14), ph: rnd(0, 6.28) });
-  const state = { group: g, braziers, rune, rune2, pillar, spot, banners, mist, petals, lights, t: 0 };
+  const state = { altar, lamps, ground, group: g, braziers, rune, rune2, pillar, spot, banners, mist, petals, lights, t: 0 };
   return state;
 }
 
@@ -220,7 +224,7 @@ export function updateStage(st, dt) {
   for (let i = 0; i < st.petals.length; i += 1) {
     const p = st.petals[i]; p.y -= dt * 0.7; p.x += Math.sin(st.t * 0.8 + p.ph) * dt * 0.8; p.z += Math.cos(st.t * 0.6 + p.ph) * dt * 0.4;
     if (p.y < 0.05) { p.y = 11 + Math.random() * 2; p.x = rnd(-14, 14); p.z = rnd(-8, 14); }
-    if (i % every === (Math.floor(st.t * 30) % every)) fx.emit(p.x, p.y, p.z, { vy: -0.5, vx: 0.1, vz: 0, color: i % 3 ? '#ffc0d4' : '#fff0f4', size: 0.16, life: 0.12, drag: 0 });
+    if (i % every === (Math.floor(st.t * 30) % every)) fx.emit(p.x, p.y, p.z, { vy: -0.5, vx: 0.1, vz: 0, color: i % 3 ? '#ff7a3a' : '#ffd36b', size: 0.16, life: 0.12, drag: 0 });
   }
   if (Math.random() < 0.35) {
     const a = Math.random() * Math.PI * 2, r = 2 + Math.random() * 9;
