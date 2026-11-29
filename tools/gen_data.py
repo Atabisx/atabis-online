@@ -665,15 +665,12 @@ def build(items):
             entry['shrine'] = [4, 10]
         if i == 0:
             # Atabis Köyü: kullanıcının getirdiği Tapınak Adası modeli (OC); kodla çizilen köy kurulmaz
-            entry['model'] = {'file': 'koy_oc', 'scale': 0.1, 'x': 25, 'z': 25}
-            entry['spawn'] = [11.3, -16]
-            entry['bounds'] = [-70, 125]
-            entry['portals'] = [p for p in entry['portals'] if p['to'] != 0]
-            entry['portals'] = [{'to': p['to'], 'x': 72.8, 'z': -38} for p in entry['portals']]
-            entry['npcs'] = {'market': [24.8, 11.5], 'weapons': [1.8, 11], 'armor': [48.8, 8.5], 'teleport': [17, -16],
-                             'stable': [-23.7, 11.5], 'blacksmith': [-31.2, 30], 'cosmetic': [-30.7, 51],
-                             'depot': [-12.2, 14.5], 'oracle': [45.8, 24]}
-            entry['market'] = {'x': 20.8, 'z': 4, 'r': 9, 'slots': [[20.8 - 7 + k * 2.8, 4 + sz] for sz in (-3, 3) for k in range(6)]}
+            entry['model'] = {'file': 'koy_oc', 'scale': 0.05, 'x': 25, 'z': 25}
+            entry['spawn'] = [18.1, 4.5]
+            entry['bounds'] = [-24, 74]
+            entry['portals'] = [{'to': p['to'], 'x': 49.4, 'z': -4.3} for p in entry['portals'] if p['to'] != 0]
+            entry['npcs'] = {"market": [24.9, 18.2], "weapons": [13.4, 18.0], "armor": [36.9, 16.7], "teleport": [20.9, 4.5], "stable": [0.6, 18.2], "blacksmith": [-3.1, 27.5], "cosmetic": [-2.9, 38.0], "depot": [6.4, 19.7], "oracle": [35.4, 24.5]}
+            entry['market'] = {'x': 24.9, 'z': 13.7, 'r': 6, 'slots': [[24.9 - 9 + k * 2, 13.7 + sz] for sz in (-2, 2) for k in range(6)]}
             entry.pop('villageR', None); entry.pop('river', None); entry.pop('shrine', None)
         if i == 1:
             # Kızılçam Ormanı: ortasında kullanıcının getirdiği Uyanış Adası modeli (tools/takiglb.py + tools/mapglb.py)
