@@ -76,17 +76,8 @@ EVO_ARMORS = {9: 'zirh_paladin', 10: 'zirh_altin_paladin', 11: 'zirh_yildiz', 12
 
 
 def armor_model(i):
-    if i in EVO_ARMORS:
-        return EVO_ARMORS[i]
-    if i <= 1:
-        return 'demir_zirh'
-    if 2 <= i <= 5:
-        return 'yelek'
-    if 6 <= i <= 10:
-        return 'gogusluk'
-    if i >= 11:
-        return 'celik_zirh'
-    return None
+    # kullanıcının seçtiği 5 zırh: Altın Platin -> Yıldız -> Auric -> Ağır Plaka -> Ejder Plaka
+    return ['zirh_altin_paladin', 'zirh_yildiz', 'zirh_auric', 'zirh_agir_plaka', 'zirh_ejderplaka'][min(i // 3, 4)]
 
 
 def price(i, factor):
