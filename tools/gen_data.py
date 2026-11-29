@@ -46,7 +46,8 @@ def weapon_model(wtype, i):
 
 
 def helmet_model(i):
-    # kullanıcının getirdiği 9 miğfer (deri -> demir -> gümüş -> altın -> kara boynuzlu)
+    # kullanıcının getirdiği 9 miğfer (deri -> demir -> gümüş -> altın -> kara boynuzlu); 10-11. kademede baykuş maskesi
+    if i in (10, 11): return 'maske'
     return 'migfer' + str({0: 2, 1: 2, 2: 1, 3: 1, 4: 3, 5: 3, 6: 4, 7: 4, 8: 5, 9: 5, 10: 6, 11: 6, 12: 7, 13: 8, 14: 8}.get(i, 9))
 
 
@@ -61,8 +62,13 @@ def bracelet_model(i):
 
 
 def earring_model(i):
-    # kullanıcının getirdiği küpeler: damla zincir -> güneş halka -> boho taşlı halka
-    return 'damla_kupe' if i <= 4 else 'gunes_kupe' if i <= 9 or i in (11, 13) else 'boho_kupe'
+    # kullanıcının getirdiği küpeler: damla zincir -> mavi damla -> güneş halka -> altın halka -> boho taşlı halka
+    return ('damla_kupe' if i <= 2 else 'kupe_mavi' if i <= 4 else 'gunes_kupe' if i <= 7 else 'kupe_halka' if i <= 9 or i in (11, 13) else 'boho_kupe')
+
+
+def necklace_model(i):
+    # kullanıcının getirdiği kolyeler: inci dizisi -> mücevher büstündeki inci kolye
+    return 'kolye_inci' if i <= 4 else 'kolye_buste'
 
 
 # Sv. 70-99 evrim zinciri: her basamakta başka bir tam zırh (karakterin üstünde giyili görünür)
@@ -154,6 +160,7 @@ def build_items():
                     it['def'] = round((1 + 1.5 * i) * m)
                 elif slot == 'necklace':
                     # kolye: can ve mana (Metin2 gibi)
+                    it['model'] = necklace_model(i)
                     it['hp'] = round((40 + 30 * i) * m)
                     it['mp'] = round((25 + 18 * i) * m)
                 items[f'{slot}{i}{suf}'] = it
@@ -219,7 +226,7 @@ def build_items():
     for key, name, stat, val, color in [('el_guc', 'Güç İksiri', 'atk', 250, '#ff6a4a'), ('el_savun', 'Taş Deri İksiri', 'def', 180, '#9aa3ab'),
                                        ('el_can', 'Can İksiri', 'hp', 1800, '#6fe06f'), ('el_hiz', 'Rüzgar İksiri', 'movespeed', 35, '#9fd8ff')]:
         items[key] = {'name': name, 'slot': 'potion', 'buff': {'stat': stat, 'value': val, 'dur': 1800}, 'desc': 'Simyacı iksiri: 30 dakika boyunca etki eder.', 'lv': 1, 'price': 0, 'rarity': 2, 'color': color, 'stack': 50}
-    items['istiridye'] = {'name': 'İstiridye', 'slot': 'use', 'desc': 'Aç: içinden nadiren inci çıkar.', 'lv': 1, 'price': 40, 'rarity': 1, 'color': '#c8c0b0', 'stack': 200}
+    items['istiridye'] = {'name': 'İstiridye', 'slot': 'use', 'model': 'istiridye', 'desc': 'Aç: içinden nadiren inci çıkar.', 'lv': 1, 'price': 40, 'rarity': 1, 'color': '#c8c0b0', 'stack': 200}
     for key, name, value, color in [('inci_beyaz', 'Beyaz İnci', 3000, '#f4f1e8'), ('inci_mavi', 'Mavi İnci', 9000, '#7fb3ff'), ('inci_kirmizi', 'Kırmızı İnci', 30000, '#ff6a5a')]:
         items[key] = {'name': name, 'slot': 'gem', 'lv': 1, 'price': value * 4, 'rarity': 2, 'color': color, 'stack': 200,
                       'desc': 'Balıklardan (%25) ve istiridyeden çıkar. 5 tanesi demircide +9 evrimi için gerekir. ' + {
@@ -336,12 +343,14 @@ def build_items():
             ('pet_limon_civciv', 'Limon Tacı Civcivi', 'frog', '#f2e04a', {'hp': 450, 'mp': 200, 'def': 8}, 'Can +450, mana +200, savunma +8', 'limon_civciv'),
             ('pet_emberkit', 'Altın Boynuzlu Emberkit', 'dog', '#cfe0f5', {'crit': 5, 'dodge': 5, 'mp': 250}, 'Kritik +%5, kaçınma +%5, mana +250', 'emberkit'),
             ('pet_mavi_ejder', 'Mavi Ejder Yavrusu', 'dog', '#7fc4e8', {'def': 20, 'hp': 500, 'dodge': 3}, 'Savunma +20, can +500, kaçınma +%3', 'mavi_ejder'),
-            ('pet_efsane_ejder', 'Efsanevi Ejder Yavrusu', 'dragon', '#f4f1ff', {'atk': 45, 'crit': 5, 'hp': 450}, 'Saldırı +45, kritik +%5, can +450', 'efsane_ejder')]
+            ('pet_efsane_ejder', 'Efsanevi Ejder Yavrusu', 'dragon', '#f4f1ff', {'atk': 45, 'crit': 5, 'hp': 450}, 'Saldırı +45, kritik +%5, can +450', 'efsane_ejder'),
+            ('pet_yumurta_ejder', 'Yumurtadan Çıkan Ejder', 'dog', '#f0a060', {'hp': 500, 'mp': 250, 'crit': 3}, 'Can +500, mana +250, kritik +%3', 'yumurta_ejder'),
+            ('pet_kristal_ejder', 'Kristal Ejder', 'dog', '#7a5cff', {'atk': 40, 'def': 15, 'hp': 400, 'crit': 4}, 'Saldırı +40, savunma +15, can +400, kritik +%4', 'kristal_ejder')]
     PET_SCALE = {'horoz': 2.4, 'tavuk': 2.6, 'masal_tilki': 0.9}   # küçük modeller pet olunca büyütülür
     for key, name, shape, color, bonus, text, model in PETS:
-        items[key] = {'name': name, 'slot': 'pet', 'lv': 1, 'price': 5000000, 'rarity': 2 if key in ('pet_ejder', 'pet_efsane_ejder', 'pet_mavi_ejder') else 1, 'color': color,
+        items[key] = {'name': name, 'slot': 'pet', 'lv': 1, 'price': 5000000, 'rarity': 2 if key in ('pet_ejder', 'pet_efsane_ejder', 'pet_mavi_ejder', 'pet_kristal_ejder') else 1, 'color': color,
                       'pet': {'shape': 'worm' if shape == 'snake' else shape, 'color': color, 'model': model, **({'scale': PET_SCALE[model]} if model in PET_SCALE else {})}, 'bonus': bonus,
-                      'desc': f'Peşinden gelen evcil hayvan. {text}. Metin taşlarından düşer' + (' (çok nadir).' if key in ('pet_ejder', 'pet_efsane_ejder', 'pet_mavi_ejder') else '.')}
+                      'desc': f'Peşinden gelen evcil hayvan. {text}. Metin taşlarından düşer' + (' (çok nadir).' if key in ('pet_ejder', 'pet_efsane_ejder', 'pet_mavi_ejder', 'pet_kristal_ejder') else '.')}
     for key, name, color in [('yaprak_mor', 'Mor Yaprak', '#9b59d0'), ('yaprak_mavi', 'Yeşil Yaprak', '#4fbf5a'), ('yaprak_kirmizi', 'Kırmızı Yaprak', '#e0453a')]:
         items[key] = {'name': name, 'slot': 'material', 'desc': "Demircide eşyaları +6'dan sonra yükseltmek ve +9'dan sonra evrimleştirmek için gerekir. Metin taşlarından düşer.",
                       'lv': 1, 'price': 400, 'rarity': 1, 'color': color, 'stack': 200}

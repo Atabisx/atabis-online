@@ -269,6 +269,7 @@ function wavingFlag(X, Y, Z, W, ry = 0) {
   return m;
 }
 export function updateMap(t) {
+  if (XMAS.mats.length) updateXmas(t);
   if (arenaTick) arenaTick(t);
   for (const f of wavers) {
     const pos = f.m.geometry.attributes.position, b = f.base, W = f.W;
@@ -380,6 +381,8 @@ export const NPC_SPOTS = {
   stable: { x: 15, z: 31, name: 'Seyis', kind: 'stable' },
   blacksmith: { x: 13.6, z: 19.6, name: 'Demirci', kind: 'blacksmith' },
   cosmetic: { x: 33.5, z: 31.5, name: 'Kostümcü', kind: 'cosmetics' },
+  depot: { x: 17.2, z: 23.2, name: 'Depo', kind: 'depot' },
+  oracle: { x: 31.5, z: 28.2, name: 'Kâhin', kind: 'oracle' },
 };
 const LAKE_NPCS = [
   { x: 31, z: 21, name: 'Işınlayıcı', kind: 'teleport' },
@@ -896,6 +899,7 @@ const MODEL_PROPS = {
   c_nekro: { f: 's_necropolis-circle', w: 8, r: 0, v: 0.2, tint: ['#3a3640', '#b07aff'] },
   c_element: { f: 's_elemental-runic-circle', w: 8, r: 0, v: 0.2, tint: ['#5a6068', '#5ad8ff'] },
   c_yesil: { f: 's_verdant-runic-circle', w: 7, r: 0, v: 0.2, tint: ['#3e4a38', '#6aff6a'] },
+  agac_banyan: { h: 9, r: 0.06, v: 0.1 }, cali_genis: { h: 1.9, r: 0.2, v: 0.3 },
   c_kizil: { f: 's_crimson-runed-circle', w: 7, r: 0, v: 0.2, tint: ['#352a2c', '#ff3a3a'] },
 };
 const SUM_MATS = new Map();
@@ -939,6 +943,55 @@ function modelProp(name, x, z, rnd) {
   }).catch((e) => console.warn('Süs modeli yüklenemedi:', name, e));
   // çarpışma: modelin boyuna göre tahmini yarıçap (yükleme beklenmeden)
   if (cfg.r) circles.push({ x, z, r: (cfg.h || cfg.w) * cfg.r });
+}
+
+// ---------- yılbaşı süsü (kış köyü) ----------
+const XMAS = { mats: [], ph: [] };
+function buildXmas(rnd, pts) {
+  const g = new THREE.Group(); const prev = group; group = g;
+  const cols = ['#ff3b3b', '#ffd34a', '#46d6ff', '#7dff6a'];
+  const bulbGeo = new THREE.SphereGeometry(0.07, 6, 5);
+  const lists = cols.map(() => []);
+  const addBulb = (x, y, z) => lists[(Math.random() * cols.length) | 0].push([x, y, z]);
+  const tree = (x, z, h) => {
+    add(new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.18, 0.5, 6), mat('#5a3d24')), x, 0.25, z);
+    for (let i = 0; i < 4; i++) {
+      const r = (1.15 - i * 0.24) * h / 3, y = 0.5 + i * h * 0.2;
+      add(new THREE.Mesh(new THREE.ConeGeometry(r, h * 0.34, 9), mat(i % 2 ? '#1f5a35' : '#2a6b3f')), x, y + h * 0.17, z);
+      add(new THREE.Mesh(new THREE.TorusGeometry(r * 0.78, 0.03, 4, 14), mat('#ffd34a')), x, y + h * 0.05, z).rotation.x = Math.PI / 2;
+      for (let k = 0; k < 7; k++) { const a = k / 7 * 6.28 + i, rr = r * 0.8 * (1 - 0.1 * i); addBulb(x + Math.cos(a) * rr, y + h * 0.08, z + Math.sin(a) * rr); }
+    }
+    const star = add(new THREE.Mesh(new THREE.OctahedronGeometry(0.22, 0), new THREE.MeshBasicMaterial({ color: '#ffe27a' })), x, h + 0.55, z, false);
+    star.scale.set(1, 1.3, 0.5); XMAS.star = XMAS.star || []; XMAS.star.push(star);
+    for (let i = 0; i < 3; i++) { // hediye kutuları
+      const a = i * 2.1 + 0.4, gx = x + Math.cos(a) * 1.3, gz = z + Math.sin(a) * 1.3, w = 0.35 + (i % 2) * 0.15;
+      const gc = ['#c42a2a', '#2a5ec4', '#2aa44a'][i];
+      box(w, w, w, gc, gx, w / 2, gz); box(w + 0.02, 0.06, 0.1, '#ffd34a', gx, w / 2 + 0.01, gz); box(0.1, 0.06, w + 0.02, '#ffd34a', gx, w / 2 + 0.01, gz);
+    }
+    circles.push({ x, z, r: 0.7 });
+  };
+  for (const [x, z, h] of pts.trees) tree(x, z, h);
+  // ışık iplikleri: iki nokta arası sarkık eğri
+  for (const [a, b] of pts.strings) {
+    const n = 14, line = [];
+    for (let i = 0; i <= n; i++) { const t = i / n; line.push(new THREE.Vector3(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - Math.sin(t * Math.PI) * 0.45, a[2] + (b[2] - a[2]) * t)); }
+    { const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(line.flatMap((q) => [q.x, q.y, q.z]), 3)); group.add(new THREE.Line(lg, new THREE.LineBasicMaterial({ color: '#2a2a2a' }))); }
+    for (let i = 1; i < n; i++) addBulb(line[i].x, line[i].y - 0.06, line[i].z);
+  }
+  for (const [x, y, z] of pts.free || []) addBulb(x, y, z);
+  cols.forEach((c, i) => {
+    if (!lists[i].length) return;
+    const m = new THREE.MeshBasicMaterial({ color: c }); XMAS.mats.push({ m, c: new THREE.Color(c), ph: i * 1.7 });
+    const im = new THREE.InstancedMesh(bulbGeo, m, lists[i].length), d = new THREE.Object3D();
+    lists[i].forEach((p, k) => { d.position.set(p[0], p[1], p[2]); d.updateMatrix(); im.setMatrixAt(k, d.matrix); });
+    group.add(im);
+  });
+  group = prev;
+  return g;
+}
+export function updateXmas(t) {
+  for (const o of XMAS.mats) o.m.color.copy(o.c).multiplyScalar(0.45 + 0.55 * (0.5 + 0.5 * Math.sin(t * 3 + o.ph)));
+  if (XMAS.star) for (const s of XMAS.star) { s.rotation.y = t * 1.2; }
 }
 const PROP_BUILDERS = {
   ...Object.fromEntries(Object.keys(MODEL_PROPS).map((n) => ['m_' + n, (x, z, th, rnd) => modelProp(n, x, z, rnd)])),
@@ -1275,6 +1328,17 @@ export function loadMap(scene, def) {
     if (def.villageR) lampRoads(def.villageR, (x, z) => !!(def.market && Math.hypot(x - def.market.x, z - def.market.z) < def.market.r + 3));
     const vg = group; group = main;
     group.add(mergeStatic(vg));
+    if (th.snow) {
+      XMAS.mats.length = 0; XMAS.star = null;
+      const T = [[5.5, 5.5, 3.4], [14.5, 5.5, 3.4], [5.5, 14.5, 3.4], [14.5, 14.5, 3.4], [22, 24, 4.2], [30, 24, 3.6], [26, 31, 3.2]];
+      const S = [];
+      for (let i = 0; i < T.length; i++) for (let j = i + 1; j < T.length; j++) {
+        const d = Math.hypot(T[i][0] - T[j][0], T[i][1] - T[j][1]); if (d < 10.5) S.push([[T[i][0], T[i][2] * 0.8, T[i][1]], [T[j][0], T[j][2] * 0.8, T[j][1]]]);
+      }
+      group.add(buildXmas(rnd, { trees: T, strings: S }));
+      for (const [x, z] of [[-3, 2], [18, 1], [-3, 16], [35, 12], [3, 22]]) modelProp('cali_genis', x, z, rnd);
+      modelProp('agac_banyan', 38, 6, rnd);
+    }
     for (const m of dynamic) group.add(m);
     for (const n of Object.values(NPC_SPOTS)) npcs.push({ ...n });
   }

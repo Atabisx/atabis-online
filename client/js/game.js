@@ -16,6 +16,7 @@ import { buildStage, updateStage } from './lobby.js';
 import * as social from './social.js';
 import * as settings from './settings.js';
 import { buildWings, buildPet } from './entities/cosmetics.js';
+import { spawnChickens } from './entities/chickens.js';
 import { relicMesh, KIND_OF as RELIC_KIND, DEFAULT_TIER as RELIC_TIER } from './world/relics.js';
 
 let FACE_OFFSET = Math.PI;     // model yüklenince otomatik hesaplanır
@@ -439,15 +440,25 @@ const modelReady = (async () => {
   }));
 })();
 
+const FORTUNES = ['Kâhin: Kristal bu gece altın parlıyor; bir efsun nesnesi yolda.', 'Kâhin: +9 yolunda sabret; şans demirci ocağının yanında bekler.', 'Kâhin: Köprünün ötesinde bir boss uyanıyor. Hazırlıklı ol.', 'Kâhin: Yeşil yaprak topla, kutsama kağıdını sakın unutma.', 'Kâhin: Bu yıl yılbaşı hediyesi sana gülümsüyor.'];
 // ---------- özel NPC modelleri ----------
 // Işınlayıcı: kullanıcının eklediği ruh modeli (iskeletsiz, tek parça). Yüklenene kadar yer tutucu görünür.
-const NPC_MODELS = { teleport: { url: 'models/npc/isinlayici.glb', height: 2.35, hover: 0.25, glow: '#9b6bff' } };
+const NPC_MODELS = {
+  teleport: { url: 'models/npc/isinlayici.glb', height: 2.35, hover: 0.25, glow: '#9b6bff' },
+  // köy NPC'lerinin her biri ayrı bir model (kullanıcının getirdikleri)
+  blacksmith: { url: 'models/npc/demirci.glb', height: 1.85, anim: 'idle', still: true },
+  potions: { url: 'models/npc/bilge.glb', height: 1.8, still: true },
+  stable: { url: 'models/npc/gezgin.glb', height: 1.75, still: true },
+  depot: { url: 'models/npc/kasa.glb', height: 0.85, still: true, ring: '#ffd36b' },
+  oracle: { url: 'models/npc/kure.glb', height: 1.5, hover: 0.55, glow: '#8a5cff' },
+};
 const npcModel = {};          // kind -> yüklenen sahne
 const npcWaiting = {};        // kind -> modeli bekleyen NPC'ler
 for (const [kind, cfg] of Object.entries(NPC_MODELS)) {
   loader.load(cfg.url, (g) => {
+    g.scene.userData.clips = g.animations;
     g.scene.traverse((o) => {
-      if (o.isMesh && o.material && o.material.map) {
+      if (cfg.glow && o.isMesh && o.material && o.material.map) {
         // hafif kendi ışığıyla parlasın, karlı köyde de seçilsin
         o.material.emissive = new THREE.Color('#ffffff');
         o.material.emissiveMap = o.material.map;
@@ -465,7 +476,8 @@ function dressNpc(obj, kind) {
   if (!src) { (npcWaiting[kind] = npcWaiting[kind] || []).push(obj); return false; }
   // eski görünümü kaldır (asker modeli ya da kapsül), halkayı ve savurma izini bırak
   for (const c of [...obj.group.children]) if (c !== obj.slash && !c.userData.keep) obj.group.remove(c);
-  const model = src.clone(true);
+  const model = cfg.anim ? SkeletonUtils.clone(src) : src.clone(true);
+  model.traverse((o) => { if (o.isMesh) o.frustumCulled = false; });
   const box = new THREE.Box3().setFromObject(model);
   const k = cfg.height / Math.max(0.01, box.max.y - box.min.y);
   model.scale.setScalar(k);
@@ -474,13 +486,21 @@ function dressNpc(obj, kind) {
   const holder = new THREE.Group();
   holder.add(model);
   obj.group.add(holder);
-  // yerde parlayan mor ışık halkası
-  const glow = new THREE.Mesh(new THREE.CircleGeometry(1.3, 32), new THREE.MeshBasicMaterial({ color: cfg.glow, transparent: true, opacity: 0.35, depthWrite: false }));
-  glow.rotation.x = -Math.PI / 2; glow.position.y = 0.06;
-  obj.group.add(glow);
+  // yerde parlayan ışık halkası (ruh ve değerli eşya NPC'lerinde)
+  let glow = null;
+  if (cfg.glow || cfg.ring) {
+    glow = new THREE.Mesh(new THREE.CircleGeometry(cfg.ring ? 0.9 : 1.3, 32), new THREE.MeshBasicMaterial({ color: cfg.glow || cfg.ring, transparent: true, opacity: 0.35, depthWrite: false }));
+    glow.rotation.x = -Math.PI / 2; glow.position.y = 0.06;
+    obj.group.add(glow);
+  }
   obj.model = null; obj.mixer = null; obj.bones = null; obj.materials = [];
-  obj.spirit = { holder, glow, hover: cfg.hover, phase: Math.random() * 6 };
-  obj.labelY = cfg.height + cfg.hover + 0.45;
+  obj.npcMixer = null;
+  if (cfg.anim && src.userData.clips) {
+    const clip = src.userData.clips.find((c) => c.name === cfg.anim) || src.userData.clips[0];
+    if (clip) { obj.npcMixer = new THREE.AnimationMixer(model); obj.npcMixer.clipAction(clip).play(); obj.npcMixer.setTime(Math.random() * clip.duration); }
+  }
+  obj.spirit = { holder, glow, hover: cfg.hover || 0, still: !!cfg.still, phase: Math.random() * 6 };
+  obj.labelY = cfg.height + (cfg.hover || 0) + 0.45;
   return true;
 }
 
@@ -1712,7 +1732,7 @@ function dropMesh(d) {
   } else if (def.slot === 'armor' && !(def.model && ITEM_MODELS[def.model] && ITEM_MODELS[def.model].fit)) {
     shape = def.plate ? chestMesh(def) : new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.34, 0.2), mat('#d9cfb8'));
     shape.position.y = 0.3;
-  } else if (def.model && ITEM_MODELS[def.model] && ['bracelet', 'earring', 'helmet', 'armor', 'costume', 'stone', 'use'].includes(def.slot) && ITEM_MODELS[def.model].fit) {
+  } else if (def.model && ITEM_MODELS[def.model] && ['bracelet', 'earring', 'necklace', 'helmet', 'armor', 'costume', 'stone', 'use'].includes(def.slot) && ITEM_MODELS[def.model].fit) {
     // takı ve taç: yerde kendi modeliyle görünür
     shape = itemModel(def.model, null); shape.position.y = 0.35;
   } else if (def.slot === 'helmet') {
@@ -1801,7 +1821,7 @@ function iconBuilder(key, def) {
   if (s === 'shoes') return () => icons.bootsMesh(def);
   if (s === 'bracelet') return () => (def.model && ITEM_MODELS[def.model] ? itemModel(def.model, null) : icons.braceletMesh(def));
   if (s === 'earring') return () => (def.model && ITEM_MODELS[def.model] ? itemModel(def.model, null) : icons.earringMesh(def));
-  if (s === 'necklace') return () => icons.necklaceMesh(def);
+  if (s === 'necklace') return () => (def.model && ITEM_MODELS[def.model] ? itemModel(def.model, null) : icons.necklaceMesh(def));
   if (s === 'potion') return () => icons.potionMesh(def);
   if (s === 'gem') return () => icons.pearlMesh(def.color);
   if (s === 'fish') return () => (key === 'b_cizme' ? icons.bootsMesh({ color: '#5a4a3a' }) : icons.fishMesh({ ...def, key }));
@@ -1811,7 +1831,7 @@ function iconBuilder(key, def) {
   const tiltScroll = (m) => { const t = new THREE.Group(); m.rotation.set(1.0, 0, -0.35); t.add(m); return t; };   // parşömen simgede yukarıdan görünsün, taşı belli olsun
   if (key === 'olta') return () => icons.rodMesh();
   if (key === 'yem') return () => icons.wormMesh();
-  if (key === 'istiridye') return () => icons.shellMesh();
+  if (key === 'istiridye') return () => itemModel('istiridye', icons.shellMesh());
   if (key === 'pet_persomen') return () => tiltScroll(icons.scrollMesh());
   if (key === 'pet_sandik') return () => icons.chestBoxMesh('#5a3a6a', '#ffd36b');
   if (def.timed && def.timed.kind === 'expring') return () => icons.ringMesh('#ffd23f');
@@ -2761,10 +2781,13 @@ function clearWorld() {
   pendingPick.clear();
   fx.clearFx();
 }
+let chickens = null;
 function enterMap(data) {
   clearWorld();
   currentMap = MAPS[data.map];
   mapInfo = loadMap(scene, currentMap);
+  if (chickens) { chickens.dispose(); chickens = null; }
+  if (currentMap.village && currentMap.theme === 'village_winter') chickens = spawnChickens(scene, 3);
   if (ambient) { ambient.dispose(); ambient = null; }
   try { ambient = buildAmbient(scene, currentMap, themeOf(currentMap)); } catch (e) { console.warn('ambiyans', e); }
   // Crimson Dragon arenası: uzak kale için derin görüş, kızıl atmosfer ışığı
@@ -3125,6 +3148,8 @@ function findNearAction(pos) {
     if (p.npcKind === 'stable') return { label: 'Seyis', run: () => openShop('stable', 'SEYİS · AT GÖREVİ') };
     if (p.npcKind === 'fisher') return { label: 'Balıkçı', run: () => openShop('potions', 'BALIKÇI') };
     if (p.npcKind === 'blacksmith') return { label: 'Demirci', run: () => openSmith() };
+    if (p.npcKind === 'depot') return { label: 'Depo', run: () => { if (socket) socket.emit('depotOpen'); } };
+    if (p.npcKind === 'oracle') return { label: 'Kâhin', run: () => toast(FORTUNES[(Math.random() * FORTUNES.length) | 0]) };
     return { label: p.name, run: () => openShop(p.npcKind, p.name.toLocaleUpperCase('tr-TR')) };
   }
   for (const pt of mapInfo.portals) {
@@ -3481,6 +3506,7 @@ function loop() {
   const rawDt = clock.getDelta(); adaptRes(rawDt);
   const dt = Math.min(rawDt, 0.05);
   const now = performance.now();
+  if (chickens) chickens.update(clock.elapsedTime, dt);
   const me = players[myId];
   updateCamVectors();
 
@@ -3567,9 +3593,10 @@ function loop() {
     if (p.spirit) {
       // ruh: havada süzülür, hafifçe sallanır, yakına gelen oyuncuya döner
       const sp = p.spirit, t = clock.elapsedTime + sp.phase;
-      sp.holder.position.y = sp.hover + Math.sin(t * 1.6) * 0.12;
-      sp.holder.rotation.z = Math.sin(t * 0.9) * 0.04;
-      sp.glow.material.opacity = 0.28 + Math.sin(t * 1.6) * 0.08;
+      sp.holder.position.y = sp.hover + (sp.still ? 0 : Math.sin(t * 1.6) * 0.12);
+      if (!sp.still) sp.holder.rotation.z = Math.sin(t * 0.9) * 0.04;
+      if (sp.glow) sp.glow.material.opacity = 0.28 + Math.sin(t * 1.6) * 0.08;
+      if (p.npcMixer) p.npcMixer.update(dt);
       const me = players[myId];
       if (me && Math.hypot(me.group.position.x - p.group.position.x, me.group.position.z - p.group.position.z) < 9) {
         p.ry = Math.atan2(me.group.position.x - p.group.position.x, me.group.position.z - p.group.position.z);

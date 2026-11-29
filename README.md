@@ -851,3 +851,9 @@ Limon Tacı Civcivi, Altın Boynuzlu Emberkit, Mavi Ejder Yavrusu (dik durması 
 ### 9.25 Kadim eşyalar: Efsun Nesnesi, Değiştirme Taşı, Kutsama Kağıdı
 - Üç eşya yeni prosedürel 3D modellerle yenilendi (`client/js/world/relics.js`): envanter ikonu ve yerdeki model aynı kaynaktan; yerde nadirlik efekti (parlama, halka, ışık sütunu, kıvılcım).
 - `design/relics/`: 512x512 şeffaf ikonlar, 5 nadirlik kademesi, GLB modeller, tasarım sistemi (`TASARIM_SISTEMI.md`).
+
+### 9.26 Köy NPC'leri, tavuklar, yılbaşı süsü ve yeni eşyalar
+- **NPC'ler (her biri ayrı model):** Demirci (animasyonlu demirci), İksirci (Bilge İhtiyar), Ahır (Gezgin/korucu), yeni **Depo** (demir kasa, `depotOpen`), yeni **Kâhin** (kehanet küresi, tıklayınca fal). Silahçı/Zırhçı/Kostümcü eski asker modelinde kalır.
+- **Tavuklar:** köyde 3 tavuk/horoz dolaşır (`entities/chickens.js`); yalnızca istemcide var, sunucuya kayıtlı değil, hedeflenemez ve vurulamaz.
+- **Yılbaşı:** kış köyünde süslü çam ağaçları (yıldız, hediye kutuları), yanıp sönen ışık iplikleri, banyan ağacı ve çalılar.
+- **Eşyalar:** inci kolyeler ve büst kolye kolye zincirine, küpe modelleri küpe zincirine, maske kask zincirine; istiridye (inci) modeli; yeni petler Yumurta Ejder ve Kristal Ejder.

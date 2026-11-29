@@ -41,6 +41,8 @@ export const MOB_MODELS = {
   emberkit:    { kind: 'sit', size: 1.3, legTop: 0.2, head: 0.2, tail: 0.0, freq: 10, amp: 0.4, hop: 1.4 },
   mavi_ejder:  { kind: 'sit', size: 1.3, legTop: 0.2, head: 0.2, tail: 0.0, freq: 9, amp: 0.35, hop: 1.1, wings: { x: 0.32, y0: 0.3, y1: 0.8 } },
   efsane_ejder: { kind: 'sit', size: 1.4, legTop: 0.2, head: 0.2, tail: 0.0, freq: 8, amp: 0.3, hop: 0.9, flutter: true },
+  yumurta_ejder: { kind: 'sit', size: 1.2, legTop: 0.2, head: 0.2, tail: 0.0, freq: 9, amp: 0.35, hop: 1.0, wings: { x: 0.3, y0: 0.3, y1: 0.8 } },
+  kristal_ejder: { kind: 'sit', size: 1.5, legTop: 0.2, head: 0.2, tail: 0.0, freq: 8, amp: 0.3, hop: 0.8, wings: { x: 0.32, y0: 0.3, y1: 0.85 } },
   ejder_yavru: { kind: 'quad', size: 1.5, legTop: 0.34, head: 0.2, tail: 0.28, tailFirst: true, freq: 8, amp: 0.38 },
   uzayli:      { kind: 'skel', size: 1.4, clips: { idle: 'Idle', walk: 'Walk', run: 'Run', atk: ['Atk', 'Atk2'], die: 'Die' }, walkRate: 1.2 },
   kuzgun:      { kind: 'skel', size: 1.1, clips: {}, flap: /^(shoulder|Wing)/, flapAxis: [0, 0, 1], hover: 0.9 },
@@ -502,6 +504,8 @@ export const ITEM_MODELS = {
   // kullanıcının getirdiği takılar (tools/takiglb.py ile hazırlandı); fit: en uzun kenarı bu boya (m) getirilir
   kirmizi_bilezik: { armor: true, fit: 0.5, y: 0 }, yilan_bilezik: { armor: true, fit: 0.5, y: 0 }, boho_bilezik: { armor: true, fit: 0.55, y: 0 },
   boho_kupe: { armor: true, fit: 0.5, y: 0 }, damla_kupe: { armor: true, fit: 0.5, y: 0 }, gunes_kupe: { armor: true, fit: 0.5, y: 0 },
+  kupe_halka: { armor: true, fit: 0.5, y: 0 }, kupe_mavi: { armor: true, fit: 0.5, y: 0 }, kolye_inci: { armor: true, fit: 0.55, y: 0 }, kolye_buste: { armor: true, fit: 0.55, y: 0 },
+  maske: { armor: true, height: 0.32, y: -0.04, fit: 0.5 }, istiridye: { armor: true, fit: 0.5, y: 0 },
   gumus_tac: { armor: true, fit: 0.5, y: 0 }, kutsal_tac: { armor: true, fit: 0.5, y: 0 },
   // efsun nesneleri ve ruh taşları (kullanıcının modelleri)
   efsun_nesnesi: { armor: true, fit: 0.55, y: 0 }, efsun_degistirme: { armor: true, fit: 0.55, y: 0 },
