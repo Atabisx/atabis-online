@@ -1732,7 +1732,7 @@ function dropMesh(d) {
   } else if (def.slot === 'armor' && !(def.model && ITEM_MODELS[def.model] && ITEM_MODELS[def.model].fit)) {
     shape = def.plate ? chestMesh(def) : new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.34, 0.2), mat('#d9cfb8'));
     shape.position.y = 0.3;
-  } else if (def.model && ITEM_MODELS[def.model] && ['bracelet', 'earring', 'necklace', 'helmet', 'armor', 'costume', 'stone', 'use'].includes(def.slot) && ITEM_MODELS[def.model].fit) {
+  } else if (def.model && ITEM_MODELS[def.model] && ['bracelet', 'earring', 'necklace', 'helmet', 'armor', 'costume', 'stone', 'use', 'gem'].includes(def.slot) && ITEM_MODELS[def.model].fit) {
     // takı ve taç: yerde kendi modeliyle görünür
     shape = itemModel(def.model, null); shape.position.y = 0.35;
   } else if (def.slot === 'helmet') {
@@ -1823,7 +1823,12 @@ function iconBuilder(key, def) {
   if (s === 'earring') return () => (def.model && ITEM_MODELS[def.model] ? itemModel(def.model, null) : icons.earringMesh(def));
   if (s === 'necklace') return () => (def.model && ITEM_MODELS[def.model] ? itemModel(def.model, null) : icons.necklaceMesh(def));
   if (s === 'potion') return () => icons.potionMesh(def);
-  if (s === 'gem') return () => icons.pearlMesh(def.color);
+  if (s === 'gem') return () => {
+    if (!(def.model && ITEM_MODELS[def.model])) return icons.pearlMesh(def.color);
+    const g = itemModel(def.model, icons.pearlMesh(def.color));
+    if (key !== 'inci_beyaz') g.userData.ready.then(() => g.traverse((o) => { if (o.isMesh && o.material) { o.material = o.material.clone(); o.material.color.set(def.color); o.material.emissive && o.material.emissive.set(def.color); o.material.emissiveIntensity = 0.12; } }));
+    return g;
+  };
   if (s === 'fish') return () => (key === 'b_cizme' ? icons.bootsMesh({ color: '#5a4a3a' }) : icons.fishMesh({ ...def, key }));
   if (s === 'stone') return () => (def.model && ITEM_MODELS[def.model] ? itemModel(def.model, icons.spiritStoneMesh(def.color, def.stone.grade)) : icons.spiritStoneMesh(def.color, def.stone.grade));
   if (s === 'material') return () => icons.leafMesh(def.color);

@@ -856,4 +856,4 @@ Limon Tacı Civcivi, Altın Boynuzlu Emberkit, Mavi Ejder Yavrusu (dik durması 
 - **NPC'ler (her biri ayrı model):** Demirci (animasyonlu demirci), İksirci (Bilge İhtiyar), Ahır (Gezgin/korucu), yeni **Depo** (demir kasa, `depotOpen`), yeni **Kâhin** (kehanet küresi, tıklayınca fal). Silahçı/Zırhçı/Kostümcü eski asker modelinde kalır.
 - **Tavuklar:** köyde 3 tavuk/horoz dolaşır (`entities/chickens.js`); yalnızca istemcide var, sunucuya kayıtlı değil, hedeflenemez ve vurulamaz.
 - **Yılbaşı:** kış köyünde süslü çam ağaçları (yıldız, hediye kutuları), yanıp sönen ışık iplikleri, banyan ağacı ve çalılar.
-- **Eşyalar:** inci kolyeler ve büst kolye kolye zincirine, küpe modelleri küpe zincirine, maske kask zincirine; istiridye (inci) modeli; yeni petler Yumurta Ejder ve Kristal Ejder.
+- **Eşyalar:** inci kolyeler ve büst kolye kolye zincirine, küpe modelleri küpe zincirine, maske kask zincirine; istiridye (inci) modeli; yeni petler Yumurta Ejder ve Kristal Ejder. İnci eşyaları (beyaz/mavi/kırmızı) artık gönderdiğin inci modelini kullanır; renkler boyanır.

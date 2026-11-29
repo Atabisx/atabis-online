@@ -228,7 +228,7 @@ def build_items():
         items[key] = {'name': name, 'slot': 'potion', 'buff': {'stat': stat, 'value': val, 'dur': 1800}, 'desc': 'Simyacı iksiri: 30 dakika boyunca etki eder.', 'lv': 1, 'price': 0, 'rarity': 2, 'color': color, 'stack': 50}
     items['istiridye'] = {'name': 'İstiridye', 'slot': 'use', 'model': 'istiridye', 'desc': 'Aç: içinden nadiren inci çıkar.', 'lv': 1, 'price': 40, 'rarity': 1, 'color': '#c8c0b0', 'stack': 200}
     for key, name, value, color in [('inci_beyaz', 'Beyaz İnci', 3000, '#f4f1e8'), ('inci_mavi', 'Mavi İnci', 9000, '#7fb3ff'), ('inci_kirmizi', 'Kırmızı İnci', 30000, '#ff6a5a')]:
-        items[key] = {'name': name, 'slot': 'gem', 'lv': 1, 'price': value * 4, 'rarity': 2, 'color': color, 'stack': 200,
+        items[key] = {'name': name, 'slot': 'gem', 'model': 'inci', 'lv': 1, 'price': value * 4, 'rarity': 2, 'color': color, 'stack': 200,
                       'desc': 'Balıklardan (%25) ve istiridyeden çıkar. 5 tanesi demircide +9 evrimi için gerekir. ' + {
                           'inci_beyaz': '5 Beyaz İnci → 1 Mavi İnci dönüştürülebilir.', 'inci_mavi': '5 Mavi İnci → 1 Kırmızı İnci dönüştürülebilir.',
                           'inci_kirmizi': '5 Kırmızı İnci → 3 Kutsama Kağıdı ve 2 Efsun Değiştirme dönüştürülebilir.'}[key]}
