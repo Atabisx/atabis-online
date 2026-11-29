@@ -479,39 +479,44 @@
       <p class="lg-sub">Kadim Toprakların Efsanesi</p>
     </header>
     <section class="lg-cols">
-      <aside class="lg-side lg-left">
-        <div class="lg-box"><h3>Duyurular</h3><div id="lgNews" class="lg-news"></div></div>
-        <div class="lg-box"><h3>Güncel Etkinlikler</h3><div id="lgEvents" class="lg-events"></div></div>
-      </aside>
-      <form id="authForm" class="card panel glass lg-panel" autocomplete="on">
-        <div class="tabs" role="tablist">
-          <button type="button" id="tabLogin" class="on" role="tab">Giriş</button>
-          <button type="button" id="tabRegister" role="tab">Kayıt ol</button>
-        </div>
-        <label for="username">Kullanıcı adı</label>
-        <input id="username" name="username" autocomplete="username" maxlength="20" required>
-        <label for="password">Şifre</label>
-        <input id="password" name="password" type="password" autocomplete="current-password" maxlength="100" required>
-        <div id="password2wrap" style="display:none;flex-direction:column;gap:12px">
-          <label for="password2">Şifre (tekrar)</label>
-          <input id="password2" type="password" autocomplete="new-password" maxlength="100">
-        </div>
-        <div class="lg-row"><label class="lg-check"><input type="checkbox" id="remember" checked><i></i>Beni hatırla</label><a href="#" id="forgotLink" class="lg-forgot">Şifremi unuttum</a></div>
-        <button id="authBtn" class="btn lg-shine" type="submit">Giriş yap</button>
-        <button type="button" id="regBtn" class="btn alt lg-shine">Kayıt ol</button>
-        <div id="authMsg" class="msg" role="alert"></div>
-        <button type="button" id="installBtn" class="btn alt installbtn">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 7v7"/><path d="m9 11 3 3 3-3"/></svg>
-          Telefona yükle
-        </button>
-      </form>
-      <aside class="lg-side lg-right">
-        <div class="lg-box"><h3>Sunucu Seç</h3><div id="lgServers" class="lg-servers" role="radiogroup"></div></div>
-        <button type="button" id="lgDiscord" class="lg-discord"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.3 5.3A16 16 0 0 0 15.4 4l-.5 1a15 15 0 0 0-5.8 0l-.5-1a16 16 0 0 0-3.9 1.3C2.2 9 1.5 12.6 1.8 16.1a16 16 0 0 0 4.8 2.4l1-1.6-1.5-.8.4-.3a11 11 0 0 0 9.1 0l.4.3-1.5.8 1 1.6a16 16 0 0 0 4.8-2.4c.4-4-.7-7.600-2.800-10.800zM8.700 14c-.9 0-1.600-.8-1.600-1.800s.7-1.800 1.600-1.800 1.600.8 1.600 1.800-.7 1.800-1.600 1.800zm6.600 0c-.9 0-1.600-.8-1.600-1.800s.7-1.800 1.600-1.800 1.600.8 1.600 1.800-.7 1.800-1.600 1.800z"/></svg>Discord Topluluğu</button>
-      </aside>
+      <div class="lg-frame">
+        <svg class="lg-gar lg-gl" viewBox="0 0 80 110" aria-hidden="true"><use href="#lgGar"/></svg>
+        <svg class="lg-gar lg-gr" viewBox="0 0 80 110" aria-hidden="true"><use href="#lgGar"/></svg>
+        <form id="authForm" class="card panel glass lg-panel" autocomplete="on">
+          <div class="tabs" role="tablist">
+            <button type="button" id="tabLogin" class="on" role="tab">Giriş</button>
+            <button type="button" id="tabRegister" role="tab">Kayıt ol</button>
+          </div>
+          <label for="username">Kullanıcı adı</label>
+          <input id="username" name="username" autocomplete="username" maxlength="20" required>
+          <label for="password">Şifre</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" maxlength="100" required>
+          <div id="password2wrap" style="display:none;flex-direction:column;gap:8px">
+            <label for="password2">Şifre (tekrar)</label>
+            <input id="password2" type="password" autocomplete="new-password" maxlength="100">
+          </div>
+          <div class="lg-row"><label class="lg-check"><input type="checkbox" id="remember" checked><i></i>Beni hatırla</label><a href="#" id="forgotLink" class="lg-forgot">Şifremi unuttum</a></div>
+          <div class="lg-btns">
+            <button type="button" id="lgOptBtn" class="btn alt lg-shine">Sunucu</button>
+            <button type="button" id="lgAboutBtn" class="btn alt lg-shine">Haberler</button>
+            <button id="authBtn" class="btn lg-shine" type="submit">Giriş yap</button>
+          </div>
+          <div id="authMsg" class="msg" role="alert"></div>
+          <button type="button" id="installBtn" class="btn alt installbtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 7v7"/><path d="m9 11 3 3 3-3"/></svg>
+            Telefona yükle
+          </button>
+        </form>
+      </div>
     </section>
     <footer class="lg-foot"><span id="lgVersion"></span></footer>
   </main>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <linearGradient id="lgSt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b9b7b0"/><stop offset=".55" stop-color="#6b6a66"/><stop offset="1" stop-color="#2c2b29"/></linearGradient>
+    <g id="lgGar"><path d="M62 70 C44 60 30 36 14 6 C26 22 34 26 40 30 C32 18 30 10 28 0 C42 20 50 30 58 44 Z" fill="url(#lgSt)" stroke="#161515" stroke-width="1.4"/><path d="M60 72 C44 70 36 64 34 52 L50 44 C60 50 66 60 60 72Z" fill="url(#lgSt)" stroke="#161515" stroke-width="1.4"/><circle cx="55" cy="38" r="9" fill="url(#lgSt)" stroke="#161515" stroke-width="1.4"/><path d="M50 31 L46 22 L55 29 Z M59 30 L64 22 L62 32 Z" fill="#8a8984" stroke="#161515"/><path d="M26 88 C40 78 58 80 74 86 L78 104 L10 104 C12 98 18 92 26 88Z" fill="url(#lgSt)" stroke="#161515" stroke-width="1.4"/><ellipse cx="52" cy="94" rx="22" ry="6" fill="#201f1e" stroke="#7a7872"/></g>
+  </defs></svg>
+  <div id="lgOpt" class="lg-modal" role="dialog" aria-label="Sunucu seç"><div class="lg-modalbox"><b>SUNUCU SEÇ</b><div id="lgServers" class="lg-servers" role="radiogroup"></div><button type="button" id="lgDiscord" class="lg-discord"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.3 5.3A16 16 0 0 0 15.4 4l-.5 1a15 15 0 0 0-5.8 0l-.5-1a16 16 0 0 0-3.9 1.3C2.2 9 1.5 12.6 1.8 16.1a16 16 0 0 0 4.8 2.4l1-1.6-1.5-.8.4-.3a11 11 0 0 0 9.1 0l.4.3-1.5.8 1 1.6a16 16 0 0 0 4.8-2.4c.4-4-.7-7.6-2.8-10.8zM8.7 14c-.9 0-1.6-.8-1.6-1.8s.7-1.8 1.6-1.8 1.6.8 1.6 1.8-.7 1.8-1.6 1.8zm6.6 0c-.9 0-1.6-.8-1.6-1.8s.7-1.8 1.6-1.8 1.6.8 1.6 1.8-.7 1.8-1.6 1.8z"/></svg>Discord Topluluğu</button><button type="button" class="btn alt" data-close>Tamam</button></div></div>
+  <div id="lgAbout" class="lg-modal" role="dialog" aria-label="Haberler"><div class="lg-modalbox wide"><b>DUYURULAR</b><div id="lgNews" class="lg-news"></div><b>GÜNCEL ETKİNLİKLER</b><div id="lgEvents" class="lg-events"></div><button type="button" class="btn alt" data-close>Kapat</button></div></div>
   <div id="forgotHelp" class="lg-modal" role="dialog" aria-label="Şifremi unuttum"><div class="lg-modalbox"><b>ŞİFREMİ UNUTTUM</b><p>Şifre sıfırlama henüz otomatik değil. Hesap adınla Discord topluluğumuzdaki yöneticilere yazarsan şifren sıfırlanır.</p><button type="button" id="forgotClose" class="btn alt">Tamam</button></div></div>
 </div>
 <div id="installHelp" class="modal" role="dialog" aria-label="Telefona yükleme">

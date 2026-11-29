@@ -856,3 +856,24 @@ body.desk #mineBtn { bottom: 100px; }
 @media (prefers-reduced-motion: reduce) { .lg-shine::after, .lg-a::after { animation: none; } }
 
 .lg-panel { gap: 9px; padding: 14px; } .lg-panel input { padding-top: 9px; padding-bottom: 9px; } .lg-panel .installbtn { display: none; } @media (max-width: 900px) { .lg-panel .installbtn { display: flex; } }
+
+/* ===== giriş ekranı: kasvetli ortaçağ şehri, küçük taş çerçeveli panel ===== */
+.lg-vig { background: radial-gradient(ellipse at 50% 55%, rgba(0,0,0,0) 30%, rgba(0,0,0,.78) 100%); }
+.lg-logo { filter: drop-shadow(0 4px 14px rgba(0,0,0,.95)); }
+.lg-b { color: #b0392a; text-shadow: 0 0 10px rgba(160,30,20,.55), 0 2px 0 #1a0504; }
+.lg-wrap { justify-content: flex-start; }
+.lg-cols { display: flex; justify-content: center; margin: 2vh auto 0; }
+.lg-frame { position: relative; width: min(300px, 92vw); }
+.lg-gar { position: absolute; width: 64px; height: auto; bottom: -14px; z-index: 2; filter: drop-shadow(0 4px 6px rgba(0,0,0,.8)); pointer-events: none; }
+.lg-gl { left: -50px; } .lg-gr { right: -50px; transform: scaleX(-1); }
+.lg-panel { position: relative; border: 3px solid #6b6a66 !important; border-radius: 8px !important; background: radial-gradient(ellipse at 50% 0, rgba(80,30,28,.35), rgba(0,0,0,0) 60%), linear-gradient(180deg, #221b1a, #0d0a0a) !important;
+  box-shadow: 0 0 0 2px #1b1a19, 0 0 0 4px #4a1414, 0 14px 34px rgba(0,0,0,.8), inset 0 0 22px rgba(0,0,0,.85) !important; }
+.lg-panel::before, .lg-panel::after { border-color: #b9b7b0 !important; filter: none !important; }
+.lg-panel input[type=text], .lg-panel input:not([type]), .lg-panel input[type=password] { border: 1px solid #5a1c1c !important; background: #0a0606 !important; }
+.lg-panel .tabs button { font-size: 13px; padding: 7px; }
+.lg-btns { display: grid; grid-template-columns: 1fr 1fr 1.25fr; gap: 6px; }
+.lg-btns .btn { padding: 10px 4px; font-size: 13px; letter-spacing: .02em; }
+.lg-btns #authBtn { background: linear-gradient(180deg, #a52a22, #5a0f0c) !important; color: #ffe2c0 !important; border-color: #2a0606 !important; text-shadow: 0 1px 0 #200 !important; }
+.lg-modalbox.wide { max-width: 440px; max-height: 86vh; overflow-y: auto; }
+.lg-modalbox .lg-news, .lg-modalbox .lg-events { font-size: 13px; }
+@media (max-width: 900px) { .lg-gar { display: none; } .lg-frame { width: min(340px, 94vw); } }

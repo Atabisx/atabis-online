@@ -52,12 +52,10 @@ function setMode(reg) {
   $('password2wrap').style.display = reg ? 'flex' : 'none';
   $('password').autocomplete = reg ? 'new-password' : 'current-password';
   $('authBtn').textContent = reg ? 'Hesap oluştur' : 'Giriş yap';
-  $('regBtn').style.display = reg ? 'none' : '';
   $('authMsg').textContent = '';
 }
 $('tabLogin').addEventListener('click', () => setMode(false));
 $('tabRegister').addEventListener('click', () => setMode(true));
-$('regBtn').addEventListener('click', () => { if (!registerMode) { setMode(true); $('password2').focus(); } else $('authForm').requestSubmit(); });
 // beni hatırla: yalnızca kullanıcı adı saklanır (şifre asla)
 try { const u = localStorage.getItem('atabis_user'); if (u) $('username').value = u; if (localStorage.getItem('atabis_remember') === '0') $('remember').checked = false; } catch (e) { /* yok */ }
 $('authForm').addEventListener('submit', async (e) => {
