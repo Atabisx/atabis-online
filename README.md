@@ -879,7 +879,7 @@ Limon Tacı Civcivi, Altın Boynuzlu Emberkit, Mavi Ejder Yavrusu (dik durması 
 
 ### 9.29 Tapınak Adası köyü
 - Atabis Köyü (harita 0) artık kullanıcının getirdiği Tapınak Adası (OC) modeli: `client/models/maps/koy_oc.glb` (≈90 bin üçgen, köşe renkli, tek parça) + `koy_oc.json` (yürünebilir yükseklik ızgarası, `tools/mapglb.py --steep 12`).
-- Model olduğu gibi: orijinal renkleri korunur (yeniden boyama yok), detay artırıldı (≈204 bin üçgen, 3,8 MB, indeksli köşe renkli tek parça).
+- Mobil oyun tarzı: uyumlu palet (sıcak taş, kiremit kırmızısı, koyu mavi çatı, çimen, altın), yükseğe doğru aydınlanan köşe renkleri, kaya ile çimen ayrımı; geometri ≈204 bin üçgen, 3,8 MB, indeksli köşe renkli tek parça.
 - NPC'ler, doğuş noktası, pazar tezgâhları ve Işınlayıcı kapısı adanın açık teraslarına yerleştirildi (`tools/gen_data.py`, harita 0).
 - `tools/glbrig.py` normalsiz GLB'yi okuyabiliyor.
 
