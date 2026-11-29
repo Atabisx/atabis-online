@@ -140,6 +140,8 @@ function renderInfo(c) {
 const lineupEl = $('lineup'), plates = new Map();
 lobbyOnLayout((list) => {
   const seen = new Set();
+  let gap = 170; for (let i = 1; i < list.length; i++) gap = Math.min(gap, Math.abs(list[i].x - list[i - 1].x) || gap);
+  const pw = Math.max(58, Math.min(170, gap * 0.94));
   for (const it of list) {
     seen.add(it.id);
     let el = plates.get(it.id);
@@ -156,7 +158,7 @@ lobbyOnLayout((list) => {
     if (!c && !el._k) { el._k = 'n'; el.querySelector('b').textContent = '+ Yeni karakter'; el.querySelector('small').textContent = 'Kahramanını oluştur'; }
     el.classList.toggle('sel', it.id === selectedChar);
     const h = Math.max(60, it.bottom - it.top);
-    el.style.cssText = `left:${it.x.toFixed(1)}px;top:${it.top.toFixed(1)}px;height:${h.toFixed(1)}px`;
+    el.style.cssText = `left:${it.x.toFixed(1)}px;top:${it.top.toFixed(1)}px;height:${h.toFixed(1)}px;width:${pw.toFixed(0)}px`;
   }
   for (const [id, el] of plates) if (!seen.has(id)) { el.remove(); plates.delete(id); }
 });

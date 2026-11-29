@@ -873,4 +873,6 @@ Limon Tacı Civcivi, Altın Boynuzlu Emberkit, Mavi Ejder Yavrusu (dik durması 
 - İsim levhaları karakterlerin altında (tıklayınca seçilir, çift tıklayınca oyuna girer); boş yuvada "+ Yeni karakter" levhası.
 - Sağda bilgi paneli: sınıf, ad, seviye, Saldırı/Savunma/Hız/Can/Mana çubukları ve açıklama (sınıf değerleri `shared/classes.json`'dan).
 - Altta: Çıkış, Yeni karakter, Sil (iki dokunuşla onay), OYUNA BAŞLA. Karakter oluşturma ekranı eskisi gibi çalışır.
+- Yan çevrilmiş telefonda karakter seçme: bilgi paneli sağda kompakt, karakterler panelin solundaki alana sığacak şekilde kamera mesafesi hesaplanır.
+- Köy NPC'leri (Silahçı, Market, Seyis, Kostümcü, Zırhçı, Demirci, Depo, Kâhin) dış halkadaki boş evlerin önüne dağıtıldı (aralarında ≥ 19 birim); Işınlayıcı meydanda kaldı.
 

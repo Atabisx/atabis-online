@@ -886,8 +886,8 @@ body.desk #mineBtn { bottom: 100px; }
 .lslot .hit { flex: 1; width: 100%; border: 0; background: transparent; cursor: pointer; pointer-events: auto; }
 .lslot .plate { pointer-events: auto; position: relative; margin-top: 8px; min-width: 100%; padding: 7px 10px 8px; text-align: center; cursor: pointer; font: inherit;
   background: linear-gradient(180deg, rgba(34,14,12,.88), rgba(10,6,6,.92)); border: 1px solid #5a1c1c; border-radius: 4px; color: #c9bfa6; box-shadow: 0 4px 14px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,200,150,.08); transition: transform .25s, border-color .25s, box-shadow .25s; }
-.lslot .plate b { display: block; font-size: 15px; letter-spacing: .06em; color: #e6d9b8; text-shadow: 0 1px 2px #000; }
-.lslot .plate small { display: block; font-size: 11px; color: #9a8c70; margin-top: 1px; }
+.lslot .plate b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 15px; letter-spacing: .06em; color: #e6d9b8; text-shadow: 0 1px 2px #000; }
+.lslot .plate small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 11px; color: #9a8c70; margin-top: 1px; }
 .lslot .plate::before, .lslot .plate::after { content: ''; position: absolute; top: 50%; width: 14px; height: 2px; background: linear-gradient(90deg, transparent, #8a6a2a); }
 .lslot .plate::before { right: 100%; } .lslot .plate::after { left: 100%; transform: scaleX(-1); }
 .lslot.sel .plate { transform: translateY(-4px) scale(1.07); border-color: #ffd36b; background: linear-gradient(180deg, rgba(70,40,10,.92), rgba(20,10,4,.95)); box-shadow: 0 0 18px rgba(255,200,90,.55), 0 4px 14px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,235,170,.35); animation: lsGold 1.8s ease-in-out infinite; }
@@ -922,7 +922,7 @@ body.desk #mineBtn { bottom: 100px; }
 #charScreen .selbar .btn.big::after { content: ''; position: absolute; top: 0; left: -60%; width: 40%; height: 100%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.6), transparent); transform: skewX(-20deg); animation: lgBtn 2.8s ease-in-out infinite; pointer-events: none; }
 #charScreen .selbar .btn.big { position: relative; overflow: hidden; }
 #charScreen .selmsg { position: absolute; left: 50%; transform: translateX(-50%); bottom: 82px; text-align: center; }
-@media (max-width: 900px), (orientation: portrait) {
+@media (orientation: portrait) {
   .cinfo { top: auto; transform: none; right: 50%; margin-right: calc(min(360px, 94vw) / -2); bottom: 142px; width: min(360px, 94vw); padding: 10px 12px; }
   .ci-name { font-size: 19px; } .ci-lv b { font-size: 26px; } .ci-lv { margin: 6px 0; } .ci-bars { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 12px; } .ci-row { grid-template-columns: 50px 1fr 34px; }
   .ci-desc { display: none; }
@@ -930,3 +930,15 @@ body.desk #mineBtn { bottom: 100px; }
   #charScreen .selbar .btn { min-width: 0; padding-left: 10px; padding-right: 10px; font-size: 12px; } #charScreen .selbar .btn.big { min-width: 130px; }
 }
 @media (max-height: 520px) and (orientation: landscape) { .cinfo { width: min(250px, 30vw); padding: 10px 12px; } .ci-desc { display: none; } .ci-bars { gap: 4px; } }
+
+/* yan çevrilmiş telefon (kısa ekran): bilgi paneli sağda kompakt, karakterler solda */
+@media (orientation: landscape) and (max-height: 560px) {
+  #charScreen .logo.small { display: none; }
+  .cinfo { top: 46%; width: min(210px, 27vw); padding: 8px 10px; }
+  .cinfo .ci-name { font-size: 17px; } .ci-lv { margin: 4px 0; } .ci-lv b { font-size: 24px; } .ci-lv i { font-size: 10px; }
+  .ci-bars { display: flex; gap: 3px; } .ci-row { grid-template-columns: 48px 1fr 32px; font-size: 11px; } .ci-row em { height: 6px; }
+  .ci-desc { display: none; }
+  .lslot .plate { padding: 4px 6px 5px; margin-top: 4px; } .lslot .plate b { font-size: 12px; } .lslot.sel .plate b { font-size: 13px; } .lslot .plate small { font-size: 9.5px; }
+  #charScreen .selbar { bottom: 8px; } #charScreen .selbar .btn { min-height: 38px; padding: 4px 12px; font-size: 12px; min-width: 0; } #charScreen .selbar .btn.big { min-height: 42px; min-width: 150px; font-size: 13px; }
+  #charScreen .selmsg { bottom: 56px; }
+}

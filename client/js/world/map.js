@@ -474,16 +474,17 @@ function obelisk(X, Z) {
 }
 
 // köy: ev, kuyu, dükkân tezgâhları, fenerler, ışınlayıcı
+// NPC'ler dış halkadaki boş evlerin önüne, birbirinden ≥ 19 birim uzağa dağıtıldı (ışınlayıcı meydanda kalır)
 export const NPC_SPOTS = {
-  market: { x: 21.5, z: 35, name: 'Market (İksir)', kind: 'potions' },
-  weapons: { x: 38.5, z: 22.5, name: 'Silahçı', kind: 'weapons' },
-  armor: { x: 20, z: 18.8, name: 'Zırhçı', kind: 'armor' },
+  market: { x: 34.8, z: 61.7, name: 'Market (İksir)', kind: 'potions' },
+  weapons: { x: 51.5, z: 39.1, name: 'Silahçı', kind: 'weapons' },
+  armor: { x: -5.8, z: 10.6, name: 'Zırhçı', kind: 'armor' },
   teleport: { x: 28.5, z: 33.8, name: 'Işınlayıcı', kind: 'teleport' },
-  stable: { x: 15, z: 31, name: 'Seyis', kind: 'stable' },
-  blacksmith: { x: 13.6, z: 19.6, name: 'Demirci', kind: 'blacksmith' },
-  cosmetic: { x: 33.5, z: 31.5, name: 'Kostümcü', kind: 'cosmetics' },
-  depot: { x: 17.2, z: 23.2, name: 'Depo', kind: 'depot' },
-  oracle: { x: 31.5, z: 28.2, name: 'Kâhin', kind: 'oracle' },
+  stable: { x: 10.0, z: 53.3, name: 'Seyis', kind: 'stable' },
+  blacksmith: { x: 17.3, z: -6.0, name: 'Demirci', kind: 'blacksmith' },
+  cosmetic: { x: -4.5, z: 45.6, name: 'Kostümcü', kind: 'cosmetics' },
+  depot: { x: 43.0, z: -6.2, name: 'Depo', kind: 'depot' },
+  oracle: { x: 52.1, z: 8.0, name: 'Kâhin', kind: 'oracle' },
 };
 const LAKE_NPCS = [
   { x: 31, z: 21, name: 'Işınlayıcı', kind: 'teleport' },

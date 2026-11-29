@@ -3507,7 +3507,7 @@ function makePed() {
   ring.rotation.x = Math.PI / 2; ring.position.y = 0.9; g.add(ring);
   const glowd = new THREE.Mesh(new THREE.CircleGeometry(1.4, 28), new THREE.MeshBasicMaterial({ color: '#ff3a1a', transparent: true, opacity: 0.12, blending: THREE.AdditiveBlending, depthWrite: false }));
   glowd.rotation.x = -Math.PI / 2; glowd.position.y = 0.04; g.add(glowd);
-  g.userData = { ring, glowd };
+  g.scale.setScalar(0.82); g.userData = { ring, glowd };
   return g;
 }
 // list: [{id,name,class,level,equip}], selId: seçili karakter (yoksa null)
@@ -3581,9 +3581,13 @@ function lineUpdate(dt) {
   lobby.selLight.position.set(lobby.beam.position.x, 3.4, lobby.beam.position.z + 2); lobby.selLight.intensity = sel ? 9 + Math.sin(t * 5) * 2 + (lobby.punch || 0) * 14 : 0;
   // sinematik kamera: seçilene yaklaşır, seçim anında kısa itiş
   lobby.punch = Math.max(0, (lobby.punch || 0) - dt * 1.3);
-  const total = lobby.line.length + (lobby.neu && lobby.neu.plus ? 1 : 0), span = Math.max(1, total - 1) * (portrait ? 1.1 : 2.1);
-  const fitZ = Math.max(8, (Math.max(1, total - 1) * 0.55 + 0.8) / (Math.tan(camera.fov * Math.PI / 360) * camera.aspect)), baseZ = portrait ? fitZ : 11, selZ = portrait ? fitZ - 0.6 : 9.7;
-  const tz = sel ? selZ - lobby.punch * 0.9 : baseZ, fx0 = sel ? sel.x * (portrait ? 0 : 0.12) : 0, shift = portrait ? 0 : 1.0;
+  const total = lobby.line.length + (lobby.neu && lobby.neu.plus ? 1 : 0);
+  // kamera mesafesi: tüm karakterler (landscape'te bilgi panelinin solunda kalan alana) sığacak kadar uzak
+  const sp = portrait ? 1.1 : 2.1, need = Math.max(1, total - 1) * sp / 2 + (portrait ? 0.9 : 1.6);
+  const W0 = innerWidth, pf = portrait ? 0 : Math.min(0.36, (Math.min(240, W0 * 0.24) + 30) / W0);
+  const tanH = Math.tan(camera.fov * Math.PI / 360) * camera.aspect;
+  const fitZ = Math.max(portrait ? 8 : 6.5, need / (tanH * (1 - pf))), baseZ = fitZ, selZ = fitZ - (portrait ? 0.6 : 0.5);
+  const tz = sel ? selZ - lobby.punch * 0.9 : baseZ, fx0 = sel ? sel.x * (portrait ? 0 : 0.08) : 0, shift = pf * tanH * tz;
   const cam = lobby.cam || (lobby.cam = { x: 0, y: 2.4, z: 9, lx: 0 });
   const k = Math.min(1, dt * 2.6);
   cam.x += (fx0 + shift + Math.sin(t * 0.22) * 0.35 - cam.x) * k; cam.z += (tz + Math.sin(t * 0.17) * 0.25 - cam.z) * k; cam.y += ((portrait ? 2.1 : 2.2) + Math.sin(t * 0.3) * 0.12 - cam.y) * k;
