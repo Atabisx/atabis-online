@@ -1,12 +1,15 @@
 // Ekran akışı: giriş/kayıt → karakter seçimi/oluşturma → oyun
 import { ready, startGame, modelLoaded, lobbyMode, lobbyShowChar, lobbyRotate, lobbyReplay } from './game.js';
 import './install.js';
+import { initLogin } from './loginfx.js';
 
 const $ = (id) => document.getElementById(id);
 const screens = ['authScreen', 'charScreen', 'createScreen'];
+const login = initLogin();
 function show(id) {
   for (const s of screens) $(s).classList.toggle('show', s === id);
   document.body.classList.toggle('ingame', id === null);
+  login.active(id === 'authScreen');
   // arkadaki 3D sahne: girişte kamera döner, seçim ve oluşturmada karakter sunakta
   if (id === 'authScreen') lobbyMode('login');
   else if (id === 'charScreen' || id === 'createScreen') lobbyMode('select');
@@ -49,10 +52,14 @@ function setMode(reg) {
   $('password2wrap').style.display = reg ? 'flex' : 'none';
   $('password').autocomplete = reg ? 'new-password' : 'current-password';
   $('authBtn').textContent = reg ? 'Hesap oluştur' : 'Giriş yap';
+  $('regBtn').style.display = reg ? 'none' : '';
   $('authMsg').textContent = '';
 }
 $('tabLogin').addEventListener('click', () => setMode(false));
 $('tabRegister').addEventListener('click', () => setMode(true));
+$('regBtn').addEventListener('click', () => { if (!registerMode) { setMode(true); $('password2').focus(); } else $('authForm').requestSubmit(); });
+// beni hatırla: yalnızca kullanıcı adı saklanır (şifre asla)
+try { const u = localStorage.getItem('atabis_user'); if (u) $('username').value = u; if (localStorage.getItem('atabis_remember') === '0') $('remember').checked = false; } catch (e) { /* yok */ }
 $('authForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const username = $('username').value.trim(), password = $('password').value;
@@ -62,10 +69,13 @@ $('authForm').addEventListener('submit', async (e) => {
   try {
     const data = await api('POST', registerMode ? '/api/register' : '/api/login', { username, password });
     setToken(data.token);
+    try { if ($('remember').checked) { localStorage.setItem('atabis_user', username); localStorage.removeItem('atabis_remember'); } else { localStorage.removeItem('atabis_user'); localStorage.setItem('atabis_remember', '0'); } } catch (e) { /* yok */ }
     $('password').value = $('password2').value = '';
+    await login.cinematic();
     await openCharacters();
   } catch (err) {
     $('authMsg').textContent = err.message;
+    login.reset();
   } finally { $('authBtn').disabled = false; }
 });
 

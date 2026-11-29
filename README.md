@@ -858,3 +858,11 @@ Limon Tacı Civcivi, Altın Boynuzlu Emberkit, Mavi Ejder Yavrusu (dik durması 
 - **Yılbaşı:** kış köyünde süslü çam ağaçları (yıldız, hediye kutuları), yanıp sönen ışık iplikleri, banyan ağacı ve çalılar.
 - **Eşyalar:** inci kolyeler ve büst kolye kolye zincirine, küpe modelleri küpe zincirine, maske kask zincirine; istiridye (inci) modeli; yeni petler Yumurta Ejder ve Kristal Ejder. Web sitesi (site.html) Dönüşümler bölümüne zırh, kalkan, küpe ve kolye zincirleri eklendi. Kolye zinciri (sadece kolye): İblis -> Demir -> Akrep -> Buz, her biri 4 kademe. Küpe zinciri: Demir -> Buz -> Zehir -> Gümüş. Kalkan zinciri: Acemi, Çelik, Kızıl, Buz, Kara modelleri. Küpe zinciri: Demir, Gümüş, Zehir, Buz küpe modelleri. Zırh zinciri (sadece 5 model): 0-2 Altın Platin, 3-5 Yıldız, 6-8 Auric, 9-11 Ağır Plaka, 12+ Ejder Plaka. İnci eşyaları (beyaz/mavi/kırmızı) artık gönderdiğin inci modelini kullanır; renkler boyanır.
 - **Metin2 tarzı köy:** Atabis Köyü kırmızı sütunlu, kıvrık kiremit çatılı (çift katlı köşklü) saray evleri, taş fenerler ve 'ATABİS KÖYÜ' paifang kapılarıyla yeniden çizildi (kar ve yılbaşı süsleri korundu). Düzenlenebilir GLB, LOD1 ve çarpışma/NPC işaretçileri `design/koy_metin2/` içinde.
+
+### 9.27 Sinematik giriş ekranı
+- Arka plan: tek 2D canvas (`client/js/loginfx.js`): kızıl ay, akan kızıl bulutlar, kayan ejderha siluetleri, devasa karanlık kale (titreşen pencereler, kapı ateşi, devriye meşaleleri, dönen burç ışığı), hareketli sis, kar ve altın toz.
+- Performans: ekran gizlenince/sekme arkaya geçince çizim durur; küçük ekranda parçacık ve çözünürlük azalır; yavaş cihazda çözünürlük otomatik düşer.
+- Panel: kullanıcı adı, şifre, **Beni hatırla** (yalnızca kullanıcı adı saklanır), Giriş yap, Kayıt ol, Şifremi unuttum, altın parıltılı butonlar. Mevcut `/api/login` ve `/api/register` akışı aynen korundu.
+- Yan bloklar: duyurular, etkinlikler, sunucu seçimi (Aktif/Bakımda, `/api/status` ile canlı), Discord, sürüm bilgisi. İçerik `client/js/loginconf.js` dosyasından düzenlenir (Discord bağlantısı için `DISCORD_URL`).
+- Giriş başarılı olunca kaleye uçuş + altın parlama geçişi, ardından karakter seçimi.
+
