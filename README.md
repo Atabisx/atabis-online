@@ -891,3 +891,8 @@ Limon Tacı Civcivi, Altın Boynuzlu Emberkit, Mavi Ejder Yavrusu (dik durması 
 - Kullanılamayanlar: `.rar` (açılamadı), `.dwg` (CAD); `Home_2` (47 bin üçgen) ve `tree.fbx` (24 MB) mobil için ağır olduğundan eklenmedi.
 - Akçaağaç (`j_maple.glb`, ~10k üçgen; `tools/maple_obj2glb.py` ile 257 bin noktalı OBJ'den üretildi) köyün her yanına serpildi (22 adet, yol/meydan/NPC boş). Çiçekler kodla: 70 küme, tek `InstancedMesh` çifti (gövde + renkli baş), yani 2 çizim çağrısı.
 - Kullanılamayanlar (2. tur): `Temple01.fbx` (3,2 milyon köşe, 42 MB), `JapaneseHouse` (43 bin üçgen, 3,3 MB), `structure_temple2FBX.rar` (açılamadı), Todai-ji zip (0 bayt geldi).
+
+### 9.32 Cadı Kabağı (evcil hayvan)
+- `calabaza22.fbx` → `tools/fbx2glb.py` (`SKIP=Plane CELL=0.05`) ile ~4,7 bin üçgenlik `client/models/mobs/kabak.glb` (96 KB, düz renkli: turuncu gövde, yeşil sap). Zıplayarak ('sit' türü) peşinden gelir.
+- `pet_kabak`: can +350, mana +200, saldırı +12; becerisi "Hasat Bereketi" (EXP). Pet sandığı/yumurtası, pazar (140 elmas) ve metin taşı düşüşlerine eklendi.
+- `fbx2glb.py` artık hiyerarşi, düz malzeme rengi ve `CELL` (ızgara sadeleştirme) destekliyor. Kullanılamayanlar: kedi OBJ'si ve iki STL (takı/madalya/disk; hayvan değil).

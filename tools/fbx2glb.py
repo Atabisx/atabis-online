@@ -41,6 +41,7 @@ def matcolor(m):
 COL = {}
 prims = {}  # texkey -> [pos, nrm, uv]
 for mo in [o for o in ob['ch'] if o['name'] == 'Model']:
+    if nm(mo) in os.environ.get('SKIP', '').split(','): continue
     mid = mo['props'][0]
     geo = next((byid[c[1]] for c in conn if c[0] == 'OO' and c[2] == mid and c[1] in byid and byid[c[1]]['name'] == 'Geometry'), None)
     if not geo: continue
@@ -85,10 +86,25 @@ for key, (pp, nn, uu) in prims.items():
     pp = np.array(pp, np.float32); nn = np.array(nn, np.float32); uu = np.array(uu, np.float32)
     nl = np.linalg.norm(nn, axis=1, keepdims=True); nn = nn / np.maximum(nl, 1e-9)
     uu[:, 1] = 1 - uu[:, 1]
-    # kaynak noktaları birleştir (aynı konum+uv+normal)
-    q = np.concatenate([pp, nn, uu], 1); q = np.round(q * 1000).astype(np.int64)
-    _, idx, inv = np.unique(q, axis=0, return_index=True, return_inverse=True)
-    pp, nn, uu = pp[idx], nn[idx], uu[idx]; ind = inv.reshape(-1).astype(np.uint32)
+    CELL = float(os.environ.get('CELL', 0))
+    if CELL:   # düşük poligon: ızgara hücrelerinde noktaları birleştir, normalleri yeniden hesapla
+        ext = (allp.max(0) - allp.min(0)).max() * CELL
+        cell = np.floor((pp - allp.min(0)) / ext).astype(np.int64); _, ci, cinv = np.unique(cell, axis=0, return_index=True, return_inverse=True)
+        cinv = cinv.reshape(-1); cnt = np.bincount(cinv)
+        npos = np.stack([np.bincount(cinv, pp[:, k]) / cnt for k in range(3)], 1).astype(np.float32)
+        nuv = np.stack([np.bincount(cinv, uu[:, k]) / cnt for k in range(2)], 1).astype(np.float32)
+        tri = cinv.reshape(-1, 3); ok = (tri[:, 0] != tri[:, 1]) & (tri[:, 1] != tri[:, 2]) & (tri[:, 0] != tri[:, 2]); tri = tri[ok]
+        fn = np.cross(npos[tri[:, 1]] - npos[tri[:, 0]], npos[tri[:, 2]] - npos[tri[:, 0]]); nn2 = np.zeros_like(npos)
+        for k in range(3): np.add.at(nn2, tri[:, k], fn)
+        nn2 /= np.maximum(1e-9, np.linalg.norm(nn2, axis=1, keepdims=True))
+        used = np.unique(tri); remap = np.full(len(npos), -1); remap[used] = np.arange(len(used))
+        pp, nn, uu = npos[used], nn2[used], nuv[used]; ind = remap[tri].reshape(-1).astype(np.uint32)
+        print('  hücre:', len(tri), 'üçgen')
+    else:
+      # kaynak noktaları birleştir (aynı konum+uv+normal)
+      q = np.concatenate([pp, nn, uu], 1); q = np.round(q * 1000).astype(np.int64)
+      _, idx, inv = np.unique(q, axis=0, return_index=True, return_inverse=True)
+      pp, nn, uu = pp[idx], nn[idx], uu[idx]; ind = inv.reshape(-1).astype(np.uint32)
     ab = []
     for arr, ty, tg in ((pp, 'VEC3', 34962), (nn, 'VEC3', 34962), (uu, 'VEC2', 34962)):
         bi = addbuf(arr.tobytes(), tg)

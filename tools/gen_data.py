@@ -342,8 +342,9 @@ def build_items():
             ('pet_mavi_ejder', 'Mavi Ejder Yavrusu', 'dog', '#7fc4e8', {'def': 20, 'hp': 500, 'dodge': 3}, 'Savunma +20, can +500, kaçınma +%3', 'mavi_ejder'),
             ('pet_efsane_ejder', 'Efsanevi Ejder Yavrusu', 'dragon', '#f4f1ff', {'atk': 45, 'crit': 5, 'hp': 450}, 'Saldırı +45, kritik +%5, can +450', 'efsane_ejder'),
             ('pet_yumurta_ejder', 'Yumurtadan Çıkan Ejder', 'dog', '#f0a060', {'hp': 500, 'mp': 250, 'crit': 3}, 'Can +500, mana +250, kritik +%3', 'yumurta_ejder'),
+            ('pet_kabak', 'Cadı Kabağı', 'frog', '#ff7a1a', {'hp': 350, 'mp': 200, 'atk': 12}, 'Can +350, mana +200, saldırı +12', 'kabak'),
             ('pet_kristal_ejder', 'Kristal Ejder', 'dog', '#7a5cff', {'atk': 40, 'def': 15, 'hp': 400, 'crit': 4}, 'Saldırı +40, savunma +15, can +400, kritik +%4', 'kristal_ejder')]
-    PET_SCALE = {'horoz': 2.4, 'tavuk': 2.6, 'masal_tilki': 0.9}   # küçük modeller pet olunca büyütülür
+    PET_SCALE = {'horoz': 2.4, 'tavuk': 2.6, 'masal_tilki': 0.9, 'kabak': 2.4}   # küçük modeller pet olunca büyütülür
     for key, name, shape, color, bonus, text, model in PETS:
         items[key] = {'name': name, 'slot': 'pet', 'lv': 1, 'price': 5000000, 'rarity': 2 if key in ('pet_ejder', 'pet_efsane_ejder', 'pet_mavi_ejder', 'pet_kristal_ejder') else 1, 'color': color,
                       'pet': {'shape': 'worm' if shape == 'snake' else shape, 'color': color, 'model': model, **({'scale': PET_SCALE[model]} if model in PET_SCALE else {})}, 'bonus': bonus,

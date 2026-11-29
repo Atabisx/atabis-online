@@ -148,6 +148,7 @@ const PET_SKILLS = {
   pet_ayi: ['avgdef', 'Kalın Tüy', 2, 4, 7], pet_baykus: ['skill', 'Kara Büyü', 3, 6, 10], pet_uzayli: ['avgdmg', 'Öte Güç', 2, 4, 7],
   pet_horoz: ['atkspeed', 'Şafak Ötüşü', 3, 6, 10], pet_tavuk: ['hpregen', 'Sıcak Yuva', 3, 6, 10], pet_fantazi_tilki: ['exp', 'Masal Bereketi', 3, 6, 10],
   pet_ejder: ['yang', 'Ejder Hazinesi', 5, 10, 18],
+  pet_kabak: ['exp', 'Hasat Bereketi', 3, 6, 10],
   pet_limon_civciv: ['hpregen', 'Limon Ferahlığı', 3, 6, 10], pet_emberkit: ['drop', 'Köz Kokusu', 3, 6, 10],
   pet_mavi_ejder: ['avgdef', 'Mavi Pullar', 2, 4, 7], pet_efsane_ejder: ['skill', 'Efsane Nefesi', 3, 6, 10],
   pet_yumurta_ejder: ['exp', 'Yumurta Bereketi', 3, 6, 10], pet_kristal_ejder: ['avgdmg', 'Kristal Yankısı', 2, 4, 7],

@@ -38,6 +38,7 @@ export const MOB_MODELS = {
   // evcil Ejder Yavrusu: kullanıcının getirdiği gerçekçi ejder (köşe renkli, ~80 bin üçgen); bacaklar ve kuyruk yürürken sallanır
   // evcil hayvanlar: kullanıcının getirdiği 4 model (köşe renkli, ~120 bin üçgen); ayaklar ve kuyruk yürürken oynar
   limon_civciv: { kind: 'bird', size: 1.1, legTop: 0.17, armX: 9, armMin: 0.3, shoulder: 0.5, headY: 0.64, tail: 0.0, freq: 13, amp: 0.55, hop: 1.1, wings: { green: true, y0: 0.1, y1: 0.72 } },
+  kabak:       { kind: 'sit', size: 0.7, legTop: 0.15, head: 0.2, tail: 0.0, freq: 9, amp: 0.35, hop: 1.6 },
   emberkit:    { kind: 'sit', size: 1.3, legTop: 0.2, head: 0.2, tail: 0.0, freq: 10, amp: 0.4, hop: 1.4 },
   mavi_ejder:  { kind: 'sit', size: 1.3, legTop: 0.2, head: 0.2, tail: 0.0, freq: 9, amp: 0.35, hop: 1.1, wings: { x: 0.32, y0: 0.3, y1: 0.8 } },
   efsane_ejder: { kind: 'sit', size: 1.4, legTop: 0.2, head: 0.2, tail: 0.0, freq: 8, amp: 0.3, hop: 0.9, flutter: true },
