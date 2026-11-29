@@ -25,7 +25,10 @@ async function main() {
   // modeller, kod ve veriler sıkıştırılmış gönderilir (yaklaşık yarı boyut)
   app.use(gzipStatic(path.join(__dirname, '..', 'client')));
   app.use('/shared', gzipStatic(path.join(__dirname, '..', 'shared')));
-  app.use(express.static(path.join(__dirname, '..', 'client')));
+  app.use(express.static(path.join(__dirname, '..', 'client'), {
+    acceptRanges: true,
+    setHeaders: (res, f) => { if (/\.[0-9a-f]{10}\.glb$/.test(f)) res.setHeader('Cache-Control', 'public, max-age=31536000, immutable'); },
+  }));
   app.use('/shared', express.static(path.join(__dirname, '..', 'shared')));
   auth.routes(app);
   characters.routes(app);

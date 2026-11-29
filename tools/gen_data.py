@@ -665,7 +665,7 @@ def build(items):
             entry['shrine'] = [4, 10]
         if i == 0:
             # Atabis Köyü: kullanıcının getirdiği Tapınak Adası modeli (OC); kodla çizilen köy kurulmaz
-            entry['model'] = {'file': 'koy_oc', 'scale': 0.05, 'x': 25, 'z': 25}
+            entry['model'] = {'file': 'koy_oc', 'chunks': 'koy_oc/manifest.json', 'scale': 0.05, 'x': 25, 'z': 25}
             entry['spawn'] = [18.1, 4.5]
             entry['bounds'] = [-24, 74]
             entry['portals'] = [{'to': p['to'], 'x': 49.4, 'z': -4.3} for p in entry['portals'] if p['to'] != 0]

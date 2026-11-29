@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { mat, glowMat, seededRandom } from '../util.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { loadModel } from '../entities/models.js';
+import { MapStreamer, loadManifest } from './mapstream.js';
 import { groundTex, cobbleTex, plasterTex, woodTex, roofTex, stoneTex, boxGeo, planeGeo, texMat } from './textures.js';
 
 const S = 2.5;
@@ -50,6 +51,10 @@ let MQ = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) ? 0 : 1;   // 0
 export function setMapQuality(q) { MQ = q; }
 export const themeOf = (def) => THEMES[def.theme] || THEMES.village_green;
 let arenaTick = null;
+let streamer = null;   // parça parça yüklenen büyük harita (mapstream.js)
+// oyuncunun dünya konumu: yakın parçaları yükler, uzakları bellekten siler
+export function streamFocus(x, z, dt) { if (streamer) streamer.focus(x, z, dt); }
+export function streamStats() { return streamer ? { ...streamer.stats, chunks: streamer.m.chunks.length } : null; }
 // ---------- model haritaları (köy adası, arena): zemin yüksekliği ve engel ızgarası ----------
 // tools/mapglb.py üretir: h (dm), engel ve modelin kendi yüzeyi (core) RLE; ızgara model merkezine göre metre
 let HM = null;
@@ -1256,6 +1261,15 @@ function buildModelMap(def, th, onReady) {
       });
     }
     if (M.noSkirt) return;
+    if (M.chunks) {
+      // parçalı harita: model bütün olarak değil, oyuncu yaklaştıkça parça parça gelir
+      return loadManifest('models/maps/' + M.chunks).then((man) => {
+        if (group !== holder.parent) return;
+        const root = new THREE.Group(); root.scale.setScalar(M.scale); root.position.set(M.x, -d.y0 * M.scale, M.z);
+        holder.add(root);
+        streamer = new MapStreamer({ manifest: man, root, cx: M.x, cz: M.z, scale: M.scale });
+      });
+    }
     return loadModel(glb + '.glb').then((src) => {
       if (group !== holder.parent) return;
       const m = src.clone(true);
@@ -1393,6 +1407,7 @@ export function loadMap(scene, def) {
     scene.remove(group);
     group.traverse((o) => { if (o.geometry && !o.userData.shared) o.geometry.dispose(); });
   }
+  if (streamer) { streamer.dispose(); streamer = null; }
   colliders.length = 0; circles.length = 0; wavers.length = 0; dynamic = []; HM = null; arenaTick = null;
   group = new THREE.Group();
   const [bmin, bmax] = def.bounds || [-15, 65];

@@ -4,7 +4,8 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { mat, esc } from './util.js';
 import { buildAmbient } from './world/ambient.js';
-import { themeOf, loadMap, updateMap, setMapQuality, colliders, circles, BOUNDS, groundH, blockedAt, hasGround, setGroundEnabled } from './world/map.js';
+import { ensureMapAssets } from './mapdl.js';
+import { streamFocus, themeOf, loadMap, updateMap, setMapQuality, colliders, circles, BOUNDS, groundH, blockedAt, hasGround, setGroundEnabled } from './world/map.js';
 import { buildMob } from './entities/mobs.js';
 import { itemModel, ITEM_MODELS, attachMountModel, MOUNT, WORN, loadWorn, loadModel } from './entities/models.js';
 import { buildOutfit, undersuitColor } from './entities/outfits.js';
@@ -2861,8 +2862,14 @@ export function startGame(sock, opts = {}) {
     if (data.guide) setTimeout(() => openGuide(0), 900);     // ilk giriş: başlangıç rehberi
     if (opts.onWelcome) opts.onWelcome();
   });
-  socket.on('mapChange', (data) => { closeAllWindows(); setTimeout(() => social.refreshWb(), 50); if (MAPS[data.map] && MAPS[data.map].worldBoss) camYaw = Math.PI;   // ejder yuvasında kamera boss'a bakar
-  amDead = false; auto.target = null; auto.skip.clear(); if (auto.on && data && MAPS[data.map] && (MAPS[data.map].safe || MAPS[data.map].war)) setAuto(false); deadEl.classList.remove('open'); setFishState('idle'); enterMap(data); updateToolButtons(); renderSkillbar(); refreshFoes(); if (!(currentMap && currentMap.dungeon)) social.clearDungeon(); });
+  // büyük (parçalı) haritada ilk parçalar inene kadar indirme ekranı gösterilir, sonra harita kurulur
+  socket.on('mapChange', (data) => {
+    const md = MAPS[data.map];
+    if (md && md.model && md.model.chunks) ensureMapAssets(md, [data.you ? data.you.x : md.spawn[0], data.you ? data.you.z : md.spawn[1]]).catch((e) => console.warn('Harita indirme', e)).then(() => onMapChange(data));
+    else onMapChange(data);
+  });
+  const onMapChange = (data) => { closeAllWindows(); setTimeout(() => social.refreshWb(), 50); if (MAPS[data.map] && MAPS[data.map].worldBoss) camYaw = Math.PI;   // ejder yuvasında kamera boss'a bakar
+  amDead = false; auto.target = null; auto.skip.clear(); if (auto.on && data && MAPS[data.map] && (MAPS[data.map].safe || MAPS[data.map].war)) setAuto(false); deadEl.classList.remove('open'); setFishState('idle'); enterMap(data); updateToolButtons(); renderSkillbar(); refreshFoes(); if (!(currentMap && currentMap.dungeon)) social.clearDungeon(); };
   socket.on('inv', (data) => { Object.assign(inv, data); renderInv(); if (depotWin.classList.contains('open')) renderDepot(); if (shopKind) renderShop(); renderSmith(); if (trade) renderTrade(); social.refreshGuild(); social.refreshStallWins(); });
   socket.on('upgraded', ({ ok, name, up, stone, evolved }) => smithResult(ok, evolved ? `EVRİM · ${name}` : ok ? (stone ? `BAŞARILI · ${name}` : `BAŞARILI · ${name} +${up}`) : (stone ? 'BAŞARISIZ · taş kırıldı' : `BAŞARISIZ · ${name} +${up}`)));
   socket.on('pearlResult', ({ ok, text }) => { toast(text); if (ok) { sfx.enchant(); const me = players[myId]; if (me) fx.levelUp(me); } else sfx.hit('stone', false, null); });
@@ -3771,6 +3778,7 @@ function loop() {
   fx.updateFx(dt, (o) => players[o.id] === o);
   updateWeather(dt);
   updateMap(performance.now() / 1000);
+  { const me = players[myId]; if (me) streamFocus(me.group.position.x, me.group.position.z, dt); }
   if (ambient) { const me = players[myId]; ambient.update(performance.now() / 1000, me ? me.group.position.x : 25, me ? me.group.position.z : 25, camera.position); }
   updateSkillCooldowns();
   renderer.render(scene, camera);

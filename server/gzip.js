@@ -36,6 +36,7 @@ module.exports = function gzipStatic(root) {
   return (req, res, next) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') return next();
     if (!/\bgzip\b/.test(req.headers['accept-encoding'] || '')) return next();
+    if (req.headers.range) return next();                   // kaldığı yerden devam eden indirme: sıkıştırmasız, express.static 206 verir
     let rel;
     try { rel = decodeURIComponent(req.path); } catch (e) { return next(); }
     if (rel.endsWith('/')) rel += 'index.html';
@@ -48,7 +49,8 @@ module.exports = function gzipStatic(root) {
       const etag = `"gz-${st.size.toString(16)}-${Math.floor(st.mtimeMs).toString(16)}"`;
       res.setHeader('Vary', 'Accept-Encoding');
       res.setHeader('ETag', etag);
-      res.setHeader('Cache-Control', 'no-cache');            // her seferinde ETag ile sorulur, değişmediyse 304
+      // harita parçaları adlarında içerik özeti taşır (c_1_2_0.<özet>.glb): değişmez, bir yıl önbellekte kalır
+      res.setHeader('Cache-Control', /\.[0-9a-f]{10}\.glb$/.test(rel) ? 'public, max-age=31536000, immutable' : 'no-cache');
       if (req.headers['if-none-match'] === etag) { res.statusCode = 304; return res.end(); }
       gzFile(file, st).then((gz) => {
         const gst = fs.statSync(gz);
