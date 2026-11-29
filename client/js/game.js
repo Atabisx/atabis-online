@@ -266,6 +266,16 @@ function createStone(s) {
   const body = new THREE.Mesh(stoneGeometry(s.shape || 0, rr), stoneMat);
   body.castShadow = true; body.receiveShadow = true; body.rotation.y = rr() * Math.PI * 2; body.position.y = -0.15;
   const inner = new THREE.Group(); inner.add(body);
+  if (s.kind === 'kabak') {   // Kabak Metini: taş yerine kabak modeli
+    inner.remove(body); const ry = rr() * Math.PI * 2;
+    loadModel('models/mobs/kabak.glb').then((src) => {
+      const m = src.clone(true), bb = new THREE.Box3().setFromObject(m), k = 2.6 / Math.max(1e-3, bb.max.y - bb.min.y);
+      m.scale.setScalar(k); m.position.set(-(bb.min.x + bb.max.x) / 2 * k, -bb.min.y * k, -(bb.min.z + bb.max.z) / 2 * k);
+      const h = new THREE.Group(); h.add(m); h.rotation.y = ry;
+      h.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.material = o.material.clone(); o.material.emissive = new THREE.Color('#ff6a10'); o.material.emissiveIntensity = 0.35; } });
+      inner.add(h);
+    }).catch(() => {});
+  }
   if (s.big) inner.scale.setScalar(1.25);
   // dipte toprağa gömülü kaya parçaları
   const rubbleMat = new THREE.MeshStandardMaterial({ map: tex.map, roughness: 1, flatShading: true });

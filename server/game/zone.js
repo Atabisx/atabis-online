@@ -179,6 +179,10 @@ class Zone {
     const lv = r ? r[0] + Math.floor(Math.random() * (r[1] - r[0] + 1)) : this.def.minLevel + 4;
     const big = Math.random() < 0.2;    // büyük taş: daha dayanıklı, iki kat ganimet
     const t = stoneType(lv);
+    if (this.def.pumpkin && Math.random() < this.def.pumpkin) {
+      const hpk = Math.round((100 + lv * lv * 2.5 + lv * 20) * (big ? 16 : 12));
+      return { id: this.nextId++, spot: -1, x, z, lv, hp: hpk, max: hpk, name: (big ? 'Büyük ' : '') + 'Kabak Metini', color: big ? 'purple' : 'red', rune: '#ff8a1a', rock: t.rock, shape: 0, big, kind: 'kabak' };
+    }
     const hp = Math.round((100 + lv * lv * 2.5 + lv * 20) * (big ? 16 : 12));
     return { id: this.nextId++, spot: -1, x, z, lv, hp, max: hp, name: (big ? 'Büyük ' : '') + t.name, color: big ? 'purple' : 'red',
              rune: t.rune, rock: t.rock, shape: t.shape, big };
@@ -292,6 +296,19 @@ class Zone {
       const exp = Math.round((20 + best.lv * 9 + best.lv * best.lv * 0.35) * 7);   // metin taşı: 7 canavar tecrübesi
       this.hooks.giveExp(p, R.expGain(best.lv, p.level, exp));
       if (this.hooks.onStoneBroken) this.hooks.onStoneBroken(p);
+      if (best.kind === 'kabak') {
+        // Kabak Metini: iksir bol; kutsama, efsun ve değiştirme nesnesi ZOR düşer (büyük taşta iki kat şans)
+        const k = best.big ? 2 : 1, at = (key, n = 1) => this.makeDrop(best.x + (Math.random() - 0.5) * 0.8, best.z + (Math.random() - 0.5) * 0.8, p.id, { key, n });
+        if (Math.random() < 0.85) at('p_hp4', 3 + Math.floor(Math.random() * 4));
+        if (Math.random() < 0.70) at('p_mp4', 3 + Math.floor(Math.random() * 4));
+        if (Math.random() < 0.40) at('p_green', 1 + Math.floor(Math.random() * 2));
+        if (Math.random() < 0.25) at('p_speed', 1);
+        const rare = [['kutsama', 0.012], ['efsun', 0.02], ['efsun_degis', 0.015]];
+        for (const [key, ch] of rare) if (R.ITEMS[key] && Math.random() < ch * k) { at(key, 1); this.hooks.announce(`${p.name}, ${best.name} kırarak ${R.ITEMS[key].name} buldu!`, this); }
+        this.makeDrop(best.x, best.z, p.id, null, Math.round((50 + best.lv * 30) * (k + Math.random())));
+        if (!best.extra) setTimeout(() => this.spawnStone(), 15000);
+        return;
+      }
       const own = this.def.stoneDrops;
       const n = best.color === 'purple' ? 2 : 1;
       for (let i = 0; i < n; i++) if (Math.random() < 0.6) this.makeDrop(best.x, best.z, p.id, { key: own[Math.floor(Math.random() * own.length)] });

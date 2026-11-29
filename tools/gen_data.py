@@ -572,6 +572,7 @@ def build(items):
             m['name'], m['lv'], m['stoneLv'], m['tier'] = METIN_MAPS[i]
             m['mobCount'], m['stones'] = 0, 28      # sadece metin taşları, haritaya dengeli dağılmış
             m['bosses'] = []   # metin haritalarında boss yok
+            if i == 11: m['theme'], m['pumpkin'] = 'dark_throne', 0.35   # karanlık harita; taşların %35'i Kabak Metini
         if i in LEVEL_MAPS:
             m['name'], m['lv'], m['theme'], m['tier'], new = LEVEL_MAPS[i]
             # eski boss'lar ve yaratıklar doğmaz ama verileri kalır
@@ -641,6 +642,7 @@ def build(items):
             'bounds': [lo, hi],
             'spawns': spawns, 'bosses': bosses,
             'stoneDrops': own, 'stones': m.get('stones', 6 if m.get('village') else 5),
+            'pumpkin': m.get('pumpkin', 0),
             'spawn': [25, 29] if m.get('village') else [lo + 8, 25],
             'portals': [],
         }

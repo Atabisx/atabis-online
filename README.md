@@ -896,3 +896,7 @@ Limon Tacı Civcivi, Altın Boynuzlu Emberkit, Mavi Ejder Yavrusu (dik durması 
 - `calabaza22.fbx` → `tools/fbx2glb.py` (`SKIP=Plane CELL=0.05`) ile ~4,7 bin üçgenlik `client/models/mobs/kabak.glb` (96 KB, düz renkli: turuncu gövde, yeşil sap). Zıplayarak ('sit' türü) peşinden gelir.
 - `pet_kabak`: can +350, mana +200, saldırı +12; becerisi "Hasat Bereketi" (EXP). Pet sandığı/yumurtası, pazar (140 elmas) ve metin taşı düşüşlerine eklendi.
 - `fbx2glb.py` artık hiyerarşi, düz malzeme rengi ve `CELL` (ızgara sadeleştirme) destekliyor. Kullanılamayanlar: kedi OBJ'si ve iki STL (takı/madalya/disk; hayvan değil).
+
+### 9.33 Kabak Metini (karanlık metin haritası)
+- Lanetli Metin Harabesi (harita 11) teması `dark_throne` (karanlık) yapıldı; bu haritadaki taşların %35'i **Kabak Metini** (`kind: 'kabak'`, `maps.json` → `pumpkin: 0.35`). Taş yerine `kabak.glb` parlayan turuncu kabak olarak çizilir.
+- Ganimeti (`zone.js`): kırmızı/mavi iksir (üst kademe), yeşil ve hız iksiri sık; **Kutsama %1,2, Efsun Nesnesi %2, Efsun Değiştirme %1,5** (büyük kabakta iki kat). Diğer taş ganimeti (ruh taşı, özel zırh vb.) normal taşlarda aynen sürer.
