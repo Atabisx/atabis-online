@@ -889,3 +889,5 @@ Limon Tacı Civcivi, Altın Boynuzlu Emberkit, Mavi Ejder Yavrusu (dik durması 
 - Kullanıcının getirdiği FBX modelleri `tools/fbx2glb.py` ile küçük dokulu GLB'ye çevrildi (doku 256 px JPEG, `client/models/props/j_*.glb`, toplam ~2 MB): torii kapısı, küçük tapınak, geleneksel ev, taş fener, kâğıt fener, bank, bambu, ema panosu, saman sepet, kulübe.
 - `map.js` → `buildJapanese()`: dört yolda torii kapısı, meydanda bank, yol kenarı fenerleri, güneyde tapınak + bambu, batıda ve kuzey-doğuda ev öbekleri. Modeller köy birleştirildikten sonra eklenir (asenkron yükleme).
 - Kullanılamayanlar: `.rar` (açılamadı), `.dwg` (CAD); `Home_2` (47 bin üçgen) ve `tree.fbx` (24 MB) mobil için ağır olduğundan eklenmedi.
+- Akçaağaç (`j_maple.glb`, ~10k üçgen; `tools/maple_obj2glb.py` ile 257 bin noktalı OBJ'den üretildi) köyün her yanına serpildi (22 adet, yol/meydan/NPC boş). Çiçekler kodla: 70 küme, tek `InstancedMesh` çifti (gövde + renkli baş), yani 2 çizim çağrısı.
+- Kullanılamayanlar (2. tur): `Temple01.fbx` (3,2 milyon köşe, 42 MB), `JapaneseHouse` (43 bin üçgen, 3,3 MB), `structure_temple2FBX.rar` (açılamadı), Todai-ji zip (0 bayt geldi).

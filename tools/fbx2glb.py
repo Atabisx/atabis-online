@@ -28,18 +28,33 @@ def trs(o):
     Ry = np.array([[math.cos(ry), 0, math.sin(ry)], [0, 1, 0], [-math.sin(ry), 0, math.cos(ry)]])
     Rz = np.array([[math.cos(rz), -math.sin(rz), 0], [math.sin(rz), math.cos(rz), 0], [0, 0, 1]])
     return (Rz @ Ry @ Rx) @ np.diag(s), np.array(t)
+def world(mo):
+    # üst düğümlerin dönüşümlerini zincirleme uygular (4x4)
+    Mw = np.eye(4); cur = mo
+    while cur is not None:
+        M3, T3 = trs(cur); A = np.eye(4); A[:3, :3] = M3; A[:3, 3] = T3; Mw = A @ Mw
+        cur = next((byid[c[2]] for c in conn if c[0] == 'OO' and c[1] == cur['props'][0] and c[2] in byid and byid[c[2]]['name'] == 'Model'), None)
+    return Mw
+def matcolor(m):
+    v = prop(m, 'DiffuseColor') or prop(m, 'Diffuse')
+    return v
+COL = {}
 prims = {}  # texkey -> [pos, nrm, uv]
 for mo in [o for o in ob['ch'] if o['name'] == 'Model']:
     mid = mo['props'][0]
     geo = next((byid[c[1]] for c in conn if c[0] == 'OO' and c[2] == mid and c[1] in byid and byid[c[1]]['name'] == 'Geometry'), None)
     if not geo: continue
     mats = [byid[c[1]] for c in conn if c[0] == 'OO' and c[2] == mid and c[1] in byid and byid[c[1]]['name'] == 'Material']
-    M, T = trs(mo)
+    W = world(mo); M = W[:3, :3]; T = W[:3, 3]
     V = fbx.child(geo, 'Vertices')['props'][0].reshape(-1, 3); PI = fbx.child(geo, 'PolygonVertexIndex')['props'][0]
     ln = fbx.child(geo, 'LayerElementNormal'); lu = fbx.child(geo, 'LayerElementUV'); lm = fbx.child(geo, 'LayerElementMaterial')
-    N = fbx.child(ln, 'Normals')['props'][0].reshape(-1, 3); NI = fbx.child(ln, 'NormalsIndex'); NI = NI['props'][0] if NI else None
-    U = fbx.child(lu, 'UV')['props'][0].reshape(-1, 2); UI = fbx.child(lu, 'UVIndex')['props'][0]
-    MI = fbx.child(lm, 'Materials')['props'][0]
+    def lay(le, nmv, idxn):
+        if not le: return None, None
+        d = fbx.child(le, nmv); ix = fbx.child(le, idxn)
+        return (d['props'][0] if d else None), (ix['props'][0] if ix else None)
+    N, NI = lay(ln, 'Normals', 'NormalsIndex'); U, UI = lay(lu, 'UV', 'UVIndex')
+    N = N.reshape(-1, 3) if N is not None else None; U = U.reshape(-1, 2) if U is not None else None
+    MIn = fbx.child(lm, 'Materials') if lm else None; MI = MIn['props'][0] if MIn else np.array([0])
     # çokgenleri üçgenle
     polys = []; cur = []
     for k, i in enumerate(PI):
@@ -50,12 +65,13 @@ for mo in [o for o in ob['ch'] if o['name'] == 'Model']:
         mname = nm(mats[mi]) if mi < len(mats) else 'x'
         tp = texfor(mname)
         key = tp or ('#' + mname)
+        if not tp and mi < len(mats): COL[key] = matcolor(mats[mi])
         P = prims.setdefault(key, [[], [], []])
         for t in range(1, len(pl) - 1):
             for (k, vi) in (pl[0], pl[t], pl[t + 1]):
                 P[0].append(M @ V[vi] + T)
-                P[1].append(M @ (N[NI[k]] if NI is not None else N[k]))
-                P[2].append(U[UI[k]])
+                P[1].append(M @ ((N[NI[k]] if NI is not None else N[k]) if N is not None else np.array([0, 1.0, 0])))
+                P[2].append((U[UI[k]] if UI is not None else U[k]) if U is not None else np.zeros(2))
 # yaz
 binb = bytearray(); bvs = []; accs = []; imgs = []; texs = []; mats_j = []; meshp = []
 def addbuf(data, target=None):
@@ -81,7 +97,7 @@ for key, (pp, nn, uu) in prims.items():
         accs.append(a); ab.append(len(accs) - 1)
     bi = addbuf(ind.tobytes(), 34963); accs.append({'bufferView': bi, 'componentType': 5125, 'count': len(ind), 'type': 'SCALAR'}); ai = len(accs) - 1
     m = {'pbrMetallicRoughness': {'metallicFactor': 0.0, 'roughnessFactor': 0.9}}
-    if key.startswith('#'): m['pbrMetallicRoughness']['baseColorFactor'] = [0.55, 0.5, 0.45, 1]
+    if key.startswith('#'): m['pbrMetallicRoughness']['baseColorFactor'] = (list(COL.get(key) or [0.55, 0.5, 0.45]) + [1])
     else:
         im = Image.open(key).convert('RGB'); im = im.resize((TS, TS), Image.LANCZOS)
         buf = io.BytesIO(); im.save(buf, 'JPEG', quality=80); bi = addbuf(buf.getvalue())

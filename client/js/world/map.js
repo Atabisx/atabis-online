@@ -1032,6 +1032,7 @@ const MODEL_PROPS = {
   j_lamp_1: { h: 2.6, r: 0.1, v: 0.1 }, j_lighting: { h: 2.2, r: 0.12, v: 0.1 }, j_bench: { h: 1.0, r: 0.5, v: 0 },
   j_bamboo_1: { h: 7, r: 0, v: 0.35 }, j_bamboo_3: { h: 6, r: 0, v: 0.3 }, j_ema_1_stand: { h: 2.8, r: 0.3, v: 0.05 },
   j_straw_1_basket: { h: 0.9, r: 0.3, v: 0.2 }, j_shed: { h: 3.4, r: 0.6, v: 0.05 }, j_entrance_wall: { h: 4.2, r: 0.25, v: 0 },
+  j_maple: { h: 7, r: 0.05, v: 0.45 },
   j_fence_1: { h: 1.2, r: 0, v: 0 }, j_fence_1_column: { h: 1.4, r: 0.2, v: 0 },
   c_kizil: { f: 's_crimson-runed-circle', w: 7, r: 0, v: 0.2, tint: ['#352a2c', '#ff3a3a'] },
 };
@@ -1079,6 +1080,7 @@ function modelProp(name, x, z, rnd, rot) {
 }
 
 // Japon tapınak seti: köy meydanı, yol girişleri, tapınak ve ev öbekleri (dünya koordinatları, merkez VC=25)
+let flowerCount = 0;
 function buildJapanese(rnd) {
   const P = (n, x, z, rot) => modelProp(n, x, z, rnd, rot);
   const H = Math.PI / 2;
@@ -1096,6 +1098,41 @@ function buildJapanese(rnd) {
   // iki geleneksel ev: batı ve kuzey-doğu
   P('j_home_1', -23.9, 42.8, 0.5); P('j_straw_1_basket', -17, 36, 0); P('j_straw_1_basket', -16, 37.2, 0);
   P('j_home_1', 37.9, -23.3, -0.4); P('j_shed', 52, -22, -0.4); P('j_straw_1_basket', 44, -14, 0);
+  // her yana akçaağaç ve çiçek: yol, meydan, NPC ve kapı çevresi boş bırakılır
+  const VR = 58, free = (x, z, m) => {
+    if (Math.hypot(x - VC, z - VC) > VR - m || Math.hypot(x - VC, z - VC) < 19 + m) return false;
+    if (Math.abs(x - VC) < 4 + m || Math.abs(z - VC) < 4 + m) return false;
+    for (const n of Object.values(NPC_SPOTS)) if (Math.hypot(x - n.x, z - n.z) < 5 + m) return false;
+    for (const [px, pz, r] of [[16.3, 74.2, 12], [-23.9, 42.8, 11], [37.9, -23.3, 11], [52, -22, 6], [-2, 34, 12], [4, 10, 8]]) if (Math.hypot(x - px, z - pz) < r + m) return false;
+    for (let d = 0; d < 10; d++) { const a = [28, 52, 75, 118, 145, 205, 232, 256, 300, 328][d] * Math.PI / 180; if (Math.hypot(x - (VC + Math.cos(a) * 40), z - (VC + Math.sin(a) * 40)) < 7 + m) return false; }
+    return true;
+  };
+  const trees = [];
+  for (let t = 0; t < 900 && trees.length < 22; t++) {
+    const a = rnd() * Math.PI * 2, r = 22 + rnd() * 34, x = VC + Math.cos(a) * r, z = VC + Math.sin(a) * r;
+    if (!free(x, z, 1.5) || trees.some(([qx, qz]) => Math.hypot(qx - x, qz - z) < 8)) continue;
+    trees.push([x, z]); P('j_maple', x, z);
+  }
+  // çiçek tarlaları: küçük kümeler, her kümede 10-16 çiçek (tek çizim çağrısıyla)
+  const pal = ['#ff6fa5', '#ffd23f', '#ffffff', '#c58bff', '#ff5a4d', '#6fc7ff'], fl = [];
+  for (let c = 0, tries = 0; c < 70 && tries < 1500; tries++) {
+    const a = rnd() * Math.PI * 2, r = 20 + rnd() * 37, cx = VC + Math.cos(a) * r, cz = VC + Math.sin(a) * r;
+    if (!free(cx, cz, 1)) continue; c++;
+    const col = pal[(rnd() * pal.length) | 0], n = 10 + ((rnd() * 7) | 0);
+    for (let k = 0; k < n; k++) { const fa = rnd() * 6.28, fr = rnd() * 1.8, x = cx + Math.cos(fa) * fr, z = cz + Math.sin(fa) * fr; if (free(x, z, 0.3)) fl.push([x, z, rnd() < 0.8 ? col : pal[(rnd() * pal.length) | 0], 0.35 + rnd() * 0.3]); }
+  }
+  if (fl.length) {
+    const stem = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.02, 0.03, 1, 4), new THREE.MeshLambertMaterial({ color: '#3f7a3a' }), fl.length);
+    const head = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.13, 0), new THREE.MeshLambertMaterial({ color: '#ffffff' }), fl.length);
+    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), ps = new THREE.Vector3(), cc = new THREE.Color();
+    fl.forEach(([x, z, col, h], i) => {
+      ps.set(x, h / 2, z); sc.set(1, h, 1); m4.compose(ps, q, sc); stem.setMatrixAt(i, m4);
+      ps.set(x, h, z); sc.set(1, 0.8, 1); m4.compose(ps, q, sc); head.setMatrixAt(i, m4); head.setColorAt(i, cc.set(col));
+    });
+    stem.frustumCulled = false; head.frustumCulled = false;
+    stem.receiveShadow = false; group.add(stem); group.add(head);
+    flowerCount = fl.length;
+  }
   for (let i = 0; i < 5; i++) P(i % 2 ? 'j_bamboo_3' : 'j_bamboo_1', 30 + rnd() * 3 + (i % 2) * 1.2, -33 + i * 1.1 + rnd(), rnd() * 6.28);
 }
 
