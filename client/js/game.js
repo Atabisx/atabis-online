@@ -1058,6 +1058,16 @@ function applyCosmetics(p) {
       holder.scale.setScalar(ws);
       p.group.add(holder);
       p.wings = holder; p.wingMesh = w; p.wingEvo = wevo;
+      // kanat gövdeyle birleşik: göğüs kemiğinin duruştan sapmasını her karede kanada uygula
+      p.wingBone = null;
+      const cb = p.bones && (p.bones.chest || p.bones.spine);
+      if (cb) {
+        p.group.updateMatrixWorld(true); holder.updateMatrix();
+        const inv = new THREE.Matrix4().copy(p.group.matrixWorld).invert();
+        p.wingBone = cb; p.wingH0 = holder.matrix.clone();
+        p.wingC0inv = new THREE.Matrix4().multiplyMatrices(inv, cb.matrixWorld).invert();
+        holder.matrixAutoUpdate = false;
+      }
     }
   }
   if (p.petKey !== pk) {
@@ -1074,8 +1084,33 @@ function applyCosmetics(p) {
     }
   }
 }
+// Yılbaşı gecesi: açık hava haritalarında gökyüzü, sis ve ışıklar kararır
+let nightOn = false, nightSaved = null;
+function applyNight() {
+  const th = currentMap && currentMap.theme, indoor = !currentMap || ['crimson_arena', 'dungeon', 'kabak'].includes(th) || currentMap.hidden;
+  const want = nightOn && !indoor;
+  if (want && !nightSaved) {
+    nightSaved = { bg: scene.background.clone(), fog: scene.fog ? scene.fog.color.clone() : null, hc: hemi.color.clone(), hg: hemi.groundColor.clone(), hi: hemi.intensity, sc: sun.color.clone(), si: sun.intensity };
+    const sky = new THREE.Color('#070b22');
+    scene.background = sky.clone(); if (scene.fog) scene.fog.color.copy(sky);
+    hemi.color.set('#5a6cc8'); hemi.groundColor.set('#10142a'); hemi.intensity = 0.55;
+    sun.color.set('#8fa3ff'); sun.intensity = 0.7;
+  } else if (!want && nightSaved) {
+    const s = nightSaved; nightSaved = null;
+    scene.background = s.bg; if (scene.fog && s.fog) scene.fog.color.copy(s.fog);
+    hemi.color.copy(s.hc); hemi.groundColor.copy(s.hg); hemi.intensity = s.hi; sun.color.copy(s.sc); sun.intensity = s.si;
+  }
+  fx.setBright(!nightSaved && scene.background && (0.299 * scene.background.r + 0.587 * scene.background.g + 0.114 * scene.background.b) > 0.62);
+}
+const _wm1 = new THREE.Matrix4(), _wm2 = new THREE.Matrix4();
 function updateCosmetics(p, dt, t) {
   if (p.wingMesh) {
+    if (p.wingBone) {
+      p.group.updateMatrixWorld(); p.wingBone.updateWorldMatrix(true, false);
+      const gi = _wm1.copy(p.group.matrixWorld).invert();
+      _wm2.multiplyMatrices(gi, p.wingBone.matrixWorld).multiply(p.wingC0inv);
+      p.wings.matrix.multiplyMatrices(_wm2, p.wingH0); p.wings.matrixWorldNeedsUpdate = true;
+    }
     p.wings.visible = !p.dead; p.wingMesh.userData.flap(t + (p.id.length || 0), p.moving);
     if (p.wingEvo >= 2 && !p.dead && Math.random() < dt * 6) { const gp = p.group.position; fx.emit(gp.x + (Math.random() - 0.5) * 1.6, gp.y + 1 + Math.random(), gp.z + (Math.random() - 0.5) * 1.6, { vy: 0.4, color: WING_GLOW[p.wingEvo], size: 0.1, life: 0.8, drag: 1 }); }
   }
@@ -2817,6 +2852,7 @@ function enterMap(data) {
     camera.far = arena ? 520 : 220; camera.updateProjectionMatrix();
     hemi.color.set(arena ? '#ff9a7a' : dng ? '#8a7aa0' : '#dfefff'); hemi.groundColor.set(arena ? '#40100c' : dng ? '#1c1612' : '#4a6a35'); hemi.intensity = arena ? 0.85 : dng ? 1.5 : 0.9;
     sun.color.set(arena ? '#ffb48a' : dng ? '#9a8ac8' : '#fff3dc'); sun.intensity = arena ? 2.2 : dng ? 1.3 : 2.0; }
+  nightSaved = null; applyNight();
   // açık renkli gökyüzü (kar, çöl): efektler normal karışımla çizilsin ki renkleri seçilsin
   { const c = scene.background; fx.setBright(c && (0.299 * c.r + 0.587 * c.g + 0.114 * c.b) > 0.62); }
   setWeather(mapInfo.weather);
@@ -2923,6 +2959,7 @@ export function startGame(sock, opts = {}) {
   });
   socket.on('expGain', (n) => { const me = players[myId]; if (me) floatText(`+${n} TP`, me.group.position.x, 2.6, me.group.position.z, false); });
   socket.on('notice', (t) => toast(t));
+  socket.on('events', (list) => { const on = !!(list.find((e) => e.key === 'yilbasi') || {}).active; if (on !== nightOn) { nightOn = on; try { applyNight(); } catch (e) {} } });
   socket.on('fireworks', ({ n }) => {
     const me = players[myId]; if (!me || document.hidden) return;
     const gx = me.group.position.x, gz = me.group.position.z;

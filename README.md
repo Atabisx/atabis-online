@@ -909,3 +909,7 @@ Limon Tacı Civcivi, Altın Boynuzlu Emberkit, Mavi Ejder Yavrusu (dik durması 
 ### 9.35 Yılbaşı Şenliği + tüm sınıflara beceri animasyonu
 - **Yılbaşı Şenliği** (`yilbasi`): 31 Aralık 22:30 ve 1 Ocak 20:00 (İstanbul) otomatik başlar, 120 dk. Etkinlik boyunca 2 kat tecrübe; köyde 4 sn'de bir havai fişek (`fireworks` soket olayı → `fx.fireworks`: yükselen iz + küre/halka/söğüt patlaması). Etkinlik zamanlayıcısına `date: [ay, gün]` desteği eklendi. GM: `/etkinlik yilbasi`.
 - **Beceri efektleri**: sprite animasyonları artık Savaşçı, Ninja, Sura, Şaman, Okçu — tüm becerilerde. Silahın (kılıç/hançer/asa/yay) üzerinde dönen parlak yıldız animasyonu ve iz parçacıkları; Şamanda mavi büyü sprite'ı. Yeni sayfalar: `img/vfx/star.png`, `magic.png`.
+
+### 9.36 Kanat gövdeyle birleşik + Yılbaşı gecesi
+- Kanat artık göğüs kemiğinin hareketini her karede izler (beceri/saldırı duruşlarında kanat gövdeyle birlikte hareket eder, sabit kalmaz).
+- Yılbaşı Şenliği başlayınca açık hava haritalarında gökyüzü, sis ve ışıklar kararır (gece); etkinlik bitince eski hâline döner. Zindan/arena/Kabak haritaları etkilenmez.
