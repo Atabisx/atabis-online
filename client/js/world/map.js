@@ -748,6 +748,7 @@ function fountain(X, Z, snow) {
   circles.push({ x: X, z: Z, r: 3.6 });
 }
 function buildMarket(th, rnd, MK, noPool) {
+  if (noPool) return;   // 1. köyde pazar alanı (taş zemin, tezgâh yuvaları, bordür) yok
   const snow = !!th.snow, X = MK.x, Z = MK.z, h = MK.r + 1;
   const cob = texMat(cobbleTex('#9a948a', snow));
   plane(X - h, Z - h, X + h, Z + h, '#9a948a', 0.03, cob);

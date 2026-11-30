@@ -919,3 +919,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.38
 1. köyde meydandaki kırmızı-beyaz süs şeritleri (bayrakçık ipleri) kaldırıldı; çiçekler kaldı.
+
+### 9.39
+1. köyde pazar alanı görseli (taş zemin, koyu tezgâh yuvaları, bordür, çit, PAZAR YERİ kapısı) tamamen kaldırıldı.
