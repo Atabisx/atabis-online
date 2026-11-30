@@ -913,3 +913,6 @@ Limon Tacı Civcivi, Altın Boynuzlu Emberkit, Mavi Ejder Yavrusu (dik durması 
 ### 9.36 Kanat gövdeyle birleşik + Yılbaşı gecesi
 - Kanat artık göğüs kemiğinin hareketini her karede izler (beceri/saldırı duruşlarında kanat gövdeyle birlikte hareket eder, sabit kalmaz).
 - Yılbaşı Şenliği başlayınca açık hava haritalarında gökyüzü, sis ve ışıklar kararır (gece); etkinlik bitince eski hâline döner. Zindan/arena/Kabak haritaları etkilenmez.
+
+### 9.37 1. köy sadeleştirme
+Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy dışındaki taş/kardan adam/kar yığını süsleri kaldırıldı. Çam ağaçları ve "ATABİS KÖYÜ" yazısı kaldı.

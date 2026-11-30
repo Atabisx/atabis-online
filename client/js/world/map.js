@@ -745,13 +745,13 @@ function fountain(X, Z, snow) {
   const pl = new THREE.PointLight('#9fd8ff', 3.5, 11, 1.8); pl.position.set(X, 3.8, Z); group.add(pl);
   circles.push({ x: X, z: Z, r: 3.6 });
 }
-function buildMarket(th, rnd, MK) {
+function buildMarket(th, rnd, MK, noPool) {
   const snow = !!th.snow, X = MK.x, Z = MK.z, h = MK.r + 1;
   const cob = texMat(cobbleTex('#9a948a', snow));
   plane(X - h, Z - h, X + h, Z + h, '#9a948a', 0.03, cob);
   // süslü iç halka: koyu taş çerçeve ve altın şerit
   const ring = new THREE.Mesh(new THREE.RingGeometry(4.3, 4.6, 40), mat('#c9a14a')); ring.rotation.x = -Math.PI / 2; add(ring, X, 0.05, Z, false);
-  fountain(X, Z, snow);
+  if (!noPool) fountain(X, Z, snow);   // 1. köyde havuz yok
   // kenar bordürü: doğu ve kuzey yönünde girişler
   const curb = (x0, z0, x1, z1) => { const w = Math.abs(x1 - x0) || 0.6, d = Math.abs(z1 - z0) || 0.6; tbox(w, 0.5, d, texMat(stoneTex('#7d7970')), (x0 + x1) / 2, 0.25, (z0 + z1) / 2); };
   curb(X - h, Z - h, X + h, Z - h + 0.6); curb(X - h, Z + h - 0.6, X + h, Z + h);
@@ -1082,7 +1082,7 @@ function modelProp(name, x, z, rnd, rot) {
 
 // Japon tapınak seti: köy meydanı, yol girişleri, tapınak ve ev öbekleri (dünya koordinatları, merkez VC=25)
 let flowerCount = 0;
-function buildJapanese(rnd) {
+function buildJapanese(rnd, def = {}) {
   const P = (n, x, z, rot) => modelProp(n, x, z, rnd, rot);
   const H = Math.PI / 2;
   // dört yolda torii kapısı (kuzey/güney yolu Z boyunca, doğu/batı yolu X boyunca)
@@ -1109,7 +1109,7 @@ function buildJapanese(rnd) {
     return true;
   };
   const trees = [];
-  for (let t = 0; t < 900 && trees.length < 22; t++) {
+  for (let t = 0; t < 900 && trees.length < (def.id === 0 ? 0 : 22); t++) {   // 1. köyde akçaağaç yok, sadece çamlar kalır
     const a = rnd() * Math.PI * 2, r = 22 + rnd() * 34, x = VC + Math.cos(a) * r, z = VC + Math.sin(a) * r;
     if (!free(x, z, 1.5) || trees.some(([qx, qz]) => Math.hypot(qx - x, qz - z) < 8)) continue;
     trees.push([x, z]); P('j_maple', x, z);
@@ -1525,13 +1525,13 @@ export function loadMap(scene, def) {
     const main = group; group = new THREE.Group();
     buildVillage(th, rnd);
     if (def.villageR) buildOuterVillage(th, rnd, def.villageR, def);
-    if (def.market) buildMarket(th, rnd, def.market);
+    if (def.market) buildMarket(th, rnd, def.market, def.id === 0);
     if (def.shrine) buildShrine(th, rnd, def.shrine[0], def.shrine[1]);
     if (def.villageR) lampRoads(def.villageR, (x, z) => !!(def.market && Math.hypot(x - def.market.x, z - def.market.z) < def.market.r + 3));
     const vg = group; group = main;
     if (globalThis.__keepRaw) globalThis.__keepRaw.raw = vg;   // araç: birleştirilmemiş (düzenlenebilir) köyü dışa aktarmak için
     group.add(mergeStatic(vg));
-    if (def.villageR) buildJapanese(rnd);   // birleştirmeden sonra: modeller asenkron yüklenir
+    if (def.villageR) buildJapanese(rnd, def);   // birleştirmeden sonra: modeller asenkron yüklenir
     if (th.snow) {
       XMAS.mats.length = 0; XMAS.star = null;
       const T = [[5.5, 5.5, 3.4], [14.5, 5.5, 3.4], [5.5, 14.5, 3.4], [14.5, 14.5, 3.4], [22, 24, 4.2], [30, 24, 3.6], [26, 31, 3.2]];
@@ -1578,6 +1578,7 @@ export function loadMap(scene, def) {
   for (const [kind, base] of Object.entries(th.props)) {
     const build = PROP_BUILDERS[kind];
     if (!build) continue;
+    if (def.id === 0 && kind !== 'snowpine') continue;   // 1. köyün dışında sadece çamlar kalır
     const count = Math.round(base * density);
     let placed = 0, tries = 0;
     while (placed < count && tries < count * 20) {
