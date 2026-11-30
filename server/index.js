@@ -37,6 +37,14 @@ async function main() {
 
   const server = http.createServer(app);
   const io = new Server(server);
+  // Sadece mobil: masaüstü tarayıcıdan gelen oyun bağlantıları reddedilir (ALLOW_DESKTOP=1 ile test için açılır)
+  io.use((socket, next) => {
+    if (process.env.ALLOW_DESKTOP === '1') return next();
+    const ua = String(socket.handshake.headers['user-agent'] || '');
+    if (/Android|iPhone|iPad|iPod|Mobile/i.test(ua)) return next();
+    if (/Macintosh/.test(ua)) return next();   // iPad masaüstü modu Mac gibi görünür; istemci tarafı dokunmatik kontrol eder
+    next(new Error('Bu oyun sadece mobilde oynanır'));
+  });
   const world = createWorld(io);
   admin.routes(app, world);
 

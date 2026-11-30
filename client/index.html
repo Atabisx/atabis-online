@@ -580,6 +580,16 @@
 <div id="rotate">Oynamak için telefonunu yan çevir</div>
 
 <script src="/socket.io/socket.io.js"></script>
-<script type="module" src="js/main.js"></script>
+<script>
+// Sadece mobil: telefon ve tablet. Masaüstü tarayıcıda oyun yüklenmez.
+(function () {
+  var ua = navigator.userAgent || '';
+  var mobil = /Android|iPhone|iPad|iPod|Mobile/i.test(ua) ||
+    (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);          // iPad "masaüstü site" modu
+  var dokunmatik = navigator.maxTouchPoints > 0 || matchMedia('(pointer:coarse)').matches;
+  if (mobil && dokunmatik) { import('./js/main.js'); return; }
+  document.body.innerHTML = '<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0b0d14;color:#f0e6c8;font-family:sans-serif;text-align:center;padding:24px"><div><div style="font-size:28px;font-weight:700;color:#e8b64c;margin-bottom:12px">ATABİS ONLINE</div><div style="font-size:17px;line-height:1.5">Bu oyun sadece mobilde oynanır.<br>Telefonundan veya tabletinden bu adrese gir.</div></div></div>';
+})();
+</script>
 </body>
 </html>
