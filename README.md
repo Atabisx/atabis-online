@@ -926,7 +926,3 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.40 Yeni canavarlar: Gölge Ejder, Mastodont, Cehennem Köpeği, Dört Elli Canavar
 - `golge_ejder.glb` (iskeletli: Idle/Walk/Fly/Roar/Attack, 76 bin üçgen), `mastodont.glb` (dokulu, 22 bin üçgen; `tools/objtex2glb.py` ile), `cehennem_kopegi.glb`, `dort_el.glb` (düz renk, `tools/fbx2glb.py`).
 - Boss haritalarına eklendi: Boss Vadisi → Cehennem Köpeği (Sv72), Dört Elli Canavar (Sv79); Ejder Boss Vadisi → Mastodont (Sv89), Gölge Ejder (Sv99). Eski gizli haritalarda da normal yaratık/boss olarak tanımlı.
-
-### 9.41 Sadece mobil oyun
-- `client/index.html`: telefon/tablet (Android, iPhone, iPad, iPad masaüstü modu) dışında oyun yüklenmez, "Bu oyun sadece mobilde oynanır" ekranı çıkar.
-- `server/index.js`: socket bağlantısında user-agent kontrolü; Windows/Linux masaüstü reddedilir. Test için sunucuyu `ALLOW_DESKTOP=1` ile başlat.
