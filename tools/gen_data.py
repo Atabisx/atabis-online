@@ -472,7 +472,8 @@ MAPS = [
     {'name': 'Karlı Dağlar', 'lv': 57, 'theme': 'snow',
      'mobs': [('karkurt', 'Kar Kurdu', 57, 'wolf', '#e8eef2', 1.15, 12, 6.2, {'model': 'kurt', 'tint': '#f0f4ff'}),
               ('buzayi', 'Kar Kaplanı', 59, 'wolf', '#dfe8ee', 1.2, 9, 4.8, {'model': 'kaplan', 'tint': '#eef2ff'}),
-              ('yeti', 'Yeti', 61, 'humanoid', '#f4f6f8', 1.25, 9, 4.6, {'model': 'yaratik', 'tint': '#ffffff'})],
+              ('yeti', 'Yeti', 61, 'humanoid', '#f4f6f8', 1.25, 9, 4.6, {'model': 'yaratik', 'tint': '#ffffff'}),
+              ('mastodont', 'Mastodont', 60, 'golem', '#8a7a6a', 1.0, 8, 4.0, {'model': 'mastodont'})],
      'bosses': [('buzdevi', 'Buz Devi', 61, 'golem', '#9fd8ff', 2.6, {'model': 'su_elementi', 'aura': '#9fd8ff', 'tint': '#bfe6ff', 'hitR': 2.6, 'n': 2})]},
     {'name': 'Buz Mağarası', 'lv': 64, 'theme': 'ice_cave',
      'mobs': [('buzorumcek', 'Buz Yaratığı', 64, 'spider', '#9fd8ff', 1.0, 10, 5.6, {'model': 'uzayli', 'tint': '#a8d8ff'}),
@@ -482,13 +483,15 @@ MAPS = [
     {'name': 'Volkan Eteği', 'lv': 71, 'theme': 'volcanic',
      'mobs': [('atesbocek', 'Ateş Tükürgeci', 71, 'humanoid', '#3d6b38', 1.0, 10, 6.0, {'model': 'ates_tukurgec'}),
               ('lavgolem', 'Lav Golemi', 73, 'golem', '#5a2a1c', 1.05, 7, 3.6, {'model': 'golem', 'tint': '#ff8a5a'}),
-              ('korkurt', 'Kor Kurdu', 75, 'wolf', '#c0392b', 1.2, 12, 6.4, {'model': 'kurt', 'tint': '#ff7a5a'})],
+              ('korkurt', 'Kor Kurdu', 75, 'wolf', '#c0392b', 1.2, 12, 6.4, {'model': 'kurt', 'tint': '#ff7a5a'}),
+              ('cehennemkopegi', 'Cehennem Köpeği', 74, 'wolf', '#8a1a12', 1.0, 12, 6.6, {'model': 'cehennem_kopegi', 'tint': '#6a1c12'})],
      'bosses': [('ejderyavru', 'Ateş Ejderhası', 75, 'dragon', '#c0392b', 1.4, {'model': 'ejder', 'aura': '#ff6a3d', 'breath': '#ff6a3d', 'hitR': 2.4, 'n': 2})]},
     {'name': 'Ejder Kalesi', 'lv': 78, 'theme': 'castle',
      'mobs': [('muhafiz', 'Kale Muhafızı', 78, 'humanoid', '#7d7f86', 1.0, 10, 5.2, {'model': 'kara_sovalye', 'tint': '#c8ccd8'}),
               ('karasovalye', 'Lanetli Şövalye', 80, 'humanoid', '#2a2a2a', 1.0, 11, 5.4, {'model': 'lanetli_sovalye'}),
               ('gargoyl', 'Gargoyl', 82, 'flyer', '#5a5e6a', 1.25, 12, 6.2, {'model': 'kuzgun', 'tint': '#7a7e8a'})],
-     'bosses': [('sovalyelord', 'Kara Şövalye Lordu', 82, 'humanoid', '#1a1a1a', 1.5, {'model': 'kara_sovalye', 'aura': '#8a7dff', 'n': 2})]},
+     'bosses': [('sovalyelord', 'Kara Şövalye Lordu', 82, 'humanoid', '#1a1a1a', 1.5, {'model': 'kara_sovalye', 'aura': '#8a7dff', 'n': 2}),
+                ('dortelli', 'Dört Elli Canavar', 84, 'humanoid', '#5a2a3a', 1.0, {'model': 'dort_el', 'tint': '#8a3a52', 'aura': '#ff5a7a', 'hitR': 3.0, 'n': 2})]},
     {'name': 'Lanetli Harabeler', 'lv': 85, 'theme': 'ruins',
      'mobs': [('iskelet', 'Kemik Şövalye', 85, 'humanoid', '#e8e2d0', 1.0, 11, 5.4, {'model': 'kara_sovalye', 'tint': '#e8e2d0'}),
               ('hayalet', 'Hayalet', 87, 'ghost', '#c8d0ff', 1.0, 12, 5.8, {'model': 'su_elementi', 'tint': '#c8b8ff'}),
@@ -508,7 +511,8 @@ MAPS = [
      'mobs': [('karaasker', 'Kara Ordu Askeri', 106, 'humanoid', '#2a2a2a', 1.0, 12, 5.6, {'model': 'savasci', 'tint': '#5a5a66'}),
               ('karakomutan', 'Kara Ordu Komutanı', 108, 'humanoid', '#4a1a1a', 1.15, 12, 5.6, {'model': 'kara_sovalye', 'tint': '#c86a6a'}),
               ('hiclik', 'Hiçlik Yozlaştırıcısı', 110, 'humanoid', '#3a1a4a', 1.15, 14, 6.0, {'model': 'yozlastirici', 'tint': '#c8a0ff'})],
-     'bosses': [('hiclikejder', 'Hiçlik Ejderi', 110, 'dragon', '#3a1a4a', 2.4, {'model': 'ejder', 'aura': '#8a5aff', 'tint': '#3a1a5a', 'breath': '#b06bff', 'hitR': 3.6, 'n': 2})]},
+     'bosses': [('hiclikejder', 'Hiçlik Ejderi', 110, 'dragon', '#3a1a4a', 2.4, {'model': 'ejder', 'aura': '#8a5aff', 'tint': '#3a1a5a', 'breath': '#b06bff', 'hitR': 3.6, 'n': 2}),
+                ('golgeejder', 'Gölge Ejder', 112, 'dragon', '#2a1a3a', 1.0, {'model': 'golge_ejder', 'aura': '#6a3aff', 'breath': '#8a5aff', 'hitR': 3.6, 'n': 2})]},
 ]
 
 # ---------------------------------------------------------------- Sv. 70-99 sunucusu
@@ -526,12 +530,16 @@ LEVEL_MAPS = {
         ('lb_kaplan', 'Kaplan Adam', 74, 'humanoid', '#e67e22', 1.8, {'model': 'kaplan_adam', 'aura': '#ffb347', 'n': 3}),
         ('lb_cehennem', 'Cehennem Şövalyesi', 77, 'humanoid', '#2a2522', 1.8, {'model': 'cehennem_sovalyesi', 'aura': '#ff6a3d', 'n': 3}),
         ('lb_buz', 'Buz Devi', 80, 'golem', '#9fd8ff', 2.8, {'model': 'su_elementi', 'aura': '#9fd8ff', 'tint': '#bfe6ff', 'hitR': 2.8, 'n': 3}),
-        ('lb_lav', 'Lav Canavarı', 83, 'frog', '#b0362b', 2.1, {'model': 'lav_canavari', 'aura': '#ff3b2f', 'breath': '#ff6a3d', 'n': 3})]),
+        ('lb_lav', 'Lav Canavarı', 83, 'frog', '#b0362b', 2.1, {'model': 'lav_canavari', 'aura': '#ff3b2f', 'breath': '#ff6a3d', 'n': 3}),
+        ('lb_kopek', 'Cehennem Köpeği', 72, 'wolf', '#8a1a12', 1.9, {'model': 'cehennem_kopegi', 'tint': '#6a1c12', 'aura': '#ff3b2f', 'hitR': 2.4, 'n': 3}),
+        ('lb_dortel', 'Dört Elli Canavar', 79, 'humanoid', '#5a2a3a', 1.1, {'model': 'dort_el', 'tint': '#8a3a52', 'aura': '#ff5a7a', 'hitR': 3.2, 'n': 3})]),
     13: ('Ejder Boss Vadisi', 85, 'dragon_valley', 13, [
         ('lb_sirtlan', 'Sırtlan Reisi Kahkaha', 87, 'wolf', '#c9a36a', 2.6, {'model': 'sirtlan', 'aura': '#ffb347', 'hitR': 2.6, 'n': 3}),
         ('lb_golem', 'Kadim Taş Golem', 90, 'golem', '#8d8a82', 2.4, {'model': 'golem', 'aura': '#9fff7f', 'hitR': 3.0, 'n': 3}),
         ('lb_kurbaga', 'Kurbağa Kralı Vırak', 94, 'frog', '#4a6a35', 3.4, {'model': 'kurbaga', 'aura': '#9fff7f', 'hitR': 2.8, 'n': 3}),
-        ('lb_agac', 'Çürük Ağaç Ruhu', 98, 'humanoid', '#5a6a2a', 1.8, {'model': 'curuk_agac', 'aura': '#9aff5a', 'hitR': 2.6, 'n': 3})]),
+        ('lb_agac', 'Çürük Ağaç Ruhu', 98, 'humanoid', '#5a6a2a', 1.8, {'model': 'curuk_agac', 'aura': '#9aff5a', 'hitR': 2.6, 'n': 3}),
+        ('lb_mastodont', 'Mastodont', 89, 'golem', '#8a7a6a', 1.5, {'model': 'mastodont', 'aura': '#ffb347', 'hitR': 3.2, 'n': 3}),
+        ('lb_golgeejder', 'Gölge Ejder', 99, 'dragon', '#2a1a3a', 1.3, {'model': 'golge_ejder', 'aura': '#6a3aff', 'breath': '#8a5aff', 'hitR': 4.0, 'n': 3})]),
 }
 KEEP_BOSSES = {'zkralice', 'dunyaboss'}   # olay sistemleri buna bağlı: zindan ve dünya boss'u
 # metin haritalarının dev boss'ları: para ve level kasılır (her harita farklı, 3'er tane, çok büyük)

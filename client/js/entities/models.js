@@ -49,6 +49,11 @@ export const MOB_MODELS = {
   kuzgun:      { kind: 'skel', size: 1.1, clips: {}, flap: /^(shoulder|Wing)/, flapAxis: [0, 0, 1], hover: 0.9 },
   sekreter:    { flutter: true, kind: 'bird', size: 2.0, legTop: 0.42, armX: 0.12, armMin: 0.45, shoulder: 0.7, headY: 0.82, tail: 0.2, freq: 12, amp: 0.5, graze: 0.6, grazeRate: 1.2 },
   masal_tilki: { kind: 'humanoid', size: 1.1, legTop: 0.12, armX: 0.2, armMin: 0.3, shoulder: 0.5, headY: 0.6, tail: 0.3, freq: 9, amp: 0.4 },
+  // kullanıcının getirdiği yeni canavarlar
+  cehennem_kopegi: { kind: 'quad', size: 1.5, legTop: 0.35, head: 0.3, tail: 0.12, freq: 11, amp: 0.5 },
+  mastodont:   { kind: 'quad', size: 2.3, legTop: 0.4, head: 0.22, tail: 0.1, freq: 7, amp: 0.35 },
+  dort_el:     { kind: 'sit', size: 3.3, legTop: 0.15, head: 0.2, tail: 0.0, freq: 6, amp: 0.3, hop: 0.5 },
+  golge_ejder: { kind: 'skel', size: 3.4, clips: { idle: 'Idle', walk: 'Walk', run: 'Fly', atk: 'Attack', roar: 'Roar' }, walkRate: 1.1 },
   golem:       { kind: 'skel', size: 2.2, clips: { idle: 'Idle', walk: 'Walk', atk: 'Attack' }, walkRate: 1.1 },
   kara_sovalye: { kind: 'humanoid', size: 2.0, legTop: 0.45, armX: 0.17, armMin: 0.4, shoulder: 0.76, headY: 0.86, freq: 7, amp: 0.35 },
   yaratik:     { kind: 'humanoid', size: 1.9, legTop: 0.45, armX: 0.15, armMin: 0.42, shoulder: 0.74, headY: 0.82, freq: 7, amp: 0.4 },
