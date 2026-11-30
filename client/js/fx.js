@@ -929,7 +929,8 @@ function dragonSpirit(pathFn, color, dur, o = {}) {
   });
 }
 // ---------- kılıç beceri animasyonu: hazır sprite sayfaları (img/vfx) kare kare oynatılır ----------
-const SHEETS = { slash: { url: 'img/vfx/slash.png', cols: 4, rows: 2, frames: 8 }, crescent: { url: 'img/vfx/crescent.png', cols: 9, rows: 9, frames: 54 }, hit: { url: 'img/vfx/hit.png', cols: 8, rows: 8, frames: 40 } };
+const SHEETS = { slash: { url: 'img/vfx/slash.png', cols: 4, rows: 2, frames: 8 }, crescent: { url: 'img/vfx/crescent.png', cols: 9, rows: 9, frames: 54 }, hit: { url: 'img/vfx/hit.png', cols: 8, rows: 8, frames: 40 },
+  star: { url: 'img/vfx/star.png', cols: 9, rows: 9, frames: 30 }, magic: { url: 'img/vfx/magic.png', cols: 18, rows: 18, frames: 200 } };
 const sheetImg = {};
 function sheet(name) {
   const d = SHEETS[name];
@@ -949,21 +950,56 @@ function spriteAnim(name, pos, size, dur, o = {}) {
   addFx(g, dur, (k, dt, e) => {
     if (o.follow) { g.position.x = o.follow.x + (o.dx || 0); g.position.z = o.follow.z + (o.dz || 0); }
     if (camera) { m.quaternion.copy(camera.quaternion); if (o.rot) m.rotateZ(o.rot); }
-    const fr = Math.min(d.frames - 1, Math.floor(k * d.frames));
+    if (o.track) { const v = o.track(); if (v) g.position.set(v.x, v.y - (e.lift ? e.lift.position.y : 0), v.z); }
+    const kk = o.loops ? (k * o.loops) % 1 : k, fr = Math.min(d.frames - 1, Math.floor(kk * d.frames));
     if (fr !== last) { last = fr; const cx = fr % d.cols, cy = Math.floor(fr / d.cols); tex.offset.set(cx / d.cols, 1 - (cy + 1) / d.rows); }
   }, { onEnd: () => tex.dispose() });
 }
 // kılıç/hançer becerileri: karakterin önünde hilal kesik animasyonu, hedeflerde vuruş patlaması
-function bladeAnim(sk, c, f, face, follow, T, K) {
-  if (!/^[sun]_/.test(sk.key)) return;
-  const n = sk.key === 's_ucluk' ? 3 : sk.key === 's_firtina' ? 4 : 2;
+function bladeAnim(sk, c, f, face, follow, T, K, caster) {
+  const cls = sk.key[0];
+  if (!/^[sunmw]_/.test(sk.key)) return;
   const R = Math.max(2.2, Math.min(5.5, (sk.radius || 3) * 0.9)) * (K > 1 ? 1.15 : 1);
+  // silahın kendisi: kılıç/hançer/asa/yay boyunca parlayan yıldız animasyonu + iz parçacıkları
+  const wm = caster && caster.wMesh;
+  if (wm) {
+    const box = new THREE.Box3(), v = new THREE.Vector3();
+    const track = () => { box.setFromObject(wm); box.getCenter(v); return v; };
+    const dur = 0.8;
+    spriteAnim('star', f, 1.7 * Math.min(1.3, K), dur, { tint: c, loops: 3, track, y: 1.3 });
+    spriteAnim('star', f, 0.9, dur, { tint: '#ffffff', loops: 5, track, y: 1.3 });
+    repeat(14, 0.05, () => { const p = track(); emit(p.x, p.y, p.z, { vx: rnd(-0.6, 0.6), vy: rnd(0.2, 1), vz: rnd(-0.6, 0.6), color: Math.random() < 0.5 ? c : '#ffffff', size: 0.2, life: 0.4, drag: 2 }); });
+  }
+  if (cls === 'm') {   // şaman: önde mavi büyü patlaması, hedeflerde büyü + vuruş
+    const p0 = { x: f.x + Math.sin(face) * 1.4, z: f.z + Math.cos(face) * 1.4 };
+    spriteAnim('magic', p0, R * 1.1, 0.7, { y: 1.2, tint: c });
+    for (const t of T) later(() => { spriteAnim('magic', t, 3.2, 0.7, { y: 1.1, tint: c }); spriteAnim('hit', t, 2.2, 0.5, { y: 1.1 }); }, 220);
+    return;
+  }
+  const n = sk.key === 's_ucluk' ? 3 : sk.key === 's_firtina' ? 4 : 2;
   for (let i = 0; i < n; i++) later(() => {
     const a = face + (n > 1 ? (i - (n - 1) / 2) * 0.35 : 0), d = 1.3 + i * 0.25;
     const pos = { x: f.x + Math.sin(a) * d, z: f.z + Math.cos(a) * d };
     spriteAnim(i % 2 ? 'crescent' : 'slash', pos, R, i % 2 ? 0.42 : 0.3, { y: 1.15 + i * 0.12, rot: [0.5, -2.6, 0.2, 2.2][i % 4], flip: i % 2 === 1, tint: i === n - 1 ? '#ffe9a8' : '#ffffff', follow: sk.key === 's_firtina' && follow ? follow : null, dx: Math.sin(a) * d, dz: Math.cos(a) * d });
   }, i * 110);
   for (const t of T) later(() => spriteAnim('hit', t, 2.4 * Math.min(1.4, K), 0.5, { y: 1.1, tint: c }), 200);
+}
+// yılbaşı havai fişeği: yükselen iz, sonra küre/halka/söğüt biçiminde patlama
+export function fireworks(x, z, kind) {
+  const pal = [['#ff4d4d', '#ffd23f'], ['#4dd2ff', '#ffffff'], ['#b44dff', '#ff7ad9'], ['#5dff7a', '#ffe94d'], ['#ffd23f', '#ff8a1a'], ['#ffffff', '#ff4d4d']];
+  const cols = pal[(Math.random() * pal.length) | 0], H = rnd(11, 17), style = kind || ['peony', 'ring', 'willow'][(Math.random() * 3) | 0];
+  repeat(14, 0.055, (i) => emit(x + rnd(-0.1, 0.1), 0.5 + (H - 1) * (i / 14), z + rnd(-0.1, 0.1), { color: '#ffd9a0', size: 0.26, life: 0.45, drag: 2 }));
+  later(() => {
+    flash(x, H, z, cols[0], 80, 0.5);
+    const n = LIMP < 2000 ? 46 : 80;
+    for (let i = 0; i < n; i++) {
+      let vx, vy, vz;
+      if (style === 'ring') { const a = (i / n) * Math.PI * 2; vx = Math.cos(a) * 8; vy = Math.sin(a * 3) * 0.6; vz = Math.sin(a) * 8; }
+      else { const u = Math.random() * 2 - 1, a = Math.random() * 6.283, r = Math.sqrt(1 - u * u), sp = rnd(5, 9.5); vx = Math.cos(a) * r * sp; vy = u * sp; vz = Math.sin(a) * r * sp; }
+      emit(x, H, z, { vx, vy, vz, color: cols[i % 2], size: 0.34, life: style === 'willow' ? 2.2 : 1.5, drag: style === 'willow' ? 1.6 : 1.1, gravity: style === 'willow' ? 3 : 5 });
+    }
+    for (let i = 0; i < 14; i++) emit(x, H, z, { vx: rnd(-2, 2), vy: rnd(-2, 2), vz: rnd(-2, 2), color: '#ffffff', size: 0.5, life: 0.35, drag: 3 });
+  }, 1000 * 0.8);
 }
 function skillBody(sk0, ctx, tier) {
   const K = tier ? MASTERY[tier].k : 1;
@@ -975,7 +1011,7 @@ function skillBody(sk0, ctx, tier) {
   const hand = { x: f.x + Math.sin(face) * 0.6, y: 1.3, z: f.z + Math.cos(face) * 0.6 };
   const Q = 1 + Math.min(20, ctx.lv || 1) / 20;      // seviye arttıkça efekt büyür
   masteryFx(tier, f, follow, c, sk.radius);
-  try { bladeAnim(sk, c, f, face, follow, T, K); } catch (e) { /* animasyon hata verirse beceri yine de çalışır */ }
+  try { bladeAnim(sk, c, f, face, follow, T, K, ctx.caster); } catch (e) { /* animasyon hata verirse beceri yine de çalışır */ }
   try { styleLayer(sk, c, f, follow, T, K); } catch (e) { /* süs katmanı hata verirse beceri yine de çalışır */ }
   switch (sk.key) {
     // ----- savaşçı -----

@@ -905,3 +905,7 @@ Limon Tacı Civcivi, Altın Boynuzlu Emberkit, Mavi Ejder Yavrusu (dik durması 
 ### 9.34 Kılıç becerilerinde sprite animasyonu
 - Kullanıcının getirdiği "Free Game VFX" ve "Free RPG VFX Sprite Sheet Starter Pack" (Eric VFX Studio) paketlerinden üç sprite sayfası alındı: `client/img/vfx/slash.png` (4x2 hilal), `crescent.png` (9x9, 54 kare kullanılır), `hit.png` (8x8 vuruş patlaması). Toplam ~650 KB.
 - `fx.js` → `spriteAnim()` (sayfayı kare kare oynatan, kameraya dönük düzlem) ve `bladeAnim()`: `s_`, `u_`, `n_` ile başlayan (savaşçı, sura, ninja) tüm becerilerde karakterin önünde 2-4 hilal kesik, hedeflerde vuruş patlaması. Kılıç Fırtınası karakteri takip eder, Kartal Pençesi üç kesik atar. Ustalık seviyesi arttıkça büyür. Eski parçacık efektlerine eklenir, onları değiştirmez.
+
+### 9.35 Yılbaşı Şenliği + tüm sınıflara beceri animasyonu
+- **Yılbaşı Şenliği** (`yilbasi`): 31 Aralık 22:30 ve 1 Ocak 20:00 (İstanbul) otomatik başlar, 120 dk. Etkinlik boyunca 2 kat tecrübe; köyde 4 sn'de bir havai fişek (`fireworks` soket olayı → `fx.fireworks`: yükselen iz + küre/halka/söğüt patlaması). Etkinlik zamanlayıcısına `date: [ay, gün]` desteği eklendi. GM: `/etkinlik yilbasi`.
+- **Beceri efektleri**: sprite animasyonları artık Savaşçı, Ninja, Sura, Şaman, Okçu — tüm becerilerde. Silahın (kılıç/hançer/asa/yay) üzerinde dönen parlak yıldız animasyonu ve iz parçacıkları; Şamanda mavi büyü sprite'ı. Yeni sayfalar: `img/vfx/star.png`, `magic.png`.

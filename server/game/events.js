@@ -12,6 +12,8 @@ const TYPES = {
     schedule: [{ days: [0, 1, 2, 3, 4, 5, 6], hour: 22, minute: 0 }] },
   kabak: { name: 'Kabak Şenliği', icon: '🎃', min: 30, desc: 'Lavlı karanlık Kabak Diyarı açılır! Kabak Metinlerini kır: bol iksir, zor düşen Kutsama, Efsun ve Efsun Değiştirme, çok nadir Cadı Kabağı peti. Sv. 20+.',
     schedule: [{ days: [5, 6, 0], hour: 20, minute: 30 }] },
+  yilbasi: { name: 'Yılbaşı Şenliği', icon: '🎆', min: 120, desc: 'Köyde havai fişek şöleni! Etkinlik boyunca canavarlardan 2 kat tecrübe kazanılır. Mutlu yıllar!',
+    schedule: [{ date: [12, 31], hour: 22, minute: 30 }, { date: [1, 1], hour: 20, minute: 0 }] },
   drop: { name: 'Ganimet Bereketi', icon: '💰', min: 60, desc: 'Canavarlardan eşya düşme şansı 2 katına çıkar.',
     schedule: [{ days: [2, 4], hour: 20, minute: 30 }] },
 };
@@ -20,11 +22,21 @@ function createEvents(W) {
   const { io, zones } = W;
   const active = {};                     // tür -> bitiş zamanı
   const fired = new Set();
+  const fw = {};
   const kabakZone = () => zones.find((z) => z.def.kabak);
   const wild = () => zones.filter((z) => !z.def.village && !z.def.hidden && !z.def.safe && !z.def.fishing);
 
   function nextOf(type) {
     const now = ist();
+    let dated = 0;
+    for (const s of TYPES[type].schedule) {
+      if (!s.date) continue;
+      for (const y of [now.getUTCFullYear(), now.getUTCFullYear() + 1]) {
+        const at = Date.UTC(y, s.date[0] - 1, s.date[1], s.hour, s.minute) - 3 * 3600e3;
+        if (at > Date.now() && (!dated || at < dated)) dated = at;
+      }
+    }
+    if (dated) return dated;
     for (let d = 0; d < 8; d++) {
       const t = new Date(now.getTime() + d * 86400e3);
       let best = 0;
@@ -46,6 +58,7 @@ function createEvents(W) {
     if (type === 'metin') for (const z of wild()) for (let i = 0; i < 6; i++) z.spawnExtraStone();
     if (type === 'boss') for (const z of wild()) for (const key of z.def.bosses) { const m = z.spawnMob(key, null); m.event = true; }
     if (type === 'kabak') { const z = kabakZone(); if (z) { z.eventOn = true; for (let i = 0; i < (z.def.stoneCount || 14); i++) z.spawnStone(); } }
+    if (type === 'yilbasi') { clearInterval(fw.t); fw.t = setInterval(() => { if (!active.yilbasi) return clearInterval(fw.t); for (const z of zones) if (z.players.size) for (const q of z.players.values()) q.socket.emit('fireworks', { n: 2 + ((Math.random() * 3) | 0) }); }, 4000); }
     io.emit('announce', `${t.icon} ${t.name} başladı! ${minutes || t.min} dakika sürecek. ${t.desc}`);
     broadcast();
     return true;
@@ -88,7 +101,7 @@ function createEvents(W) {
   }
   return {
     onConnect, gm, start, stop, list, active,
-    expBonus: () => (active.exp ? 1 : 0),
+    expBonus: () => (active.exp ? 1 : 0) + (active.yilbasi ? 1 : 0),
     dropMul: () => (active.drop ? 2 : 1),
   };
 }
