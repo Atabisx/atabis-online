@@ -916,3 +916,6 @@ Limon Tacı Civcivi, Altın Boynuzlu Emberkit, Mavi Ejder Yavrusu (dik durması 
 
 ### 9.37 1. köy sadeleştirme
 Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy dışındaki taş/kardan adam/kar yığını süsleri kaldırıldı. Çam ağaçları kaldı; kapılardaki "ATABİS KÖYÜ" yazısı da kaldırıldı.
+
+### 9.38
+1. köyde meydandaki kırmızı-beyaz süs şeritleri (bayrakçık ipleri) kaldırıldı; çiçekler kaldı.

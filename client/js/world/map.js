@@ -432,7 +432,9 @@ function flagMonument(X, Z, snow) {
 }
 // süs ipi: sarkık ip üzerinde kırmızı-beyaz üçgen flamalar
 let PENNANT = null;
+let NO_BUNTING = false;
 function bunting(x0, y0, z0, x1, y1, z1, sag = 0.9) {
+  if (NO_BUNTING) return;
   if (!PENNANT) {
     PENNANT = new THREE.BufferGeometry();
     PENNANT.setAttribute('position', new THREE.Float32BufferAttribute([-0.22, 0, 0, 0.22, 0, 0, 0, -0.5, 0], 3));
@@ -1523,6 +1525,7 @@ export function loadMap(scene, def) {
     }
   } else if (def.village && th.village) {
     const main = group; group = new THREE.Group();
+    NO_BUNTING = def.id === 0;   // 1. köyde kırmızı-beyaz süs şeritleri yok
     buildVillage(th, rnd);
     if (def.villageR) buildOuterVillage(th, rnd, def.villageR, def);
     if (def.market) buildMarket(th, rnd, def.market, def.id === 0);
