@@ -613,7 +613,7 @@ function buildOuterVillage(th, rnd, R, def = {}) {
     }
     const beam = tbox(gw, 0.7, 0.7, texMat(woodTex(RED, 2)), mx, 6.4, mz); beam.rotation.y = rot;
     const sign = new THREE.Mesh(new THREE.BoxGeometry(Math.min(gw * 0.5, 7), 1.5, 0.2), new THREE.MeshLambertMaterial({ map: signTex('ATABİS KÖYÜ', '#6e1c14', '#ffd977') }));
-    add(sign, mx, 7.3, mz, false).rotation.y = rot;
+    if (def.id !== 0) add(sign, mx, 7.3, mz, false).rotation.y = rot;   // 1. köyde kapı yazısı yok
     for (const sg of [-1, 1]) { const f = wavingFlag(mx + Math.cos(rot) * sg * gw * 0.25, 9.0, mz - Math.sin(rot) * sg * gw * 0.25, 1.8, -g); void f; }
   }
   else for (const g of gates) for (const s of [-1, 1]) {
