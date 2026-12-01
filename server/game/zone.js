@@ -254,7 +254,7 @@ class Zone {
     const range = R.classOf(p).range || R.MELEE_RANGE;
     let best = null, bestD = Infinity, kind = null;
     for (const m of this.mobs.values()) {
-      const d = dist(m, p) - (m.d.hitR || m.d.scale * 0.6);
+      const d = dist(m, p) - (m.d.boss ? Math.min(1.0, m.d.hitR || 1.0) : (m.d.hitR || m.d.scale * 0.6));   // boss'a yakından vurulur
       if (d < range && d < bestD) { best = m; bestD = d; kind = 'mob'; }
     }
     for (const s of this.stones.values()) {

@@ -962,3 +962,4 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.50 Boss yakın dövüş, köyde bitki yok
 - Boss'lar artık uzaktan dalga/yıldırım yerine karaktere yakından, eliyle vurur (menzil kısaldı: hitR+1, en çok ~3,6 birim); hedefe dönüp vurur, temasta kıvılcım çıkar.
 - Köylerde ağaç, çiçek tarlası ve bambular kaldırıldı (köyün dışındaki doğa duruyor).
+- Boss'a vuruş mesafesinde gövde yarıçapı en çok 1 birim sayılır (sunucu + otomatik yaklaşma); karakterler boss'a yaklaşıp yakından vurur. Menzilli sınıflar (okçu/şaman) kendi menzilleriyle vurmaya devam eder.

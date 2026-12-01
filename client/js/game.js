@@ -2621,7 +2621,7 @@ autoBtn.addEventListener('click', () => { sfx.click(); if (!auto.on && currentMa
 let myHpFrac = 1, myMpMax = 1;
 // hedefin konumu ve gövde yarıçapı
 function autoTargetPos(t) {
-  if (t.kind === 'mob') { const m = mobs[t.id]; return m && m.hp > 0 ? { x: m.v.root.position.x, z: m.v.root.position.z, r: (m.def && (m.def.hitR || m.def.scale * 0.6)) || 0.6 } : null; }
+  if (t.kind === 'mob') { const m = mobs[t.id]; return m && m.hp > 0 ? { x: m.v.root.position.x, z: m.v.root.position.z, r: (m.def && (m.def.boss ? Math.min(1.0, m.def.hitR || 1.0) : (m.def.hitR || m.def.scale * 0.6))) || 0.6 } : null; }
   const st = stones[t.id]; return st ? { x: st.x, z: st.z, r: 1.2 } : null;
 }
 function autoPickTarget(pos, now) {
@@ -2762,7 +2762,7 @@ function useSkill(key) {
     let best = null, bestD = (sk.target === 'dash' ? (sk.dist || 0) + (sk.radius || 3) : (sk.range || sk.radius || 6)) + 1.5;
     for (const m of Object.values(mobs)) {
       if (!(m.hp > 0)) continue;
-      const p = m.v.root.position, d = Math.hypot(p.x - pos.x, p.z - pos.z) - ((m.def && (m.def.hitR || m.def.scale * 0.6)) || 0.6);
+      const p = m.v.root.position, d = Math.hypot(p.x - pos.x, p.z - pos.z) - ((m.def && (m.def.boss ? Math.min(1.0, m.def.hitR || 1.0) : (m.def.hitR || m.def.scale * 0.6))) || 0.6);
       if (d < bestD) { best = p; bestD = d; }
     }
     for (const st of Object.values(stones)) { const d = Math.hypot(st.x - pos.x, st.z - pos.z) - 1.2; if (d < bestD) { best = st; bestD = d; } }
