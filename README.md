@@ -934,3 +934,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.44 Silah düşmeleri, Ejder Yavrusu yerde
 - Canavar ve boss'lardan hiçbir silah düşmez. Sadece dönüşüm zincirlerinin ilk silahları (21 tane) metin taşlarından düşer; diğerleri evrimle elde edilir. Zırh, takı ve diğer eşyalar eskisi gibi düşer.
 - Ejder Yavrusu peti artık uçmaz, yerde yürür (diğer uçan petler aynı).
+
+### 9.45 Işıklı, animasyonlu Metin taşları
+- Haritadaki Metin taşlarında: daha güçlü nabız atan rün parlaması, taşın etrafında dönüp süzülen 6 ışıklı kristal parçası, yukarı uzanan nabızlı ışık huzmesi, nefes alan yer halkası ve sık çıkan ışık zerreleri. Işık kaynağı eklenmedi, telefonda yavaşlatmaz. Vurulunca eskisi gibi parlar.
