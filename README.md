@@ -931,3 +931,7 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Yeni eşya `kristal_muhru` (Kristal Ejder Mührü): kullanınca kristal ejdere biner/iner, hız x1.9 (`MOUNT_SPEEDS` in rules.js). Nesne Market'te "Binek" bölümünde 400 Ejder Parası.
 - `MOUNTS.kristal` (client/js/entities/models.js): pet modeli 2.4 m'ye büyütülür, kanatlar çırpar. Eyer yüksekliği için `riderY`/`riderZ` telefonda bakılıp ayarlanabilir.
 - Mühür düğmesi öncelik sırası: kristal > kaplan > at. GM `give` listesine de eklendi.
+
+### 9.43 Drop oranları
+- Balık açınca: Pet Sandığı %5 (önce %15), yaprak %15 (önce %30), inci %5 (önce %25).
+- Kristal Ejder artık Pet Sandığından çıkmaz (binek olarak Nesne Market'ten alınır).

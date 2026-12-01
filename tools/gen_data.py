@@ -193,7 +193,7 @@ def build_items():
         if key != 'b_cizme':
             items[key]['fish'] = key[2:]       # 3D görünüş türü (her balık farklı)
             items[key]['open'] = {'b_hamsi': 1, 'b_sazan': 2, 'b_alabalik': 3, 'b_levrek': 4, 'b_yayin': 6}[key]
-            items[key]['desc'] = 'Aç: içinden efsun nesneleri, yaprak, iksir, %25 inci, biraz yang ve şanslıysan Pet Sandığı ya da otomatik iksir çıkar. İstersen balıkçıya sat.'
+            items[key]['desc'] = 'Aç: içinden efsun nesneleri, yaprak, iksir, %5 inci, biraz yang ve şanslıysan Pet Sandığı ya da otomatik iksir çıkar. İstersen balıkçıya sat.'
     # süreli eşyalar: kullanınca süre başlar (çevrimdışıyken de işler), üst üste kullanılırsa süre uzar
     for kind, nm, color in [('hp', 'Kırmızı', '#e0453a'), ('mp', 'Mavi', '#3d8fe0')]:
         for suf, label, sec in [('1s', '1 saat', 3600), ('1g', '1 gün', 86400), ('20g', '20 gün', 20 * 86400)]:
