@@ -545,7 +545,7 @@ function buildVillage(th, rnd) {
   cart(u(15.6), u(8.4), 0.4);
   bench(u(8.0), u(7.2), 0, snow); bench(u(12.0), u(7.2), 0, snow); bench(u(7.2), u(12.4), Math.PI, snow);
   // köy içi ağaçlar ve kar yığınları (meydanı boğmadan)
-  for (const [x, z] of [[1.5, 5.5], [17.5, 3.0], [1.0, 17.5], [17.8, 17.8], [5.2, 1.2]]) (snow ? pine(u(x), u(z), '#264b2a', true) : tree(u(x), u(z)));
+  // (köy içi ağaçlar kaldırıldı)
   if (snow) for (const [x, z, s2] of [[5.6, 6.2, 1.2], [14.6, 14.0, 1.0], [2.2, 10.4, 1.4], [16.4, 6.8, 1.1]]) snowpile(u(x), u(z), s2);
   stall(u(7.2), u(12.6), '#d9534f', '#f4efe4', ['#e5533d', '#e5533d', '#ff8a7a']);
   stall(u(13.8), u(7.3), '#3d7fc4', '#f4efe4', ['#c9d1d9', '#b08a5a', '#c9d1d9']);
@@ -793,7 +793,6 @@ function buildMarket(th, rnd, MK, noPool) {
   add(sign, gx, 4.6, Z, false); sign.rotation.y = Math.PI / 2;
   for (const dz of [-2.4, 2.4]) add(new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.65, 0.5), glowMat('#ffb347', 1)), gx, 4.9, Z + dz, false);
   // köşe ağaçları, bankler, fıçı ve sandıklar
-  for (const [dx, dz] of [[-h + 1.6, -h + 1.6], [-h + 1.6, h - 1.6]]) (snow ? pine(X + dx, Z + dz, '#264b2a', true) : tree(X + dx, Z + dz));
   bench(X - 3.2, Z - 3.6, 0, snow); bench(X + 3.2, Z + 3.6, Math.PI, snow); bench(X - 3.6, Z + 3.2, Math.PI / 2, snow); bench(X + 3.6, Z - 3.2, -Math.PI / 2, snow);
   barrel(X - h + 1.6, Z - 1.4, snow); barrel(X - h + 2.1, Z - 0.7, snow); crate(X - h + 1.7, Z + 1.6, 0.9, snow);
   if (snow) for (const [dx, dz, s2] of [[-h + 0.2, -3, 1.2], [3, -h + 0.5, 1.0], [-6, h - 0.6, 1.1]]) snowpile(X + dx, Z + dz, s2);
@@ -821,8 +820,6 @@ function buildShrine(th, rnd, SX, SZ) {
   tbox(8.4, 0.5, 0.7, dark, SX, 5.5, tz); tbox(7.0, 0.32, 0.5, wood, SX, 4.5, tz);
   plane(SX - 1.4, SZ + 5, SX + 1.4, tz + 5, '#8a867c', 0.04, texMat(cobbleTex('#9a948a', snow)));
   for (const dx of [-2.4, 2.4]) for (const dz of [2, 6.5]) { lantern(SX + dx, SZ + 5 + dz); }
-  if (snow) for (const [dx, dz] of [[-7, -4], [7, -4], [-7, 3], [7, 3]]) pine(SX + dx, SZ + dz, '#264b2a', true);
-  else for (const [dx, dz] of [[-7, -4], [7, -4]]) tree(SX + dx, SZ + dz);
 }
 // ---------- ana yollar boyunca fener direkleri ----------
 function lampRoads(R, skip) {
@@ -1098,7 +1095,6 @@ function buildJapanese(rnd, def = {}) {
   P('j_small_temple', tx, tz, -0.35);
   P('j_ema_1_stand', tx + 6, tz - 1.5, -0.35); P('j_lighting', tx - 4.5, tz - 4, 0); P('j_lighting', tx + 3.5, tz - 5.5, 0);
   P('j_lamp_1', tx - 3, tz - 8, 0); P('j_lamp_1', tx + 2, tz - 9, 0);
-  for (let i = 0; i < 6; i++) P(i % 2 ? 'j_bamboo_3' : 'j_bamboo_1', tx - 9 + (i % 3) * 1.3 + rnd(), tz + 3 + Math.floor(i / 3) * 1.5 + rnd(), rnd() * 6.28);
   // iki geleneksel ev: batı ve kuzey-doğu
   P('j_home_1', -23.9, 42.8, 0.5); P('j_straw_1_basket', -17, 36, 0); P('j_straw_1_basket', -16, 37.2, 0);
   P('j_home_1', 37.9, -23.3, -0.4); P('j_shed', 52, -22, -0.4); P('j_straw_1_basket', 44, -14, 0);
@@ -1112,14 +1108,14 @@ function buildJapanese(rnd, def = {}) {
     return true;
   };
   const trees = [];
-  for (let t = 0; t < 900 && trees.length < (def.id === 0 ? 0 : 22); t++) {   // 1. köyde akçaağaç yok, sadece çamlar kalır
+  for (let t = 0; t < 900 && trees.length < 0; t++) {   // 1. köyde akçaağaç yok, sadece çamlar kalır
     const a = rnd() * Math.PI * 2, r = 22 + rnd() * 34, x = VC + Math.cos(a) * r, z = VC + Math.sin(a) * r;
     if (!free(x, z, 1.5) || trees.some(([qx, qz]) => Math.hypot(qx - x, qz - z) < 8)) continue;
     trees.push([x, z]); P('j_maple', x, z);
   }
   // çiçek tarlaları: küçük kümeler, her kümede 10-16 çiçek (tek çizim çağrısıyla)
   const pal = ['#ff6fa5', '#ffd23f', '#ffffff', '#c58bff', '#ff5a4d', '#6fc7ff'], fl = [];
-  for (let c = 0, tries = 0; c < 70 && tries < 1500; tries++) {
+  for (let c = 0, tries = 0; c < 0 && tries < 0; tries++) {
     const a = rnd() * Math.PI * 2, r = 20 + rnd() * 37, cx = VC + Math.cos(a) * r, cz = VC + Math.sin(a) * r;
     if (!free(cx, cz, 1)) continue; c++;
     const col = pal[(rnd() * pal.length) | 0], n = 10 + ((rnd() * 7) | 0);
@@ -1137,7 +1133,6 @@ function buildJapanese(rnd, def = {}) {
     stem.receiveShadow = false; group.add(stem); group.add(head);
     flowerCount = fl.length;
   }
-  for (let i = 0; i < 5; i++) P(i % 2 ? 'j_bamboo_3' : 'j_bamboo_1', 30 + rnd() * 3 + (i % 2) * 1.2, -33 + i * 1.1 + rnd(), rnd() * 6.28);
 }
 
 // ---------- yılbaşı süsü (kış köyü) ----------

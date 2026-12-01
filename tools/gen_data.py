@@ -617,7 +617,7 @@ def build(items):
             copies = style.pop('n', 1)                              # haritada kaç tane
             giant = style.pop('giant', False)
             d.update({'name': name, 'shape': shape, 'color': color, 'scale': scale, 'aggro': 0,
-                      'speed': 5.2, 'range': min(6.0, 2.6 * scale), 'cd': 2000, 'boss': True, 'respawn': 120,
+                      'speed': 5.2, 'range': min(3.6, 2.4 * scale), 'cd': 2000, 'boss': True, 'respawn': 120,
                       'drops': [[k, 0.28] for k in own] + [[k, 0.12] for k in nxt] + [[k, 0.035] for k in leg]
                                + [['kanat_isik', 0.003], ['kanat_ibris', 0.002], ['kanat_karanlik', 0.0015], ['kanat_yarasa', 0.005], ['kanat_kugu', 0.01], ['kanat_peri', 0.006], ['pet_ejder', 0.005], ['pet_kurt', 0.01],
                                   ['tac_gumus', 0.006], ['tac_kutsal', 0.003]],
@@ -627,7 +627,7 @@ def build(items):
                       'style': style})
             if hit_r:
                 d['hitR'] = hit_r
-                d['range'] = hit_r + 3.0
+                d['range'] = hit_r + 1.0
             if giant:
                 d['exp'] = int(d['exp'] * 1.5)                # level kasılır (normal boss'un 1,5 katı)
                 d['hp'] = int(d['hp'] * 1.6)

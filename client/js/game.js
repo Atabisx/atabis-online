@@ -3124,10 +3124,11 @@ export function startGame(sock, opts = {}) {
     if (miss) { const p = players[target]; if (p) floatText('ISKA', p.group.position.x, 2.4, p.group.position.z, false); return; }
     if (target === myId) sfx.hurt(); else if (m) sfx.mobAttack(m.v.root.position);
     const p = players[target];
-    // boss'ların saldırı efekti: türüne göre pençe/kılıç dalgası, yere vuruş, büyü patlaması
+    // boss'lar karaktere eliyle (yakın dövüş) vurur: hedefe döner, vuruş anında temas kıvılcımı çıkar
     if (m && p && m.def && m.def.boss) {
-      const mp = m.v.root.position, st = m.def.style || {};
-      fx.bossStrike({ x: mp.x, y: (m.height || 2) * 0.45, z: mp.z }, p.group.position, st.aura || m.def.color, m.def.shape, m.def.scale || 1, !!st.breath);
+      const mp = m.v.root.position;
+      m.ry = Math.atan2(p.group.position.x - mp.x, p.group.position.z - mp.z);
+      fx.hitSpark({ x: p.group.position.x, y: 1.2, z: p.group.position.z }, true, 'blade');
     }
     // ateş püskürten yaratıklar (ör. Ateş Kertenkelesi)
     if (m && p && m.def && m.def.style && m.def.style.breath) {
