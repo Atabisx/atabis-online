@@ -948,3 +948,7 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.47 Giriş ekranında karakter
 - Giriş ekranında her açılışta rastgele bir sınıf (en iyi ekipmanıyla) görünür. Sahnedeki karakter saydam bir hedefe çizilip kırpılır ve 2D giriş arka planına verilir (`loginHero` / `snapHero` in game.js, `setHero` in loginfx.js). Yatayda formun solunda, dar ekranda sağ altta durur; nefes alır, arkasında sıcak ışık vardır.
 - Karakter modeli yavaş cihazlarda geç yüklenir; görüntü hazır olunca belirir (en fazla 60 sn beklenir). Test için `window.__heroCls = 'savasci'` ile sınıf seçilebilir.
+
+### 9.48 Zorluk ayarı
+- Boss: can ×1,35, saldırı ×1,2, savunma ×1,15 (seviyeye göre boss canı 0,8 katsayısı). Metin taşı canı ×1,4.
+- Efsun nesnesi balık açmada %15 düşer (sandık %5, yaprak %15, inci %5).

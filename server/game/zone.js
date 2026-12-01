@@ -180,10 +180,10 @@ class Zone {
     const big = Math.random() < 0.2;    // büyük taş: daha dayanıklı, iki kat ganimet
     const t = stoneType(lv);
     if (this.def.pumpkin && Math.random() < this.def.pumpkin) {
-      const hpk = Math.round((100 + lv * lv * 2.5 + lv * 20) * (big ? 16 : 12));
+      const hpk = Math.round((100 + lv * lv * 2.5 + lv * 20) * (big ? 22 : 17));      // metin taşı canı x1,4 (sert)
       return { id: this.nextId++, spot: -1, x, z, lv, hp: hpk, max: hpk, name: (big ? 'Büyük ' : '') + 'Kabak Metini', color: big ? 'purple' : 'red', rune: '#ff8a1a', rock: t.rock, shape: 0, big, kind: 'kabak' };
     }
-    const hp = Math.round((100 + lv * lv * 2.5 + lv * 20) * (big ? 16 : 12));
+    const hp = Math.round((100 + lv * lv * 2.5 + lv * 20) * (big ? 22 : 17));      // metin taşı canı x1,4
     return { id: this.nextId++, spot: -1, x, z, lv, hp, max: hp, name: (big ? 'Büyük ' : '') + t.name, color: big ? 'purple' : 'red',
              rune: t.rune, rock: t.rock, shape: t.shape, big };
   }

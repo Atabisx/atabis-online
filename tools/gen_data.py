@@ -419,8 +419,8 @@ def mob_stats(lv, boss=False):
     hp = 100 + lv * lv * 2.5 + lv * 20
     atk = 8 + lv * 6 + lv * lv * 0.12
     d = {
-        'lv': lv, 'hp': int(hp * (20 if boss else 1)), 'atk': int(atk * (1.4 if boss else 1)),
-        'def': int(lv * 1.5 * (2.2 if boss else 1)),
+        'lv': lv, 'hp': int(hp * (27 if boss else 1)), 'atk': int(atk * (1.7 if boss else 1)),      # boss'lar: can x1,35, saldırı x1,2, savunma x1,15 (eskisine göre)
+        'def': int(lv * 1.5 * (2.5 if boss else 1)),
         'exp': int((20 + lv * 9 + lv * lv * 0.35) * (15 if boss else 1)),
         'yang': [int((5 + lv * 4) * (10 if boss else 1)), int((15 + lv * 9) * (12 if boss else 1))],
     }
@@ -551,7 +551,7 @@ GIANT_BOSSES = {
 GIANT_YANG = 1_000_000   # her ölümde kesin 1M Yang
 GIANT_LEAF = 0.10        # her yaprak rengi %10
 LEVEL_BOSS_EXP = 2.2    # sıradan boss tecrübesinin katı
-LEVEL_BOSS_HP = 0.6     # sıradan boss canının katı (hızlı kesilsin)
+LEVEL_BOSS_HP = 0.8     # sıradan boss canının katı (hızlı kesilsin)
 LEVEL_BOSS_RESPAWN = 40  # saniye
 
 # tek köy var: bütün alışveriş Atabis Köyü'nde (harita sırası -> (iksirler, satılan kademeler))

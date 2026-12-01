@@ -51,14 +51,14 @@ function createPremium(W) {
     sendInv(p); sendTimed(p); save(p);
   }
 
-  // balık aç: her içerik ayrı şansla (efsun %25, değiştirme %25, yaprak %15, inci %5, pet sandığı %5, iksir çoğu zaman, az yang)
+  // balık aç: her içerik ayrı şansla (efsun %15, değiştirme %25, yaprak %15, inci %5, pet sandığı %5, iksir çoğu zaman, az yang)
   function openFish(p, it, def, count) {
     const n = Math.max(1, Math.min(count || 1, it.n || 1, 50));
     const got = new Map(); let yang = 0, opened = 0, full = false;
     const give = (key, q = 1) => { if (!R.ITEMS[key]) return true; if (!freeSlotsFor(p, key, q)) return false; addItem(p, key, q); got.set(key, (got.get(key) || 0) + q); return true; };
     for (let i = 0; i < n; i++) {
       const roll = [];
-      if (Math.random() < 0.25) roll.push(['efsun', 1]);
+      if (Math.random() < 0.15) roll.push(['efsun', 1]);
       if (Math.random() < 0.25) roll.push(['efsun_degis', 1]);
       if (Math.random() < 0.15) roll.push([R.LEAVES[Math.floor(Math.random() * R.LEAVES.length)], rnd(1, 2)]);
       if (Math.random() < 0.05) roll.push(['pet_sandik', 1]);
