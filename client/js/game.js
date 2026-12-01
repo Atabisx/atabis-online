@@ -3504,7 +3504,58 @@ export function lobbyMode(mode) {
   sun.position.set(-10, 20, 8); sun.target.position.set(0, 0, 0);
   if (lobby.mode === 'off') lobby.t = 0;
   lobby.mode = mode;
-  if (mode === 'login') lobbyShowChar(null);
+  if (mode === 'login') loginShowcase();
+}
+// giriş ekranı için karakter görüntüsü: sahnedeki karakter saydam bir hedefe çizilir, kırpılıp 2D giriş arka planına verilir (WebGL arka planı o ekranda görünmez)
+export function loginHero() {
+  return new Promise((resolve) => {
+    const t0 = performance.now(); let seen = 0;
+    const tick = () => {
+      if (lobby.mode !== 'login' || performance.now() - t0 > 60000) { console.warn('giriş karakteri gelmedi', lobby.mode, loginCls, !!lobby.char, !!(lobby.char && lobby.char.model)); return resolve(null); }
+      const o = lobby.char;
+      if (o && o.model) { if (!seen) seen = performance.now(); if (performance.now() - seen > (o.equipMeshes && o.equipMeshes.length ? 450 : 2500)) { try { return resolve(snapHero(o)); } catch (e) { console.warn('giriş karakteri', e); return resolve(null); } } }
+      setTimeout(tick, 100);
+    };
+    tick();
+  });
+}
+function snapHero(o) {
+  const W = 512, H = 832;
+  const rt = new THREE.WebGLRenderTarget(W, H, { samples: 4 });
+  const cam = new THREE.PerspectiveCamera(28, W / H, 0.1, 60); cam.position.set(1.1, 2.0, 6.2); cam.lookAt(0, 1.8, 0);
+  const saved = [], keepOn = new Set(); o.group.traverse((x) => keepOn.add(x)); let up = o.group.parent; while (up) { keepOn.add(up); up = up.parent; }
+  scene.traverse((x) => { if (x.isLight || keepOn.has(x) || x === scene) return; saved.push([x, x.visible]); x.visible = false; });
+  const bg = scene.background, fog = scene.fog, hi = hemi.intensity, si = sun.intensity, cc = new THREE.Color(), ca = renderer.getClearAlpha(); renderer.getClearColor(cc);
+  scene.background = null; scene.fog = null; hemi.intensity = 1.3; sun.intensity = 2.6;
+  const sp = sun.position.clone(); sun.position.set(6, 10, 8);
+  renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, cam); renderer.setRenderTarget(null);
+  const buf = new Uint8Array(W * H * 4); renderer.readRenderTargetPixels(rt, 0, 0, W, H, buf); rt.dispose();
+  scene.background = bg; scene.fog = fog; hemi.intensity = hi; sun.intensity = si; sun.position.copy(sp); renderer.setClearColor(cc, ca);
+  for (const [x, v] of saved) x.visible = v;
+  // doğrusal -> sRGB, ön çarpımı aç, y'yi çevir, sınırlayıcı kutuya kırp
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const ctx = c.getContext('2d'), im = ctx.createImageData(W, H);
+  let x0 = W, y0 = H, x1 = 0, y1 = 0;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const s = ((H - 1 - y) * W + x) * 4, d = (y * W + x) * 4, a = buf[s + 3];
+    if (a > 8) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    if (a) for (let k = 0; k < 3; k++) { const v = Math.min(1, buf[s + k] / a); im.data[d + k] = Math.round(255 * Math.pow(v, 1 / 2.2)); }
+    im.data[d + 3] = a;
+  }
+  ctx.putImageData(im, 0, 0);
+  if (x1 <= x0 || y1 <= y0) { console.warn('giriş karakteri boş çıktı', loginCls); return null; }
+  const out = document.createElement('canvas'); out.width = x1 - x0 + 1; out.height = y1 - y0 + 1; out.getContext('2d').drawImage(c, x0, y0, out.width, out.height, 0, 0, out.width, out.height);
+  return out;
+}
+// giriş ekranında sınıflardan biri en iyi ekipmanıyla durur ve beceri gösterisi yapar (her açılışta rastgele sınıf)
+let loginCls = null;
+function loginShowcase() {
+  const keys = Object.keys(CLASSES || {});
+  if (!keys.length) { lobbyShowChar(null); itemsReady.then(() => { if (lobby.mode === 'login' && !lobby.char) loginShowcase(); }); return; }
+  if (!loginCls || !CLASSES[loginCls]) loginCls = (window.__heroCls && CLASSES[window.__heroCls] && window.__heroCls) || keys[Math.floor(Math.random() * keys.length)];
+  const wt = String((CLASSES[loginCls] || {}).startWeapon || 'sword0').replace(/\d+$/, '');
+  const top = (b) => (ITEMS[b + '15_L'] ? b + '15_L' : ITEMS[b + '15'] ? b + '15' : null);
+  const eq = {}; for (const [slot, base] of [['weapon', wt], ['armor', 'armor'], ['helmet', 'helmet'], ['shield', 'shield'], ['shoes', 'shoes']]) { const k = top(base); if (k) eq[slot] = { key: k }; }
+  lobbyShowChar({ id: 'login', name: '', class: loginCls, level: 1, equip: eq });
 }
 const lookFromEquip = (e) => ({ weapon: e && e.weapon ? e.weapon.key : null, armor: e && e.armor ? e.armor.key : null, helmet: e && e.helmet ? e.helmet.key : null, shield: e && e.shield ? e.shield.key : null });
 // c: { id, name, class, level, equip } — sunakta gösterilecek karakter (null: kimse)
@@ -3681,10 +3732,15 @@ function lobbyUpdate(dt) {
   lobby.t += dt;
   updateStage(lobby.st, dt);
   for (let i = lobby.show.length - 1; i >= 0; i--) if (lobby.t >= lobby.show[i][0]) { const f = lobby.show[i][1]; lobby.show.splice(i, 1); f(); }
-  if (lobby.char && !lobby.lineOn) { lobby.char.ry = FACE_OFFSET + lobby.yaw; if (lobby.mode === 'select' && !lobby.show.length && lobby.t > (lobby.nextShow || 1e9)) lobbyFlourish(false); }
+  if (lobby.char && !lobby.lineOn) { lobby.char.ry = FACE_OFFSET + lobby.yaw; if ((lobby.mode === 'select' || lobby.mode === 'login') && !lobby.show.length && lobby.t > (lobby.nextShow || 1e9)) lobbyFlourish(false); }
   if (lobby.lineOn && lobby.mode === 'select') {
     if (!lobby.show.length && lobby.sel && lobby.t > (lobby.nextShow || 1e9)) lobbyFlourish(false);
     lineUpdate(dt);
+  } else if (lobby.mode === 'login' && lobby.char) {
+    // karakter formun yanında: yatayda solda, dikeyde ekranın üst yarısında
+    const portrait = camera.aspect < 1, far = portrait ? 1.5 : 1;
+    camera.position.set(Math.sin(lobby.t * 0.2) * 0.6 + (portrait ? 0 : 0.6), 2.2 * far, 6.4 * far);
+    camera.lookAt(portrait ? 0 : 2.5, portrait ? 0.2 : 1.55, 0);
   } else if (lobby.mode === 'login') {
     const a = lobby.t * 0.08;
     camera.position.set(Math.sin(a) * 13, 4.6 + Math.sin(lobby.t * 0.3) * 0.5, Math.cos(a) * 13);

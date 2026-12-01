@@ -944,3 +944,7 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - LOD: her modelin `_lod.glb` sürümü (düşük poligon, 128 px doku); envanter ve küçük simgeler bunu kullanır (`ITEM_MODELS[..].lod`). Yerde ve ayrıntıda tam model.
 - Ruh taşlarında +0 → +4 arttıkça emissive ışık güçlenir (0,5 → 1,7). Kritik, delme ve hız taşları kullanıcının kendi modelleriyle kalır.
 - Şeffaf arka planlı 256×256 PNG ikonlar: `client/img/items/<model>.png`.
+
+### 9.47 Giriş ekranında karakter
+- Giriş ekranında her açılışta rastgele bir sınıf (en iyi ekipmanıyla) görünür. Sahnedeki karakter saydam bir hedefe çizilip kırpılır ve 2D giriş arka planına verilir (`loginHero` / `snapHero` in game.js, `setHero` in loginfx.js). Yatayda formun solunda, dar ekranda sağ altta durur; nefes alır, arkasında sıcak ışık vardır.
+- Karakter modeli yavaş cihazlarda geç yüklenir; görüntü hazır olunca belirir (en fazla 60 sn beklenir). Test için `window.__heroCls = 'savasci'` ile sınıf seçilebilir.

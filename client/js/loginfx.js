@@ -11,7 +11,7 @@ function offscreen(w, h) { const c = document.createElement('canvas'); c.width =
 // ---------- sahne ----------
 function createScene(canvas) {
   const ctx = canvas.getContext('2d', { alpha: false });
-  const S = { W: 0, H: 0, q: 1, run: false, raf: 0, t0: 0, last: 0, zoom: 0, zoomDur: 0, slow: 0 };
+  const S = { W: 0, H: 0, q: 1, run: false, raf: 0, t0: 0, last: 0, zoom: 0, zoomDur: 0, slow: 0, hero: null, heroT: 0 };
   let sky, cloudA, cloudB, fogA, fogB, farC, nearC, lights = [], patrol = [], snow = [], dust = [], castleBox = { cx: 0, top: 0, base: 0 };
   const small = () => Math.min(innerWidth, innerHeight) < 700;
 
@@ -202,6 +202,19 @@ function createScene(canvas) {
     ctx.globalAlpha = 0.75; ctx.drawImage(fogB, -((t * 17) % W), H * 0.66, W * 2, H * 0.34); ctx.drawImage(fogB, W * 2 - ((t * 17) % W), H * 0.66, W * 2, H * 0.34);
     ctx.globalAlpha = 1;
     ctx.restore();
+    // kahraman: sahnedeki karakter formun solunda (dar ekranda altta) nefes alır, arkasında sıcak ışık
+    if (S.hero) {
+      const h = S.hero, a = Math.min(1, (t - S.heroT) / 1.2), narrow = W < 700 || W < H;
+      const hh = narrow ? H * 0.3 : H * 0.66, ww = hh * h.width / h.height;
+      const cx = narrow ? W * 0.82 : Math.max(ww * 0.5 + 8, W * 0.5 - 190 - ww * 0.5), by = H * (narrow ? 0.99 : 0.97);
+      const br = 1 + Math.sin(t * 1.5) * 0.006;
+      const gl = ctx.createRadialGradient(cx, by - hh * 0.5, 0, cx, by - hh * 0.5, hh * 0.75);
+      gl.addColorStop(0, 'rgba(255,170,80,' + (0.22 + Math.sin(t * 1.1) * 0.05) * a + ')'); gl.addColorStop(1, 'rgba(255,120,40,0)');
+      ctx.fillStyle = gl; ctx.fillRect(cx - hh, by - hh * 1.3, hh * 2, hh * 1.5);
+      ctx.save(); ctx.globalAlpha = a; ctx.translate(cx, by); ctx.scale(1, br);
+      ctx.shadowColor = 'rgba(255,150,70,.55)'; ctx.shadowBlur = hh * 0.05;
+      ctx.drawImage(h, -ww / 2, -hh, ww, hh); ctx.restore();
+    }
     // kar ve altın toz (yakınlaşmadan etkilenmez)
     ctx.fillStyle = '#fff';
     for (const p of snow) {
@@ -230,6 +243,7 @@ function createScene(canvas) {
   return {
     start() { if (S.run) return; if (!S.W) resize(); S.run = true; S.zoomDur = 0; S.t0 = performance.now(); S.last = S.t0; S.raf = requestAnimationFrame(frame); },
     stop() { S.run = false; cancelAnimationFrame(S.raf); },
+    setHero(c) { S.hero = c; S.heroT = (performance.now() - S.t0) / 1000; },
     zoom(ms) { S.zoomStart = performance.now(); S.zoomDur = ms; },
     resetZoom() { S.zoomDur = 0; },
   };
@@ -279,6 +293,7 @@ export function initLogin() {
       else { scene.stop(); clearInterval(poll); }
     },
     reset() { screen.classList.remove('cine'); scene.resetZoom(); },
+    setHero(c) { scene.setHero(c); },
     // giriş sonrası sinematik geçiş: kaleye uçuş, panel kararır, altın parlama
     cinematic() {
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) return Promise.resolve();

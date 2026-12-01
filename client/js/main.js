@@ -1,17 +1,18 @@
 // Ekran akışı: giriş/kayıt → karakter seçimi/oluşturma → oyun
-import { ready, startGame, modelLoaded, lobbyMode, lobbyShowChar, lobbyLineup, lobbyOnLayout, lobbyRotate, lobbyReplay } from './game.js';
+import { ready, startGame, modelLoaded, lobbyMode, lobbyShowChar, lobbyLineup, lobbyOnLayout, lobbyRotate, lobbyReplay, loginHero } from './game.js';
 import './install.js';
 import { initLogin } from './loginfx.js';
 
 const $ = (id) => document.getElementById(id);
 const screens = ['authScreen', 'charScreen', 'createScreen'];
 const login = initLogin();
+let heroAsked = false;
 function show(id) {
   for (const s of screens) $(s).classList.toggle('show', s === id);
   document.body.classList.toggle('ingame', id === null);
   login.active(id === 'authScreen');
   // arkadaki 3D sahne: girişte kamera döner, seçim ve oluşturmada karakter sunakta
-  if (id === 'authScreen') lobbyMode('login');
+  if (id === 'authScreen') { lobbyMode('login'); if (!heroAsked) { heroAsked = true; loginHero().then((c) => { if (c) login.setHero(c); heroAsked = !!c; }); } }
   else if (id === 'charScreen' || id === 'createScreen') lobbyMode('select');
 }
 // boş alana sürükleyince karakter döner, dokununca gösteriyi tekrarlar
