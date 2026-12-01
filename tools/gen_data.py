@@ -777,6 +777,10 @@ SKILLS = {
 if __name__ == '__main__':
     items = build_items()
     mobs, maps = build(items)
+    # silahlar: canavar ve boss'lardan hiçbir silah düşmez; sadece dönüşüm zincirlerinin ilk silahları (stoneDrop) metin taşlarından düşer
+    for d in mobs.values():
+        if d.get('drops'):
+            d['drops'] = [x for x in d['drops'] if (items.get(x[0]) or {}).get('slot') != 'weapon']
     for name, data in (('items.json', items), ('mobs.json', mobs), ('maps.json', maps), ('skills.json', SKILLS)):
         with open(os.path.join(ROOT, name), 'w', encoding='utf8') as f:
             json.dump(data, f, ensure_ascii=False, separators=(',', ':'))

@@ -930,3 +930,7 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.43 Drop oranları
 - Balık açınca: Pet Sandığı %5 (önce %15), yaprak %15 (önce %30), inci %5 (önce %25).
 - Kristal Ejder bineği denendi ve geri alındı: Kristal Ejder ve Efsane Ejder Yavrusu sadece pet.
+
+### 9.44 Silah düşmeleri, Ejder Yavrusu yerde
+- Canavar ve boss'lardan hiçbir silah düşmez. Sadece dönüşüm zincirlerinin ilk silahları (21 tane) metin taşlarından düşer; diğerleri evrimle elde edilir. Zırh, takı ve diğer eşyalar eskisi gibi düşer.
+- Ejder Yavrusu peti artık uçmaz, yerde yürür (diğer uçan petler aynı).

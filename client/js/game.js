@@ -1080,7 +1080,7 @@ function applyCosmetics(p) {
       const gp = p.group.position;
       v.root.position.set(gp.x + 1, 0, gp.z + 1);
       scene.add(v.root);
-      p.pet = { root: v.root, v, evo: pevo, acc: 0, t: Math.random() * 10, fly: d.pet.shape === 'flyer' || d.pet.shape === 'dragon' };
+      p.pet = { root: v.root, v, evo: pevo, acc: 0, t: Math.random() * 10, fly: d.pet.shape === 'flyer' };   // Ejder Yavrusu havada değil, yerde yürür
     }
   }
 }
