@@ -237,8 +237,6 @@ def build_items():
                          'lv': 25, 'price': 0, 'rarity': 2, 'color': '#c9a35a'}
     items['savas_muhru'] = {'name': 'Savaş Kaplanı Mührü', 'slot': 'use', 'desc': 'Kullanınca zırhlı savaş kaplanına biner ya da iner. Kaplanın üstünde saldırabilirsin; kaplan %76 daha hızlıdır.', 'lv': 50, 'price': 0, 'rarity': 2, 'color': '#e8b54a'}
 
-    items['kristal_muhru'] = {'name': 'Kristal Ejder Mührü', 'slot': 'use', 'desc': 'Kullanınca kristal ejderine biner ya da iner. Ejderin üstünde saldırabilirsin; ejder %90 daha hızlıdır. Nesne Market\'ten alınır.', 'lv': 50, 'price': 0, 'rarity': 3, 'color': '#7a5cff'}
-
     # ruh taşları (Metin2 gibi): metin taşlarından düşer, silah/zırh yuvalarına takılır, demircide +4'e kadar yükselir
     for key, name, target, stat, vals, color, desc in STONES:
         for g in range(5):

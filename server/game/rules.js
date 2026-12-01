@@ -18,7 +18,6 @@ const MELEE_RANGE = 4.4;
 const SKILL_UNLOCK = 5;        // beceriler bu seviyede açılır
 const SKILL_MAX = 20;          // 1-17, sonra M1-M3
 const MOUNT_SPEED = 1.6;
-const MOUNT_SPEEDS = { at: 1.6, kaplan: 1.6, kristal: 1.9 };
 
 // ilk 25 seviye normal, sonrası giderek zorlaşır
 function expForLevel(lv) {
@@ -257,7 +256,7 @@ function maxMp(p) {
 function defense(p) { return (classOf(p).def || 0) + totals(p).def; }
 function attackPower(p) { return totals(p).atk; }
 function speedMul(p) {
-  return (classOf(p).speed || 1) * (1 + totals(p).movespeed / 100) * (p.mounted ? (MOUNT_SPEEDS[p.mounted] || MOUNT_SPEED) * (p.quests && p.quests.warhorse === 'done' ? 1.1 : 1) : 1);
+  return (classOf(p).speed || 1) * (1 + totals(p).movespeed / 100) * (p.mounted ? MOUNT_SPEED * (p.quests && p.quests.warhorse === 'done' ? 1.1 : 1) : 1);
 }
 function attackCooldown(p) {
   const base = p.class === 'ninja' ? 400 : 480;

@@ -47,7 +47,7 @@ function createDepot(W) {
         const idx = p.inventory.findIndex((i) => i.uid === Number(uid)); if (idx < 0) return false;
         const it = p.inventory[idx], def = R.ITEMS[it.key];
         if (!def) return false;
-        if (it.key === 'at_muhru' || it.key === 'savas_muhru' || it.key === 'kristal_muhru') { notice(p, 'Binek mührü depoya konmaz.'); return false; }
+        if (it.key === 'at_muhru' || it.key === 'savas_muhru') { notice(p, 'Binek mührü depoya konmaz.'); return false; }
         // yığılabilen eşya: önce depodaki aynı yığına ekle, artanı yeni yuvaya koy
         if (def.stack) {
           let left = it.n || 1;

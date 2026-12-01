@@ -457,8 +457,6 @@ export const MOUNTS = {
   at: { file: 'at', spec: MOB_MODELS.at, riderY: 0.5, riderZ: -0.28 },
   // kullanıcının getirdiği Demir Kaplan Şövalyesi modelinden binicisi kesilerek çıkarıldı
   kaplan: { file: 'kaplan_binek', spec: { kind: 'quad', size: 1.35, legTop: 0.43, head: 0.21, tail: 0.1, freq: 7, amp: 0.42 }, riderY: 0.25, riderZ: -0.23 },   // eyer (sırt) yerden 1.2 m; kalça ~0.95 m
-  // kristal ejder: evcil ejder modeli büyütülüp kanatları çırpan binek olarak kullanılır (sırt ~%57 boyda)
-  kristal: { file: 'kristal_ejder', spec: { kind: 'sit', size: 2.4, legTop: 0.2, head: 0.2, tail: 0.0, freq: 8, amp: 0.3, wings: { x: 0.32, y0: 0.3, y1: 0.85 } }, riderY: 0.4, riderZ: -0.25 },
 };
 export const MOUNT = MOUNTS.at;
 export function attachMountModel(v, kind = 'at') {

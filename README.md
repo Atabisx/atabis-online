@@ -927,11 +927,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - `golge_ejder.glb` (iskeletli: Idle/Walk/Fly/Roar/Attack, 76 bin üçgen), `mastodont.glb` (dokulu, 22 bin üçgen; `tools/objtex2glb.py` ile), `cehennem_kopegi.glb`, `dort_el.glb` (düz renk, `tools/fbx2glb.py`).
 - Boss haritalarına eklendi: Boss Vadisi → Cehennem Köpeği (Sv72), Dört Elli Canavar (Sv79); Ejder Boss Vadisi → Mastodont (Sv89), Gölge Ejder (Sv99). Eski gizli haritalarda da normal yaratık/boss olarak tanımlı.
 
-### 9.42 Kristal Ejder bineği
-- Yeni eşya `kristal_muhru` (Kristal Ejder Mührü): kullanınca kristal ejdere biner/iner, hız x1.9 (`MOUNT_SPEEDS` in rules.js). Nesne Market'te "Binek" bölümünde 400 Ejder Parası.
-- `MOUNTS.kristal` (client/js/entities/models.js): pet modeli 2.4 m'ye büyütülür, kanatlar çırpar. Eyer yüksekliği için `riderY`/`riderZ` telefonda bakılıp ayarlanabilir.
-- Mühür düğmesi öncelik sırası: kristal > kaplan > at. GM `give` listesine de eklendi.
-
 ### 9.43 Drop oranları
 - Balık açınca: Pet Sandığı %5 (önce %15), yaprak %15 (önce %30), inci %5 (önce %25).
-- Kristal Ejder artık Pet Sandığından çıkmaz (binek olarak Nesne Market'ten alınır).
+- Kristal Ejder bineği denendi ve geri alındı: Kristal Ejder ve Efsane Ejder Yavrusu sadece pet.

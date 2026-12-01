@@ -1173,7 +1173,7 @@ function setMount(p, on) {
   if (kind && p.horse && p.horse.mountKind !== kind) { p.group.remove(p.horse.root); p.horse = null; }
   if (kind && !p.horse) {
     // önce kodla çizilmiş at görünür, binek modeli yüklenince onunla değişir
-    p.horse = buildMob({ shape: 'horse', color: kind === 'kaplan' ? '#3a3632' : kind === 'kristal' ? '#7a5cff' : '#6b4a2e', scale: 1 }, null);
+    p.horse = buildMob({ shape: 'horse', color: kind === 'kaplan' ? '#3a3632' : '#6b4a2e', scale: 1 }, null);
     p.group.add(p.horse.root);
     p.horse.onModel = () => { if (p.mounted) seatRider(p); };
     attachMountModel(p.horse, kind);
@@ -1893,7 +1893,7 @@ function iconBuilder(key, def) {
   if (key === 'pet_sandik') return () => icons.chestBoxMesh('#5a3a6a', '#ffd36b');
   if (def.timed && def.timed.kind === 'expring') return () => icons.ringMesh('#ffd23f');
   if (def.timed) return () => icons.potionMesh({ ...def, color: def.color });
-  if (key === 'at_muhru' || key === 'savas_muhru' || key === 'kristal_muhru') return () => mountIcon(key === 'at_muhru' ? 'at' : key === 'kristal_muhru' ? 'kristal_ejder' : 'kaplan_binek');
+  if (key === 'at_muhru' || key === 'savas_muhru') return () => mountIcon(key === 'at_muhru' ? 'at' : 'kaplan_binek');
   if (key === 'isin_yuzugu') return () => icons.ringMesh();
   return null;
 }
@@ -1913,7 +1913,7 @@ const ICON_POSE = { pet: { ry: 0.45, rx: 0.06 }, weapon: { rz: -0.8, ry: 0.35 },
 function itemIcon(key, def, size = 26, slot) {
   if (def && key) {
     const b = iconBuilder(key, def);
-    const url = b && icons.iconURL(key, b, key === 'at_muhru' || key === 'savas_muhru' || key === 'kristal_muhru' ? MOUNT_ICON_POSE : ICON_POSE[def.slot]);
+    const url = b && icons.iconURL(key, b, key === 'at_muhru' || key === 'savas_muhru' ? MOUNT_ICON_POSE : ICON_POSE[def.slot]);
     if (url) return `<img class="ico3d" src="${url}" width="${size + 8}" height="${size + 8}" alt="" draggable="false">`;
   }
   return iconSvg(def, size, slot);
@@ -2483,7 +2483,7 @@ function updateSkillCooldowns() {
 // ---------- at ve balık butonları ----------
 const mountBtn = document.getElementById('mountBtn'), fishBtn = document.getElementById('fishBtn');
 mountBtn.addEventListener('click', () => {
-  const it = inv.inventory.find((i) => i.key === 'kristal_muhru') || inv.inventory.find((i) => i.key === 'savas_muhru') || inv.inventory.find((i) => i.key === 'at_muhru');
+  const it = inv.inventory.find((i) => i.key === 'savas_muhru') || inv.inventory.find((i) => i.key === 'at_muhru');
   if (it && socket) socket.emit('useItem', it.uid);
 });
 let fishState = 'idle';
@@ -2498,9 +2498,9 @@ function setFishState(st) {
   fishBtn.textContent = st === 'idle' ? 'Olta at' : st === 'wait' ? 'Bekle…' : 'ÇEK!';
 }
 function updateToolButtons() {
-  mountBtn.style.display = inv.inventory.some((i) => i.key === 'at_muhru' || i.key === 'savas_muhru' || i.key === 'kristal_muhru') ? 'flex' : 'none';
+  mountBtn.style.display = inv.inventory.some((i) => i.key === 'at_muhru' || i.key === 'savas_muhru') ? 'flex' : 'none';
   // düğmede bineğin kendi 3D simgesi (at ya da savaş kaplanı)
-  const mk = inv.inventory.some((i) => i.key === 'kristal_muhru') ? 'kristal_muhru' : inv.inventory.some((i) => i.key === 'savas_muhru') ? 'savas_muhru' : 'at_muhru';
+  const mk = inv.inventory.some((i) => i.key === 'savas_muhru') ? 'savas_muhru' : 'at_muhru';
   if (mountBtn.style.display !== 'none' && (mountBtn.dataset.k !== mk || !mountBtn.querySelector('img'))) {
     mountBtn.dataset.k = mk; mountBtn.innerHTML = itemIcon(mk, ITEMS[mk], 34);
   }

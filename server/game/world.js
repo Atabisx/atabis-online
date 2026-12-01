@@ -26,7 +26,7 @@ const HORSE_QUEST = { level: 25, mob: 'vkurt', count: 20 };
 // balık tutarken takılanlar: balıklar, istiridye, yapraklar, efsun nesneleri ve nadiren pet sandığı
 const FISH_TABLE = [['b_hamsi', 34], ['b_sazan', 22], ['b_alabalik', 13], ['b_levrek', 8], ['b_yayin', 3], ['istiridye', 4], ['b_cizme', 5],
   ['yaprak_mor', 4], ['yaprak_mavi', 3], ['yaprak_kirmizi', 2], ['efsun', 2.5], ['efsun_degis', 2], ['pet_sandik', 1], ['pet_yumurta', 1.5]];
-const PET_BOX = [['pet_kurt', 20], ['pet_tilki', 20], ['pet_ayi', 17], ['pet_baykus', 17], ['pet_yilan', 14], ['pet_uzayli', 9], ['pet_horoz', 12], ['pet_tavuk', 12], ['pet_fantazi_tilki', 8], ['pet_limon_civciv', 8], ['pet_emberkit', 6], ['pet_kabak', 8], ['pet_mavi_ejder', 3], ['pet_efsane_ejder', 2], ['pet_ejder', 3], ['pet_yumurta_ejder', 5]];   // Kristal Ejder artık binek (mühürle) olduğu için sandıktan çıkmaz
+const PET_BOX = [['pet_kurt', 20], ['pet_tilki', 20], ['pet_ayi', 17], ['pet_baykus', 17], ['pet_yilan', 14], ['pet_uzayli', 9], ['pet_horoz', 12], ['pet_tavuk', 12], ['pet_fantazi_tilki', 8], ['pet_limon_civciv', 8], ['pet_emberkit', 6], ['pet_kabak', 8], ['pet_mavi_ejder', 3], ['pet_efsane_ejder', 2], ['pet_ejder', 3], ['pet_yumurta_ejder', 5], ['pet_kristal_ejder', 2]];
 
 const PEARLS = [['inci_beyaz', 70], ['inci_mavi', 25], ['inci_kirmizi', 5]];
 function z0announce(p, msg) { if (p.zone) p.zone.emit('announce', msg); }
@@ -229,7 +229,7 @@ function createWorld(io) {
     for (const slot of R.EQUIP_SLOTS) if (p.equip[slot] && p.inventory.length < R.invSize(p)) p.inventory.push(p.equip[slot]);
     p.equip = { weapon: maxedItem(top(wtype)), armor: maxedItem(top('armor')), helmet: maxedItem(top('helmet')),
       shoes: maxedItem(top('shoes')), bracelet: maxedItem(top('bracelet')), earring: maxedItem(top('earring')), shield: maxedItem(top('shield')), necklace: maxedItem(top('necklace')) };
-    const give = [['isin_yuzugu', 1], ['at_muhru', 1], ['savas_muhru', 1], ['kristal_muhru', 1], ['olta', 1], ['yem', 200], ['p_hp4', 200], ['p_mp4', 200], ['p_green', 50], ['p_speed', 50], ['efsun', 100], ['efsun_degis', 100]];
+    const give = [['isin_yuzugu', 1], ['at_muhru', 1], ['savas_muhru', 1], ['olta', 1], ['yem', 200], ['p_hp4', 200], ['p_mp4', 200], ['p_green', 50], ['p_speed', 50], ['efsun', 100], ['efsun_degis', 100]];
     for (const [key, n] of give) {
       if (!R.ITEMS[key] || p.inventory.some((i) => i.key === key)) continue;
       if (p.inventory.length >= R.invSize(p)) break;
@@ -857,11 +857,11 @@ function createWorld(io) {
         sendInv(p);
         return;
       }
-      if (it.key === 'at_muhru' || it.key === 'savas_muhru' || it.key === 'kristal_muhru') {
+      if (it.key === 'at_muhru' || it.key === 'savas_muhru') {
         if (p.zone && p.zone.def.safe && !p.mounted) { notice(p, 'Burada ata binemezsin.'); return; }
-        const kind = it.key === 'savas_muhru' ? 'kaplan' : it.key === 'kristal_muhru' ? 'kristal' : 'at';
+        const kind = it.key === 'savas_muhru' ? 'kaplan' : 'at';
         setMounted(p, p.mounted ? false : kind);
-        notice(p, p.mounted ? (kind === 'kaplan' ? 'Savaş kaplanına bindin.' : kind === 'kristal' ? 'Kristal ejderine bindin.' : 'Atına bindin.') : 'Bineğinden indin.');
+        notice(p, p.mounted ? (kind === 'kaplan' ? 'Savaş kaplanına bindin.' : 'Atına bindin.') : 'Bineğinden indin.');
         return;
       }
       if (it.key === 'olta' || it.key === 'yem') { notice(p, 'Balık tutmak için Gümüş Göl kıyısına git.'); return; }
