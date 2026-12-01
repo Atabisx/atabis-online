@@ -4,6 +4,17 @@
 const R = require('./rules');
 
 const MAIN = [
+  // başlangıç görevleri: yeni karakteri oyunda tutar ve beceri ekranına yönlendirir
+  { id: 'ilk', name: 'İlk Adımlar', lv: 1, text: 'Başlangıç haritasında 10 canavar yen.', goals: { kill: 10 },
+    reward: '20 Kırmızı İksir (küçük).', give: [['p_hp1', 20]] },
+  { id: 'beceri', name: 'Beceri Çırağı', lv: 5, after: 'ilk', text: 'Beceri ekranını (sol taraftaki kılıç düğmesi) aç ve 3 beceri puanı harca.', goals: { skillup: 3 },
+    reward: '30 Kırmızı İksir (orta).', give: [['p_hp2', 30]] },
+  { id: 'avci1', name: 'Vahşi Avcı', lv: 5, after: 'beceri', text: 'Herhangi bir haritada 60 canavar yen.', goals: { kill: 60 },
+    reward: '50 Kırmızı İksir (orta).', give: [['p_hp2', 50]] },
+  { id: 'metin1', name: 'İlk Metin', lv: 10, after: 'avci1', text: '3 metin taşı kır.', goals: { stone: 3 },
+    reward: '50 Kırmızı İksir (büyük).', give: [['p_hp3', 50]] },
+  { id: 'boss1', name: 'Boss Avı', lv: 20, after: 'metin1', text: '1 boss yen. Boss\'lar zordur; arkadaşlarınla birlikte dene.', goals: { boss: 1 },
+    reward: '100 Kırmızı İksir (büyük).', give: [['p_hp3', 100]] },
   { id: 'bag2', name: 'Çanta Ustası I', lv: 10, text: 'Herhangi bir haritada 150 canavar yen.', goals: { kill: 150 },
     reward: 'Envanterin 2. sayfası açılır (+45 yuva).' },
   { id: 'bag3', name: 'Çanta Ustası II', lv: 30, after: 'bag2', text: '10 metin taşı kır ve 3 boss yen.', goals: { stone: 10, boss: 3 },
@@ -13,7 +24,7 @@ const MAIN = [
   { id: 'petmetin', name: 'Metin Avcısı', lv: 10, text: '50 metin taşı kır.', goals: { stone: 50 },
     reward: 'Pet Geliştirme Perşömeni: kuşandığın evcil hayvan 1 seviye atlar.' },
 ];
-const LABEL = { kill: 'Canavar', kill45: 'Canavar (Sv. 45+)', stone: 'Metin', boss: 'Boss' };
+const LABEL = { skillup: 'Beceri puanı', kill: 'Canavar', kill45: 'Canavar (Sv. 45+)', stone: 'Metin', boss: 'Boss' };
 
 function createMainQuests(W) {
   const state = (p) => { p.quests.mq = p.quests.mq || {}; return p.quests.mq; };
@@ -66,6 +77,9 @@ function createMainQuests(W) {
       if (!W.addItem(p, 'savas_muhru', 1)) { if (old >= 0) W.addItem(p, 'at_muhru', 1); W.notice(p, 'Envanterinde yer aç.'); return; }
       p.quests.warhorse = 'done';
     }
+    if (q.give) {
+      for (const [k, n] of q.give) if (!W.addItem(p, k, n)) { W.notice(p, 'Envanterinde yer aç.'); return; }
+    }
     if (id === 'petmetin') { if (!W.addItem(p, 'pet_persomen', 1)) { W.notice(p, 'Envanterinde yer aç.'); return; } }
     s.st = 'done';
     W.notice(p, `${q.name} ödülü: ${q.reward}`);
@@ -85,6 +99,7 @@ function createMainQuests(W) {
       if ((m.d.lv || 0) >= 45) bump(p, 'kill45');
       if (m.d.boss) bump(p, 'boss');
     },
+    onSkillUp(p) { bump(p, 'skillup'); },
     onStoneBroken(p) { bump(p, 'stone'); },
     refresh,
   };

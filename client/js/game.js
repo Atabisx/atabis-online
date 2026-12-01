@@ -2462,7 +2462,20 @@ skillbarEl.addEventListener('pointerdown', (e) => {
   setTimeout(() => b.classList.remove('press'), 360);
   useSkill(b.dataset.sk);
 });
-document.getElementById('skillBtn').addEventListener('click', () => { renderSkillWin(); skillwinEl.classList.add('open'); });
+// girişte beceri puanı varsa oyuncuyu beceri ekranına yönlendir (her girişte bir kez)
+let skillHinted = false;
+function btn_hintOff() { document.getElementById('skillBtn').classList.remove('hint'); }
+function skillHint() {
+  const btn = document.getElementById('skillBtn');
+  if (skillHinted || !btn || myLevel < skillState.unlock || skillState.points <= 0) return;
+  skillHinted = true;
+  btn.classList.add('hint');
+  const b = document.createElement('div'); b.id = 'skillHint';
+  b.textContent = `${skillState.points} beceri puanın var! Dokunup becerilerini geliştir.`;
+  document.body.appendChild(b);
+  setTimeout(() => { const x = document.getElementById('skillHint'); if (x) x.remove(); }, 14000);
+}
+document.getElementById('skillBtn').addEventListener('click', () => { const h = document.getElementById('skillHint'); if (h) h.remove(); btn_hintOff(); renderSkillWin(); skillwinEl.classList.add('open'); });
 document.getElementById('skillClose').addEventListener('click', () => skillwinEl.classList.remove('open'));
 document.getElementById('skillList').addEventListener('click', (e) => {
   const b = e.target.closest('[data-up]'); if (b && socket) socket.emit('skillUp', b.dataset.up);
@@ -2913,6 +2926,7 @@ export function startGame(sock, opts = {}) {
     myEmpire = data.empire || 0;
     if (!myEmpire && !myGm) setTimeout(() => social.askEmpire(), 1500);
     if (data.guide) setTimeout(() => openGuide(0), 900);     // ilk giriş: başlangıç rehberi
+    setTimeout(skillHint, 3500);
     if (opts.onWelcome) opts.onWelcome();
   });
   // büyük (parçalı) haritada ilk parçalar inene kadar indirme ekranı gösterilir, sonra harita kurulur
@@ -2975,7 +2989,7 @@ export function startGame(sock, opts = {}) {
   socket.on('announce', (t) => { toast(t); log(`<b style="color:#ffb347">Duyuru:</b> ${esc(t)}`); });
   socket.on('look', ({ id, look }) => { const p = players[id]; if (p) applyLook(p, look); });
   socket.on('mp', ({ mp, max }) => setMp(mp, max));
-  socket.on('skills', (data) => { skillState = data; renderSkillbar(); if (skillwinEl.classList.contains('open')) renderSkillWin(); });
+  socket.on('skills', (data) => { skillState = data; renderSkillbar(); skillHint(); if (skillwinEl.classList.contains('open')) renderSkillWin(); });
   socket.on('attrs', (a) => { attrs = a; renderChar(); });
   socket.on('pet', (i) => { petInfo = i; if (petWin.classList.contains('open')) renderPet(); });
   socket.on('skillCd', ({ key, until }) => { skillCdUntil[key] = { until: performance.now() + until * 1000, total: until * 1000 }; });

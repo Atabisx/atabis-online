@@ -940,6 +940,7 @@ function createWorld(io) {
       const lv = p.skills[key] || 0;
       if (lv >= R.SKILL_MAX) { notice(p, 'Bu beceri en yüksek seviyede.'); return; }
       p.skills[key] = lv + 1;
+      mainq.onSkillUp(p);
       sendSkills(p);
     });
     socket.on('skill', (data) => {

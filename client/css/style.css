@@ -954,3 +954,22 @@ body.desk #mineBtn { bottom: 100px; }
 #mapDl .dl-row b { font-size: 24px; color: #ffd977; }
 #mapDl .dl-net, #mapDl .dl-msg { font-size: 13px; color: #b9aa90; min-height: 18px; }
 #mapDl .dl-btns button { margin: 4px; padding: 10px 18px; border-radius: 8px; border: 2px solid #e8b54a; background: #3a1210; color: #ffd977; font-weight: 700; }
+
+/* ---- yükleme ekranı (Metin2 tarzı: resim + ipucu + ilerleme) ---- */
+#loadScr { position: fixed; inset: 0; z-index: 60; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 16px; background: radial-gradient(ellipse at 50% 38%, #2a2216 0%, #120f0a 62%, #050403 100%); opacity: 1; transition: opacity .5s; }
+#loadScr.show { display: flex; }
+#loadScr.out { opacity: 0; pointer-events: none; }
+.ld-art { width: min(34vh, 220px); aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border: 2px solid #8a6a2c; border-radius: 14px; background: radial-gradient(circle, rgba(255,200,110,.18), rgba(0,0,0,.4)); box-shadow: 0 0 40px rgba(255,170,60,.18), inset 0 0 30px rgba(0,0,0,.6); }
+.ld-art img { width: 82%; height: 82%; object-fit: contain; filter: drop-shadow(0 0 14px rgba(255,190,90,.55)); animation: ldfloat 2.6s ease-in-out infinite; }
+@keyframes ldfloat { 50% { transform: translateY(-6px) scale(1.04); } }
+.ld-box { width: min(560px, 92vw); text-align: center; }
+.ld-title { font-family: 'Cinzel Decorative', serif; font-size: 18px; color: #ffd98a; letter-spacing: 1px; margin-bottom: 6px; }
+.ld-tip { min-height: 46px; color: #e8dcc0; font-size: 14px; line-height: 1.45; text-shadow: 0 1px 3px #000; }
+.ld-bar { height: 10px; margin: 12px 0 6px; border: 1px solid #8a6a2c; border-radius: 6px; background: rgba(0,0,0,.6); overflow: hidden; }
+.ld-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #a2561c, #ffc65a); transition: width .25s; }
+.ld-pct { font-size: 11px; color: #b9a97f; }
+/* beceri yönlendirmesi */
+#skillBtn.hint { animation: skhint 1s ease-in-out infinite; border-color: #ffd36a; }
+@keyframes skhint { 50% { box-shadow: 0 0 0 8px rgba(255,208,90,.0), 0 0 18px 6px rgba(255,208,90,.85); transform: scale(1.12); } }
+#skillHint { position: fixed; left: 64px; top: 134px; z-index: 30; max-width: 190px; padding: 8px 10px; border-radius: 10px; background: rgba(40,28,10,.94); border: 1px solid #ffd36a; color: #ffe9b0; font-size: 12px; line-height: 1.35; pointer-events: none; animation: skbub 1s ease-in-out infinite; }
+@keyframes skbub { 50% { transform: translateX(5px); } }

@@ -2,6 +2,7 @@
 import { ready, startGame, modelLoaded, lobbyMode, lobbyShowChar, lobbyLineup, lobbyOnLayout, lobbyRotate, lobbyReplay, loginHero } from './game.js';
 import './install.js';
 import { initLogin } from './loginfx.js';
+import { loadingShow, loadingHide } from './loading.js';
 
 const $ = (id) => document.getElementById(id);
 const screens = ['authScreen', 'charScreen', 'createScreen'];
@@ -238,12 +239,14 @@ async function enterGame() {
   if (!selectedChar || started) return;
   $('playBtn').disabled = true;
   $('charMsg').textContent = 'Oyun yükleniyor…';
+  loadingShow();
   await ready;
   if (!modelLoaded()) console.warn('Karakter modeli yüklenemedi; basit karakter kullanılacak.');
   const socket = io({ auth: { token, characterId: selectedChar }, reconnection: true });
   socket.on('connect_error', (err) => {
     $('charMsg').textContent = err.message === 'auth' ? 'Oturum süresi doldu, tekrar giriş yap.' : 'Sunucuya bağlanılamadı.';
     $('playBtn').disabled = false;
+    loadingHide();
     socket.close();
     if (err.message === 'auth') { setToken(null); show('authScreen'); }
   });
@@ -251,6 +254,7 @@ async function enterGame() {
     onWelcome: () => {
       started = true;
       show(null);
+      loadingHide();
       if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
     },
     onKicked: (msg) => { alert(msg); location.reload(); },

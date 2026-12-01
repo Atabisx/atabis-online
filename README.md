@@ -952,3 +952,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.48 Zorluk ayarı
 - Boss: can ×1,35, saldırı ×1,2, savunma ×1,15 (seviyeye göre boss canı 0,8 katsayısı). Metin taşı canı ×1,4.
 - Efsun nesnesi balık açmada %15 düşer (sandık %5, yaprak %15, inci %5).
+
+### 9.49 Yükleme ekranı, başlangıç görevleri, beceri yönlendirmesi
+- Oyuna girerken Metin2 tarzı yükleme ekranı: dönen taş/ruh resmi, ipucu başlığı ve metni (4,5 sn'de bir değişir), ilerleme çubuğu. En az ~2 sn görünür, oyun açılınca yumuşakça kaybolur (`client/js/loading.js`).
+- Yeni ana görev zinciri (`server/game/mainq.js`): İlk Adımlar (Sv.1) → Beceri Çırağı (Sv.5, 3 beceri puanı harca) → Vahşi Avcı → İlk Metin (Sv.10) → Boss Avı (Sv.20). Ödüller iksirdir. Mevcut görevler (çanta, savaş kaplanı, metin avcısı) aynen durur.
+- Girişte harcanmamış beceri puanı varsa beceri düğmesi parlar ve "beceri puanın var" balonu çıkar; düğmeye basınca kapanır.
