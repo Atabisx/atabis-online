@@ -935,8 +935,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Canavar ve boss'lardan hiçbir silah düşmez. Sadece dönüşüm zincirlerinin ilk silahları (21 tane) metin taşlarından düşer; diğerleri evrimle elde edilir. Zırh, takı ve diğer eşyalar eskisi gibi düşer.
 - Ejder Yavrusu peti artık uçmaz, yerde yürür (diğer uçan petler aynı).
 
-### 9.45 Işıklı, animasyonlu Metin taşları
-- Haritadaki Metin taşlarında: daha güçlü nabız atan rün parlaması, taşın etrafında dönüp süzülen 6 ışıklı kristal parçası, yukarı uzanan nabızlı ışık huzmesi, nefes alan yer halkası ve sık çıkan ışık zerreleri. Işık kaynağı eklenmedi, telefonda yavaşlatmaz. Vurulunca eskisi gibi parlar.
+### 9.45 Metin taşı parlaması
+- Haritadaki Metin taşlarında ek efekt yok (kristal parçaları ve ışık huzmesi denendi, kaldırıldı). Sadece ışık çıkan rün çizgileri daha güçlü parlar: emissive şiddeti 1,0±0,3 → 2,6±0,9 (vurulunca ek parlama).
 
 ### 9.46 Taş ve mücevher modelleri (3D, PBR, LOD, ikon)
 - `python3 tools/stonegen.py` 16 model üretir: 12 ruh taşı türü (`ruh_guc`, `ruh_ceviklik`, `ruh_avci`, `ruh_savasci`, `ruh_ninja`, `ruh_sura`, `ruh_saman`, `ruh_okcu`, `ruh_hayat`, `ruh_savunma`, `ruh_kacinma`, `ruh_buyu`) ve 4 mücevher (`mucevher_yakut/safir/zumrut/ametist`). Her biri ayrı silüet: kaya+kristal, bıçak, dişli kaya, kalkan, shuriken, dikilitaş, küre+halka, ok ucu, damla, kale, hilal, halkalı octahedron; mücevherler farklı kesim (pırlanta, zümrüt kesim, altıgen sütun, damla).

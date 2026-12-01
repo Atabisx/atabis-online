@@ -285,17 +285,7 @@ function createStone(s) {
     m.position.set(Math.cos(a) * r, 0.05, Math.sin(a) * r); m.rotation.set(rr() * 3, rr() * 3, 0); m.scale.y = 0.6; m.castShadow = true;
     g.add(m);
   }
-  // havada dönen ışıklı kristal parçaları + yukarı uzanan ışık huzmesi (animasyonlu, ucuz: düşük poligon, ışık kaynağı yok)
-  const shards = new THREE.Group();
-  const shardMat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false });
-  const shardList = [];
-  for (let i = 0; i < 6; i++) {
-    const m = new THREE.Mesh(new THREE.OctahedronGeometry(0.13 + rr() * 0.08, 0), shardMat);
-    m.scale.y = 1.8; shardList.push({ m, a: i / 6 * Math.PI * 2, r: 1.1 + rr() * 0.5, h: 1.0 + rr() * 1.6, sp: 0.6 + rr() * 0.6 });
-    shards.add(m);
-  }
-  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.9, 6.5, 10, 1, true), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
-  beam.position.y = 3.2; g.add(beam);
+  const shards = new THREE.Group();     // eski sürümle uyum: boş grup
   // yerde hafif ışık halkası
   const glow = new THREE.Mesh(new THREE.RingGeometry(1.3, 2.6, 40), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.12, depthWrite: false, blending: THREE.AdditiveBlending }));
   glow.rotation.x = -Math.PI / 2; glow.position.y = 0.06;
@@ -304,7 +294,7 @@ function createStone(s) {
   scene.add(g);
   const label = makeLabel(`${s.name} · Sv. ${s.lv}`, s.rune ? '#' + new THREE.Color(s.rune).lerp(new THREE.Color('#ffffff'), 0.45).getHexString() : s.color === 'purple' ? '#c8d0ff' : '#ffb4a3', true);
   label.hp.style.width = (100 * s.hp / s.max) + '%';
-  stones[s.id] = { ...s, group: g, rock: inner, label, shake: 0, mat: stoneMat, glow, shards, shardList, beam, glowColor: color, flash: 0, wisp: 0, phase: rr() * 6 };
+  stones[s.id] = { ...s, group: g, rock: inner, label, shake: 0, mat: stoneMat, glow, shards, glowColor: color, flash: 0, wisp: 0, phase: rr() * 6 };
 }
 // her karede: rün nabzı, vurulunca parlama, dönen kırıklar, ışık zerreleri
 function updateStones(dt, t) {
@@ -313,19 +303,13 @@ function updateStones(dt, t) {
     if (s.shake > 0) { s.shake -= dt; s.rock.position.x = (Math.random() - 0.5) * 0.25; } else s.rock.position.x = 0;
     if (!s.mat) continue;
     s.flash = Math.max(0, s.flash - dt * 3);
-    const pulse = 1.5 + Math.sin(t * 2.2 + s.phase) * 0.6;
-    s.mat.emissiveIntensity = pulse + s.flash * 2.5;
-    s.glow.material.opacity = 0.2 + Math.sin(t * 2.2 + s.phase) * 0.08 + s.flash * 0.3;
-    s.glow.scale.setScalar(1 + Math.sin(t * 2.2 + s.phase) * 0.08);
-    s.shards.rotation.y += dt * 0.9;
-    if (s.shardList) for (const k of s.shardList) {
-      const a = k.a + t * k.sp;
-      k.m.position.set(Math.cos(a) * k.r, k.h + Math.sin(t * 1.8 + k.a * 3) * 0.25, Math.sin(a) * k.r);
-      k.m.rotation.y = t * 2 + k.a; k.m.rotation.z = Math.sin(t + k.a) * 0.4;
-    }
-    if (s.beam) { s.beam.material.opacity = 0.12 + Math.sin(t * 2.2 + s.phase) * 0.06 + s.flash * 0.25; s.beam.rotation.y += dt * 0.5; }
+    // ışık çıkan yerler (rün çizgileri) güçlü parlar: emissive haritası zaten sadece onları aydınlatır
+    const pulse = 2.6 + Math.sin(t * 1.8 + s.phase) * 0.9;
+    s.mat.emissiveIntensity = pulse + s.flash * 3;
+    s.glow.material.opacity = 0.11 + Math.sin(t * 1.6 + s.phase) * 0.04 + s.flash * 0.3;
+    s.shards.rotation.y += dt * 0.8;
     s.wisp += dt;
-    if (s.wisp > 0.2) { s.wisp = 0; fx.stoneWisp(s, s.glowColor); }
+    if (s.wisp > 0.35) { s.wisp = 0; fx.stoneWisp(s, s.glowColor); }
   }
 }
 function removeStone(id) {
