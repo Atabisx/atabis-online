@@ -1894,12 +1894,18 @@ function iconBuilder(key, def) {
   };
   if (s === 'gem') return () => {
     if (!(def.model && ITEM_MODELS[def.model])) return icons.pearlMesh(def.color);
-    const g = itemModel(def.model, icons.pearlMesh(def.color));
-    if (key !== 'inci_beyaz') g.userData.ready.then(() => g.traverse((o) => { if (o.isMesh && o.material) { o.material = o.material.clone(); o.material.color.set(def.color); o.material.emissive && o.material.emissive.set(def.color); o.material.emissiveIntensity = 0.12; } }));
+    const g = itemModel(def.model, icons.pearlMesh(def.color), true);
+    if (key !== 'inci_beyaz' && !/^mucevher_/.test(def.model)) g.userData.ready.then(() => g.traverse((o) => { if (o.isMesh && o.material) { o.material = o.material.clone(); o.material.color.set(def.color); o.material.emissive && o.material.emissive.set(def.color); o.material.emissiveIntensity = 0.12; } }));
     return g;
   };
   if (s === 'fish') return () => (key === 'b_cizme' ? icons.bootsMesh({ color: '#5a4a3a' }) : icons.fishMesh({ ...def, key }));
-  if (s === 'stone') return () => (def.model && ITEM_MODELS[def.model] ? itemModel(def.model, icons.spiritStoneMesh(def.color, def.stone.grade)) : icons.spiritStoneMesh(def.color, def.stone.grade));
+  if (s === 'stone') return () => {
+    if (!(def.model && ITEM_MODELS[def.model])) return icons.spiritStoneMesh(def.color, def.stone.grade);
+    const g = itemModel(def.model, icons.spiritStoneMesh(def.color, def.stone.grade), true);
+    // seviye yükseldikçe iç ışık güçlenir (+0 sönük, +4 parlak)
+    g.userData.ready.then(() => g.traverse((o) => { if (o.isMesh && o.material && o.material.emissiveMap) { o.material = o.material.clone(); o.material.emissiveIntensity = 0.5 + 0.3 * def.stone.grade; } }));
+    return g;
+  };
   if (s === 'material') return () => icons.leafMesh(def.color);
   if (RELIC_KIND[key]) return () => relicMesh(RELIC_KIND[key], { tier: RELIC_TIER[RELIC_KIND[key]], fx: false });
   const tiltScroll = (m) => { const t = new THREE.Group(); m.rotation.set(1.0, 0, -0.35); t.add(m); return t; };   // parşömen simgede yukarıdan görünsün, taşı belli olsun

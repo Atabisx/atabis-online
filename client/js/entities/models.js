@@ -512,6 +512,13 @@ export const ITEM_MODELS = {
   boho_kupe: { armor: true, fit: 0.5, y: 0 }, damla_kupe: { armor: true, fit: 0.5, y: 0 }, gunes_kupe: { armor: true, fit: 0.5, y: 0 },
   inci: { armor: true, fit: 0.42, y: 0 },
   mucevher: { armor: true, fit: 0.5, y: 0 },
+  // taş ve mücevher modelleri (tools/stonegen.py): tek mesh, PBR + emissive; lod: küçük simgeler için düşük poligonlu sürüm (_lod.glb)
+  ruh_guc: { armor: true, fit: 0.5, y: 0, lod: true }, ruh_ceviklik: { armor: true, fit: 0.5, y: 0, lod: true }, ruh_avci: { armor: true, fit: 0.5, y: 0, lod: true },
+  ruh_savasci: { armor: true, fit: 0.5, y: 0, lod: true }, ruh_ninja: { armor: true, fit: 0.5, y: 0, lod: true }, ruh_sura: { armor: true, fit: 0.5, y: 0, lod: true },
+  ruh_saman: { armor: true, fit: 0.5, y: 0, lod: true }, ruh_okcu: { armor: true, fit: 0.5, y: 0, lod: true }, ruh_hayat: { armor: true, fit: 0.5, y: 0, lod: true },
+  ruh_savunma: { armor: true, fit: 0.5, y: 0, lod: true }, ruh_kacinma: { armor: true, fit: 0.5, y: 0, lod: true }, ruh_buyu: { armor: true, fit: 0.5, y: 0, lod: true },
+  mucevher_yakut: { armor: true, fit: 0.4, y: 0, lod: true }, mucevher_safir: { armor: true, fit: 0.4, y: 0, lod: true },
+  mucevher_zumrut: { armor: true, fit: 0.4, y: 0, lod: true }, mucevher_ametist: { armor: true, fit: 0.4, y: 0, lod: true },
   iksir: { armor: true, fit: 0.62, y: 0 },
   kupe_halka: { armor: true, fit: 0.5, y: 0 }, kupe_mavi: { armor: true, fit: 0.5, y: 0 }, kolye_inci: { armor: true, fit: 0.55, y: 0 }, kolye_kum: { armor: true, fit: 0.55, y: 0 }, kolye_damla: { armor: true, fit: 0.55, y: 0 }, kolye_kurt: { armor: true, fit: 0.55, y: 0 },
   maske: { armor: true, height: 0.32, y: -0.04, fit: 0.5 }, istiridye: { armor: true, fit: 0.5, y: 0 },
@@ -618,14 +625,14 @@ export function loadWorn(key, cls) {
 }
 
 // Modeli yüklenene kadar yedek mesh görünür; yüklenince yerine geçer
-export function itemModel(key, fallback) {
+export function itemModel(key, fallback, lod = false) {
   const spec = ITEM_MODELS[key];
   const g = new THREE.Group();
   if (fallback) g.add(fallback);
   if (!spec) { g.userData.ready = Promise.resolve(); return g; }
   let done;
   g.userData.ready = new Promise((r) => { done = r; });
-  loadModel(`models/items/${key}.glb`).then((scene) => {
+  loadModel(`models/items/${key}${lod && spec.lod ? '_lod' : ''}.glb`).then((scene) => {
     if (fallback) g.remove(fallback);
     const m = scene.clone(true);
     m.traverse((o) => { if (o.isMesh) o.castShadow = true; });

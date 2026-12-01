@@ -227,7 +227,7 @@ def build_items():
     # değerli taşlar: tek modelin renklendirilmiş hâlleri; balıklardan nadiren çıkar, satılır
     for key, name, value, color in [('tas_yakut', 'Yakut', 20000, '#e0243c'), ('tas_safir', 'Safir', 20000, '#2a6bff'),
                                      ('tas_zumrut', 'Zümrüt', 20000, '#22c55e'), ('tas_ametist', 'Ametist', 20000, '#a55bff')]:
-        items[key] = {'name': name, 'slot': 'gem', 'model': 'mucevher', 'lv': 1, 'price': value * 4, 'rarity': 3, 'color': color, 'stack': 200,
+        items[key] = {'name': name, 'slot': 'gem', 'model': 'mucevher_' + key[4:], 'lv': 1, 'price': value * 4, 'rarity': 3, 'color': color, 'stack': 200,
                       'desc': 'Nadir değerli taş. Balıklardan (%5) çıkar; tüccara satılır.'}
     # at
     # Işınlanma Yüzüğü: her yerden ışınlanma penceresi; kullanınca bitmez, pahalı
@@ -243,7 +243,7 @@ def build_items():
             items[f'tas_{key}_{g}'] = {'name': f'{name} +{g}', 'slot': 'stone', 'stone': {'type': key, 'for': target, 'stat': stat, 'value': vals[g], 'grade': g},
                                        'desc': desc.format(v=vals[g]) + (' Silaha takılır.' if target == 'weapon' else ' Zırha takılır.'),
                                        'lv': 1, 'price': 2000 * (g + 1) ** 2, 'rarity': 1 if g < 2 else 2, 'color': color, 'stack': 200,
-                                       **({'model': {'kirma': 'tas_kritik', 'delme': 'tas_deli', 'hiz': 'tas_hiz'}[key]} if key in ('kirma', 'delme', 'hiz') else {})}
+                                       **({'model': {'kirma': 'tas_kritik', 'delme': 'tas_deli', 'hiz': 'tas_hiz'}.get(key) or 'ruh_' + key} if key in ('kirma', 'delme', 'hiz', 'guc', 'ceviklik', 'avci', 'savasci', 'ninja', 'sura', 'saman', 'okcu', 'hayat', 'savunma', 'kacinma', 'buyu') else {})}
     # demirci yaprakları: 30. seviye ve üstü eşyaları +6'dan sonra yükseltmek için (metin taşlarından düşer)
     # görünüş eşyaları: kanat (az stat), kostüm (sadece görünüş, rengi boyar), evcil hayvan (tecrübe bonusu, peşinden gelir)
     # kanatlar: yalnız kullanıcının getirdiği modeller (client/models/wings/*.glb)

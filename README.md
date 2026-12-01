@@ -937,3 +937,10 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.45 Işıklı, animasyonlu Metin taşları
 - Haritadaki Metin taşlarında: daha güçlü nabız atan rün parlaması, taşın etrafında dönüp süzülen 6 ışıklı kristal parçası, yukarı uzanan nabızlı ışık huzmesi, nefes alan yer halkası ve sık çıkan ışık zerreleri. Işık kaynağı eklenmedi, telefonda yavaşlatmaz. Vurulunca eskisi gibi parlar.
+
+### 9.46 Taş ve mücevher modelleri (3D, PBR, LOD, ikon)
+- `python3 tools/stonegen.py` 16 model üretir: 12 ruh taşı türü (`ruh_guc`, `ruh_ceviklik`, `ruh_avci`, `ruh_savasci`, `ruh_ninja`, `ruh_sura`, `ruh_saman`, `ruh_okcu`, `ruh_hayat`, `ruh_savunma`, `ruh_kacinma`, `ruh_buyu`) ve 4 mücevher (`mucevher_yakut/safir/zumrut/ametist`). Her biri ayrı silüet: kaya+kristal, bıçak, dişli kaya, kalkan, shuriken, dikilitaş, küre+halka, ok ucu, damla, kale, hilal, halkalı octahedron; mücevherler farklı kesim (pırlanta, zümrüt kesim, altıgen sütun, damla).
+- Tek mesh, tek PBR malzeme: renk + metal/pürüz + normal + emissive dokusu (damar ağı gibi içten ışıyan çizgiler). Gerçek ölçü: taş ~0,24 m, mücevher ~0,08 m. Dokular 512 px (JPEG), dosya başına ~100 KB.
+- LOD: her modelin `_lod.glb` sürümü (düşük poligon, 128 px doku); envanter ve küçük simgeler bunu kullanır (`ITEM_MODELS[..].lod`). Yerde ve ayrıntıda tam model.
+- Ruh taşlarında +0 → +4 arttıkça emissive ışık güçlenir (0,5 → 1,7). Kritik, delme ve hız taşları kullanıcının kendi modelleriyle kalır.
+- Şeffaf arka planlı 256×256 PNG ikonlar: `client/img/items/<model>.png`.
