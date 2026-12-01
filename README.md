@@ -955,5 +955,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.49 Yükleme ekranı, başlangıç görevleri, beceri yönlendirmesi
 - Oyuna girerken Metin2 tarzı yükleme ekranı: dönen taş/ruh resmi, ipucu başlığı ve metni (4,5 sn'de bir değişir), ilerleme çubuğu. En az ~2 sn görünür, oyun açılınca yumuşakça kaybolur (`client/js/loading.js`).
-- Yeni ana görev zinciri (`server/game/mainq.js`): İlk Adımlar (Sv.1) → Beceri Çırağı (Sv.5, 3 beceri puanı harca) → Vahşi Avcı → İlk Metin (Sv.10) → Boss Avı (Sv.20). Ödüller iksirdir. Mevcut görevler (çanta, savaş kaplanı, metin avcısı) aynen durur.
+- Yeni ana görev zinciri (`server/game/mainq.js`): İlk Adımlar (Sv.1) → Beceri Çırağı (Sv.5, 3 beceri puanı harca) → Vahşi Avcı → İlk Metin (Sv.10) → Boss Avı (Sv.20). Ödüller yapraktır (Mor, Mavi, Kırmızı). Mevcut görevler (çanta, savaş kaplanı, metin avcısı) aynen durur.
 - Girişte harcanmamış beceri puanı varsa beceri düğmesi parlar ve "beceri puanın var" balonu çıkar; düğmeye basınca kapanır.
+- Okçu'nun becerileri diğer sınıflar gibi 4'e indirildi (Ejder Hayaleti ve Kızıl Kıyamet kaldırıldı; harcanan puanlar girişte otomatik iade edilir).

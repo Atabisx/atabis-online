@@ -769,8 +769,6 @@ SKILLS = {
         sk('w_patlama', 'Kızıl Ejder Patlaması', 'Silahını yere saplar; kızıl-siyah enerji sütunları ve dev alev ejder başı çevredekileri yakıp sersemletir.', 'aoe', 28, 4, 11, '#ff3b2f', radius=5.5, mult=2.0, multLv=0.15, stun=1.2, combo=1),
         sk('w_meteor', 'Ejder Meteoru', 'Gök kararır; alev alev kızıl-altın ejder meteorları yağar, düşenler patlar ve yakar.', 'aoe', 40, 5, 16, '#ffb02e', radius=9, mult=2.3, multLv=0.17, dot={'mult': 0.25, 'multLv': 0.02, 'sec': 4}),
         sk('w_nefes', 'Cehennem Ejder Nefesi', 'Önüne dev kızıl ejder ateşi püskürtür; düşmanları geri savurur.', 'front', 34, 4, 13, '#ff7a1a', radius=10, mult=2.2, multLv=0.16, knock=4.5, combo=1),
-        sk('w_hayalet', 'Ejder Hayaleti', 'Arkandan dev saydam kızıl bir ejder doğar, ileri uçarak yolundaki düşmanlara saldırır; arkasında alev izi kalır.', 'dash', 38, 4, 15, '#ff4d6d', radius=4, dist=10, mult=2.6, multLv=0.19, combo=2),
-        sk('w_kiyamet', 'Kızıl Kıyamet', 'Ekran kararır, gökte dev kızıl ejder belirir ve düşmanların üstüne dalıp devasa patlama yaratır. Yerde kızıl ejder mührü kalır.', 'aoe', 90, 6, 60, '#d1102e', radius=12, mult=5.2, multLv=0.4, stun=1.8, knock=3, combo=3),
     ],
 }
 

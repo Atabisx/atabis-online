@@ -4,7 +4,7 @@ const TIPS = [
   ['Beceriler', 'Her seviyede beceri puanı kazanırsın. Sol taraftaki kılıç düğmesinden becerilerini geliştir.', 'ruh_savasci'],
   ['Bosslar', 'Bosslar çok güçlüdür. Arkadaşlarınla birlikte saldırırsan çok daha kolay yenersin.', 'ruh_guc'],
   ['Evcil Hayvan', 'Evcil hayvanlar seninle savaşır ve eşya toplar. Balık açarak pet sandığı bulabilirsin.', 'ruh_avci'],
-  ['Görevler', 'Menü › Görevler bölümünde ana görevlerin var. Ödüller iksir, çanta sayfası ve binek getirir.', 'mucevher_zumrut'],
+  ['Görevler', 'Menü › Görevler bölümünde ana görevlerin var. Ödüller yaprak, çanta sayfası ve binek getirir.', 'mucevher_zumrut'],
   ['Savunma', 'Zırhını ve kalkanını geliştir; yüksek savunma boss darbelerini azaltır.', 'ruh_savunma'],
   ['İksirler', 'Can ve mana iksirlerini hızlı kullanım çubuğuna koy. Zor savaşlarda hayat kurtarır.', 'ruh_hayat'],
   ['Efsun', 'Efsun nesnesiyle eşyalarına ek güç ver. Balık açarken %15 şansla düşer.', 'mucevher_ametist'],
