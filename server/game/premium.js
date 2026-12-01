@@ -16,6 +16,7 @@ const MALL = [
   ['kostum_altin', 50, 'Kostüm'], ['kostum_gece', 50, 'Kostüm'], ['kostum_kar', 50, 'Kostüm'], ['kostum_kizil', 50, 'Kostüm'],
   ['kostum_orman', 50, 'Kostüm'], ['kostum_gok', 50, 'Kostüm'],
   ['kanat_peri', 100, 'Kanat'], ['kanat_kugu', 100, 'Kanat'], ['kanat_yarasa', 100, 'Kanat'], ['kanat_isik', 100, 'Kanat'],
+  ['kristal_muhru', 400, 'Binek'],
   ['efsun', 100, 'Eşya'], ['efsun_degis', 5, 'Eşya'], ['kutsama', 8, 'Eşya'],
 ].filter(([k]) => R.ITEMS[k]);
 
