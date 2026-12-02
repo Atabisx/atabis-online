@@ -346,7 +346,7 @@ const CHAR_MODELS = {
   ninja: { url: 'models/chars/ninja.glb', k: 1.0 },            // Gölge Kılıcı (kızıl atkılı kadın ninja; at kuyruğu boyu etkilemesin)
   sura: { url: 'models/chars/sura.glb', k: 1.03 },             // Altın Fırtına İmparatoru (siyah-altın zırhlı erkek)
   saman: { url: 'models/chars/saman.glb' },                    // Boşluk Hükümdarı (mor portal halkalı, dikenli siyah zırhlı kral; kılıcı kesildi)
-  elf: { url: 'models/chars/elf.glb', k: 1.0 },                // Solgun Elf Suikastçısı: ince ninja gövdesi, mor-siyah boya, ışıklı gözler ve sivri kulaklar kodla eklenir
+  elf: { url: 'models/chars/elf.glb', k: 1.0 },                // Solgun Elf Suikastçısı: boss/yaratık modeli (mobs/solgun_elf.glb) tools/glbrig.py ile iskeletlendi (tools/rig/elf_suikastci.json)
   okcu: { url: 'models/chars/okcu.glb' },                      // Kızıl Ejder Savaş Lordu (beyaz-kızıl zırhlı, kolunda ejder başı; kılıcı kesildi)
 };
 const charModels = {};   // cls -> { scene, calib, clips }
@@ -813,10 +813,11 @@ function elfLook(p) {
     if (!o.isMesh || o.userData.outline) return;
     for (const m of [].concat(o.material)) {
       if (!m.userData.base) continue;
-      m.color.copy(m.userData.base).lerp(dark, 0.92);
-      if (m.emissive) { m.emissive.copy(glow); m.emissiveIntensity = 0.34; }
+      m.color.copy(m.userData.base).lerp(dark, 0.12);
+      if (m.emissive) { m.emissive.copy(glow); m.emissiveIntensity = 0.08; }
     }
   });
+  return;   // kendi modelinin kulak/gözü var (mobs/solgun_elf.glb); ek parça gerekmez
   if (p.elfMeshes) return;
   const head = p.boneMap.mixamorigHead || Object.values(p.boneMap).find((b) => /head$/i.test(b.name));
   if (!head) return;

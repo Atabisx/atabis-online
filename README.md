@@ -1007,3 +1007,7 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.59 Solgun Elf Suikastçısı
 - Elf sınıfı suikastçıya çevrildi: **Solgun Elf Suikastçısı** — ince ninja gövdesi (`chars*/elf.glb`) mor-siyaha boyalı, sivri kulak ve parlayan gözlerle. Ana özellik çeviklik, hızlı saldırı (400 ms), kritik %25; kılıç ve hançer kullanır. Beceriler aynı: Gölge Atılışı, Şeytan Kılıcı, Hayalet Kesik, Kıyamet.
+
+### 9.60 Solgun Elf: bossdaki Solgun Elf Suikastçı modeli
+- Oynanabilir Solgun Elf artık oyundaki Solgun Elf Suikastçı yaratığının modelini (`mobs/solgun_elf.glb`: beyaz saçlı, boynuzlu, bordo pelerinli karanlık elf) kullanır. `tools/glbrig.py` + `tools/rig/elf_suikastci.json` ile iskeletlendi, `chars*/elf.glb`.
+- Modelin kendi görünümü korunur (hafif mor ışıma); önceki ek kulak/göz parçaları kapatıldı. Kılıçtaki mor alev ve ayak dumanı duruyor.
