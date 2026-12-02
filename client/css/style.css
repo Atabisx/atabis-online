@@ -980,3 +980,7 @@ body.desk #mineBtn { bottom: 100px; }
 #inv.dragging .eq[data-slot="weapon"], #inv.dragging .eq[data-slot="armor"] { animation: dgpulse .9s ease-in-out infinite; }
 @keyframes dgpulse { 50% { box-shadow: 0 0 14px 3px rgba(255,208,90,.8); } }
 .dtgt { outline: 2px solid #ffd36a; box-shadow: 0 0 16px 4px rgba(255,208,90,.9) !important; }
+
+/* +9 ve üstü eşyalar envanterde ve kuşanılı yuvada parlar */
+.slot.p9, .eq.p9 { border-color: #ffe36a !important; animation: p9glow 1.6s ease-in-out infinite; }
+@keyframes p9glow { 0%,100% { box-shadow: 0 0 6px 1px rgba(255,227,106,.55), inset 0 0 8px rgba(255,227,106,.25); } 50% { box-shadow: 0 0 16px 4px rgba(255,227,106,.95), inset 0 0 14px rgba(255,227,106,.5); } }

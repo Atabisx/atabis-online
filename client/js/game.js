@@ -731,13 +731,14 @@ function auraOfTier(def) {
 }
 const _av = new THREE.Vector3();
 // eşyanın üstüne hafif büyütülmüş, eklemeli parlayan bir kabuk
-function addGlowShell(root, color, list) {
+function addGlowShell(root, color, list, p9) {
   const meshes = [];
   root.traverse((o) => { if (o.isMesh && !o.userData.shell) meshes.push(o); });
   for (const o of meshes) {
     const m = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.BackSide });
+    m.userData.p9 = !!p9;
     const sh = new THREE.Mesh(o.geometry, m);
-    sh.userData.shell = true; sh.scale.setScalar(1.12); sh.renderOrder = 5;
+    sh.userData.shell = true; sh.scale.setScalar(p9 ? 1.22 : 1.12); sh.renderOrder = 5;
     o.add(sh);
     list.push(m);
   }
@@ -750,7 +751,7 @@ function setupAuras(p, wMesh, w, a) {
   const wa = auraOf(w, ups.weapon || 0, wcol), aa = auraOf(a, ups.armor || 0, wcol);   // +9 ve üstü: silahın kendi rengiyle parlar
   if (wa && wMesh) {
     p.weaponAura = { ...wa, mesh: wMesh, len: (w.len || 1.0) + 0.1, acc: 0 };
-    const go = () => addGlowShell(wMesh, wa.color, p.auraMats);
+    const go = () => addGlowShell(wMesh, wa.color, p.auraMats, wa.plus9);
     let ready = null;
     wMesh.traverse((o) => { if (o.userData && o.userData.ready) ready = o.userData.ready; });
     if (ready) ready.then(go); else go();
@@ -763,6 +764,11 @@ function setupAuras(p, wMesh, w, a) {
     p.group.add(ring); p.equipMeshes.push(ring);
     p.auraMats.push(ring.material);
     p.armorAura.ring = ring;
+    if (aa.plus9) {   // +9 zırh: karakteri saran yumuşak, nabız gibi atan ışık sütunu
+      const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.78, 2.3, 24, 1, true), new THREE.MeshBasicMaterial({ color: aa.color, transparent: true, opacity: 0.2, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+      cyl.position.y = 1.15; cyl.renderOrder = 4; cyl.material.userData.cyl = true;
+      p.group.add(cyl); p.equipMeshes.push(cyl); p.auraMats.push(cyl.material);
+    }
   }
 }
 function updateAuras(p, dt, t) {
@@ -770,7 +776,7 @@ function updateAuras(p, dt, t) {
   const me = players[myId];
   const near = !me || p === me || Math.hypot(me.group.position.x - p.group.position.x, me.group.position.z - p.group.position.z) < 45;
   const pulse = 0.5 + 0.5 * Math.sin(t * 3.2 + (p.armorAura ? p.armorAura.ph : 0));
-  for (const m of p.auraMats || []) m.opacity = (m.type === 'MeshBasicMaterial' && m.side === THREE.BackSide ? 0.22 : 0.18) + pulse * 0.22;
+  for (const m of p.auraMats || []) m.opacity = m.userData.cyl ? 0.12 + pulse * 0.16 : m.userData.p9 ? 0.5 + pulse * 0.4 : (m.type === 'MeshBasicMaterial' && m.side === THREE.BackSide ? 0.22 : 0.18) + pulse * 0.22;
   if (!near || p.dead) return;
   const wa = p.weaponAura;
   if (wa && wa.mesh.parent) {
@@ -1825,7 +1831,7 @@ let myName = '';
 let myGm = false;
 let selected = null;   // {uid} veya {slot}
 const EQUIP = ['weapon', 'armor', 'helmet', 'shoes', 'bracelet', 'earring', 'shield', 'necklace'];
-const BONUS_NAMES = {"maxhp": ["Maks. Can", ""], "maxmp": ["Maks. Mana", ""], "atk": ["Saldırı Değeri", ""], "def": ["Savunma", ""], "avgdmg": ["Ortalama Hasar", "%"], "skill": ["Beceri Hasarı", "%"], "pierce": ["Delici Vuruş", "%"], "crit": ["Kritik Vuruş Şansı", "%"], "atkspeed": ["Saldırı Hızı", "%"], "monster": ["Canavarlara Karşı Güç", "%"], "hpsteal": ["Can Çalma", "%"], "avgdef": ["Ortalama Hasara Dayanıklılık", "%"], "dodge": ["Kaçınma", "%"], "hpregen": ["Can Yenileme", "%"], "movespeed": ["Hareket Hızı", "%"], "exp": ["Tecrübe Bonusu", "%"], "yang": ["Yang Bonusu", "%"], "drop": ["Eşya Düşme Şansı", "%"], "vs_savasci": ["Savaşçılara Karşı Güç", "%"], "vs_ninja": ["Ninjalara Karşı Güç", "%"], "vs_sura": ["Suralara Karşı Güç", "%"], "vs_saman": ["Şamanlara Karşı Güç", "%"], "vs_okcu": ["Okçulara Karşı Güç", "%"]};
+const BONUS_NAMES = {"maxhp": ["Maks. Can", ""], "maxmp": ["Maks. Mana", ""], "atk": ["Saldırı Değeri", ""], "def": ["Savunma", ""], "avgdmg": ["Ortalama Hasar", "%"], "skill": ["Beceri Hasarı", "%"], "pierce": ["Delici Vuruş", "%"], "crit": ["Kritik Vuruş Şansı", "%"], "atkspeed": ["Saldırı Hızı", "%"], "monster": ["Canavarlara Karşı Güç", "%"], "hpsteal": ["Can Çalma", "%"], "avgdef": ["Ortalama Hasara Dayanıklılık", "%"], "dodge": ["Kaçınma", "%"], "hpregen": ["Can Yenileme", "%"], "movespeed": ["Hareket Hızı", "%"], "exp": ["Tecrübe Bonusu", "%"], "yang": ["Yang Bonusu", "%"], "drop": ["Eşya Düşme Şansı", "%"], "vs_savasci": ["Şövalyelere Karşı Güç", "%"], "vs_ninja": ["Suikastçılara Karşı Güç", "%"], "vs_sura": ["Lanetlilere Karşı Güç", "%"], "vs_saman": ["Büyücülere Karşı Güç", "%"], "vs_okcu": ["Fatihlere Karşı Güç", "%"]};
 const SLOT_NAMES = { costume: 'Kostüm', wings: 'Kanat', pet: 'Evcil hayvan', stone: 'Ruh taşı', material: 'Malzeme', weapon: 'Silah', armor: 'Zırh', helmet: 'Miğfer', shoes: 'Ayakkabı', bracelet: 'Bilezik', earring: 'Küpe', shield: 'Kalkan', necklace: 'Kolye', potion: 'İksir', use: 'Kullanılır', fish: 'Balık', gem: 'Değerli taş' };
 const ICONS = {
   weapon: '<path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/>',
@@ -2003,6 +2009,7 @@ function renderInv() {
     const slot = el.dataset.slot, it = inv.equip[slot], def = it ? ITEMS[it.key] : null;
     el.innerHTML = `${itemIcon(it && it.key, def, el.classList.contains('tall') ? 40 : 30, slot)}${it && it.up ? `<i class="upb">+${it.up}</i>` : ''}`;
     el.classList.toggle('empty', !def);
+    el.classList.toggle('p9', !!(it && it.up >= 9));
     el.dataset.label = SLOT_NAMES[slot];
     el.setAttribute('aria-label', def ? `${SLOT_NAMES[slot]}: ${itemName(it, def)}` : `${SLOT_NAMES[slot]}: boş`);
     el.classList.toggle('sel', !!(selected && selected.slot === slot));
@@ -2022,7 +2029,7 @@ function renderInv() {
     if (it) {
       const def = ITEMS[it.key] || { name: '?', rarity: 0 };
       const sel = selected && selected.uid === it.uid ? ' sel' : '';
-      html += `<button class="slot r${def.rarity || 0}${sel}${dragKind(it) ? ' dg' : ''}" data-uid="${it.uid}" aria-label="${esc(itemName(it, def))}">${itemIcon(it.key, def)}${it.n > 1 ? `<i class="cnt">${it.n}</i>` : ''}${it.up ? `<i class="upb">+${it.up}</i>` : ''}</button>`;
+      html += `<button class="slot r${def.rarity || 0}${sel}${dragKind(it) ? ' dg' : ''}${it.up >= 9 ? ' p9' : ''}" data-uid="${it.uid}" aria-label="${esc(itemName(it, def))}">${itemIcon(it.key, def)}${it.n > 1 ? `<i class="cnt">${it.n}</i>` : ''}${it.up ? `<i class="upb">+${it.up}</i>` : ''}</button>`;
     } else html += '<div class="slot" aria-hidden="true"></div>';
   }
   gridEl.innerHTML = html;

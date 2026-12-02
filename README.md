@@ -968,3 +968,7 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Envanterde taş, Efsun Nesnesi, Efsun Değiştirme Nesnesi ve Kutsama Kâğıdı parmakla/fareyle sürüklenip silaha ya da zırha bırakılır: taş → yuvaya takılır (silah taşı silaha, zırh taşı kuşanılı zırha), efsun → efsunlar, değiştirme → efsun yeniler, kutsama → demirci yükseltmesi kâğıtla yapılır (demirci köyde). Hedef parlar; yanlış hedefte uyarı çıkar. Eski düğmeler de duruyor.
 - Hız Taşı yeniden tasarlandı: kanatlı rüzgâr kristali (`ruh_hiz`, LOD ve ikon dahil). `tools/stonegen.py ruh_hiz`.
 - Sürükle-bırak sağlamlaştırıldı: parmak payı (yuvaya 56 px yakınsa sayılır), dokunmatikte kaydırma engellenir, boşa bırakınca uyarı çıkar.
+
+### 9.52 Efsun adları, +9 parıltısı
+- "X'lere Karşı Güç" efsunları oyundaki sınıf adlarına uydu: Şövalyelere, Suikastçılara, Lanetlilere, Büyücülere, Fatihlere (eski kayıtlar etkilenmez, sadece görünen ad).
+- +9 ve üstü eşyalar: envanterde ve kuşanılı yuvada altın parıltı, silahta daha kalın/parlak kabuk, +9 zırhta karakteri saran ışık sütunu ve zemin halkası.

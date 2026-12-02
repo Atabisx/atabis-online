@@ -37,7 +37,7 @@ const GRADE_W = [38, 28, 18, 11, 5];                    // kademe şansları (%)
 const FLAT_K = [0.6, 0.8, 1.0, 1.25, 1.5];              // sayı efsunlarında kademe çarpanı
 const flat = (base, per) => (t) => FLAT_K.map((k) => Math.round((base + per * t) * k));
 const pct = (...v) => () => v;                           // yüzde efsunları sabit kademeler
-const CLS_NAMES = { savasci: 'Savaşçılara', ninja: 'Ninjalara', sura: 'Suralara', saman: 'Şamanlara', okcu: 'Fatihlere' };
+const CLS_NAMES = { savasci: 'Şövalyelere', ninja: 'Suikastçılara', sura: 'Lanetlilere', saman: 'Büyücülere', okcu: 'Fatihlere' };
 const BONUS_TYPES = {
   maxhp:     { name: 'Maks. Can', unit: '', grades: flat(40, 35), slots: ['armor', 'helmet', 'shoes', 'bracelet', 'earring', 'shield', 'necklace', 'weapon'] },
   maxmp:     { name: 'Maks. Mana', unit: '', grades: flat(20, 15), slots: ['armor', 'helmet', 'shoes', 'earring', 'necklace'] },
