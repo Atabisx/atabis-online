@@ -346,6 +346,7 @@ const CHAR_MODELS = {
   ninja: { url: 'models/chars/ninja.glb', k: 1.0 },            // Gölge Kılıcı (kızıl atkılı kadın ninja; at kuyruğu boyu etkilemesin)
   sura: { url: 'models/chars/sura.glb', k: 1.03 },             // Altın Fırtına İmparatoru (siyah-altın zırhlı erkek)
   saman: { url: 'models/chars/saman.glb' },                    // Boşluk Hükümdarı (mor portal halkalı, dikenli siyah zırhlı kral; kılıcı kesildi)
+  elf: { url: 'models/chars/elf.glb', k: 1.03 },               // Solgun Elf: sura gövdesi, mor-siyah zırh, ışıklı gözler ve sivri kulaklar kodla eklenir
   okcu: { url: 'models/chars/okcu.glb' },                      // Kızıl Ejder Savaş Lordu (beyaz-kızıl zırhlı, kolunda ejder başı; kılıcı kesildi)
 };
 const charModels = {};   // cls -> { scene, calib, clips }
@@ -604,6 +605,7 @@ const CLASS_LOOK = {
   sura: { bulk: 1.0, tint: '#3e2c4e' },
   saman: { bulk: 0.97, tint: '#d8cfa8' },
   okcu: { bulk: 1.0, tint: '#3a2a30' },
+  elf: { bulk: 0.96, tint: '#2a1a40' },
 };
 // ---------- ekipman görselleri (metre cinsinden) ----------
 function swordMesh(def) {
@@ -803,6 +805,44 @@ function updateAuras(p, dt, t) {
   }
 }
 
+// ---------- Solgun Elf görünümü: mor-siyah zırh boyası, ışıklı mor gözler, sivri kulaklar, karanlık aura ----------
+const _ev = new THREE.Vector3();
+function elfLook(p) {
+  const dark = new THREE.Color('#2a1448'), glow = new THREE.Color('#5a1fb0');
+  p.model.traverse((o) => {
+    if (!o.isMesh || o.userData.outline) return;
+    for (const m of [].concat(o.material)) {
+      if (!m.userData.base) continue;
+      m.color.copy(m.userData.base).lerp(dark, 0.8);
+      if (m.emissive) { m.emissive.copy(glow); m.emissiveIntensity = 0.34; }
+    }
+  });
+  if (p.elfMeshes) return;
+  const head = p.boneMap.mixamorigHead || Object.values(p.boneMap).find((b) => /head$/i.test(b.name));
+  if (!head) return;
+  p.group.updateMatrixWorld(true);
+  head.getWorldScale(_ev);
+  const u = 1 / (_ev.x || 1);                 // metre -> kemik birimi
+  const root = new THREE.Group(); root.scale.setScalar(u);
+  const earMat = new THREE.MeshStandardMaterial({ color: '#4a3a66', roughness: 0.6, emissive: '#2a0f55', emissiveIntensity: 0.4 });
+  for (const sd of [1, -1]) {
+    const ear = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.24, 6), earMat);
+    ear.position.set(sd * 0.105, 0.13, -0.01);
+    ear.rotation.set(0, 0, -sd * 1.15); ear.rotation.y = sd * 0.25;
+    ear.scale.set(1, 1, 0.45);
+    root.add(ear);
+    // parlayan mor göz
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.02, 8, 6), new THREE.MeshBasicMaterial({ color: '#d9a0ff' }));
+    eye.scale.set(1.5, 0.6, 0.5); eye.position.set(sd * 0.045, 0.1, 0.095); eye.rotation.z = sd * 0.25;
+    root.add(eye);
+    const halo = new THREE.Mesh(new THREE.SphereGeometry(0.034, 8, 6), new THREE.MeshBasicMaterial({ color: '#8a2cff', transparent: true, opacity: 0.55, depthWrite: false }));
+    halo.scale.set(1.6, 0.8, 0.6); halo.position.copy(eye.position); halo.rotation.z = eye.rotation.z;
+    root.add(halo);
+  }
+  head.add(root);
+  p.elfMeshes = root;
+}
+
 function applyLook(p, look) {
   p.look = look || {};
   applyCosmetics(p);
@@ -833,6 +873,7 @@ function applyLook(p, look) {
     // miğfer ve kalkan karakterde görünmez: takılınca sadece güç verir (modelin kendi başlığı hep görünür)
     p.model.traverse((o) => { if (o.userData.hideWithWeapon) o.visible = !w; if (o.userData.ownHelmet) o.visible = true; });
     p.capes = []; p.robe = null;
+    if (p.cls === 'elf') elfLook(p);
     setupAuras(p, wMesh, w, a);
     return;
   }
@@ -1019,7 +1060,7 @@ function pickStallAt(cx, cy) {
 // ---------- görünüş: kanat ve evcil hayvan ----------
 const PET_SCALE = [1, 1.2, 1.45, 1.75], PET_COLORS = ['#ffffff', '#6fa8ff', '#b06bff', '#ffd23f'];
 const WING_SCALE = [1, 1.1, 1.22, 1.38], WING_GLOW = ['#ffffff', '#ffd6f0', '#9fd8ff', '#ffd23f'];
-const TF_COLORS = { savasci: '#ff3b2f', ninja: '#7a5cff', sura: '#b01cff', saman: '#3fd0ff', okcu: '#ff3b5c' };
+const TF_COLORS = { savasci: '#ff3b2f', ninja: '#7a5cff', sura: '#b01cff', saman: '#3fd0ff', okcu: '#ff3b5c', elf: '#a24dff' };
 // kanadın sırta oturacağı nokta: omurga kemiğinin yüksekliği, göğüs hizasında gövdenin gerçek arka yüzü (sınıfa göre bir kez ölçülür)
 const wingAnchorCache = {};
 function wingAnchor(p) {
@@ -1109,8 +1150,33 @@ function applyNight() {
   }
   fx.setBright(!nightSaved && scene.background && (0.299 * scene.background.r + 0.587 * scene.background.g + 0.114 * scene.background.b) > 0.62);
 }
+function elfWings(p, dur) {
+  if (p.tempWings) { p.group.remove(p.tempWings.holder); p.tempWings = null; }
+  const w = buildWings({ model: 'kanat_karanlik', scale: 1, glow: '#7a2cff' });
+  const holder = new THREE.Group(); holder.rotation.y = -FACE_OFFSET;
+  const an = wingAnchor(p), ws = 1.9;
+  w.position.set(0, an.y / ws, an.z / ws);
+  holder.add(w); holder.scale.setScalar(0.001); p.group.add(holder);
+  p.tempWings = { holder, w, s: ws, t0: clock.elapsedTime, dur };
+}
 const _wm1 = new THREE.Matrix4(), _wm2 = new THREE.Matrix4();
 function updateCosmetics(p, dt, t) {
+  if (p.cls === 'elf' && p.custom && !p.dead) {            // karanlık aura: ayaklardan yükselen mor duman ve kılıçta mor alev
+    p.elfAcc = (p.elfAcc || 0) + dt * 16;
+    const gp = p.group.position;
+    while (p.elfAcc > 1) {
+      p.elfAcc -= 1;
+      const ang = Math.random() * Math.PI * 2, r = 0.25 + Math.random() * 0.35;
+      fx.emit(gp.x + Math.cos(ang) * r, 0.1 + Math.random() * 0.3, gp.z + Math.sin(ang) * r, { vx: Math.cos(ang) * 0.25, vy: 0.9 + Math.random() * 0.9, vz: Math.sin(ang) * 0.25, color: Math.random() < 0.4 ? '#b266ff' : '#2a1448', size: 0.2 + Math.random() * 0.14, life: 0.9, drag: 1.2 });
+      if (p.wMesh && p.wMesh.parent && Math.random() < 0.7) { _ev.set((Math.random() - 0.5) * 0.04, 0.1 + Math.random() * 0.8, 0); p.wMesh.localToWorld(_ev); fx.emit(_ev.x, _ev.y, _ev.z, { vx: (Math.random() - 0.5) * 0.4, vy: 0.5 + Math.random() * 0.6, vz: (Math.random() - 0.5) * 0.4, color: Math.random() < 0.5 ? '#c77dff' : '#7a2cff', size: 0.16, life: 0.5, drag: 1.5 }); }
+    }
+  }
+  if (p.tempWings) {                                         // Kıyamet: geçici dev karanlık kanatlar
+    const tw = p.tempWings, k = Math.min(1, (t - tw.t0) / 0.5), out = Math.max(0, Math.min(1, (tw.t0 + tw.dur - t) / 0.6));
+    tw.holder.scale.setScalar(tw.s * (k * (3 - 2 * k)) * (out < 1 ? out : 1) + 0.001);
+    tw.w.userData.flap(t * 1.6, true);
+    if (t > tw.t0 + tw.dur) { p.group.remove(tw.holder); p.tempWings = null; }
+  }
   if (p.wingMesh) {
     if (p.wingBone) {
       p.group.updateMatrixWorld(); p.wingBone.updateWorldMatrix(true, false);
@@ -1220,6 +1286,14 @@ const MOVES = {
   n_adim: { dur: 0.65, jump: 1.0, jumpAt: [0, 0.9], flip: -1, lunge: -1.3, combos: [[0.15, 1]] },
   u_kara: { dur: 0.85, jump: 0.9, jumpAt: [0.15, 0.75], lunge: 0.6, combos: [[0.1, 0], [0.68, 2]] },
   u_emme: { dur: 0.8, lean: -0.25, cast: 'push' },
+  e_golge: { dur: 0.6, jump: 1.1, jumpAt: [0, 0.6], flip: 1, lunge: 1.4, combos: [[0.6, 2]] },
+  e_kilic: { dur: 0.85, jump: 0.7, jumpAt: [0.1, 0.75], cast: 'raise', combos: [[0.7, 2]] },
+  e_ruh: { dur: 0.8, lean: -0.25, cast: 'push', combos: [[0.3, 1]] },
+  e_kure: { dur: 0.75, lean: 0.3, cast: 'push', lunge: 0.4 },
+  e_bosluk: { dur: 1.0, jump: 1.4, jumpAt: [0, 0.65], spin: 1, combos: [[0.3, 1], [0.6, 2]] },
+  e_hayalet: { dur: 0.95, jump: 0.8, jumpAt: [0.1, 0.8], spin: 2, lunge: 0.6, combos: [[0.2, 0], [0.45, 1], [0.7, 2]] },
+  e_zirh: { dur: 0.85, cast: 'raise', jump: 0.5, jumpAt: [0.1, 0.6] },
+  e_kiyamet: { dur: 1.5, jump: 2.2, jumpAt: [0.1, 1.2], cast: 'raise', spin: 1, combos: [[0.9, 2]] },
   u_alev: { dur: 0.8, jump: 1.5, jumpAt: [0, 0.62], spin: 1, lunge: 0.5, combos: [[0.25, 1], [0.58, 2]] },
   u_kalkan: { dur: 0.8, cast: 'raise', spin: 1 },
   m_ejdatis: { dur: 0.85, lean: 0.3, lunge: 1.2, cast: 'push', jump: 0.35, jumpAt: [0, 0.4] },
@@ -2474,6 +2548,14 @@ const SKILL_ICONS = {
   n_yagmur: '<path d="M6 3v9"/><path d="m4 10 2 3 2-3"/><path d="M12 5v11"/><path d="m10 14 2 3 2-3"/><path d="M18 3v9"/><path d="m16 10 2 3 2-3"/><path d="M4 21h16"/>',
   n_adim: '<path d="M3 8h10a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M3 16h7"/>',
   u_kara: '<path d="M14 3 5 12l2 2 9-9V3z"/><path d="m4 20 3-3"/><path d="M15 21c3 0 5-2 5-5-1 1-2 1-3 0 0-2 1-3 0-5-1 2-3 3-3 5-1-1-1-2-1-3-1 2-2 3-2 5 0 2 2 3 4 3z"/>',
+  e_golge: '<path d="M3 12h9"/><path d="m9 7 5 5-5 5"/><path d="M15 4l6 16"/><path d="M19 4l-3 8"/>',
+  e_kilic: '<path d="M14 3 5 12l2 2 9-9V3z"/><path d="M15 21c3 0 5-2 5-5-1 1-2 1-3 0 0-2 1-3 0-5-1 2-3 3-3 5-1-1-1-2-1-3-1 2-2 3-2 5 0 2 2 3 4 3z"/>',
+  e_ruh: '<path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-3 4.5 4.5 0 0 1 8 3c0 6-8 11-8 11z"/><path d="m9 10 3 3 3-3"/>',
+  e_kure: '<circle cx="12" cy="12" r="5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2"/>',
+  e_bosluk: '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/>',
+  e_hayalet: '<path d="M5 20V9a4 4 0 0 1 8 0v11l-2-2-2 2-2-2z"/><path d="M15 8a4 4 0 0 1 4 4v8l-2-2"/><path d="M8 10h.01M11 10h.01"/>',
+  e_zirh: '<path d="M12 2 4 5v6c0 5 3.5 9 8 11 4.5-2 8-6 8-11V5z"/><path d="M9 9l3 3 3-3"/><path d="M9 14l3 3 3-3"/>',
+  e_kiyamet: '<path d="M12 21V9"/><path d="M12 9C9 8 5 5 2 4c1 5 3 9 10 11"/><path d="M12 9c3-1 7-4 10-5-1 5-3 9-10 11"/>',
   u_emme: '<path d="M12 12m-2 0a2 2 0 1 0 4 0 4 4 0 1 0-8 0 6 6 0 1 0 12 0 8 8 0 1 0-16 0"/>',
   u_alev: '<path d="M12 22c4 0 7-3 7-7 0-3-2-5-3-7 0 2-1 3-2 3 0-3-1-6-4-8 0 3-2 5-3 7-1 1-2 3-2 5 0 4 3 7 7 7z"/><path d="M12 22c-2 0-3-1.5-3-3.5 0-2 2-3 3-5 1 2 3 3 3 5S14 22 12 22z"/>',
   u_kalkan: '<path d="M12 2 4 5v6c0 5 3.5 9 8 11 4.5-2 8-6 8-11V5z"/><path d="M15 9a4 4 0 1 0 0 6 3 3 0 1 1 0-6z"/>',
@@ -3119,6 +3201,7 @@ export function startGame(sock, opts = {}) {
     for (const t of targets) { const tp = targetPos(t); if (tp) tl.push({ x: tp.x, y: 0, z: tp.z, obj: players[t] || null }); }
     const facing = p ? p.group.rotation.y - FACE_OFFSET : 0;
     try { fx.playSkill(sk, { caster: p || null, from: { x: from.x, z: from.z }, facing, targets: tl, lv: lv || 0 }); } catch (e) { console.warn('Beceri efekti', key, e); }
+    if (key === 'e_kiyamet' && p && p.custom) elfWings(p, 5.5);
   });
   // sersemleme / donma: yaratık yerinde kalır, üstünde yıldızlar ya da buz kalıbı
   socket.on('mobStun', ({ id, sec, kind }) => {
@@ -3673,7 +3756,7 @@ export async function lobbyShowChar(c) {
   lobbyFlourish(true);
 }
 // seçilen karakter gösteri yapar (Metin2 gibi): ışık sütununda belirir, selam, vuruşlar, sınıfına özel beceriler; durunca kendi kendine devam eder
-const LOBBY_SKILLS = { savasci: [1, 0, 3], ninja: [2, 0, 1], sura: [2, 0, 3], saman: [2, 1, 3], okcu: [2, 0, 3] };
+const LOBBY_SKILLS = { savasci: [1, 0, 3], ninja: [2, 0, 1], sura: [2, 0, 3], saman: [2, 1, 3], okcu: [2, 0, 3], elf: [0, 2, 7] };
 function lobbyFlourish(appear) {
   const o = lobby.char; if (!o) return;
   const list = SKILLS[o.cls] || [], order = LOBBY_SKILLS[o.cls] || [1, 0];
@@ -3700,7 +3783,7 @@ function lobbyFlourish(appear) {
 }
 
 // ---------- karakter seçme: dörde kadar karakter yan yana, seçilen öne çıkar ----------
-const LINE_FLARE = { savasci: ['#ffd36b'], ninja: ['#bfe6ff', '#ffb0b0'], saman: ['#9dffb0'], sura: ['#c77dff'], okcu: ['#ff6a4a'] };
+const LINE_FLARE = { savasci: ['#ffd36b'], ninja: ['#bfe6ff', '#ffb0b0'], saman: ['#9dffb0'], sura: ['#c77dff'], okcu: ['#ff6a4a'], elf: ['#b266ff'] };
 let flareTex = null;
 function flareTexture() {
   if (flareTex) return flareTex;
@@ -4157,7 +4240,7 @@ function openGuide(tab = 0) { guideTab = tab; renderGuide(); guideEl.classList.a
 function closeGuide() { guideEl.classList.remove('open'); if (socket) socket.emit('guideSeen'); }
 function renderGuide() {
   document.getElementById('guideTabs').innerHTML = GUIDE_TABS.map((t, i) => `<button role="tab" data-gt="${i}" class="${i === guideTab ? 'on' : ''}">${i + 1}. ${t}</button>`).join('');
-  const c = CLASSES[myClass] || {}, main = { savasci: 'str', sura: 'str', ninja: 'dex', okcu: 'dex', saman: 'int' }[myClass] || 'str';
+  const c = CLASSES[myClass] || {}, main = { savasci: 'str', sura: 'str', ninja: 'dex', okcu: 'dex', saman: 'int', elf: 'str' }[myClass] || 'str';
   const route = [0, 9, 12, 10, 13, 11].filter((id) => MAPS[id]);
   let h = '';
   if (guideTab === 0) {

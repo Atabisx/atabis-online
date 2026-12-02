@@ -21,7 +21,7 @@ TIERS = [
 
 WEAPONS = [  # (tür, ad, sınıflar, uzunluk)
     # sadece 3D modeli olan silahlar: hançer ve yay kaldırıldı, Akıncı ve Avcı da kılıç kullanır
-    ('sword', 'Kılıç', ['savasci', 'sura', 'ninja', 'okcu', 'saman'], 0.95),
+    ('sword', 'Kılıç', ['savasci', 'sura', 'ninja', 'okcu', 'saman', 'elf'], 0.95),
     ('staff', 'Asa', ['saman'], 1.55),
 ]
 GEAR = [  # (yuva, ad, fiyat çarpanı)
@@ -290,24 +290,24 @@ def build_items():
     SPECIAL_WEAPONS = []
     for pre, setname, lv, color, atk in [('ayaz', 'Ayaz', 80, '#bfe6ff', 258), ('magma', 'Magma', 90, '#ff5a2a', 312)]:
         SPECIAL_WEAPONS += [
-            (f'{pre}_kilic', f'{setname} Kılıcı', 'sword', ['savasci', 'sura', 'ninja', 'okcu', 'saman'], lv, color, atk),
-            (f'{pre}_buyukkilic', f'{setname} Büyük Kılıcı', 'sword', ['savasci', 'sura', 'saman'], lv, color, atk + 12),
+            (f'{pre}_kilic', f'{setname} Kılıcı', 'sword', ['savasci', 'sura', 'ninja', 'okcu', 'saman', 'elf'], lv, color, atk),
+            (f'{pre}_buyukkilic', f'{setname} Büyük Kılıcı', 'sword', ['savasci', 'sura', 'saman', 'elf'], lv, color, atk + 12),
             (f'{pre}_balta', f'{setname} Baltası', 'sword', ['savasci'], lv, color, atk + 14),
-            (f'{pre}_gurz', f'{setname} Gürzü', 'sword', ['savasci', 'sura', 'saman'], lv, color, atk + 8),
+            (f'{pre}_gurz', f'{setname} Gürzü', 'sword', ['savasci', 'sura', 'saman', 'elf'], lv, color, atk + 8),
             (f'{pre}_hancer', f'{setname} Hançeri', 'sword', ['ninja'], lv, color, atk + 10),
             (f'{pre}_yay', f'{setname} Yayı', 'sword', ['okcu'], lv, color, atk + 10),
             (f'{pre}_asa', f'{setname} Asası', 'staff', ['saman'], lv, color, atk + 10)]
     # kullanıcının getirdiği 4 yeni silah (metin taşlarından nadiren düşer)
     SPECIAL_WEAPONS += [
         ('kok_asa', 'Kök Asa', 'staff', ['saman'], 70, '#7fbf5a', 205),
-        ('kizil_kilic', 'Kızıl Kılıç', 'sword', ['savasci', 'sura', 'ninja', 'okcu', 'saman'], 75, '#e0453a', 225),
-        ('alev_kilic', 'Alev Kılıcı', 'sword', ['savasci', 'sura', 'ninja', 'okcu', 'saman'], 95, '#ff7a2a', 345),
+        ('kizil_kilic', 'Kızıl Kılıç', 'sword', ['savasci', 'sura', 'ninja', 'okcu', 'saman', 'elf'], 75, '#e0453a', 225),
+        ('alev_kilic', 'Alev Kılıcı', 'sword', ['savasci', 'sura', 'ninja', 'okcu', 'saman', 'elf'], 95, '#ff7a2a', 345),
         ('ejderbuz_asa', 'Ejder Buz Asası', 'staff', ['saman'], 100, '#3fd0ff', 372),
         ('zumrut_asa', 'Zümrüt Küre Asası', 'staff', ['saman'], 60, '#5fd35a', 180),
         ('maymun_asa', 'Efsane Maymun Asası', 'staff', ['saman'], 85, '#e8c25a', 300),
-        ('kristal_kilic', 'Kristal Kılıç', 'sword', ['savasci', 'sura', 'ninja', 'okcu', 'saman'], 65, '#ff8fc0', 235)]
-    SPECIAL_WEAPONS.append(('ejder_cekic', 'Ejderarması Savaş Çekici', 'sword', ['savasci', 'sura'], 100, '#b06bff', 385))
-    CLS_TR = {'savasci': 'Şövalye', 'sura': 'Lanetli', 'ninja': 'Suikastçı', 'okcu': 'Fatih', 'saman': 'Büyücü'}
+        ('kristal_kilic', 'Kristal Kılıç', 'sword', ['savasci', 'sura', 'ninja', 'okcu', 'saman', 'elf'], 65, '#ff8fc0', 235)]
+    SPECIAL_WEAPONS.append(('ejder_cekic', 'Ejderarması Savaş Çekici', 'sword', ['savasci', 'sura', 'elf'], 100, '#b06bff', 385))
+    CLS_TR = {'savasci': 'Şövalye', 'sura': 'Lanetli', 'ninja': 'Suikastçı', 'okcu': 'Fatih', 'saman': 'Büyücü', 'elf': 'Solgun Elf'}
     for key, name, wtype, classes, lv, color, atk in SPECIAL_WEAPONS:
         items[key] = {'name': name, 'slot': 'weapon', 'type': wtype, 'classes': classes, 'lv': lv, 'rarity': 2, 'color': color,
                       'atk': atk, 'glow': True, 'price': lv * 25000, 'model': key, 'leaves': 5, 'stoneDrop': [lv, lv + 14],
@@ -358,12 +358,12 @@ def build_items():
 
     # ---- silah dönüşüm zincirleri (kullanıcı belirledi): +9'da demircide sıradaki silaha dönüşür ----
     # (anahtar, ad, sv, saldırı); ilk basamak metin taşından düşer, diğerleri sadece evrimle elde edilir
-    SW5 = ['savasci', 'sura', 'ninja', 'okcu', 'saman']
+    SW5 = ['savasci', 'sura', 'ninja', 'okcu', 'saman', 'elf']
     EVO_WEAPON_CHAINS = [
         ('sword', SW5, '#c9d1d9', [('gumus_kilic', 'Gümüş Kılıç', 40, 140), ('kivrik_kilic', 'Kıvrık Kılıç', 55, 195), ('alev_kilic', 'Alev Kılıcı', 70, 260), ('kanatli_kilic', 'Kanatlı Kılıç', 85, 335)]),
         ('sword', ['ninja'], '#8a7dff', [('ayaz_hancer', 'Ayaz Hançeri', 40, 150), ('katana', 'Katana', 55, 205), ('magma_hancer', 'Magma Hançeri', 70, 270), ('lav_kilic', 'Lav Kılıcı', 85, 345)]),
         ('staff', ['saman'], '#5fd35a', [('kok_asa', 'Kök Asa', 35, 135), ('maymun_asa', 'Efsane Maymun Asası', 50, 185), ('ejderbuz_asa', 'Ejder Buz Asası', 65, 245), ('zumrut_asa', 'Zümrüt Küre Asası', 80, 310), ('magma_asa', 'Magma Asası', 95, 380)]),
-        ('sword', ['savasci', 'sura'], '#e8b54a', [('ayaz_gurz', 'Ayaz Gürzü', 35, 140), ('ayaz_balta', 'Ayaz Baltası', 50, 195), ('buz_balta', 'Buz Baltası', 65, 250), ('magma_gurz', 'Magma Gürzü', 80, 315), ('ejder_cekic', 'Ejderarması Savaş Çekici', 95, 385), ('magma_balta', 'Magma Baltası', 100, 420)]),
+        ('sword', ['savasci', 'sura', 'elf'], '#e8b54a', [('ayaz_gurz', 'Ayaz Gürzü', 35, 140), ('ayaz_balta', 'Ayaz Baltası', 50, 195), ('buz_balta', 'Buz Baltası', 65, 250), ('magma_gurz', 'Magma Gürzü', 80, 315), ('ejder_cekic', 'Ejderarması Savaş Çekici', 95, 385), ('magma_balta', 'Magma Baltası', 100, 420)]),
         ('sword', SW5, '#ff8fc0', [('kristal_kilic', 'Kristal Kılıç', 30, 130), ('magma_kilic', 'Magma Kılıcı', 45, 175), ('ayaz_buyukkilic', 'Ayaz Büyük Kılıcı', 60, 230), ('kizil_kilic', 'Kızıl Kılıç', 75, 290), ('mor_kilic', 'Mor Kılıç', 90, 360), ('magma_buyukkilic', 'Magma Büyük Kılıcı', 100, 415)]),
     ]
     for wtype, classes, color, steps in EVO_WEAPON_CHAINS:
@@ -406,7 +406,7 @@ def build_items():
         v['legacy'] = True
         # eski kılıçlar da kullanıcının modelleriyle görünür
         LEG = {'w_wood': 'sade_kilic', 'w_iron': 'kivrik_kilic', 'w_steel': 'katana', 'w_shadow': 'mor_kilic', 'w_dragon': 'kanatli_kilic'}
-        if k in LEG: v['model'] = LEG[k]; v['classes'] = ['savasci', 'sura', 'ninja', 'okcu', 'saman']
+        if k in LEG: v['model'] = LEG[k]; v['classes'] = ['savasci', 'sura', 'ninja', 'okcu', 'saman', 'elf']
         if k.startswith('s_'): v['model'] = 'kraliyet_asasi'
         if k.startswith('h_'): v['model'] = 'kask'
         if k.startswith('a_'): v['model'] = {'a_cloth': 'demir_zirh', 'a_leather': 'yelek', 'a_iron': 'yelek', 'a_crimson': 'gogusluk', 'a_gold': 'celik_zirh'}.get(k, 'yelek')
@@ -797,6 +797,16 @@ SKILLS = {
         sk('w_patlama', 'Kızıl Ejder Patlaması', 'Silahını yere saplar; kızıl-siyah enerji sütunları ve dev alev ejder başı çevredekileri yakıp sersemletir.', 'aoe', 28, 4, 11, '#ff3b2f', radius=5.5, mult=2.0, multLv=0.15, stun=1.2, combo=1),
         sk('w_meteor', 'Ejder Meteoru', 'Gök kararır; alev alev kızıl-altın ejder meteorları yağar, düşenler patlar ve yakar.', 'aoe', 40, 5, 16, '#ffb02e', radius=9, mult=2.3, multLv=0.17, dot={'mult': 0.25, 'multLv': 0.02, 'sec': 4}),
         sk('w_nefes', 'Cehennem Ejder Nefesi', 'Önüne dev kızıl ejder ateşi püskürtür; düşmanları geri savurur.', 'front', 34, 4, 13, '#ff7a1a', radius=10, mult=2.2, multLv=0.16, knock=4.5, combo=1),
+    ],
+    'elf': [
+        sk('e_golge', 'Gölge Atılışı', 'Hedefin arkasına ışınlanır ve karanlık bir kesikle vurur; sersemletir.', 'single', 18, 3, 7, '#9b4dff', range=7.5, blink=True, mult=2.0, multLv=0.15, stun=0.8, combo=2),
+        sk('e_kilic', 'Şeytan Kılıcı', 'Kılıcını mor alevlere boğar; 60 saniye saldırı gücünü artırır.', 'self', 30, 3, 60, '#b84dff', buff={'stat': 'atk', 'base': 10, 'perLv': 5, 'dur': 60}),
+        sk('e_ruh', 'Ruh Emişi', 'Düşmanın canını emer; verdiği hasarın %35\'i kadar can çalar.', 'single', 22, 3, 8, '#c77dff', range=5.5, mult=1.7, multLv=0.12, lifesteal=0.35, combo=2),
+        sk('e_kure', 'Karanlık Küre', 'Mor-siyah enerji küresi fırlatır; çarptığı yerde patlar ve 5 saniye yakar.', 'single', 24, 3, 7, '#8a2cff', range=9, splash=3.0, mult=1.9, multLv=0.14, dot={'mult': 0.3, 'multLv': 0.03, 'sec': 5}, combo=0),
+        sk('e_bosluk', 'Boşluk Patlaması', 'Çevrende devasa bir boşluk patlaması; düşmanları savurur ve sersemletir.', 'aoe', 38, 5, 13, '#7a2cff', radius=6.5, mult=2.0, multLv=0.15, stun=1.2, knock=2.5, combo=1),
+        sk('e_hayalet', 'Hayalet Kesik', 'Gölge klonlar çağırır; en yakın üç düşmana aynı anda saldırırlar.', 'multi', 32, 4, 10, '#a56bff', range=8, count=3, mult=1.9, multLv=0.14, combo=2),
+        sk('e_zirh', 'Şeytan Zırhı', 'Koruyucu karanlık büyü kalkanı; 60 saniye savunmanı artırır.', 'self', 28, 3, 60, '#6c3cff', buff={'stat': 'def', 'base': 12, 'perLv': 4, 'dur': 60}),
+        sk('e_kiyamet', 'Kıyamet', 'Dev karanlık kanatlar açar; devasa mor enerji patlamasıyla çevreyi yok eder.', 'aoe', 60, 6, 45, '#d04dff', radius=10, mult=3.4, multLv=0.22, stun=1.8, dot={'mult': 0.35, 'multLv': 0.03, 'sec': 6}, combo=1),
     ],
 }
 

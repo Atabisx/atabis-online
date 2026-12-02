@@ -220,6 +220,7 @@ const FEMALE = { light: FEMALE_LIGHT, strong: FEMALE_STRONG, magic: FEMALE_STRON
 const VOICES = {
   savasci: { ...MALE, rate: 0.97 },
   sura: { ...MALE, rate: 0.95 },
+  elf: { ...MALE, rate: 1.05 },
   ninja: { ...FEMALE, rate: 1.04 },
   saman: { light: ['x_huuh', 'x_hak', 'x_kyaa'], strong: ['x_ryaaah', 'x_hyyaa', 'x_kyaa'], magic: ['x_graa', 'x_ryaaah', 'x_hyyaa'], rate: 1.0 },
   okcu: { light: ['x_hak', 'x_huuh', 'x_kyaa'], strong: ['x_ryaaah', 'x_hyyaa', 'x_kyaa'], magic: ['x_graa', 'x_ryaaah', 'x_hyyaa'], rate: 0.95 },

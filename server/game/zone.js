@@ -406,6 +406,12 @@ class Zone {
       });
     } else if (sk.target === 'single') {
       const t = this.nearestTarget(p, sk.range); if (t) targets = [t];
+      if (t && sk.blink) {   // hedefin arkasına ışınlan
+        const dx = t[1].x - p.x, dz = t[1].z - p.z, d = Math.hypot(dx, dz) || 1;
+        p.x = this.clampX(t[1].x + dx / d * 1.3); p.z = this.clampX(t[1].z + dz / d * 1.3);
+        p.facing = Math.atan2(-dx / d, -dz / d);
+        p.socket.emit('correct', { x: p.x, z: p.z });
+      }
       if (t && sk.splash) targets = targets.concat(this.targetsAround(t[1].x, t[1].z, sk.splash, p).filter((o) => o[1] !== t[1]));
     } else if (sk.target === 'multi') {
       targets = this.targetsAround(p.x, p.z, sk.range, p).sort((a, b) => Math.hypot(a[1].x - p.x, a[1].z - p.z) - Math.hypot(b[1].x - p.x, b[1].z - p.z)).slice(0, sk.count || 3);

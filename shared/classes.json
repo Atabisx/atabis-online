@@ -51,5 +51,17 @@
   "range": 12,
   "color": "#c0183e",
   "startWeapon": "sword0"
+ },
+ "elf": {
+  "name": "Solgun Elf",
+  "desc": "Karanlık elf kılıç büyücüsü. Gölgelerde ışınlanır, mor alevli kılıcıyla keser; ruh çalar, kıyamet getirir.",
+  "hp": 170,
+  "mp": 110,
+  "atk": 1.1,
+  "def": 4,
+  "crit": 0.12,
+  "speed": 1.06,
+  "color": "#7a2cff",
+  "startWeapon": "sword0"
  }
 }

@@ -1478,6 +1478,114 @@ function skillBody(sk0, ctx, tier) {
       }, 1650);
       break;
     }
+    // ----- solgun elf (mor-siyah gölge büyüsü) -----
+    case 'e_golge': {   // gölge atılışı: başlangıçta duman patlaması, hedefin arkasında çift mor çapraz kesik
+      smokePuff(f.x, f.z, '#2a1448', 30); burst(f.x, 1, f.z, ['#7a2cff', '#2a1448'], 24, 5, { size: 0.3, life: 0.6 });
+      for (const t of T) {
+        later(() => {
+          smokePuff(f.x, f.z, '#3a1a66', 20); flash(f.x, 1.3, f.z, c, 45, 0.5);
+          slashArc(t.x, 1.1, t.z, face + 0.6, 2.0, tc('#e0b8ff'), 0.28, { tilt: 0.7, sweep: 2.4, len: 2.6 });
+          slashArc(t.x, 1.1, t.z, face - 0.6, 2.0, c, 0.34, { tilt: -0.7, sweep: 2.4, len: 2.6 });
+          burst(t.x, 1.1, t.z, [c, '#ffffff', '#2a1448'], 30, 7, { size: 0.26, life: 0.5 });
+          impact(t, c, 1.2); shakeCam(0.2, 0.25, t.x, t.z);
+        }, 120);
+      }
+      break;
+    }
+    case 'e_kilic':    // şeytan kılıcı: karakteri ve kılıcı saran mor alevler, yükselen kara-mor halkalar
+      flash(f.x, 1.5, f.z, c, 45, 0.9);
+      charge(follow, null, c, 0.3, 30);
+      if (follow) {
+        magicCircle(f.x, f.z, 2.4, '#2a0f3a', 1.4, { follow, spin: -2.5, alpha: 0.9 });
+        magicCircle(f.x, f.z, 1.6, c, 1.2, { follow, spin: 4 });
+        runeRings(follow, c, 1.4);
+        orbit(follow, '#d9a0ff', 1.6, 6, 1.1, 1.3);
+        repeat(34, 0.035, (i) => { flames(follow.x + Math.sin(i) * 0.5, follow.z + Math.cos(i) * 0.5, ['#7a2cff', '#c77dff', '#2a1448'], 3, { r: 0.5, power: 1.1 }); });
+        later(() => pillar(follow.x, follow.z, c, 5, 0.9), 150);
+      }
+      break;
+    case 'e_ruh':      // ruh emişi: hedefte mor girdap, ruh küreleri akıp sana dolar
+      for (const t of T) {
+        tornado({ x: t.x, z: t.z }, '#5a2a9a', 0.8, 1.0, 2.6); impact(t, c);
+        magicCircle(t.x, t.z, 1.7, c, 1.0, { spin: -6, alpha: 0.85 });
+        for (let i = 0; i < 7; i++) later(() => projectile({ x: t.x + rnd(-0.4, 0.4), y: 1.3, z: t.z + rnd(-0.4, 0.4) }, { x: (follow || f).x, y: 1.2, z: (follow || f).z }, i % 2 ? '#e0b8ff' : c, { speed: 12, r: 0.17, arc: 1.5 }), i * 70);
+      }
+      later(() => { const e = follow || f; flash(e.x, 1.2, e.z, '#e0b8ff', 40, 0.5); burst(e.x, 1.2, e.z, [c, '#ffffff', '#d9a0ff'], 34, 4, { size: 0.24, life: 0.55 }); shockwave(e.x, e.z, 1.8, c, 0.45); }, 640);
+      break;
+    case 'e_kure': {   // karanlık küre: mor-siyah dev küre fırlar, çarpınca küçük kara delik gibi patlar
+      const to0 = T[0] || { x: f.x + Math.sin(face) * 7, z: f.z + Math.cos(face) * 7 };
+      charge(follow, hand, c, 0.25, 22);
+      flash(hand.x, hand.y, hand.z, c, 40, 0.5);
+      later(() => projectile(hand, { x: to0.x, y: 1.1, z: to0.z }, '#9b3cff', { speed: 15, r: 0.55, arc: 0.5, onHit: () => {
+        for (const t of (T.length ? T : [to0])) {
+          flash(t.x, 1.1, t.z, c, 60, 0.7); shockwave(t.x, t.z, sk.radius * 0.7, c, 0.6);
+          burst(t.x, 1.0, t.z, [c, '#ffffff', '#2a1448', '#c77dff'], 40, 8, { size: 0.3, life: 0.65 });
+          magicCircle(t.x, t.z, 2.2, c, 0.9, { spin: 5 });
+          spikes(t.x, t.z, c, 8, 1.8, { rock: '#1e1626', glow: 0.9, h: 1.1, dur: 0.9 });
+          impact(t, c, 1.3);
+        }
+        shakeCam(0.25, 0.3, to0.x, to0.z);
+      } }), 220);
+      break;
+    }
+    case 'e_bosluk':   // boşluk patlaması: önce içe çeken girdap, sonra halka halka mor patlama
+      magicCircle(f.x, f.z, sk.radius, '#2a0f3a', 1.2, { spin: -4, alpha: 0.9 });
+      for (let i = 0; i < 40; i++) later(() => { const a = Math.random() * 6.28, r = sk.radius * 0.9; emit(f.x + Math.cos(a) * r, rnd(0.3, 2), f.z + Math.sin(a) * r, { vx: -Math.cos(a) * 9, vy: 0.5, vz: -Math.sin(a) * 9, color: i % 2 ? c : '#c77dff', size: 0.24, life: 0.45, drag: 1 }); }, i * 8);
+      later(() => {
+        for (let i = 0; i < 4; i++) later(() => shockwave(f.x, f.z, sk.radius * (0.5 + i * 0.28), i % 2 ? '#d9a0ff' : c, 0.6), i * 110);
+        flash(f.x, 1.5, f.z, c, 90, 0.9); groundSlam(f.x, f.z, c, sk.radius * 0.8, 1.3);
+        burst(f.x, 1.2, f.z, [c, '#ffffff', '#2a1448', '#c77dff'], 60, 10, { size: 0.34, life: 0.8, up: 2 });
+        spikes(f.x, f.z, c, 16, sk.radius * 0.8, { rock: '#1e1626', glow: 0.9, h: 1.5, dur: 1.2 });
+        shakeCam(0.45, 0.5, f.x, f.z);
+        for (const t of T) impact(t, c, 1.3);
+      }, 420);
+      break;
+    case 'e_hayalet': { // hayalet kesik: hedeflerin etrafında gölge klonlar belirir, art arda kesip kaybolur
+      charge(follow, null, c, 0.25, 20);
+      const list = T.length ? T : [{ x: f.x + Math.sin(face) * 3, z: f.z + Math.cos(face) * 3 }];
+      list.forEach((t, ti) => {
+        for (let k = 0; k < 3; k++) later(() => {
+          const a = face + (k - 1) * 2.1 + ti, cx = t.x + Math.sin(a) * 1.8, cz = t.z + Math.cos(a) * 1.8;
+          smokePuff(cx, cz, '#3a1a66', 14); flash(cx, 1.2, cz, c, 35, 0.4);
+          burst(cx, 1.1, cz, [c, '#2a1448'], 14, 4, { size: 0.28, life: 0.5, up: 1.5 });
+          for (let j = 0; j < 8; j++) emit(cx + rnd(-0.25, 0.25), 0.2 + j * 0.24, cz + rnd(-0.25, 0.25), { vy: 0.4, color: j % 2 ? '#2a1448' : '#9b4dff', size: 0.34, life: 0.45, drag: 2 });   // klon silueti
+          later(() => {
+            slashArc(t.x, 1.1, t.z, a + Math.PI, 1.9, k === 1 ? tc('#e0b8ff') : c, 0.28, { tilt: (k - 1) * 0.8, sweep: 2.4, len: 2.4 });
+            burst(t.x, 1.1, t.z, [c, '#ffffff'], 18, 6, { size: 0.24, life: 0.4 });
+            if (k === 2) impact(t, c, 1.2);
+          }, 120);
+        }, 90 + k * 150 + ti * 60);
+      });
+      break;
+    }
+    case 'e_zirh':     // şeytan zırhı: karakteri saran mor kalkan küresi, dönen rün halkaları
+      flash(f.x, 1.4, f.z, c, 50, 0.9); charge(follow, null, c, 0.3, 28);
+      if (follow) {
+        magicCircle(f.x, f.z, 2.6, c, 1.5, { follow, spin: 3 });
+        magicCircle(f.x, f.z, 1.7, '#2a0f3a', 1.3, { follow, spin: -5, alpha: 0.9 });
+        runeRings(follow, c, 1.6, 1.3); runeRings(follow, '#d9a0ff', 1.2, 1.0);
+        orbit(follow, '#b266ff', 1.8, 8, 1.2, 1.1);
+        for (let i = 0; i < 16; i++) later(() => { const a = i * 0.8, y = 0.2 + (i % 8) * 0.22; emit(follow.x + Math.cos(a) * 0.85, y, follow.z + Math.sin(a) * 0.85, { vx: -Math.sin(a) * 2.5, vy: 0.3, vz: Math.cos(a) * 2.5, color: i % 2 ? c : '#e0b8ff', size: 0.26, life: 0.7, drag: 1.5 }); }, i * 30);
+      }
+      break;
+    case 'e_kiyamet': { // kıyamet: gök kararır, dev kanatlar açılır (oyunda), ardından devasa mor enerji patlaması
+      charge(follow, null, c, 0.7, 60);
+      magicCircle(f.x, f.z, sk.radius, '#2a0f3a', 2.2, { spin: 2, alpha: 0.95 });
+      magicCircle(f.x, f.z, sk.radius * 0.65, c, 2.0, { spin: -3 });
+      if (follow) { runeRings(follow, c, 1.8, 1.6); orbit(follow, '#e0b8ff', 1.8, 10, 1.5, 1.5); }
+      for (let i = 0; i < 6; i++) later(() => lightning({ x: f.x + rnd(-sk.radius, sk.radius) * 0.8, y: 14, z: f.z + rnd(-sk.radius, sk.radius) * 0.8 }, { x: f.x + rnd(-2, 2), y: 0.2, z: f.z + rnd(-2, 2) }, i % 2 ? '#e0b8ff' : c, 0.45), 200 + i * 120);
+      later(() => {
+        flash(f.x, 2, f.z, '#ffffff', 140, 0.5); pillar(f.x, f.z, c, 16, 1.4); pillar(f.x, f.z, '#e0b8ff', 12, 1.0);
+        for (let i = 0; i < 5; i++) later(() => shockwave(f.x, f.z, sk.radius * (0.35 + i * 0.22), i % 2 ? '#e0b8ff' : c, 0.8), i * 120);
+        groundSlam(f.x, f.z, c, sk.radius, 1.8);
+        burst(f.x, 1.5, f.z, [c, '#ffffff', '#2a1448', '#c77dff'], 110, 13, { size: 0.42, life: 1.0, up: 3 });
+        spikes(f.x, f.z, c, 22, sk.radius * 0.85, { rock: '#1e1626', glow: 1, h: 2.2, dur: 1.6 });
+        for (let i = 0; i < 24; i++) later(() => { const a = Math.random() * 6.28, r = Math.random() * sk.radius; flames(f.x + Math.cos(a) * r, f.z + Math.sin(a) * r, [c, '#c77dff', '#2a1448'], 4, { r: 0.7, power: 1.2 }); }, i * 45);
+        shakeCam(0.8, 0.9, f.x, f.z);
+        for (const t of T) { impact(t, c, 1.6); flash(t.x, 1.4, t.z, c, 60, 0.6); }
+      }, 900);
+      break;
+    }
     default:
       // bilinmeyen beceri: türüne göre genel görünüm
       charge(follow, null, c, 0.25);
@@ -1497,6 +1605,8 @@ function skillBody(sk0, ctx, tier) {
 // cast: 'raise' iki kol havaya, 'push' sağ kol öne (büyü/şifa), 'bow' yay germe
 export function skillPose(sk) {
   if (sk.key === 's_firtina' || sk.key === 'n_yagmur' || sk.key === 'm_kukreme' || sk.key === 'u_alev') return { spin: sk.key === 's_firtina' ? 0.9 : 0.5 };
+  if (sk.key === 'e_kiyamet') return { jump: 0.7, cast: 'raise' };
+  if (sk.key === 'e_bosluk') return { spin: 0.6 };
   if (sk.key.startsWith('w_')) return {};
   if (sk.target === 'dash') return { lunge: 0.35 };
   if (sk.key.startsWith('o_') && sk.target !== 'self') return { bow: true };

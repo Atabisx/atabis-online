@@ -988,3 +988,10 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.55 Kış Ovası boss'ları, köyde çam ağaçları
 - Kış Ovası artık kasılmalık boss haritası (Sv.25+): Buz Devi, Kar Kaplanı, Don Kurdu, Buz Mamutu, Kış Golemi (Sv.31-40), her birinden 2; 40 sn'de doğar, tecrübeleri sıradan boss'un 2,2 katı. Boss noktaları arazide yürünebilir, düz ve birbirinden ≥23 m uzak yerlere elle seçildi (`bossSpots`, sunucu `zone.js` bunu kullanır).
 - Atabis Köyü meydanında süslü çam ağacı, küçük çam ağacı ve kızak da var.
+
+### 9.56 Yeni sınıf: Solgun Elf (Karanlık Elf Kılıç Büyücüsü)
+- Karakter oluşturmada 6. sınıf: **Solgun Elf** (`elf`). Ana özellik güç; hızlı, orta can, yüksek mana. Tüm kılıçları kullanır (gen_data'da kılıç/gürz/büyük kılıç listelerine eklendi).
+- Görünüm (`elfLook`, game.js): Lanetli gövdesi mor-siyaha boyanır, parlayan mor gözler, sivri kulaklar, ayaklardan yükselen karanlık duman ve kılıçta mor alev. Dönüşüm adı: Gölge Lordu.
+- 8 beceri (beceri ekranı 6'dan fazlada sayfalanır): **Gölge Atılışı** (hedefin arkasına ışınlanır, sersemletir; sunucuda `blink`), **Şeytan Kılıcı** (saldırı buff'ı), **Ruh Emişi** (can çalma), **Karanlık Küre**, **Boşluk Patlaması** (savurur+sersemletir), **Hayalet Kesik** (3 hedefe gölge klonlar), **Şeytan Zırhı** (savunma buff'ı), **Kıyamet** (dev karanlık kanatlar + devasa patlama).
+- Her beceriye özel mor efekt (`fx.js` `e_*`), hareket (`MOVES`) ve simge; Kıyamet'te `kanat_karanlik` modeli 5,5 sn açılır.
+- Sınıf eklenen yerler: rules.js, classes.json, gen_data, game.js, social.js, admin.js, audio.js. Model: `chars*/elf.glb` şimdilik Lanetli gövdesinin kopyası (kendi elf modelini getirirsen değiştirilir).
