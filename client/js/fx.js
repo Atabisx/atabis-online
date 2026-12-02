@@ -1001,6 +1001,18 @@ export function fireworks(x, z, kind) {
     for (let i = 0; i < 14; i++) emit(x, H, z, { vx: rnd(-2, 2), vy: rnd(-2, 2), vz: rnd(-2, 2), color: '#ffffff', size: 0.5, life: 0.35, drag: 3 });
   }, 1000 * 0.8);
 }
+// kılıçtan çıkan mor-beyaz alev: karakterin elindeki silah boyunca yükselen alev dilleri
+const _sf = new THREE.Vector3();
+function swordFire(caster, dur, c, k = 1) {
+  const w = caster && caster.wMesh;
+  if (!w || !w.parent) return;
+  repeat(Math.round(dur / 0.025), 0.025, () => {
+    for (let j = 0; j < 3; j++) {
+      _sf.set((Math.random() - 0.5) * 0.05, 0.05 + Math.random() * 1.0, 0); w.localToWorld(_sf);
+      emit(_sf.x, _sf.y, _sf.z, { vx: (Math.random() - 0.5) * 0.8, vy: 0.9 + Math.random() * 1.6, vz: (Math.random() - 0.5) * 0.8, color: j === 0 ? '#ffffff' : j === 1 ? c : '#b84dff', size: (0.22 + Math.random() * 0.2) * k, life: 0.55, drag: 1.2, gravity: -1.5 });
+    }
+  });
+}
 function skillBody(sk0, ctx, tier) {
   const K = tier ? MASTERY[tier].k : 1;
   const sk = { ...sk0, radius: (sk0.radius || 3) * K };
@@ -1480,6 +1492,7 @@ function skillBody(sk0, ctx, tier) {
     }
     // ----- solgun elf (mor-siyah gölge büyüsü) -----
     case 'e_golge': {   // gölge atılışı: başlangıçta duman patlaması, hedefin arkasında çift mor çapraz kesik
+      later(() => swordFire(ctx.caster, 1.2, c, 1.3), 120);
       smokePuff(f.x, f.z, '#2a1448', 30); burst(f.x, 1, f.z, ['#7a2cff', '#2a1448'], 24, 5, { size: 0.3, life: 0.6 });
       for (const t of T) {
         later(() => {
@@ -1493,6 +1506,7 @@ function skillBody(sk0, ctx, tier) {
       break;
     }
     case 'e_kilic':    // şeytan kılıcı: karakteri ve kılıcı saran mor alevler, yükselen kara-mor halkalar
+      swordFire(ctx.caster, 2.4, c, 1.6);
       flash(f.x, 1.5, f.z, c, 45, 0.9);
       charge(follow, null, c, 0.3, 30);
       if (follow) {
@@ -1541,6 +1555,7 @@ function skillBody(sk0, ctx, tier) {
       }, 420);
       break;
     case 'e_hayalet': { // hayalet kesik: hedeflerin etrafında gölge klonlar belirir, art arda kesip kaybolur
+      swordFire(ctx.caster, 1.6, c, 1.3);
       charge(follow, null, c, 0.25, 20);
       const list = T.length ? T : [{ x: f.x + Math.sin(face) * 3, z: f.z + Math.cos(face) * 3 }];
       list.forEach((t, ti) => {
@@ -1569,6 +1584,7 @@ function skillBody(sk0, ctx, tier) {
       }
       break;
     case 'e_kiyamet': { // kıyamet: gök kararır, dev kanatlar açılır (oyunda), ardından devasa mor enerji patlaması
+      swordFire(ctx.caster, 3.2, c, 2.0);
       charge(follow, null, c, 0.7, 60);
       magicCircle(f.x, f.z, sk.radius, '#2a0f3a', 2.2, { spin: 2, alpha: 0.95 });
       magicCircle(f.x, f.z, sk.radius * 0.65, c, 2.0, { spin: -3 });

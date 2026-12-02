@@ -801,11 +801,7 @@ SKILLS = {
     'elf': [
         sk('e_golge', 'Gölge Atılışı', 'Hedefin arkasına ışınlanır ve karanlık bir kesikle vurur; sersemletir.', 'single', 18, 3, 7, '#9b4dff', range=7.5, blink=True, mult=2.0, multLv=0.15, stun=0.8, combo=2),
         sk('e_kilic', 'Şeytan Kılıcı', 'Kılıcını mor alevlere boğar; 60 saniye saldırı gücünü artırır.', 'self', 30, 3, 60, '#b84dff', buff={'stat': 'atk', 'base': 10, 'perLv': 5, 'dur': 60}),
-        sk('e_ruh', 'Ruh Emişi', 'Düşmanın canını emer; verdiği hasarın %35\'i kadar can çalar.', 'single', 22, 3, 8, '#c77dff', range=5.5, mult=1.7, multLv=0.12, lifesteal=0.35, combo=2),
-        sk('e_kure', 'Karanlık Küre', 'Mor-siyah enerji küresi fırlatır; çarptığı yerde patlar ve 5 saniye yakar.', 'single', 24, 3, 7, '#8a2cff', range=9, splash=3.0, mult=1.9, multLv=0.14, dot={'mult': 0.3, 'multLv': 0.03, 'sec': 5}, combo=0),
-        sk('e_bosluk', 'Boşluk Patlaması', 'Çevrende devasa bir boşluk patlaması; düşmanları savurur ve sersemletir.', 'aoe', 38, 5, 13, '#7a2cff', radius=6.5, mult=2.0, multLv=0.15, stun=1.2, knock=2.5, combo=1),
         sk('e_hayalet', 'Hayalet Kesik', 'Gölge klonlar çağırır; en yakın üç düşmana aynı anda saldırırlar.', 'multi', 32, 4, 10, '#a56bff', range=8, count=3, mult=1.9, multLv=0.14, combo=2),
-        sk('e_zirh', 'Şeytan Zırhı', 'Koruyucu karanlık büyü kalkanı; 60 saniye savunmanı artırır.', 'self', 28, 3, 60, '#6c3cff', buff={'stat': 'def', 'base': 12, 'perLv': 4, 'dur': 60}),
         sk('e_kiyamet', 'Kıyamet', 'Dev karanlık kanatlar açar; devasa mor enerji patlamasıyla çevreyi yok eder.', 'aoe', 60, 6, 45, '#d04dff', radius=10, mult=3.4, multLv=0.22, stun=1.8, dot={'mult': 0.35, 'multLv': 0.03, 'sec': 6}, combo=1),
     ],
 }

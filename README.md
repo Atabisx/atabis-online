@@ -995,3 +995,7 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - 8 beceri (beceri ekranı 6'dan fazlada sayfalanır): **Gölge Atılışı** (hedefin arkasına ışınlanır, sersemletir; sunucuda `blink`), **Şeytan Kılıcı** (saldırı buff'ı), **Ruh Emişi** (can çalma), **Karanlık Küre**, **Boşluk Patlaması** (savurur+sersemletir), **Hayalet Kesik** (3 hedefe gölge klonlar), **Şeytan Zırhı** (savunma buff'ı), **Kıyamet** (dev karanlık kanatlar + devasa patlama).
 - Her beceriye özel mor efekt (`fx.js` `e_*`), hareket (`MOVES`) ve simge; Kıyamet'te `kanat_karanlik` modeli 5,5 sn açılır.
 - Sınıf eklenen yerler: rules.js, classes.json, gen_data, game.js, social.js, admin.js, audio.js. Model: `chars*/elf.glb` şimdilik Lanetli gövdesinin kopyası (kendi elf modelini getirirsen değiştirilir).
+
+### 9.57 Solgun Elf 4 beceri, kılıç ateşi, dik duruş
+- Solgun Elf becerileri 4'e indi: Gölge Atılışı, Şeytan Kılıcı, Hayalet Kesik, Kıyamet. Dördünde de kılıç boyunca yükselen mor-beyaz alev çıkar (`swordFire`, fx.js); Şeytan Kılıcı etkisindeyken 60 sn boyunca kılıçta yoğun alev yanar.
+- Tüm karakterlerde baş dik duruyor (boyun kemiği yukarı çevrildi, yüz daha çok görünür); kamera biraz alçaldı (CAM_H 6.4 → 5.3).

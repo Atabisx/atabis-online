@@ -1162,13 +1162,14 @@ function elfWings(p, dur) {
 const _wm1 = new THREE.Matrix4(), _wm2 = new THREE.Matrix4();
 function updateCosmetics(p, dt, t) {
   if (p.cls === 'elf' && p.custom && !p.dead) {            // karanlık aura: ayaklardan yükselen mor duman ve kılıçta mor alev
-    p.elfAcc = (p.elfAcc || 0) + dt * 16;
+    const hot = p.elfFire && clock.elapsedTime < p.elfFire;
+    p.elfAcc = (p.elfAcc || 0) + dt * (hot ? 34 : 16);
     const gp = p.group.position;
     while (p.elfAcc > 1) {
       p.elfAcc -= 1;
       const ang = Math.random() * Math.PI * 2, r = 0.25 + Math.random() * 0.35;
       fx.emit(gp.x + Math.cos(ang) * r, 0.1 + Math.random() * 0.3, gp.z + Math.sin(ang) * r, { vx: Math.cos(ang) * 0.25, vy: 0.9 + Math.random() * 0.9, vz: Math.sin(ang) * 0.25, color: Math.random() < 0.4 ? '#b266ff' : '#2a1448', size: 0.2 + Math.random() * 0.14, life: 0.9, drag: 1.2 });
-      if (p.wMesh && p.wMesh.parent && Math.random() < 0.7) { _ev.set((Math.random() - 0.5) * 0.04, 0.1 + Math.random() * 0.8, 0); p.wMesh.localToWorld(_ev); fx.emit(_ev.x, _ev.y, _ev.z, { vx: (Math.random() - 0.5) * 0.4, vy: 0.5 + Math.random() * 0.6, vz: (Math.random() - 0.5) * 0.4, color: Math.random() < 0.5 ? '#c77dff' : '#7a2cff', size: 0.16, life: 0.5, drag: 1.5 }); }
+      if (p.wMesh && p.wMesh.parent && Math.random() < (hot ? 1.5 : 0.7)) { _ev.set((Math.random() - 0.5) * 0.04, 0.1 + Math.random() * 0.9, 0); p.wMesh.localToWorld(_ev); fx.emit(_ev.x, _ev.y, _ev.z, { vx: (Math.random() - 0.5) * 0.4, vy: 0.5 + Math.random() * 0.6, vz: (Math.random() - 0.5) * 0.4, color: Math.random() < 0.5 ? '#c77dff' : '#7a2cff', size: 0.16, life: 0.5, drag: 1.5 }); }
     }
   }
   if (p.tempWings) {                                         // Kıyamet: geçici dev karanlık kanatlar
@@ -1638,7 +1639,7 @@ function applyBreath(p, t) {
   rotWorld(p.bones.chest || p.bones.spine, _r, -b * 0.045 * still);
   rotWorld(p.bones.arm, _f, b * 0.035 * still);
   rotWorld(p.bones.armL, _f, -b * 0.035 * still);
-  rotWorld(p.bones.neck, _r, b * 0.03 * still);
+  rotWorld(p.bones.neck, _r, b * 0.03 * still + 0.3);   // baş dik: yüz öne/yukarı baksın
   rotWorld(p.bones.spine, _u, b2 * 0.025 * still);
 }
 // ata binince otur: uyluklar öne ve yana açılır (atın gövdesini sarar), baldırlar aşağı sarkar,
@@ -2848,7 +2849,7 @@ function autoStep(me, now, dt) {
 // ---------- kamera: tek parmakla döndür, iki parmakla yakınlaştır ----------
 let camYaw = Math.PI / 4, camZoom = 1;
 // daha yatık açı ve karakterin önüne bakış: ileride ne olduğu daha uzaktan görünür
-const CAM_H = 6.4, CAM_D = 10.2, CAM_AHEAD = 2.8;   // önceki: 9.6 / 14.2 — karakter daha yakın ve net
+const CAM_H = 5.3, CAM_D = 10.2, CAM_AHEAD = 2.8;   // önceki: 9.6 / 14.2 — karakter daha yakın ve net
 const ZMIN = 0.38, ZMAX = 1.8;
 const camTouches = new Map();
 let pinchStart = null;
@@ -3202,6 +3203,7 @@ export function startGame(sock, opts = {}) {
     const facing = p ? p.group.rotation.y - FACE_OFFSET : 0;
     try { fx.playSkill(sk, { caster: p || null, from: { x: from.x, z: from.z }, facing, targets: tl, lv: lv || 0 }); } catch (e) { console.warn('Beceri efekti', key, e); }
     if (key === 'e_kiyamet' && p && p.custom) elfWings(p, 5.5);
+    if (key === 'e_kilic' && p) p.elfFire = clock.elapsedTime + 60;
   });
   // sersemleme / donma: yaratık yerinde kalır, üstünde yıldızlar ya da buz kalıbı
   socket.on('mobStun', ({ id, sec, kind }) => {
@@ -3756,7 +3758,7 @@ export async function lobbyShowChar(c) {
   lobbyFlourish(true);
 }
 // seçilen karakter gösteri yapar (Metin2 gibi): ışık sütununda belirir, selam, vuruşlar, sınıfına özel beceriler; durunca kendi kendine devam eder
-const LOBBY_SKILLS = { savasci: [1, 0, 3], ninja: [2, 0, 1], sura: [2, 0, 3], saman: [2, 1, 3], okcu: [2, 0, 3], elf: [0, 2, 7] };
+const LOBBY_SKILLS = { savasci: [1, 0, 3], ninja: [2, 0, 1], sura: [2, 0, 3], saman: [2, 1, 3], okcu: [2, 0, 3], elf: [0, 1, 2, 3] };
 function lobbyFlourish(appear) {
   const o = lobby.char; if (!o) return;
   const list = SKILLS[o.cls] || [], order = LOBBY_SKILLS[o.cls] || [1, 0];
