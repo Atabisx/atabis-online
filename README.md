@@ -1019,3 +1019,10 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Atabis Köyü meydanı boşaltıldı: köşelerdeki ve ortadaki 7 süslü çam kaldırıldı; meydanda tek yılbaşı ağacı (model) kaldı. Süslü çamlar, küçük çam ve kızak köyün dış kısmına taşındı; fıçı, sandık, bank, araba, kar yığını azaltıldı; köy çevresi çamları 34 → 12.
 - Yılbaşı süsleri sadece Atabis Köyü'nde: Kış Ovası'ndaki ağaç/kızak süsleri kaldırıldı.
 - Bütün karakterler kılıç takılıyken de dik bekler (eğik savaş duruşu kapatıldı).
+
+### 9.63 Deneme haritaları (3 yeni harita)
+- Kullanıcının getirdiği sahneler yükseklik ızgarasına çevrildi (`tools/hfmap.py`: ASCII/ikili FBX ve OBJ okur, köşe renkli GLB + LOD üretir; `tools/ascfbx.py`: ASCII FBX okuyucu; yürünecek ızgara `tools/mapglb.py`):
+  - **Deneme: Vadi Ovası** (id 22): Free_Terrain_005 (350 MB, 2 milyon üçgen) → 6 MB, çam ağaçlı.
+  - **Deneme: Dağ Zirvesi** (id 23): Mountain.obj → 1,5 MB.
+  - **Deneme: Kaya Kemer** (id 24): fantasy_cliff.fbx (395 parça, kaya kemer) → 4,4 MB; kemerin deliği ve oyukları yok (ızgara yüzeyin üstünü alır), yükseklik 0,07 ile alçaltıldı.
+- Üçü de Sv.1'den girilir, içlerinde birkaç deneme yaratığı vardır, geçitle Atabis Köyü'ne döner. Doku yok: renkler eğim/yükseklikten verilir.
