@@ -1011,3 +1011,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.60 Solgun Elf: bossdaki Solgun Elf Suikastçı modeli
 - Oynanabilir Solgun Elf artık oyundaki Solgun Elf Suikastçı yaratığının modelini (`mobs/solgun_elf.glb`: beyaz saçlı, boynuzlu, bordo pelerinli karanlık elf) kullanır. `tools/glbrig.py` + `tools/rig/elf_suikastci.json` ile iskeletlendi, `chars*/elf.glb`.
 - Modelin kendi görünümü korunur (hafif mor ışıma); önceki ek kulak/göz parçaları kapatıldı. Kılıçtaki mor alev ve ayak dumanı duruyor.
+
+### 9.61 Solgun Elf dik duruş
+- Solgun Elf bekleme pozunda kılıçlı eğik savaş duruşu yerine kendi dik duruşunu kullanır; baş eğimi azaltıldı.

@@ -1640,7 +1640,7 @@ function applyBreath(p, t) {
   rotWorld(p.bones.chest || p.bones.spine, _r, -b * 0.045 * still);
   rotWorld(p.bones.arm, _f, b * 0.035 * still);
   rotWorld(p.bones.armL, _f, -b * 0.035 * still);
-  rotWorld(p.bones.neck, _r, b * 0.03 * still + 0.3);   // baş dik: yüz öne/yukarı baksın
+  rotWorld(p.bones.neck, _r, b * 0.03 * still + (p.cls === 'elf' ? 0.12 : 0.3));   // baş dik: yüz öne/yukarı baksın
   rotWorld(p.bones.spine, _u, b2 * 0.025 * still);
 }
 // ata binince otur: uyluklar öne ve yana açılır (atın gövdesini sarar), baldırlar aşağı sarkar,
@@ -4019,7 +4019,7 @@ function loop() {
     if (hasGround() && !String(p.id).startsWith('lobby')) p.group.position.y = groundH(p.group.position.x, p.group.position.z);
     p.group.rotation.y = angleLerp(p.group.rotation.y, p.ry, 1 - Math.exp(-14 * dt));
     // kılıç tutan karakter dururken KinemIQ kılıçla bekleme duruşunda
-    const idleName = p.actions.SwordIdle && p.look && p.look.weapon && !p.mounted ? 'SwordIdle' : 'Idle';
+    const idleName = p.actions.SwordIdle && p.look && p.look.weapon && !p.mounted && p.cls !== 'elf' ? 'SwordIdle' : 'Idle';
     if (!updateAtkAnim(p, dt)) setAnim(p, p.moving && p.swingT <= 0 && !p.mounted ? 'Run' : idleName);
     if (p.mixer) p.mixer.update(dt);
     if (p.mounted && p.horse) p.horse.update(clock.elapsedTime, p.moving, 0, dt);
