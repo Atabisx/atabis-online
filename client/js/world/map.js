@@ -17,7 +17,7 @@ export const circles = [];     // {x,z,r}
 const THEMES = {
   // tek köy: karlı kış köyü, üzerine kar yağar
   village_winter: { ground: '#eef3f6', ground2: '#e6edf1', path: '#b9c3cc', plaza: '#cfd8df', sky: '#c9d6e2', fog: [40, 100], snow: true,
-    village: { wall: '#f0e8d6', roofs: ['#8c3a2b', '#3b4650', '#6e3b2a'], snowRoof: true, asian: true }, props: { snowpine: 34, rock: 6, snowman: 4, snowpile: 14 } },
+    village: { wall: '#f0e8d6', roofs: ['#8c3a2b', '#3b4650', '#6e3b2a'], snowRoof: true, asian: true }, props: { snowpine: 12, rock: 5, snowman: 3, snowpile: 8 } },
   pine_forest: { ground: '#5e8a45', ground2: '#5a8642', path: '#8a7a55', sky: '#a8c8dc', fog: [35, 95], props: { pine: 70, tree: 12, rock: 14, mushroom: 14, log: 10, m_totem: 2, m_c_yesil: 3, m_s_sarmasik: 2 } },
   // iki ayrı çöl: sarı kum tepeleri ve kızıl kanyon
   desert_dunes: { ground: '#e6c27a', ground2: '#e0bc74', path: '#cfa860', sky: '#f6e3b4', fog: [50, 125], props: { dune: 26, cactus: 34, bones: 14, sandrock: 10, palm: 6, m_boynuz: 8, m_s_isik: 4, m_c_catlak: 3 } },
@@ -532,9 +532,9 @@ function buildVillage(th, rnd) {
   // meydanın tam ortasında Türk bayrağı; meydan ve sokaklar süs ipleriyle süslü
   const top = flagMonument(u(10), u(10), snow);
   portraitBoard(u(10) + 5.2, u(7.3), 0);
-  modelProp('xmas_tree', u(16.8), u(12.6), rnd, 0.6);   // yılbaşı ağacı
-  modelProp('kizak', u(18.8), u(9.4), rnd, -0.5);        // hediyeli kızak
-  modelProp('xmas_tree_dec', u(17.8), u(16.6), rnd, 0.3); modelProp('xmas_tree_small', u(9.0), u(17.4), rnd, 1.2);   // süslü ve küçük çam ağaçları
+  modelProp('xmas_tree', u(13.6), u(12.4), rnd, 0.6);   // meydandaki tek yılbaşı ağacı
+  // meydan kalabalık olmasın: tek yılbaşı ağacı merkezde; kızak ve öbür çamlar köyün dış kısmında
+  for (const [n, deg, rad, rot] of [['kizak', 215, 50, -0.5], ['xmas_tree_dec', 100, 52, 0.3], ['xmas_tree_small', 305, 55, 1.2]]) { const a = deg * Math.PI / 180; modelProp(n, 25 + Math.cos(a) * rad, 25 + Math.sin(a) * rad, rnd, rot); }
   // meydanın dört köşesinde altın parıltılı çağırıcı dikilitaşları
   for (const [x, z] of [[5.6, 5.6], [14.4, 5.6], [14.6, 14.8], [5.9, 14.6]]) modelProp('s_isik', u(x), u(z), rnd);
   const corners = [[6.7, 6.7], [13.3, 6.7], [13.3, 13.3], [6.7, 13.3]];
@@ -544,13 +544,12 @@ function buildVillage(th, rnd) {
   // ana sokaklar boyunca karşılıklı süs ipleri
   for (const t of [3.5, 16.5]) { bunting(u(9.0), 3.6, u(t), u(11.0), 3.6, u(t), 0.5); bunting(u(t), 3.6, u(9.0), u(t), 3.6, u(11.0), 0.5); }
   // sokak süsleri: fıçılar, sandıklar, araba, banklar
-  for (const [x, z] of [[6.2, 5.6], [6.5, 6.0], [13.9, 11.6], [14.2, 12.0], [3.1, 14.6]]) barrel(u(x), u(z), snow);
-  for (const [x, z, s2] of [[13.6, 6.0, 0.9], [13.9, 6.4, 0.7], [6.0, 14.6, 0.8]]) crate(u(x), u(z), s2, snow);
-  cart(u(15.6), u(8.4), 0.4);
-  bench(u(8.0), u(7.2), 0, snow); bench(u(12.0), u(7.2), 0, snow); bench(u(7.2), u(12.4), Math.PI, snow);
+  for (const [x, z] of [[6.2, 5.6], [13.9, 11.6]]) barrel(u(x), u(z), snow);
+  for (const [x, z, s2] of [[13.6, 6.0, 0.9]]) crate(u(x), u(z), s2, snow);
+  bench(u(8.0), u(7.2), 0, snow);
   // köy içi ağaçlar ve kar yığınları (meydanı boğmadan)
   // (köy içi ağaçlar kaldırıldı)
-  if (snow) for (const [x, z, s2] of [[5.6, 6.2, 1.2], [14.6, 14.0, 1.0], [2.2, 10.4, 1.4], [16.4, 6.8, 1.1]]) snowpile(u(x), u(z), s2);
+  if (snow) for (const [x, z, s2] of [[5.6, 6.2, 1.2], [14.6, 14.0, 1.0]]) snowpile(u(x), u(z), s2);
   stall(u(7.2), u(12.6), '#d9534f', '#f4efe4', ['#e5533d', '#e5533d', '#ff8a7a']);
   stall(u(13.8), u(7.3), '#3d7fc4', '#f4efe4', ['#c9d1d9', '#b08a5a', '#c9d1d9']);
   stall(18, 14.5, '#6b4a2e', '#e8b54a', ['#9aa3ad', '#e8b54a', '#8a5a34']);
@@ -1545,7 +1544,7 @@ export function loadMap(scene, def) {
     if (def.villageR) buildJapanese(rnd, def);   // birleştirmeden sonra: modeller asenkron yüklenir
     if (th.snow) {
       XMAS.mats.length = 0; XMAS.star = null;
-      const T = [[5.5, 5.5, 3.4], [14.5, 5.5, 3.4], [5.5, 14.5, 3.4], [14.5, 14.5, 3.4], [22, 24, 4.2], [30, 24, 3.6], [26, 31, 3.2]];
+      const T = [[-3.2, 14.8, 3.4], [22.8, 12.8, 3.4], [13.6, -4.0, 3.4]];   // meydan boş kalsın: süslü çamlar köyün dış kısmında (grid birimi); merkezde tek model ağaç var
       const S = [];
       for (let i = 0; i < T.length; i++) for (let j = i + 1; j < T.length; j++) {
         const d = Math.hypot(T[i][0] - T[j][0], T[i][1] - T[j][1]); if (d < 10.5) S.push([[T[i][0], T[i][2] * 0.8, T[i][1]], [T[j][0], T[j][2] * 0.8, T[j][1]]]);

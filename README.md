@@ -1014,3 +1014,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.61 Solgun Elf dik duruş
 - Solgun Elf bekleme pozunda kılıçlı eğik savaş duruşu yerine kendi dik duruşunu kullanır; baş eğimi azaltıldı.
+
+### 9.62 Köy sadeleşti, herkes dik duruyor
+- Atabis Köyü meydanı boşaltıldı: köşelerdeki ve ortadaki 7 süslü çam kaldırıldı; meydanda tek yılbaşı ağacı (model) kaldı. Süslü çamlar, küçük çam ve kızak köyün dış kısmına taşındı; fıçı, sandık, bank, araba, kar yığını azaltıldı; köy çevresi çamları 34 → 12.
+- Yılbaşı süsleri sadece Atabis Köyü'nde: Kış Ovası'ndaki ağaç/kızak süsleri kaldırıldı.
+- Bütün karakterler kılıç takılıyken de dik bekler (eğik savaş duruşu kapatıldı).

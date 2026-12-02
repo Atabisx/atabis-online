@@ -757,7 +757,7 @@ def build(items):
                  'bossSpots': [[64.5, 22.6], [-14.5, 29.1], [27.5, 64.6], [14.0, -13.4], [32.5, 14.1], [54.5, 51.1], [14.0, 37.6], [41.5, -11.4], [6.0, 12.1], [4.5, 59.1]],
                  'spawn': [25, 25], 'portals': [{'to': 0, 'x': 5, 'z': 25}],
                  'model': {'file': 'kis_ovasi', 'lod': 'kis_ovasi_lod', 'scale': 1, 'x': 25, 'z': 25},
-                 'decor': [['xmas_tree_dec', 33, 19, 0.4], ['xmas_tree_small', 17, 32, 1.0], ['kizak', 30, 33, -0.6]]})
+                 'decor': []})
     return mobs, maps
 
 
