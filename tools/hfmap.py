@@ -102,6 +102,7 @@ def build(step, name):
     rock = np.clip((slope - 0.55) / 0.5 + (noise - 0.5) * 0.35, 0, 1); mix = np.clip(hn * 0.9 + (noise - 0.5) * 0.5, 0, 1)
     col = c1[None, None] * (1 - mix[..., None]) + c2[None, None] * mix[..., None]
     col = col * (1 - rock[..., None]) + c3[None, None] * rock[..., None] * (0.8 + 0.4 * noise[..., None]); col = col * (0.93 + 0.07 * noise[..., None])
+    if a.palette != 'snow': col = np.clip(col, 0, 1) ** 2.2      # köşe renkleri doğrusal uzayda okunur: sRGB değerlerini çevir (yoksa yeşil/kaya sölük, karlı görünür)
     C = np.clip(np.concatenate([col, np.ones((gx, gz, 1))], -1) * 255, 0, 255).astype(np.uint8).reshape(-1, 4)
     ii = np.arange(gx * gz).reshape(gx, gz); A = ii[:-1, :-1].ravel(); B = ii[1:, :-1].ravel(); Cc = ii[1:, 1:].ravel(); D = ii[:-1, 1:].ravel()
     F = np.concatenate([np.stack([A, Cc, B], 1), np.stack([A, D, Cc], 1)]).astype(np.uint32 if len(P) > 65535 else np.uint16)

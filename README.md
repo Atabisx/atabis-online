@@ -1026,3 +1026,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
   - **Deneme: Dağ Zirvesi** (id 23): Mountain.obj → 1,5 MB.
   - **Deneme: Kaya Kemer** (id 24): fantasy_cliff.fbx (395 parça, kaya kemer) → 4,4 MB; kemerin deliği ve oyukları yok (ızgara yüzeyin üstünü alır), yükseklik 0,07 ile alçaltıldı.
 - Üçü de Sv.1'den girilir, içlerinde birkaç deneme yaratığı vardır, geçitle Atabis Köyü'ne döner. Doku yok: renkler eğim/yükseklikten verilir.
+
+### 9.64 Deneme haritalarında karlı görünüm giderildi
+- Köşe renkleri doğrusal uzayda okunduğu için yeşil ve kaya renkleri solgun, karlı görünüyordu; `tools/hfmap.py` artık kar dışındaki paletleri çevirerek yazar. Vadi Ovası gerçek yeşil, Dağ Zirvesi ve Kaya Kemer gerçek kaya rengi.
