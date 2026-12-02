@@ -534,6 +534,7 @@ function buildVillage(th, rnd) {
   portraitBoard(u(10) + 5.2, u(7.3), 0);
   modelProp('xmas_tree', u(16.8), u(12.6), rnd, 0.6);   // yılbaşı ağacı
   modelProp('kizak', u(18.8), u(9.4), rnd, -0.5);        // hediyeli kızak
+  modelProp('xmas_tree_dec', u(17.8), u(16.6), rnd, 0.3); modelProp('xmas_tree_small', u(9.0), u(17.4), rnd, 1.2);   // süslü ve küçük çam ağaçları
   // meydanın dört köşesinde altın parıltılı çağırıcı dikilitaşları
   for (const [x, z] of [[5.6, 5.6], [14.4, 5.6], [14.6, 14.8], [5.9, 14.6]]) modelProp('s_isik', u(x), u(z), rnd);
   const corners = [[6.7, 6.7], [13.3, 6.7], [13.3, 13.3], [6.7, 13.3]];

@@ -80,7 +80,7 @@ class Zone {
     this.bounds = boundsOf(def);
     this.river = def.river || null;
     this.villageR = def.villageR || 22;
-    this.bossSpots = bossSpots(this.bounds, Math.max(3, def.bosses.length), this.river);
+    this.bossSpots = def.bossSpots || bossSpots(this.bounds, Math.max(3, def.bosses.length), this.river);   // model haritalarında araziye göre elle seçilmiş noktalar
     this.stoneSpots = this.makeStoneSpots(Math.max(def.stones ?? 5, def.stoneCount || 0) + 3);
     for (const sp of def.spawns) for (let i = 0; i < sp.count; i++) this.spawnMob(sp.mob, null);
     def.bosses.forEach((key, i) => this.spawnMob(key, this.bossSpots[i % this.bossSpots.length]));

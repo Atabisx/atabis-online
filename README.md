@@ -984,3 +984,7 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Köy meydanına hediyeli kızak eklendi (`kizak.glb`); süslü ağaç `xmas_tree_dec.glb`, küçük ağaç `xmas_tree_small.glb`.
 - **Runik Kılıç:** kullanıcının getirdiği düşük poligonlu kılıç (FBX, gömülü doku) GLB'ye çevrildi (`runik_kilic.glb`, 240 KB); Sv. 3. kademe (Gümüş Kılıç) artık bunu gösterir (önceden Katana ile aynıydı).
 - Atlanan: Mastodont (2. zip) ve kanat FBX'i daha önce eklenenlerle aynı boyutta, tekrar eklenmedi.
+
+### 9.55 Kış Ovası boss'ları, köyde çam ağaçları
+- Kış Ovası artık kasılmalık boss haritası (Sv.25+): Buz Devi, Kar Kaplanı, Don Kurdu, Buz Mamutu, Kış Golemi (Sv.31-40), her birinden 2; 40 sn'de doğar, tecrübeleri sıradan boss'un 2,2 katı. Boss noktaları arazide yürünebilir, düz ve birbirinden ≥23 m uzak yerlere elle seçildi (`bossSpots`, sunucu `zone.js` bunu kullanır).
+- Atabis Köyü meydanında süslü çam ağacı, küçük çam ağacı ve kızak da var.

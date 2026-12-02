@@ -729,9 +729,31 @@ def build(items):
     maps.append({'id': len(maps), 'name': 'Kabak Diyarı', 'minLevel': 20, 'theme': 'kabak', 'village': False, 'hidden': True, 'kabak': True,
                  'tier': 10, 'seed': 3131, 'bounds': [-25, 75], 'spawns': [], 'bosses': [], 'stoneDrops': [], 'stones': 0, 'stoneCount': 14,
                  'stoneLv': [60, 69], 'pumpkin': 1.0, 'spawn': [25, 25], 'portals': []})
-    # Kış Ovası: kullanıcının getirdiği kar arazisi (tools/snowmap.py + tools/mapglb.py); yaratıksız, serbest gezinti ve sohbet haritası
-    maps.append({'id': len(maps), 'name': 'Kış Ovası', 'minLevel': 1, 'theme': 'kis_ovasi', 'village': False, 'tier': 0, 'seed': 8181,
-                 'bounds': [-35, 85], 'spawns': [], 'bosses': [], 'stoneDrops': [], 'stones': 0,
+    # Kış Ovası: kullanıcının getirdiği kar arazisi (tools/snowmap.py + tools/mapglb.py); kasılmalık boss haritası (Boss Vadisi gibi: hızlı doğar, bol tecrübe)
+    kis_tier = 4
+    k_own = [k for k, v in items.items() if v.get('tier') == kis_tier and not v.get('evolved') and not k.endswith('_L')]
+    k_nxt = [k for k, v in items.items() if v.get('tier') == kis_tier + 1 and not v.get('evolved') and not k.endswith('_L')]
+    k_leg = [k for k, v in items.items() if v.get('tier') == kis_tier and not v.get('evolved') and k.endswith('_L')]
+    KIS_BOSSES = [
+        ('kb_buz', 'Buz Devi', 34, 'golem', '#9fd8ff', 2.8, {'model': 'su_elementi', 'aura': '#9fd8ff', 'tint': '#bfe6ff', 'hitR': 2.8, 'n': 2}),
+        ('kb_kaplan', 'Kar Kaplanı', 31, 'humanoid', '#e8f1f8', 1.8, {'model': 'kaplan_adam', 'aura': '#cfe8ff', 'tint': '#e6f2ff', 'n': 2}),
+        ('kb_kurt', 'Don Kurdu', 33, 'wolf', '#bcd6ea', 1.9, {'model': 'cehennem_kopegi', 'tint': '#a9d4f5', 'aura': '#8fd0ff', 'hitR': 2.4, 'n': 2}),
+        ('kb_mamut', 'Buz Mamutu', 37, 'golem', '#cfd8e0', 1.5, {'model': 'mastodont', 'aura': '#bfe6ff', 'tint': '#d8e8f4', 'hitR': 3.2, 'n': 2}),
+        ('kb_golem', 'Kış Golemi', 40, 'golem', '#8fb6d4', 2.4, {'model': 'golem', 'aura': '#9fd8ff', 'tint': '#a9c8e0', 'hitR': 3.0, 'n': 2}),
+    ]
+    kis_boss_keys = []
+    for key, name, lv, shape, color, scale, style in KIS_BOSSES:
+        d = mob_stats(lv, boss=True); style = dict(style); hit_r = style.pop('hitR', None); copies = style.pop('n', 1)
+        d.update({'name': name, 'shape': shape, 'color': color, 'scale': scale, 'aggro': 0, 'speed': 5.2, 'range': min(3.6, 2.4 * scale), 'cd': 2000,
+                  'boss': True, 'respawn': LEVEL_BOSS_RESPAWN,
+                  'drops': [[k, 0.28] for k in k_own] + [[k, 0.12] for k in k_nxt] + [[k, 0.035] for k in k_leg],
+                  'potions': [['p_hp2', 1.0], ['p_mp2', 1.0], ['p_green', 0.3], ['p_speed', 0.3], ['efsun_degis', 0.2]], 'style': style})
+        d['exp'] = int(d['exp'] * LEVEL_BOSS_EXP); d['hp'] = int(d['hp'] * LEVEL_BOSS_HP)
+        if hit_r: d['hitR'] = hit_r; d['range'] = hit_r + 1.0
+        mobs[key] = d; kis_boss_keys += [key] * copies
+    maps.append({'id': len(maps), 'name': 'Kış Ovası', 'minLevel': 25, 'theme': 'kis_ovasi', 'village': False, 'tier': kis_tier, 'seed': 8181,
+                 'levelMap': True, 'bounds': [-35, 85], 'spawns': [], 'bosses': kis_boss_keys, 'stoneDrops': k_own, 'stones': 0,
+                 'bossSpots': [[64.5, 22.6], [-14.5, 29.1], [27.5, 64.6], [14.0, -13.4], [32.5, 14.1], [54.5, 51.1], [14.0, 37.6], [41.5, -11.4], [6.0, 12.1], [4.5, 59.1]],
                  'spawn': [25, 25], 'portals': [{'to': 0, 'x': 5, 'z': 25}],
                  'model': {'file': 'kis_ovasi', 'lod': 'kis_ovasi_lod', 'scale': 1, 'x': 25, 'z': 25},
                  'decor': [['xmas_tree_dec', 33, 19, 0.4], ['xmas_tree_small', 17, 32, 1.0], ['kizak', 30, 33, -0.6]]})
