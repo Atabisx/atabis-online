@@ -2022,7 +2022,7 @@ function renderInv() {
     if (it) {
       const def = ITEMS[it.key] || { name: '?', rarity: 0 };
       const sel = selected && selected.uid === it.uid ? ' sel' : '';
-      html += `<button class="slot r${def.rarity || 0}${sel}" data-uid="${it.uid}" aria-label="${esc(itemName(it, def))}">${itemIcon(it.key, def)}${it.n > 1 ? `<i class="cnt">${it.n}</i>` : ''}${it.up ? `<i class="upb">+${it.up}</i>` : ''}</button>`;
+      html += `<button class="slot r${def.rarity || 0}${sel}${dragKind(it) ? ' dg' : ''}" data-uid="${it.uid}" aria-label="${esc(itemName(it, def))}">${itemIcon(it.key, def)}${it.n > 1 ? `<i class="cnt">${it.n}</i>` : ''}${it.up ? `<i class="upb">+${it.up}</i>` : ''}</button>`;
     } else html += '<div class="slot" aria-hidden="true"></div>';
   }
   gridEl.innerHTML = html;
@@ -2106,6 +2106,7 @@ invEl.addEventListener('click', (e) => {
   if (selected && !e.target.closest('#detail, [data-uid], .eq')) { selected = null; renderInv(); }
 });
 gridEl.addEventListener('click', (e) => {
+  if (Date.now() < dragBlock) return;
   const b = e.target.closest('[data-uid]'); if (!b) return;
   const uid = Number(b.dataset.uid);
   selected = selected && selected.uid === uid ? null : { uid }; tipAnchor = b; renderInv();
@@ -2114,6 +2115,66 @@ document.getElementById('equipcol').addEventListener('click', (e) => {
   const b = e.target.closest('.eq'); if (!b) return;
   selected = inv.equip[b.dataset.slot] && !(selected && selected.slot === b.dataset.slot) ? { slot: b.dataset.slot } : null; tipAnchor = b; renderInv();
 });
+
+// ---------- sürükle-bırak: taş, efsun, değiştirme ve kutsama kâğıdını silaha/zırha sürükleyip bırak ----------
+const DRAG_KEYS = ['efsun', 'efsun_degis', 'kutsama'];
+let drag = null, dragBlock = 0, dragHot = null;
+function dragKind(it) { const d = ITEMS[it.key]; if (!d) return null; if (d.slot === 'stone') return 'stone'; return DRAG_KEYS.includes(it.key) ? it.key : null; }
+function dragTarget(x, y) {
+  const el = document.elementFromPoint(x, y); if (!el) return null;
+  const eq = el.closest('.eq[data-slot]');
+  if (eq && inv.equip[eq.dataset.slot] && EQUIP.includes(eq.dataset.slot)) return { el: eq, ref: { slot: eq.dataset.slot }, def: ITEMS[inv.equip[eq.dataset.slot].key] };
+  const sl = el.closest('#invgrid [data-uid], [data-uid]');
+  if (sl && invEl.contains(sl)) {
+    const it = inv.inventory.find((i) => i.uid === Number(sl.dataset.uid));
+    const d = it && ITEMS[it.key];
+    if (d && EQUIP.includes(d.slot) && it.uid !== drag.it.uid) return { el: sl, ref: { uid: it.uid }, def: d, loose: true };
+  }
+  return null;
+}
+function dragEnd() {
+  if (drag && drag.ghost) drag.ghost.remove();
+  if (dragHot) dragHot.classList.remove('dtgt'); dragHot = null;
+  invEl.classList.remove('dragging'); drag = null;
+}
+gridEl.addEventListener('pointerdown', (e) => {
+  if (e.button) return;
+  const b = e.target.closest('[data-uid]'); if (!b) return;
+  const it = inv.inventory.find((x) => x.uid === Number(b.dataset.uid)); const k = it && dragKind(it); if (!k) return;
+  drag = { it, k, sx: e.clientX, sy: e.clientY, on: false, ghost: null };
+});
+window.addEventListener('pointermove', (e) => {
+  if (!drag) return;
+  if (!drag.on) {
+    if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 10) return;
+    drag.on = true; selected = null; renderDetail();
+    const g = document.createElement('div'); g.className = 'dragghost';
+    g.innerHTML = itemIcon(drag.it.key, ITEMS[drag.it.key], 52); document.body.appendChild(g); drag.ghost = g;
+    invEl.classList.add('dragging');
+  }
+  drag.ghost.style.left = e.clientX + 'px'; drag.ghost.style.top = e.clientY + 'px';
+  const t = dragTarget(e.clientX, e.clientY);
+  if (dragHot && (!t || t.el !== dragHot)) { dragHot.classList.remove('dtgt'); dragHot = null; }
+  if (t && !dragHot) { dragHot = t.el; dragHot.classList.add('dtgt'); }
+});
+window.addEventListener('pointerup', (e) => {
+  if (!drag) return;
+  if (!drag.on) { drag = null; return; }
+  dragBlock = Date.now() + 350;
+  const { it, k } = drag, t = dragTarget(e.clientX, e.clientY);
+  dragEnd();
+  if (!t || !socket) return;
+  if (k === 'efsun') { socket.emit('enchant', t.ref); sfx.click(); }
+  else if (k === 'efsun_degis') { socket.emit('reroll', t.ref); sfx.click(); }
+  else if (k === 'kutsama') { socket.emit('upgrade', { ...t.ref, scroll: true }); sfx.click(); }
+  else if (k === 'stone') {
+    const sd = ITEMS[it.key].stone;
+    if (t.def.slot !== sd.for) { toast(sd.for === 'weapon' ? 'Bu taş silaha takılır.' : 'Bu taş zırha takılır.'); return; }
+    if (t.loose) { toast('Taşı kuşandığın eşyaya sürükle.'); return; }
+    socket.emit('socketStone', { stone: it.uid, slot: sd.for }); sfx.click();
+  }
+});
+window.addEventListener('pointercancel', () => { if (drag) dragEnd(); });
 detailEl.addEventListener('click', (e) => {
   const b = e.target.closest('[data-act]'); if (!b || !selected || !socket) return;
   const it = selected.uid != null ? inv.inventory.find((x) => x.uid === selected.uid) : null;

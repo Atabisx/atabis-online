@@ -963,3 +963,7 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Boss'lar artık uzaktan dalga/yıldırım yerine karaktere yakından, eliyle vurur (menzil kısaldı: hitR+1, en çok ~3,6 birim); hedefe dönüp vurur, temasta kıvılcım çıkar.
 - Köylerde ağaç, çiçek tarlası ve bambular kaldırıldı (köyün dışındaki doğa duruyor).
 - Boss'a vuruş mesafesinde gövde yarıçapı en çok 1 birim sayılır (sunucu + otomatik yaklaşma); karakterler boss'a yaklaşıp yakından vurur. Menzilli sınıflar (okçu/şaman) kendi menzilleriyle vurmaya devam eder.
+
+### 9.51 Sürükle-bırak ve yeni Hız Taşı
+- Envanterde taş, Efsun Nesnesi, Efsun Değiştirme Nesnesi ve Kutsama Kâğıdı parmakla/fareyle sürüklenip silaha ya da zırha bırakılır: taş → yuvaya takılır (silah taşı silaha, zırh taşı kuşanılı zırha), efsun → efsunlar, değiştirme → efsun yeniler, kutsama → demirci yükseltmesi kâğıtla yapılır (demirci köyde). Hedef parlar; yanlış hedefte uyarı çıkar. Eski düğmeler de duruyor.
+- Hız Taşı yeniden tasarlandı: kanatlı rüzgâr kristali (`ruh_hiz`, LOD ve ikon dahil). `tools/stonegen.py ruh_hiz`.

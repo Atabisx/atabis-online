@@ -513,7 +513,7 @@ export const ITEM_MODELS = {
   inci: { armor: true, fit: 0.42, y: 0 },
   mucevher: { armor: true, fit: 0.5, y: 0 },
   // taş ve mücevher modelleri (tools/stonegen.py): tek mesh, PBR + emissive; lod: küçük simgeler için düşük poligonlu sürüm (_lod.glb)
-  ruh_guc: { armor: true, fit: 0.5, y: 0, lod: true }, ruh_ceviklik: { armor: true, fit: 0.5, y: 0, lod: true }, ruh_avci: { armor: true, fit: 0.5, y: 0, lod: true },
+  ruh_hiz: { armor: true, fit: 0.5, y: 0, lod: true }, ruh_guc: { armor: true, fit: 0.5, y: 0, lod: true }, ruh_ceviklik: { armor: true, fit: 0.5, y: 0, lod: true }, ruh_avci: { armor: true, fit: 0.5, y: 0, lod: true },
   ruh_savasci: { armor: true, fit: 0.5, y: 0, lod: true }, ruh_ninja: { armor: true, fit: 0.5, y: 0, lod: true }, ruh_sura: { armor: true, fit: 0.5, y: 0, lod: true },
   ruh_saman: { armor: true, fit: 0.5, y: 0, lod: true }, ruh_okcu: { armor: true, fit: 0.5, y: 0, lod: true }, ruh_hayat: { armor: true, fit: 0.5, y: 0, lod: true },
   ruh_savunma: { armor: true, fit: 0.5, y: 0, lod: true }, ruh_kacinma: { armor: true, fit: 0.5, y: 0, lod: true }, ruh_buyu: { armor: true, fit: 0.5, y: 0, lod: true },

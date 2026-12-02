@@ -186,6 +186,14 @@ def shape_savunma(q):   # kademeli kale / ziggurat: üç kat blok + sivri tepe, 
     corners = [move(box(0.16, 0.44, 0.16, 0.0), x=sx * 0.5, z=sz * 0.5) for sx in (-1, 1) for sz in (-1, 1)]
     return merge(*blocks, cap, *corners)
 
+def shape_hiz(q):       # kanatlı rüzgâr kristali: burulmuş elmas çekirdek + iki süpürme kanat + hareket halkası
+    core = lathe([(0, 0), (0.16, 0.2), (0.25, 0.55), (0.15, 1.0), (0, 1.35)], 6, twist=S(q, 0.9, 0.5))
+    wr = [(0.1, 0.3), (0.55, 0.62), (0.9, 0.52), (0.72, 0.78), (1.0, 0.98), (0.55, 0.98), (0.1, 0.82)]
+    wing_r = extrude(wr, 0.05, 0.03)
+    wing_l = extrude([(-x, y) for x, y in wr][::-1], 0.05, 0.03)
+    ring = move(torus(0.46, 0.03, S(q, 30, 14), S(q, 8, 5)), y=0.5, rx=1.2, rz=0.25)
+    return merge(core, wing_r, wing_l, ring)
+
 def shape_kacinma(q):   # hilal
     V, F, _ = torus(0.5, 0.17, S(q, 30, 14), S(q, 10, 6), arc=4.2, rot=-0.3)
     V = V[:, [0, 2, 1]].copy(); V[:, 2] *= 0.7; F = F[:, ::-1]      # eksen takası aynalama yaptığı için sarmal ters çevrilir
@@ -225,6 +233,7 @@ STONES = {
     'ruh_okcu':      (shape_okcu,      '#b8860b', '#ffd96a', 'metal',   0.26),
     'ruh_hayat':     (shape_hayat,     '#c4283a', '#ff6b7e', 'crystal', 0.26),
     'ruh_savunma':   (shape_savunma,   '#7b8591', '#bcd6ff', 'rock',    0.24),
+    'ruh_hiz':       (shape_hiz,       '#1f78e8', '#7fe8ff', 'crystal', 0.28),
     'ruh_kacinma':   (shape_kacinma,   '#17a89a', '#6bfff0', 'crystal', 0.26),
     'ruh_buyu':      (shape_buyu,      '#2f6fd0', '#79b6ff', 'crystal', 0.26),
     'mucevher_yakut':   (gem_brilliant, '#d4182f', '#ff5a6e', 'crystal', 0.08),

@@ -973,3 +973,10 @@ body.desk #mineBtn { bottom: 100px; }
 @keyframes skhint { 50% { box-shadow: 0 0 0 8px rgba(255,208,90,.0), 0 0 18px 6px rgba(255,208,90,.85); transform: scale(1.12); } }
 #skillHint { position: fixed; left: 64px; top: 134px; z-index: 30; max-width: 190px; padding: 8px 10px; border-radius: 10px; background: rgba(40,28,10,.94); border: 1px solid #ffd36a; color: #ffe9b0; font-size: 12px; line-height: 1.35; pointer-events: none; animation: skbub 1s ease-in-out infinite; }
 @keyframes skbub { 50% { transform: translateX(5px); } }
+
+/* sürükle-bırak: taş / efsun / kutsama */
+.slot.dg { touch-action: none; cursor: grab; }
+.dragghost { position: fixed; z-index: 300; pointer-events: none; transform: translate(-50%, -62%) scale(1.1); filter: drop-shadow(0 0 10px rgba(255,208,90,.9)); }
+#inv.dragging .eq[data-slot="weapon"], #inv.dragging .eq[data-slot="armor"] { animation: dgpulse .9s ease-in-out infinite; }
+@keyframes dgpulse { 50% { box-shadow: 0 0 14px 3px rgba(255,208,90,.8); } }
+.dtgt { outline: 2px solid #ffd36a; box-shadow: 0 0 16px 4px rgba(255,208,90,.9) !important; }
