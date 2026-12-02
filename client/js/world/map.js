@@ -21,6 +21,8 @@ const THEMES = {
   pine_forest: { ground: '#5e8a45', ground2: '#5a8642', path: '#8a7a55', sky: '#a8c8dc', fog: [35, 95], props: { pine: 70, tree: 12, rock: 14, mushroom: 14, log: 10, m_totem: 2, m_c_yesil: 3, m_s_sarmasik: 2 } },
   // iki ayrı çöl: sarı kum tepeleri ve kızıl kanyon
   desert_dunes: { ground: '#e6c27a', ground2: '#e0bc74', path: '#cfa860', sky: '#f6e3b4', fog: [50, 125], props: { dune: 26, cactus: 34, bones: 14, sandrock: 10, palm: 6, m_boynuz: 8, m_s_isik: 4, m_c_catlak: 3 } },
+  // Kum Denizi: geniş tepeler, kayalık dağlar, tapınaklar, köy, vaha (buildDesertRealm)
+  desert_realm: { ground: '#e3bd78', ground2: '#dcb46c', path: '#c9a05a', sky: '#f3dfb0', fog: [55, 135], props: { dune: 34, cactus: 20, bones: 10, sandrock: 14, palm: 3, deadbush: 16, m_boynuz: 5, m_c_catlak: 2 } },
   desert_canyon: { ground: '#b5562f', ground2: '#ae512c', path: '#8f4426', sky: '#e8a070', fog: [35, 100], props: { mesa: 20, canyonrock: 32, deadbush: 22, bones: 8, m_tezgah: 4, m_totem: 4, m_pano: 3, m_boynuz: 5, m_s_isik: 3, m_c_catlak: 3, m_c_kor: 2 } },
   castle: { ground: '#5a6a48', ground2: '#566645', path: '#8a877e', sky: '#9aa8b8', fog: [35, 100], props: { wallseg: 16, tower: 9, banner: 14, pine: 14, rock: 10, m_pano: 5, m_ejder_heykeli: 3, m_s_isik: 3, m_s_nobetci: 3, m_c_kizil: 2 } },
   ada: { ground: '#6f9a4c', ground2: '#678f46', path: '#b8996a', sky: '#a9cfe8', fog: [70, 170], props: { tree: 26, pine: 18, rock: 8 } },
@@ -1223,6 +1225,190 @@ const PROP_BUILDERS = {
 };
 
 // ---------- geçitler ----------
+// ---------- Kum Denizi: çöl haritası ----------
+// geniş kum tepeleri (makeHills), kayalık dağlar, antik tapınaklar, çöl köyü, vaha, mağara girişi, boss alanı ve haydut kampı.
+// Düz alanlar makeHills'te korunur; yapılar birleştirilir (telefonda az çizim), modeller sonradan yüklenir.
+function sandMountain(X, Z, s, rnd) {
+  const cols = ['#b98d58', '#a97b4b', '#c9a06a', '#98693e'];
+  let y = 0, r = s;
+  const layers = 4 + Math.floor(rnd() * 2);
+  for (let i = 0; i < layers; i++) {
+    const h = s * (0.26 + rnd() * 0.1);
+    const m = add(new THREE.Mesh(new THREE.CylinderGeometry(r * 0.78, r, h, 7 + (i % 2)), mat(cols[i % 4])), X + (rnd() - 0.5) * s * 0.12, y + h / 2, Z + (rnd() - 0.5) * s * 0.12);
+    m.rotation.y = rnd() * 3; y += h; r *= 0.74;
+  }
+  for (let i = 0; i < 3; i++) {
+    const a = rnd() * 6.28, d = s * 0.78, q = s * (0.26 + rnd() * 0.16);
+    const m = add(new THREE.Mesh(new THREE.DodecahedronGeometry(q, 0), mat(cols[(i + 1) % 4])), X + Math.cos(a) * d, q * 0.7, Z + Math.sin(a) * d);
+    m.scale.y = 1.35; m.rotation.y = rnd() * 3;
+    circles.push({ x: X + Math.cos(a) * d, z: Z + Math.sin(a) * d, r: q * 0.8 });
+  }
+  circles.push({ x: X, z: Z, r: s * 0.92 });
+}
+function templeColumn(X, Z, h, color) {
+  box(1.8, 0.35, 1.8, darker(color, 0.88), X, 0.17, Z);
+  add(new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.64, h, 9), mat(color)), X, 0.35 + h / 2, Z);
+  if (h > 4) box(1.5, 0.35, 1.5, darker(color, 0.92), X, 0.35 + h + 0.17, Z);
+  circles.push({ x: X, z: Z, r: 0.95 });
+}
+function adobe(X, Z, w, d, h, wall, roof) {
+  box(w, h, d, wall, X, h / 2, Z);
+  box(w + 0.6, 0.38, d + 0.6, roof, X, h + 0.19, Z);
+  box(w * 0.82, 0.3, 0.25, darker(wall, 0.92), X, h + 0.5, Z - d / 2 - 0.2);
+  const f = Z < 25 ? 1 : -1;                            // kapı yola (z=25) bakar
+  box(1.35, 2.3, 0.14, '#4a2f1c', X + w * 0.12, 1.15, Z + f * (d / 2 + 0.03));
+  box(0.9, 0.8, 0.12, '#2a1a10', X - w * 0.28, h * 0.62, Z + f * (d / 2 + 0.03));
+  const aw = box(2.1, 0.1, 1.3, '#b0432f', X + w * 0.12, 2.75, Z + f * (d / 2 + 0.6)); aw.rotation.x = f * 0.28;
+  colliders.push({ x0: X - w / 2 - 0.2, z0: Z - d / 2 - 0.2, x1: X + w / 2 + 0.2, z1: Z + d / 2 + 0.2 });
+}
+function torchPost(X, Z) {
+  box(0.2, 2.6, 0.2, '#4a2f1c', X, 1.3, Z);
+  add(new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.6, 6), glowMat('#ffa13a', 1)), X, 2.9, Z, false);
+  circles.push({ x: X, z: Z, r: 0.3 });
+}
+function brazier(X, Z) {
+  add(new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.4, 0.7, 8), mat('#3a3330')), X, 1.15, Z);
+  box(0.25, 0.8, 0.25, '#3a3330', X, 0.4, Z);
+  add(new THREE.Mesh(new THREE.ConeGeometry(0.5, 1.3, 7), glowMat('#ff8a2a', 1)), X, 2.0, Z, false);
+  circles.push({ x: X, z: Z, r: 0.6 });
+}
+function tent(X, Z, rnd) {
+  const m = add(new THREE.Mesh(new THREE.ConeGeometry(2.4, 2.9, 7), mat(rnd() < 0.5 ? '#8a6a42' : '#7a5a3a')), X, 1.45, Z);
+  m.rotation.y = rnd() * 3;
+  box(0.9, 1.5, 0.1, '#2a1a10', X, 0.75, Z + 1.9);
+  circles.push({ x: X, z: Z, r: 2.1 });
+}
+function campfire(X, Z) {
+  for (let i = 0; i < 4; i++) {
+    const l = add(new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 1.1, 6), mat('#4a2f1c')), X + Math.cos(i * 1.57) * 0.35, 0.2, Z + Math.sin(i * 1.57) * 0.35);
+    l.rotation.z = Math.PI / 2; l.rotation.y = i * 1.57 + 0.8;
+  }
+  add(new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.1, 6), glowMat('#ff8a2a', 1)), X, 0.8, Z, false);
+  circles.push({ x: X, z: Z, r: 0.8 });
+}
+function oasisAt(X, Z, r, rnd) {
+  const disc = (rr, color, y, glow) => {
+    const m = new THREE.Mesh(new THREE.CircleGeometry(rr, 30), glow || mat(color));
+    m.rotation.x = -Math.PI / 2; add(m, X, y, Z, false); return m;
+  };
+  disc(r + 4.5, '#86ad4a', 0.03);
+  disc(r + 1.6, '#a98d54', 0.045);
+  disc(r, '#2e8aa8', 0.07, new THREE.MeshLambertMaterial({ color: '#2e8aa8', emissive: '#0b2f3a', emissiveIntensity: 0.35 }));
+  circles.push({ x: X, z: Z, r: r - 0.7 });
+  for (let i = 0; i < 13; i++) {
+    const a = (i / 13) * 6.28 + rnd() * 0.4, d = r + 1.8 + rnd() * 4;
+    palm(X + Math.cos(a) * d, Z + Math.sin(a) * d);
+  }
+  for (let i = 0; i < 12; i++) { const a = rnd() * 6.28; reed(X + Math.cos(a) * (r + 0.2 + rnd() * 0.9), Z + Math.sin(a) * (r + 0.2 + rnd() * 0.9)); }
+  for (let i = 0; i < 6; i++) { const a = rnd() * 6.28, d = r + 2 + rnd() * 3.5; add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.55 + rnd() * 0.3, 0), mat('#4f8a3a')), X + Math.cos(a) * d, 0.35, Z + Math.sin(a) * d); }
+}
+function buildDesertRealm(def, rnd) {
+  const D = def.desert, main = group, later = [];
+  group = new THREE.Group();
+  const lift = (x, z, fn) => { const n = group.children.length; fn(); const y = groundH(x, z); if (y) for (let i = n; i < group.children.length; i++) group.children[i].position.y += y; };
+  const stone = '#d9bf8a', dark = '#b99a64';
+  // dağ sıraları (harita kenarında duvar gibi; içeriden de görünür)
+  for (const [x, z, s] of D.mountains) lift(x, z, () => sandMountain(x, z, s, rnd));
+  // mağara / zindan girişi
+  { const [cx, cz] = D.cave;
+    lift(cx, cz, () => {
+      sandMountain(cx - 8, cz - 5, 6.6, rnd); sandMountain(cx + 8, cz - 5, 6.6, rnd); sandMountain(cx, cz - 11, 9, rnd);
+      box(1.5, 6.2, 1.6, '#9a7a52', cx - 4, 3.1, cz - 3.2); box(1.5, 6.2, 1.6, '#9a7a52', cx + 4, 3.1, cz - 3.2);
+      box(10.6, 1.5, 2, '#8a6a44', cx, 6.9, cz - 3.2);
+      add(new THREE.Mesh(new THREE.BoxGeometry(6.8, 6, 0.2), new THREE.MeshBasicMaterial({ color: '#070504' })), cx, 3, cz - 3, false);
+      torchPost(cx - 5.2, cz - 0.8); torchPost(cx + 5.2, cz - 0.8);
+      bones(cx - 2, cz + 0.5); bones(cx + 2.4, cz + 1); bones(cx, cz + 3);
+      colliders.push({ x0: cx - 4.6, z0: cz - 4.4, x1: cx + 4.6, z1: cz - 2.4 });
+    });
+    later.push(['s_kafatasi', cx - 6.5, cz + 1.5], ['s_kafatasi', cx + 6.5, cz + 1.5]); }
+  // tapınaklar
+  for (const [tx, tz, kind] of D.temples) lift(tx, tz, () => {
+    if (kind === 'main') {
+      box(22, 0.12, 17, '#cdb078', tx, 0.06, tz); box(18, 0.12, 13, '#d6bb82', tx, 0.15, tz - 0.5);
+      const broken = new Set(['-2,1', '1,-1', '2,1']), ok = (k, sg) => !broken.has(`${k},${sg}`);
+      for (const sg of [-1, 1]) for (let k = -2; k <= 2; k++) templeColumn(tx + k * 4, tz + sg * 5.5, ok(k, sg) ? 5.6 : 2.6, stone);
+      for (const sg of [-1, 1]) for (let k = -2; k < 2; k++) if (ok(k, sg) && ok(k + 1, sg)) box(4.2, 0.7, 1.4, dark, tx + k * 4 + 2, 6.35, tz + sg * 5.5);
+      for (const sx of [-1, 1]) { box(7.4, 6, 1.2, stone, tx + sx * 6.3, 3, tz - 8.2); colliders.push({ x0: tx + sx * 6.3 - 3.7, z0: tz - 8.8, x1: tx + sx * 6.3 + 3.7, z1: tz - 7.6 }); }
+      box(5.2, 1.4, 1.4, dark, tx, 6.6, tz - 8.2);
+      box(3, 1.1, 2, dark, tx, 0.55, tz - 6); add(new THREE.Mesh(new THREE.OctahedronGeometry(0.8, 0), glowMat('#ffd25a', 1)), tx, 2.4, tz - 6, false).scale.set(0.8, 1.5, 0.8);
+      circles.push({ x: tx, z: tz - 6, r: 1.9 });
+      for (let i = 0; i < 3; i++) box(8 - i * 1.4, 0.2, 1.1, stone, tx, 0.1 + i * 0.1, tz + 9 + i * 0.9 - 1.8);
+      later.push(['s_isik', tx - 11, tz - 9], ['s_isik', tx + 11, tz - 9], ['s_isik', tx - 11, tz + 9], ['s_isik', tx + 11, tz + 9],
+        ['ejder_heykeli', tx - 4, tz + 11], ['ejder_heykeli', tx + 4, tz + 11], ['c_catlak', tx, tz + 1.5]);
+    } else {
+      // çöken tapınak: halka sütunlar, devrilmiş parçalar, ortada heykel
+      box(17, 0.12, 17, '#c6a870', tx, 0.06, tz);
+      for (let i = 0; i < 9; i++) {
+        const a = (i / 9) * 6.28 + 0.2, x = tx + Math.cos(a) * 7.5, z = tz + Math.sin(a) * 7.5;
+        if (i % 3 === 2) { const c = add(new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.6, 3.6, 9), mat(stone)), x, 0.55, z); c.rotation.z = Math.PI / 2; c.rotation.y = a; circles.push({ x, z, r: 1.4 }); }
+        else templeColumn(x, z, 1.8 + ((i * 37) % 28) / 10, stone);
+      }
+      for (let i = 0; i < 6; i++) { const a = rnd() * 6.28, d = 9 + rnd() * 3; add(new THREE.Mesh(new THREE.BoxGeometry(1.2 + rnd(), 0.7, 1 + rnd()), mat(dark)), tx + Math.cos(a) * d, 0.3, tz + Math.sin(a) * d).rotation.y = rnd() * 3; }
+      later.push(['ejder_heykeli', tx, tz], ['s_isik', tx - 10, tz - 6], ['s_isik', tx + 9, tz + 7], ['harabe_kapi', tx - 9, tz + 8]);
+    }
+  });
+  // vaha
+  lift(D.oasis[0], D.oasis[1], () => oasisAt(D.oasis[0], D.oasis[1], D.oasis[2], rnd));
+  // çöl köyü
+  { const [vx, vz] = D.village, wall = '#e0c89a';
+    lift(vx, vz, () => {
+      const roofs = ['#a8653a', '#c9a35a', '#8a6440'];
+      [[-20, 13, 6, 5, 3.6], [-10, 12, 7, 5.5, 4.1], [0, 14, 6, 5, 3.4], [-19, 37, 6.5, 5, 3.8], [-8, 38, 7, 5.5, 3.6], [1, 36, 6, 5, 3.4]]
+        .forEach(([x, z, w, d, h], i) => adobe(x, z, w, d, h, wall, roofs[i % 3]));
+      stall(-6.5, 16.8, '#c9482f', '#f4efe4', ['#c0392b', '#2f6fb0', '#c0392b']);
+      // kuyu
+      add(new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.4, 0.9, 10), mat('#a8906a')), -10, 0.45, 20.5);
+      add(new THREE.Mesh(new THREE.CircleGeometry(1.0, 10), new THREE.MeshBasicMaterial({ color: '#10242c' })), -10, 0.92, 20.5, false).rotation.x = -Math.PI / 2;
+      circles.push({ x: -10, z: 20.5, r: 1.5 });
+      // demirci ocağı ve örs
+      add(new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.1, 1.0, 8), mat('#6d665c')), -15.8, 0.5, 32.2);
+      add(new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.1, 8), new THREE.MeshBasicMaterial({ color: '#ff6a1f' })), -15.8, 1.02, 32.2, false);
+      box(1.2, 0.5, 0.5, '#3a3d42', -11.6, 0.95, 32.4); box(0.5, 0.5, 0.5, '#5a3d24', -11.6, 0.25, 32.4);
+      circles.push({ x: -15.8, z: 32.2, r: 1.2 }, { x: -11.6, z: 32.4, r: 0.8 });
+      for (const [x, z] of [[-22.5, 21.5], [-22.5, 28.5], [3.5, 21.5], [3.5, 28.5]]) torchPost(x, z);
+      for (const [x, z] of [[-25, 17], [-24, 33], [6, 18], [6, 33], [-14.5, 19], [-1.5, 32]]) palm(x, z);
+      for (const [x, z] of [[-3, 21.8], [-14, 30]]) cactus(x, z);
+    }); }
+  // boss savaş alanı
+  { const [ax, az, ar] = D.arena;
+    lift(ax, az, () => {
+      const f = new THREE.Mesh(new THREE.CircleGeometry(ar, 36), mat('#b0804c')); f.rotation.x = -Math.PI / 2; add(f, ax, 0.035, az, false);
+      const ring = new THREE.Mesh(new THREE.RingGeometry(5.2, 5.8, 40), glowMat('#ff7a2a', 0.8)); ring.rotation.x = -Math.PI / 2; add(ring, ax, 0.06, az, false);
+      const ring2 = new THREE.Mesh(new THREE.RingGeometry(ar - 0.8, ar, 40), mat('#8a5a30')); ring2.rotation.x = -Math.PI / 2; add(ring2, ax, 0.05, az, false);
+      for (let i = 0; i < 14; i++) {
+        const a = (i / 14) * 6.28;
+        if (Math.abs(Math.atan2(Math.sin(a - Math.PI), Math.cos(a - Math.PI))) < 0.62) continue;   // batıdaki giriş açık
+        const x = ax + Math.cos(a) * (ar - 1), z = az + Math.sin(a) * (ar - 1);
+        if (i % 3 === 0) templeColumn(x, z, 5.8, '#c9a870'); else pillar(x, z, '#c9a870', true);
+      }
+      for (const [dx, dz] of [[-8.5, -8.5], [-8.5, 8.5], [9, -8], [9, 8]]) brazier(ax + dx, az + dz);
+      for (const [dx, dz] of [[-3, -6], [5, 7], [10, 0], [-2, 9]]) bones(ax + dx, az + dz);
+    });
+    later.push(['s_nobetci', ax - ar - 2, az - 5], ['s_nobetci', ax - ar - 2, az + 5], ['c_catlak', ax, az], ['ejder_heykeli', ax + ar - 1.5, az]); }
+  // haydut kampı
+  { const [kx, kz] = D.camp;
+    lift(kx, kz, () => {
+      for (const [dx, dz] of [[-5, -3], [4, -4], [-4, 5], [5, 4]]) tent(kx + dx, kz + dz, rnd);
+      campfire(kx, kz);
+      barrel(kx + 1.8, kz - 1.2, false); barrel(kx + 2.6, kz - 0.4, false); crate(kx - 1.8, kz + 1.4, 0.9, false); crate(kx - 2.6, kz + 2.1, 0.7, false);
+      for (const [dx, dz] of [[-8, 0], [0, -8], [8, 0], [0, 8]]) deadBush(kx + dx, kz + dz);
+    }); }
+  const g = group; group = main;
+  group.add(mergeStatic(g));
+  for (const [n, x, z, rot] of later) { modelProp(n, x, z, rnd, rot); group.children[group.children.length - 1].position.y = groundH(x, z); }
+}
+// rastgele süslerin yapıların üstüne gelmemesi için engeller
+function desertBlocked(D, x, z) {
+  if (Math.hypot(x - D.village[0], z - D.village[1]) < D.village[2] + 5) return true;
+  if (Math.hypot(x - D.oasis[0], z - D.oasis[1]) < D.oasis[2] + 9) return true;
+  if (Math.hypot(x - D.arena[0], z - D.arena[1]) < D.arena[2] + 4) return true;
+  if (Math.hypot(x - D.camp[0], z - D.camp[1]) < 10) return true;
+  if (Math.hypot(x - D.cave[0], z - D.cave[1] + 4) < 14) return true;
+  for (const t of D.temples) if (Math.hypot(x - t[0], z - t[1]) < 15) return true;
+  for (const m of D.mountains) if (Math.hypot(x - m[0], z - m[1]) < m[2] * 1.1) return true;
+  return false;
+}
+
 function portalMesh(X, Z, color) {
   const g = new THREE.Group();
   const stone = mat('#6a6e78');
@@ -1264,7 +1450,7 @@ function mergeStatic(root) {
 }
 // ---------- vahşi haritalarda tepeler (3D arazi) ----------
 // tohumdan her açılışta aynı çıkan yumuşak tepeler; yol, geçit, doğuş ve harita kenarı düz kalır
-const HILL_AMP = { rocky: 6, snow: 6.5, volcanic: 6, dragon_valley: 7, dark_throne: 5, demon: 5, castle: 4, ruins: 4, desert_dunes: 3.5,
+const HILL_AMP = { rocky: 6, snow: 6.5, volcanic: 6, dragon_valley: 7, dark_throne: 5, demon: 5, castle: 4, ruins: 4, desert_dunes: 3.5, desert_realm: 4.6,
   desert_canyon: 5, pine_forest: 3.5, forest_mist: 3, swamp: 1.2, ice_cave: 2.5 };
 function makeHills(def, rnd, bmin, bmax) {
   const amp = (HILL_AMP[def.theme] || 0) * 1.6; if (!amp) return null;
@@ -1279,6 +1465,11 @@ function makeHills(def, rnd, bmin, bmax) {
   const cell = 1.5, x0 = bmin - 35, z0 = bmin - 35, nx = Math.ceil((bmax - bmin + 70) / cell) + 1, nz = nx;
   const h = new Float32Array(nx * nz);
   const flats = [[def.spawn[0], def.spawn[1], 12], ...def.portals.map((p) => [p.x, p.z, 11])];
+  if (def.desert) {   // köy, vaha, tapınaklar, mağara girişi, boss alanı ve kamp düz kalır (yapılar yere oturur)
+    const D = def.desert;
+    flats.push([D.village[0], D.village[1], D.village[2] + 3], [D.oasis[0], D.oasis[1], D.oasis[2] + 9], [D.cave[0], D.cave[1], 13], [D.arena[0], D.arena[1], D.arena[2] + 3], [D.camp[0], D.camp[1], 9]);
+    for (const t of D.temples) flats.push([t[0], t[1], 13]);
+  }
   const ss = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
   for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
     const x = x0 + (i + 0.5) * cell, z = z0 + (j + 0.5) * cell;
@@ -1570,12 +1761,15 @@ export function loadMap(scene, def) {
   }
 
   if (def.dungeon) buildDungeon(th, rnd, def);
+  if (def.desert) buildDesertRealm(def, rnd);
+  if (def.npcList) for (const n of def.npcList) npcs.push({ ...n });
 
   // doğa: köy merkezinden, yoldan ve geçitlerden uzak
   const blocked = (x, z) => {
     if (def.model && Math.hypot(x - def.model.x, z - def.model.z) < def.model.scale * 0.98 + 6) return true;
     if (z > 20 && z < 30) return true;
     if (def.village && Math.hypot(x - 25, z - 25) < (def.villageR ? def.villageR + 3 : 21)) return true;
+    if (def.desert && desertBlocked(def.desert, x, z)) return true;
     if (def.river && Math.abs(x - def.river.x) < def.river.w / 2 + 4) return true;
     if (def.lake && Math.hypot(x - def.lake.x, z - def.lake.z) < def.lake.r + 4) return true;
     if (Math.hypot(x - def.spawn[0], z - def.spawn[1]) < 6) return true;

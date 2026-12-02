@@ -1032,3 +1032,11 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.65 Deneme haritaları kaldırıldı
 - Vadi Ovası, Dağ Zirvesi ve Kaya Kemer haritaları (id 22-24) silindi; `tools/hfmap.py` ve `tools/ascfbx.py` yeni haritalar için duruyor.
+
+### 9.66 Kum Denizi (çöl haritası, id 22)
+- Yeni harita: **Kum Denizi** (Sv. 36+), mevcut harita sistemiyle (`theme: desert_realm`, makeHills tepeleri, `circles/colliders` çarpışma, kenar duvarı). Işınlanma Yüzüğü ile gidilir; batı ucundaki geçit Atabis Köyü'ne döner.
+- Yapılar (`client/js/world/map.js` → `buildDesertRealm`): kum tepeleri, harita kenarında kayalık dağ sıraları (içine girilmez), iki antik tapınak (sütunlu ana tapınak + çöken tapınak), Sarı Kum Köyü (evler, kuyu, tezgâh, ocak), vaha gölü + palmiyeler, mağara/zindan girişi (Zindan Bekçisi NPC'si zindan penceresini açar), boss savaş alanı (sütun halkası, kor çanakları), haydut kampı. Köy, vaha, tapınak, arena ve mağara önü düz tutulur. Yapılar tek parçada birleştirilir (telefonda az çizim).
+- Koordinatlar `tools/gen_data.py` içindeki `DESERT` sözlüğünde (maps.json `desert`).
+- Canavar bölgeleri: `spawns[].zone = [x, z, r]`; sunucu `Zone.randomSpot(zone)` ile bölge içinde doğurur, ölünce aynı bölgede yeniden doğar. `noSpawn` daireleri (köy, doğuş, vaha gölü) boş kalır. Bölgeler: kum tepeleri (Kum Kertenkelesi), vaha (Sırtlan), haydut kampı (Çöl Haydudu), iki tapınak (Mumya), akbaba sırtı, yılan çukuru. Boss alanında 2 Sırtlan Reisi + 1 Lav Canavarı (`bossSpots`).
+- NPC'ler: `npcList` (Vaha Tüccarı, Çöl Demircisi, Zindan Bekçisi). Kamera `camClamp` ile harita kenarının ötesine geçmez ve tepenin içine girmez.
+- Not: telefonda denenmedi; masaüstü önizlemesinde görsel olarak kontrol edildi.

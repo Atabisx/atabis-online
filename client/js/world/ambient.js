@@ -10,7 +10,7 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 const KIND = {
   green: ['pine_forest', 'ada', 'pagoda', 'village_green', 'village_pine', 'lake', 'castle_town', 'castle', 'dragon_valley', 'arena'],
   mist: ['forest_mist', 'swamp'],
-  desert: ['desert_dunes', 'desert_canyon', 'desert', 'desert_village'],
+  desert: ['desert_dunes', 'desert_realm', 'desert_canyon', 'desert', 'desert_village'],
   rock: ['rocky', 'ruins'],
   fire: ['volcanic', 'demon'],
   ice: ['ice_cave'],

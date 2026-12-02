@@ -758,6 +758,45 @@ def build(items):
                  'spawn': [25, 25], 'portals': [{'to': 0, 'x': 5, 'z': 25}],
                  'model': {'file': 'kis_ovasi', 'lod': 'kis_ovasi_lod', 'scale': 1, 'x': 25, 'z': 25},
                  'decor': []})
+    # Kum Denizi: çöl haritası (tools/gen_data.py'de koordinatlar; istemci buildDesertRealm ile çizer, sunucu spawnZones ile yaratık doğurur)
+    # Mevcut Kuru Çöl / Kızıl Kanyon yaratıkları kullanılır (mumya, sırtlan, akbaba vb.); bölgesel doğma + boss alanı
+    ds_tier = 5
+    ds_own = [k for k, v in items.items() if v.get('tier') == ds_tier and not v.get('evolved') and not k.endswith('_L')]
+    DS_BOSSES = [
+        ('sirtlanreis', 'Sırtlan Reisi Kahkaha', 40, 'wolf', '#c9a36a', 2.4, {'model': 'sirtlan', 'aura': '#ffb347', 'hitR': 2.4}),
+        ('lavcanavari', 'Lav Canavarı', 47, 'frog', '#b0362b', 2.0, {'model': 'lav_canavari', 'aura': '#ff3b2f', 'breath': '#ff6a3d'}),
+    ]
+    ds_nxt = [k for k, v in items.items() if v.get('tier') == ds_tier + 1 and not v.get('evolved') and not k.endswith('_L')]
+    ds_leg = [k for k, v in items.items() if v.get('tier') == ds_tier and not v.get('evolved') and k.endswith('_L')]
+    for key, name, lv, shape, color, scale, style in DS_BOSSES:
+        d = mob_stats(lv, boss=True); style = dict(style); hit_r = style.pop('hitR', None)
+        d.update({'name': name, 'shape': shape, 'color': color, 'scale': scale, 'aggro': 0, 'speed': 5.2, 'range': min(3.6, 2.4 * scale), 'cd': 2000,
+                  'boss': True, 'respawn': 120,
+                  'drops': [[k, 0.28] for k in ds_own] + [[k, 0.12] for k in ds_nxt] + [[k, 0.035] for k in ds_leg],
+                  'potions': [['p_hp2', 1.0], ['p_mp2', 1.0], ['p_green', 0.3], ['p_speed', 0.3], ['efsun_degis', 0.2]], 'style': style})
+        if hit_r: d['hitR'] = hit_r; d['range'] = hit_r + 1.0
+        mobs[key] = d
+    DESERT = {
+        'village': [-8, 25, 15],                       # Sarı Kum Köyü: x, z, yarıçap (güvenli, yaratık doğmaz)
+        'oasis': [20, 50, 6.5],                        # vaha gölü
+        'temples': [[42, -3, 'main'], [72, 62, 'ruin']],
+        'cave': [8, -16],                              # mağara / zindan girişi (dağın içinde)
+        'arena': [66, 25, 15],                         # boss savaş alanı
+        'camp': [-18, 72],                             # haydut kampı
+        'mountains': [[-30, -26, 9], [-18, -29, 11], [-4, -30, 10], [8, -31, 12], [24, -31, 11], [38, -29, 9], [52, -31, 12], [66, -30, 10], [80, -28, 9],
+                      [-32, 80, 8], [-14, 82, 9], [10, 83, 8], [40, 83, 9], [66, 82, 8], [82, 78, 9], [82, 4, 8], [83, 48, 8], [-33, 4, 7], [-33, 46, 7]],
+    }
+    ds_spawns = [('kumakrep', 10, [0, 62, 16]), ('colkurt', 6, [20, 50, 10]), ('colhaydut', 8, [-18, 72, 11]), ('mumya', 9, [42, 0, 13]),
+                 ('mumya', 6, [72, 62, 11]), ('akbaba', 6, [48, 44, 14]), ('solucan', 7, [34, 76, 10])]
+    maps.append({'id': len(maps), 'name': 'Kum Denizi', 'minLevel': 36, 'theme': 'desert_realm', 'village': False, 'tier': ds_tier, 'seed': 7373,
+                 'camClamp': True, 'bounds': [-35, 85], 'desert': DESERT,
+                 'spawns': [{'mob': k, 'count': n, 'zone': z} for k, n, z in ds_spawns],
+                 'bosses': ['sirtlanreis', 'sirtlanreis', 'lavcanavari'], 'bossSpots': [[58, 25], [70, 16], [70, 34]],
+                 'noSpawn': [[-8, 25, 17], [-27, 25, 10], [20, 50, 7]],
+                 'stoneDrops': ds_own, 'stones': 0, 'spawn': [-27, 25], 'portals': [{'to': 0, 'x': -32, 'z': 25}],
+                 'npcList': [{'kind': 'potions', 'name': 'Vaha Tüccarı', 'x': -4, 'z': 19}, {'kind': 'blacksmith', 'name': 'Çöl Demircisi', 'x': -13, 'z': 31},
+                             {'kind': 'dungeon', 'name': 'Zindan Bekçisi', 'x': 8, 'z': -9}],
+                 'shop': {'potions': ['p_hp2', 'p_hp3', 'p_mp2', 'p_mp3', 'p_speed'], 'weapons': [], 'armor': []}})
     return mobs, maps
 
 

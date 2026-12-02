@@ -3048,7 +3048,7 @@ function enterMap(data) {
   }
   for (const n of mapInfo.npcs) {
     const npc = createPlayer({ id: 'npc:' + n.kind, name: n.name, cls: 'savasci', x: n.x, z: n.z, ry: 0, level: 0, npc: true,
-      look: { weapon: null, armor: n.kind === 'armor' ? 'armor3' : n.kind === 'weapons' ? 'armor1' : null, helmet: null } });
+      look: { weapon: null, armor: n.kind === 'armor' || n.kind === 'dungeon' ? 'armor3' : n.kind === 'weapons' ? 'armor1' : null, helmet: null } });
     npc.ry = FACE_OFFSET; npc.group.rotation.y = FACE_OFFSET; npc.npcKind = n.kind;
     if (NPC_MODELS[n.kind]) {
       dressNpc(npc, n.kind);
@@ -3408,6 +3408,7 @@ function findNearAction(pos) {
     if (p.npcKind === 'fisher') return { label: 'Balıkçı', run: () => openShop('potions', 'BALIKÇI') };
     if (p.npcKind === 'blacksmith') return { label: 'Demirci', run: () => openSmith() };
     if (p.npcKind === 'depot') return { label: 'Depo', run: () => { if (socket) socket.emit('depotOpen'); } };
+    if (p.npcKind === 'dungeon') return { label: 'Zindan Bekçisi', run: () => social.openDungeon() };
     if (p.npcKind === 'oracle') return { label: 'Kâhin', run: () => toast(FORTUNES[(Math.random() * FORTUNES.length) | 0]) };
     return { label: p.name, run: () => openShop(p.npcKind, p.name.toLocaleUpperCase('tr-TR')) };
   }
@@ -3998,6 +3999,10 @@ function loop() {
       if (nearAction) talkBtn.textContent = nearAction.label;
     }
     camPos.copy(me.group.position).add(camOffset);
+    if (currentMap && currentMap.camClamp) {   // kamera harita kenarının ötesine geçmez ve kum tepesinin içine girmez
+      camPos.x = Math.max(BOUNDS.min - 10, Math.min(BOUNDS.max + 10, camPos.x)); camPos.z = Math.max(BOUNDS.min - 10, Math.min(BOUNDS.max + 10, camPos.z));
+      if (hasGround()) camPos.y = Math.max(camPos.y, groundH(camPos.x, camPos.z) + 1.6);
+    }
     camera.position.lerp(camPos, 1 - Math.exp(-8 * dt));
     camera.lookAt(camera.position.x - camOffset.x + camFwd.x * CAM_AHEAD * camZoom, me.group.position.y + 1.2 + Math.max(0, 1 - camZoom) * 0.9, camera.position.z - camOffset.z + camFwd.z * CAM_AHEAD * camZoom);
     if (shake.t > 0) { shake.t = Math.max(0, shake.t - dt); const a = shake.amp * (shake.t / shake.dur); camera.position.x += (Math.random() - 0.5) * a; camera.position.y += (Math.random() - 0.5) * a; }

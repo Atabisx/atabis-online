@@ -82,7 +82,7 @@ class Zone {
     this.villageR = def.villageR || 22;
     this.bossSpots = def.bossSpots || bossSpots(this.bounds, Math.max(3, def.bosses.length), this.river);   // model haritalarında araziye göre elle seçilmiş noktalar
     this.stoneSpots = this.makeStoneSpots(Math.max(def.stones ?? 5, def.stoneCount || 0) + 3);
-    for (const sp of def.spawns) for (let i = 0; i < sp.count; i++) this.spawnMob(sp.mob, null);
+    for (const sp of def.spawns) for (let i = 0; i < sp.count; i++) this.spawnMob(sp.mob, null, sp.zone);
     def.bosses.forEach((key, i) => this.spawnMob(key, this.bossSpots[i % this.bossSpots.length]));
     for (let i = 0; i < (def.stones ?? 5); i++) this.spawnStone();
   }
@@ -133,9 +133,19 @@ class Zone {
     if (Math.hypot(x - this.def.spawn[0], z - this.def.spawn[1]) < 12) return false;
     for (const b of this.bossSpots) if (Math.hypot(x - b[0], z - b[1]) < 8) return false;
     for (const p of this.def.portals) if (Math.hypot(x - p.x, z - p.z) < 8) return false;
+    for (const n of this.def.noSpawn || []) if (Math.hypot(x - n[0], z - n[1]) < n[2]) return false;   // köy, doğuş alanı, vaha gölü
     return true;
   }
-  randomSpot() {
+  randomSpot(zone) {
+    // zone: [x, z, r] – bölgesel doğma (çöl haritası: tepeler, vaha, tapınak, kamp); sınırların içinde kalır
+    if (zone) {
+      for (let i = 0; i < 40; i++) {
+        const a = rand(0, Math.PI * 2), r = zone[2] * Math.sqrt(Math.random());
+        const x = Math.max(this.bounds.min + 5, Math.min(this.bounds.max - 5, zone[0] + Math.cos(a) * r));
+        const z = Math.max(this.bounds.min + 5, Math.min(this.bounds.max - 5, zone[1] + Math.sin(a) * r));
+        if (this.safeFrom(x, z)) return [x, z];
+      }
+    }
     // spawnBox: [x0, z0, x1, z1] – yaratıklar haritanın bu bölgesinde doğar (köy hayvanları köprü yakasında)
     const sb = this.def.spawnBox;
     for (let i = 0; i < 60; i++) {
@@ -147,13 +157,13 @@ class Zone {
   }
 
   // ---------- yaratıklar ----------
-  spawnMob(key, spot) {
+  spawnMob(key, spot, zone) {
     const d = R.MOBS[key];
-    const [x, z] = spot || this.randomSpot();
+    const [x, z] = spot || this.randomSpot(zone);
     const id = this.nextId++;
     const m = { id, key, d, x, z, homeX: x, homeZ: z, hp: d.hp, max: d.hp, state: 'idle', target: null, dots: [],
                 nextWander: Date.now() + rand(1000, 5000), wx: x, wz: z, lastAttack: 0, ry: rand(0, 6.28),
-                moving: false, dmgBy: new Map(), spot };
+                moving: false, dmgBy: new Map(), spot, zone };
     this.mobs.set(id, m);
     this.emit('mobSpawn', this.publicMob(m));
     return m;
@@ -367,7 +377,7 @@ class Zone {
     const lt = owner ? R.totals(owner) : null;
     this.rollLoot(m.x, m.z, ownerId, m.d.drops, m.d.potions, m.d.yang, lt ? 1 + lt.drop / 100 : 1, lt ? 1 + lt.yang / 100 : 1);
     const delay = (m.d.respawn || 12) * 1000;
-    if (!this.noRespawn && !m.event) setTimeout(() => { if (this.alive) this.spawnMob(m.key, m.spot); }, delay);
+    if (!this.noRespawn && !m.event) setTimeout(() => { if (this.alive) this.spawnMob(m.key, m.spot, m.zone); }, delay);
     if (this.onKill) this.onKill(m, owner);
     if (m.d.boss && !this.noRespawn && !m.event) this.hooks.announce(`${m.d.name} ${owner ? owner.name + ' tarafından ' : ''}yenildi! ${m.d.respawn || 120} saniye sonra geri dönecek.`, this);
   }
