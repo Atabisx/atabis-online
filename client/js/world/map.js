@@ -35,6 +35,7 @@ const THEMES = {
   desert: { ground: '#d9b56a', ground2: '#d4b065', path: '#c9a35a', sky: '#f0d9a8', fog: [45, 110], props: { cactus: 30, sandrock: 25, bones: 6 } },
   desert_village: { ground: '#d4b06a', ground2: '#cfab65', path: '#b8955a', sky: '#f0d9a8', fog: [45, 110], village: { wall: '#e0c89a', roofs: ['#8a6440', '#c9a35a'] }, props: { cactus: 18, sandrock: 15, palm: 10 } },
   swamp: { ground: '#4a5a35', ground2: '#465631', path: '#5a4a35', sky: '#8a9a7a', fog: [15, 55], props: { dead: 30, pool: 14, reed: 30, mushroom: 10, m_balcik: 10, m_kokler: 10, m_diken: 6, m_totem: 3, m_s_sarmasik: 4, m_c_yesil: 4, m_c_nekro: 2 } },
+  kis_ovasi: { ground: '#eff4fb', ground2: '#e6edf6', path: '#c8d0d8', sky: '#cfdcea', fog: [40, 110], snow: true, props: { snowpine: 26, rock: 6, snowpile: 10 } },
   snow: { ground: '#e8eef2', ground2: '#e2e9ee', path: '#c8d0d8', sky: '#d8e4ee', fog: [30, 85], snow: true, props: { snowpine: 55, rock: 20, snowpile: 16, m_boynuz: 4, m_s_isik: 3, m_c_element: 4 } },
   ice_cave: { ground: '#c8dce8', ground2: '#c2d6e2', path: '#a8c0d0', sky: '#4a6a88', fog: [22, 70], snow: true, props: { crystal: 50, icerock: 30, m_s_isik: 3, m_c_element: 4 } },
   volcanic: { ground: '#3a2a24', ground2: '#362620', path: '#4a3a30', sky: '#5a3a30', fog: [25, 75], props: { lava: 14, lavarock: 35, dead: 10, m_kokler: 5, m_s_taht: 3, m_c_kor: 4, m_s_nobetci: 2 } },
@@ -532,6 +533,7 @@ function buildVillage(th, rnd) {
   const top = flagMonument(u(10), u(10), snow);
   portraitBoard(u(10) + 5.2, u(7.3), 0);
   modelProp('xmas_tree', u(16.8), u(12.6), rnd, 0.6);   // yılbaşı ağacı
+  modelProp('kizak', u(18.8), u(9.4), rnd, -0.5);        // hediyeli kızak
   // meydanın dört köşesinde altın parıltılı çağırıcı dikilitaşları
   for (const [x, z] of [[5.6, 5.6], [14.4, 5.6], [14.6, 14.8], [5.9, 14.6]]) modelProp('s_isik', u(x), u(z), rnd);
   const corners = [[6.7, 6.7], [13.3, 6.7], [13.3, 13.3], [6.7, 13.3]];
@@ -1014,7 +1016,8 @@ function banner(X, Z, rnd) {
 
 // kullanıcının getirdiği dokulu süs modelleri: boy (m), çarpışma yarıçapı oranı (0: içinden geçilir), boy oynaması
 const MODEL_PROPS = {
-  xmas_tree: { h: 5.4, r: 0.09, v: 0 },   // yılbaşı ağacı (hediye kutuları dahil), köy meydanında
+  xmas_tree: { h: 5.4, r: 0.09, v: 0 },
+  xmas_tree_dec: { h: 6.2, r: 0.07, v: 0 }, xmas_tree_small: { h: 3.0, r: 0.1, v: 0 }, kizak: { h: 1.7, r: 0.35, v: 0 },   // yılbaşı süsleri: süslü ağaç, küçük ağaç, hediyeli kızak   // yılbaşı ağacı (hediye kutuları dahil), köy meydanında
   diken: { h: 1.3, r: 0.35, v: 0.3 }, balcik: { h: 1.0, r: 0, v: 0.3 }, harabe_kapi: { h: 4.6, r: 0.4, v: 0.15 },
   ejder_heykeli: { h: 3.8, r: 0.35, v: 0.15 }, kokler: { h: 1.6, r: 0, v: 0.3 }, tezgah: { h: 1.2, r: 0.45, v: 0.1 },
   totem: { h: 2.6, r: 0.15, v: 0.15 }, pano: { h: 1.9, r: 0.3, v: 0.1 }, boynuz: { h: 1.0, r: 0, v: 0.3 },
@@ -1515,6 +1518,12 @@ export function loadMap(scene, def) {
       portraitBoard(fx + 4.5, fz - 1.2, 0);
       const fg = group; group = main; group.add(fg);
       lift = () => { fg.position.y = groundH(fx, fz); };
+    }
+    if (def.decor) {   // haritaya özel süsler: arazi yüksekliği bilinince yere oturur
+      const decor = [];
+      for (const [n, x, z, rot] of def.decor) { modelProp(n, x, z, rnd, rot); decor.push([group.children[group.children.length - 1], x, z]); }
+      const prev = lift;
+      lift = () => { if (prev) prev(); for (const [h, x, z] of decor) h.position.y = groundH(x, z); };
     }
     buildModelMap(def, th, lift);
     if (def.village) for (const [k, n] of Object.entries(NPC_SPOTS)) {

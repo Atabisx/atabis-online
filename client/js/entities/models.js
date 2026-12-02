@@ -482,6 +482,7 @@ export const ITEM_MODELS = {
   lav_kilic: { grip: 0.13, len: 1.2 },
   buz_balta: { grip: 0.2, len: 1.05 },
   katana: { grip: 0.13, len: 1.15, center: true },
+  runik_kilic: { grip: 0.13, len: 1.15, center: true },
   savas_baltasi: { grip: 0.3, len: 1.3, center: true },
   sade_kilic: { grip: 0.08, len: 1.0, center: true },
   kivrik_kilic: { grip: 0.16, len: 1.1, center: true },

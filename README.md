@@ -977,3 +977,10 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Kullanıcının getirdiği Noel ağacı seti (FBX) GLB'ye çevrildi: süslü ağaç + tepe yıldızı + 8 hediye kutusu, saydam yapraklı (alpha cutout), 1024 doku, ~1,5 MB (`client/models/props/xmas_tree.glb`).
 - Köy meydanında bayrağın doğusunda durur (`MODEL_PROPS.xmas_tree`, `map.js`).
 - `tools/fbx2glb.py` genişletildi: `ONLY` (model adı önekleri), `SCALE`, `OFFS`, `REPOS` (parça yerleşimi), `ALPHA=1` (saydam doku).
+
+### 9.54 Kış Ovası haritası, yılbaşı süsleri, Runik Kılıç
+- **Kış Ovası (harita 21):** kullanıcının getirdiği 335 MB'lık kar arazisi `tools/snowmap.py` ile yükseklik ızgarasına çevrildi (4,8 MB, telefon için 0,9 MB LOD; köşe renkli: düzlükte kar, çukurda buz mavisi, dik yamaçta kaya). Yürünecek zemin/engel verisi `tools/mapglb.py` ile `kis_ovasi.json`. Sv.1+, yaratıksız, serbest gezinti; ışınlayıcıda listelenir, haritadaki geçit köye döner. Mevcut harita zincirine dokunulmadı (id sona eklendi).
+- Haritaya özel süsler için `decor` alanı (gen_data → map.js): süslü ağaç, küçük ağaç, hediyeli kızak arazi yüksekliğine oturur.
+- Köy meydanına hediyeli kızak eklendi (`kizak.glb`); süslü ağaç `xmas_tree_dec.glb`, küçük ağaç `xmas_tree_small.glb`.
+- **Runik Kılıç:** kullanıcının getirdiği düşük poligonlu kılıç (FBX, gömülü doku) GLB'ye çevrildi (`runik_kilic.glb`, 240 KB); Sv. 3. kademe (Gümüş Kılıç) artık bunu gösterir (önceden Katana ile aynıydı).
+- Atlanan: Mastodont (2. zip) ve kanat FBX'i daha önce eklenenlerle aynı boyutta, tekrar eklenmedi.

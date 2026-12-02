@@ -14,7 +14,7 @@ const KIND = {
   rock: ['rocky', 'ruins'],
   fire: ['volcanic', 'demon'],
   ice: ['ice_cave'],
-  snow: ['snow', 'village_winter'],
+  snow: ['snow', 'village_winter', 'kis_ovasi'],
   dark: ['dark_throne'],
 };
 const kindOf = (theme) => { for (const [k, l] of Object.entries(KIND)) if (l.includes(theme)) return k; return null; };

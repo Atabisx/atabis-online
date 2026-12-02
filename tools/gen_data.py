@@ -40,7 +40,7 @@ def weapon_model(wtype, i):
     if wtype != 'sword':
         return None
     # 9-14: Sv. 70-99 evrim zinciri, her basamak farklı ve daha gösterişli (Ayaz -> Magma -> Ejderarması)
-    return {0: 'sade_kilic', 1: 'kivrik_kilic', 2: 'katana', 3: 'katana', 4: 'lav_kilic', 5: 'lav_kilic',
+    return {0: 'sade_kilic', 1: 'kivrik_kilic', 2: 'katana', 3: 'runik_kilic', 4: 'lav_kilic', 5: 'lav_kilic',
             6: 'gumus_kilic', 7: 'mor_kilic', 8: 'kanatli_kilic', 9: 'kristal_kilic',
             10: 'ayaz_kilic', 11: 'kizil_kilic', 12: 'magma_kilic', 13: 'alev_kilic', 14: 'ejder_cekic'}.get(i, 'buz_balta')
 
@@ -729,6 +729,12 @@ def build(items):
     maps.append({'id': len(maps), 'name': 'Kabak Diyarı', 'minLevel': 20, 'theme': 'kabak', 'village': False, 'hidden': True, 'kabak': True,
                  'tier': 10, 'seed': 3131, 'bounds': [-25, 75], 'spawns': [], 'bosses': [], 'stoneDrops': [], 'stones': 0, 'stoneCount': 14,
                  'stoneLv': [60, 69], 'pumpkin': 1.0, 'spawn': [25, 25], 'portals': []})
+    # Kış Ovası: kullanıcının getirdiği kar arazisi (tools/snowmap.py + tools/mapglb.py); yaratıksız, serbest gezinti ve sohbet haritası
+    maps.append({'id': len(maps), 'name': 'Kış Ovası', 'minLevel': 1, 'theme': 'kis_ovasi', 'village': False, 'tier': 0, 'seed': 8181,
+                 'bounds': [-35, 85], 'spawns': [], 'bosses': [], 'stoneDrops': [], 'stones': 0,
+                 'spawn': [25, 25], 'portals': [{'to': 0, 'x': 5, 'z': 25}],
+                 'model': {'file': 'kis_ovasi', 'lod': 'kis_ovasi_lod', 'scale': 1, 'x': 25, 'z': 25},
+                 'decor': [['xmas_tree_dec', 33, 19, 0.4], ['xmas_tree_small', 17, 32, 1.0], ['kizak', 30, 33, -0.6]]})
     return mobs, maps
 
 
