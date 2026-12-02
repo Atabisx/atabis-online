@@ -37,7 +37,7 @@ const GRADE_W = [38, 28, 18, 11, 5];                    // kademe şansları (%)
 const FLAT_K = [0.6, 0.8, 1.0, 1.25, 1.5];              // sayı efsunlarında kademe çarpanı
 const flat = (base, per) => (t) => FLAT_K.map((k) => Math.round((base + per * t) * k));
 const pct = (...v) => () => v;                           // yüzde efsunları sabit kademeler
-const CLS_NAMES = { savasci: 'Şövalyelere', ninja: 'Suikastçılara', sura: 'Lanetlilere', saman: 'Büyücülere', okcu: 'Fatihlere', elf: 'Solgun Elflere' };
+const CLS_NAMES = { savasci: 'Şövalyelere', ninja: 'Suikastçılara', sura: 'Lanetlilere', saman: 'Büyücülere', okcu: 'Fatihlere', elf: 'Solgun Elf Suikastçılarına' };
 const BONUS_TYPES = {
   maxhp:     { name: 'Maks. Can', unit: '', grades: flat(40, 35), slots: ['armor', 'helmet', 'shoes', 'bracelet', 'earring', 'shield', 'necklace', 'weapon'] },
   maxmp:     { name: 'Maks. Mana', unit: '', grades: flat(20, 15), slots: ['armor', 'helmet', 'shoes', 'earring', 'necklace'] },
@@ -78,9 +78,9 @@ const STAT_MAX = 90;
 const STAT_PER_LEVEL = 3;
 const BASE_STATS = {
   savasci: { str: 6, vit: 4, int: 3, dex: 3 }, ninja: { str: 4, vit: 3, int: 3, dex: 6 },
-  sura: { str: 5, vit: 3, int: 5, dex: 3 }, saman: { str: 3, vit: 4, int: 6, dex: 3 }, okcu: { str: 3, vit: 3, int: 3, dex: 7 }, elf: { str: 4, vit: 3, int: 5, dex: 4 },
+  sura: { str: 5, vit: 3, int: 5, dex: 3 }, saman: { str: 3, vit: 4, int: 6, dex: 3 }, okcu: { str: 3, vit: 3, int: 3, dex: 7 }, elf: { str: 3, vit: 3, int: 4, dex: 6 },
 };
-const MAIN_STAT = { savasci: 'str', sura: 'str', ninja: 'dex', okcu: 'dex', saman: 'int', elf: 'str' };
+const MAIN_STAT = { savasci: 'str', sura: 'str', ninja: 'dex', okcu: 'dex', saman: 'int', elf: 'dex' };
 function statValues(p) {
   const base = BASE_STATS[p.class] || BASE_STATS.savasci, spent = p.stats || {}, out = {};
   for (const k of STAT_KEYS) out[k] = Math.min(STAT_MAX, base[k] + (spent[k] || 0));
@@ -259,7 +259,7 @@ function speedMul(p) {
   return (classOf(p).speed || 1) * (1 + totals(p).movespeed / 100) * (p.mounted ? MOUNT_SPEED * (p.quests && p.quests.warhorse === 'done' ? 1.1 : 1) : 1);
 }
 function attackCooldown(p) {
-  const base = p.class === 'ninja' ? 400 : 480;
+  const base = (p.class === 'ninja' || p.class === 'elf') ? 400 : 480;
   return Math.round(base / (1 + totals(p).atkspeed / 100));
 }
 

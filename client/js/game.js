@@ -346,7 +346,7 @@ const CHAR_MODELS = {
   ninja: { url: 'models/chars/ninja.glb', k: 1.0 },            // Gölge Kılıcı (kızıl atkılı kadın ninja; at kuyruğu boyu etkilemesin)
   sura: { url: 'models/chars/sura.glb', k: 1.03 },             // Altın Fırtına İmparatoru (siyah-altın zırhlı erkek)
   saman: { url: 'models/chars/saman.glb' },                    // Boşluk Hükümdarı (mor portal halkalı, dikenli siyah zırhlı kral; kılıcı kesildi)
-  elf: { url: 'models/chars/elf.glb', k: 1.03 },               // Solgun Elf: sura gövdesi, mor-siyah zırh, ışıklı gözler ve sivri kulaklar kodla eklenir
+  elf: { url: 'models/chars/elf.glb', k: 1.0 },                // Solgun Elf Suikastçısı: ince ninja gövdesi, mor-siyah boya, ışıklı gözler ve sivri kulaklar kodla eklenir
   okcu: { url: 'models/chars/okcu.glb' },                      // Kızıl Ejder Savaş Lordu (beyaz-kızıl zırhlı, kolunda ejder başı; kılıcı kesildi)
 };
 const charModels = {};   // cls -> { scene, calib, clips }
@@ -605,7 +605,7 @@ const CLASS_LOOK = {
   sura: { bulk: 1.0, tint: '#3e2c4e' },
   saman: { bulk: 0.97, tint: '#d8cfa8' },
   okcu: { bulk: 1.0, tint: '#3a2a30' },
-  elf: { bulk: 0.96, tint: '#2a1a40' },
+  elf: { bulk: 0.92, tint: '#2a1a40' },
 };
 // ---------- ekipman görselleri (metre cinsinden) ----------
 function swordMesh(def) {
@@ -813,7 +813,7 @@ function elfLook(p) {
     if (!o.isMesh || o.userData.outline) return;
     for (const m of [].concat(o.material)) {
       if (!m.userData.base) continue;
-      m.color.copy(m.userData.base).lerp(dark, 0.8);
+      m.color.copy(m.userData.base).lerp(dark, 0.92);
       if (m.emissive) { m.emissive.copy(glow); m.emissiveIntensity = 0.34; }
     }
   });
@@ -2896,7 +2896,7 @@ const CLASS_SPEED = () => inv.speed || (CLASSES[myClass] && CLASSES[myClass].spe
 function attack() {
   const me = players[myId]; if (!me || !socket || amDead) return;
   const now = performance.now();
-  if (now - lastAttackSent < (inv.atkCd || (myClass === 'ninja' ? 400 : 480)) + 20) return;
+  if (now - lastAttackSent < (inv.atkCd || ((myClass === 'ninja' || myClass === 'elf') ? 400 : 480)) + 20) return;
   lastAttackSent = now;
   // en yakın hedefe dön (yaratık ya da taş)
   let best = null, bestD = CLASS_RANGE() + 1.5;
@@ -4242,7 +4242,7 @@ function openGuide(tab = 0) { guideTab = tab; renderGuide(); guideEl.classList.a
 function closeGuide() { guideEl.classList.remove('open'); if (socket) socket.emit('guideSeen'); }
 function renderGuide() {
   document.getElementById('guideTabs').innerHTML = GUIDE_TABS.map((t, i) => `<button role="tab" data-gt="${i}" class="${i === guideTab ? 'on' : ''}">${i + 1}. ${t}</button>`).join('');
-  const c = CLASSES[myClass] || {}, main = { savasci: 'str', sura: 'str', ninja: 'dex', okcu: 'dex', saman: 'int', elf: 'str' }[myClass] || 'str';
+  const c = CLASSES[myClass] || {}, main = { savasci: 'str', sura: 'str', ninja: 'dex', okcu: 'dex', saman: 'int', elf: 'dex' }[myClass] || 'str';
   const route = [0, 9, 12, 10, 13, 11].filter((id) => MAPS[id]);
   let h = '';
   if (guideTab === 0) {

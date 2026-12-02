@@ -1004,3 +1004,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Yeni binek: **Mastodont Mührü** (`mamut_muhru`, Sv.40). Kullanınca dev mastodonta biner/inersin; mastodont modeli (`mobs/mastodont.glb`) binek olarak kullanılır (`MOUNTS.mamut`, riderY 2.0).
 - Üstünde saldırı ve beceri serbest (vurunca inmezsin, `world.js`). Hız at ile aynı.
 - Nereden: Mastodont ve Buz Mamutu boss'larından %6, normal Mastodont'tan %0,4 düşer; GM'ye bir kez verilir. Depoya konmaz. Mount düğmesi ve ikonu mastodont gösterir.
+
+### 9.59 Solgun Elf Suikastçısı
+- Elf sınıfı suikastçıya çevrildi: **Solgun Elf Suikastçısı** — ince ninja gövdesi (`chars*/elf.glb`) mor-siyaha boyalı, sivri kulak ve parlayan gözlerle. Ana özellik çeviklik, hızlı saldırı (400 ms), kritik %25; kılıç ve hançer kullanır. Beceriler aynı: Gölge Atılışı, Şeytan Kılıcı, Hayalet Kesik, Kıyamet.

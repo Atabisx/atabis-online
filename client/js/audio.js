@@ -176,7 +176,7 @@ export function swing(cls, pos, combo = 0) {
     return;
   }
   // keskin "vuuş": hızlı süpürülen dar bant gürültü + hava basıncı
-  const quick = cls === 'ninja';
+  const quick = cls === 'ninja' || cls === 'elf';
   const d = quick ? 0.11 : 0.17 + combo * 0.02;
   noise({ dur: d, vol: (0.38 + combo * 0.06) * v, f0: vary(quick ? 5200 : 3800), f1: quick ? 1600 : 900, q: 2.2 });
   noise({ dur: d * 1.2, vol: 0.16 * v, type: 'lowpass', f0: 700, f1: 200 });
@@ -220,7 +220,7 @@ const FEMALE = { light: FEMALE_LIGHT, strong: FEMALE_STRONG, magic: FEMALE_STRON
 const VOICES = {
   savasci: { ...MALE, rate: 0.97 },
   sura: { ...MALE, rate: 0.95 },
-  elf: { ...MALE, rate: 1.05 },
+  elf: { ...FEMALE, rate: 0.98 },
   ninja: { ...FEMALE, rate: 1.04 },
   saman: { light: ['x_huuh', 'x_hak', 'x_kyaa'], strong: ['x_ryaaah', 'x_hyyaa', 'x_kyaa'], magic: ['x_graa', 'x_ryaaah', 'x_hyyaa'], rate: 1.0 },
   okcu: { light: ['x_hak', 'x_huuh', 'x_kyaa'], strong: ['x_ryaaah', 'x_hyyaa', 'x_kyaa'], magic: ['x_graa', 'x_ryaaah', 'x_hyyaa'], rate: 0.95 },
