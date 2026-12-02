@@ -972,3 +972,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.52 Efsun adları, +9 parıltısı
 - "X'lere Karşı Güç" efsunları oyundaki sınıf adlarına uydu: Şövalyelere, Suikastçılara, Lanetlilere, Büyücülere, Fatihlere (eski kayıtlar etkilenmez, sadece görünen ad).
 - +9 ve üstü eşyalar: envanterde ve kuşanılı yuvada altın parıltı, silahta daha kalın/parlak kabuk, +9 zırhta karakteri saran ışık sütunu ve zemin halkası.
+
+### 9.53 Yılbaşı ağacı
+- Kullanıcının getirdiği Noel ağacı seti (FBX) GLB'ye çevrildi: süslü ağaç + tepe yıldızı + 8 hediye kutusu, saydam yapraklı (alpha cutout), 1024 doku, ~1,5 MB (`client/models/props/xmas_tree.glb`).
+- Köy meydanında bayrağın doğusunda durur (`MODEL_PROPS.xmas_tree`, `map.js`).
+- `tools/fbx2glb.py` genişletildi: `ONLY` (model adı önekleri), `SCALE`, `OFFS`, `REPOS` (parça yerleşimi), `ALPHA=1` (saydam doku).

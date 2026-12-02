@@ -531,6 +531,7 @@ function buildVillage(th, rnd) {
   // meydanın tam ortasında Türk bayrağı; meydan ve sokaklar süs ipleriyle süslü
   const top = flagMonument(u(10), u(10), snow);
   portraitBoard(u(10) + 5.2, u(7.3), 0);
+  modelProp('xmas_tree', u(16.8), u(12.6), rnd, 0.6);   // yılbaşı ağacı
   // meydanın dört köşesinde altın parıltılı çağırıcı dikilitaşları
   for (const [x, z] of [[5.6, 5.6], [14.4, 5.6], [14.6, 14.8], [5.9, 14.6]]) modelProp('s_isik', u(x), u(z), rnd);
   const corners = [[6.7, 6.7], [13.3, 6.7], [13.3, 13.3], [6.7, 13.3]];
@@ -1013,6 +1014,7 @@ function banner(X, Z, rnd) {
 
 // kullanıcının getirdiği dokulu süs modelleri: boy (m), çarpışma yarıçapı oranı (0: içinden geçilir), boy oynaması
 const MODEL_PROPS = {
+  xmas_tree: { h: 5.4, r: 0.09, v: 0 },   // yılbaşı ağacı (hediye kutuları dahil), köy meydanında
   diken: { h: 1.3, r: 0.35, v: 0.3 }, balcik: { h: 1.0, r: 0, v: 0.3 }, harabe_kapi: { h: 4.6, r: 0.4, v: 0.15 },
   ejder_heykeli: { h: 3.8, r: 0.35, v: 0.15 }, kokler: { h: 1.6, r: 0, v: 0.3 }, tezgah: { h: 1.2, r: 0.45, v: 0.1 },
   totem: { h: 2.6, r: 0.15, v: 0.15 }, pano: { h: 1.9, r: 0.3, v: 0.1 }, boynuz: { h: 1.0, r: 0, v: 0.3 },

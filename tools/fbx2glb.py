@@ -3,6 +3,7 @@ import sys, io, os, re, json, struct, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, fbx
 from PIL import Image
+REPOS = json.loads(os.environ.get('REPOS', '{}'))
 src, dst, texdir = sys.argv[1:4]; TS = int(sys.argv[4]) if len(sys.argv) > 4 else 256
 ver, top = fbx.parse(src)
 ob = [t for t in top if t['name'] == 'Objects'][0]; cn = [t for t in top if t['name'] == 'Connections'][0]
@@ -27,6 +28,7 @@ def trs(o):
     Rx = np.array([[1, 0, 0], [0, math.cos(rx), -math.sin(rx)], [0, math.sin(rx), math.cos(rx)]])
     Ry = np.array([[math.cos(ry), 0, math.sin(ry)], [0, 1, 0], [-math.sin(ry), 0, math.cos(ry)]])
     Rz = np.array([[math.cos(rz), -math.sin(rz), 0], [math.sin(rz), math.cos(rz), 0], [0, 0, 1]])
+    if nm(o) in REPOS: t = [REPOS[nm(o)][0] + 500, 0, REPOS[nm(o)][1]]   # (x,z) cm, ağaç merkezine göre
     return (Rz @ Ry @ Rx) @ np.diag(s), np.array(t)
 def world(mo):
     # üst düğümlerin dönüşümlerini zincirleme uygular (4x4)
@@ -39,9 +41,11 @@ def matcolor(m):
     v = prop(m, 'DiffuseColor') or prop(m, 'Diffuse')
     return v
 COL = {}
+SCALE = float(os.environ.get('SCALE', 1)); OFFS = np.array([float(x) for x in os.environ.get('OFFS', '0,0,0').split(',')])
 prims = {}  # texkey -> [pos, nrm, uv]
 for mo in [o for o in ob['ch'] if o['name'] == 'Model']:
     if nm(mo) in os.environ.get('SKIP', '').split(','): continue
+    if os.environ.get('ONLY') and not any(nm(mo).startswith(x) for x in os.environ['ONLY'].split(',')): continue
     mid = mo['props'][0]
     geo = next((byid[c[1]] for c in conn if c[0] == 'OO' and c[2] == mid and c[1] in byid and byid[c[1]]['name'] == 'Geometry'), None)
     if not geo: continue
@@ -70,7 +74,7 @@ for mo in [o for o in ob['ch'] if o['name'] == 'Model']:
         P = prims.setdefault(key, [[], [], []])
         for t in range(1, len(pl) - 1):
             for (k, vi) in (pl[0], pl[t], pl[t + 1]):
-                P[0].append(M @ V[vi] + T)
+                P[0].append((M @ V[vi] + T + OFFS) * SCALE)
                 P[1].append(M @ ((N[NI[k]] if NI is not None else N[k]) if N is not None else np.array([0, 1.0, 0])))
                 P[2].append((U[UI[k]] if UI is not None else U[k]) if U is not None else np.zeros(2))
 # yaz
@@ -115,9 +119,16 @@ for key, (pp, nn, uu) in prims.items():
     m = {'pbrMetallicRoughness': {'metallicFactor': 0.0, 'roughnessFactor': 0.9}}
     if key.startswith('#'): m['pbrMetallicRoughness']['baseColorFactor'] = (list(COL.get(key) or [0.55, 0.5, 0.45]) + [1])
     else:
-        im = Image.open(key).convert('RGB'); im = im.resize((TS, TS), Image.LANCZOS)
-        buf = io.BytesIO(); im.save(buf, 'JPEG', quality=80); bi = addbuf(buf.getvalue())
-        imgs.append({'bufferView': bi, 'mimeType': 'image/jpeg'}); texs.append({'source': len(imgs) - 1, 'sampler': 0})
+        if os.environ.get('ALPHA'):   # yaprak kartları: saydam dokulu (alpha cutout)
+            im = Image.open(key).convert('RGBA').resize((TS, TS), Image.LANCZOS)
+            buf = io.BytesIO(); im.save(buf, 'PNG', optimize=True); bi = addbuf(buf.getvalue())
+            m['alphaMode'] = 'MASK'; m['alphaCutoff'] = 0.5; m['doubleSided'] = True
+            imgs.append({'bufferView': bi, 'mimeType': 'image/png'})
+        else:
+            im = Image.open(key).convert('RGB'); im = im.resize((TS, TS), Image.LANCZOS)
+            buf = io.BytesIO(); im.save(buf, 'JPEG', quality=80); bi = addbuf(buf.getvalue())
+            imgs.append({'bufferView': bi, 'mimeType': 'image/jpeg'})
+        texs.append({'source': len(imgs) - 1, 'sampler': 0})
         m['pbrMetallicRoughness']['baseColorTexture'] = {'index': len(texs) - 1}
     mats_j.append(m)
     meshp.append({'attributes': {'POSITION': ab[0], 'NORMAL': ab[1], 'TEXCOORD_0': ab[2]}, 'indices': ai, 'material': len(mats_j) - 1})
