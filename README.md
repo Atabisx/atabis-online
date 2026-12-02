@@ -999,3 +999,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.57 Solgun Elf 4 beceri, kılıç ateşi, dik duruş
 - Solgun Elf becerileri 4'e indi: Gölge Atılışı, Şeytan Kılıcı, Hayalet Kesik, Kıyamet. Dördünde de kılıç boyunca yükselen mor-beyaz alev çıkar (`swordFire`, fx.js); Şeytan Kılıcı etkisindeyken 60 sn boyunca kılıçta yoğun alev yanar.
 - Tüm karakterlerde baş dik duruyor (boyun kemiği yukarı çevrildi, yüz daha çok görünür); kamera biraz alçaldı (CAM_H 6.4 → 5.3).
+
+### 9.58 Mastodont bineği
+- Yeni binek: **Mastodont Mührü** (`mamut_muhru`, Sv.40). Kullanınca dev mastodonta biner/inersin; mastodont modeli (`mobs/mastodont.glb`) binek olarak kullanılır (`MOUNTS.mamut`, riderY 2.0).
+- Üstünde saldırı ve beceri serbest (vurunca inmezsin, `world.js`). Hız at ile aynı.
+- Nereden: Mastodont ve Buz Mamutu boss'larından %6, normal Mastodont'tan %0,4 düşer; GM'ye bir kez verilir. Depoya konmaz. Mount düğmesi ve ikonu mastodont gösterir.

@@ -218,6 +218,9 @@ function createWorld(io) {
     if (!p.quests.gmKaplan && !p.inventory.some((i) => i.key === 'savas_muhru') && p.inventory.length < R.invSize(p)) {
       p.inventory.push({ uid: p.nextUid++, key: 'savas_muhru', n: 1 }); p.quests.gmKaplan = 1;
     }
+    if (!p.quests.gmMamut && !p.inventory.some((i) => i.key === 'mamut_muhru') && p.inventory.length < R.invSize(p)) {
+      p.inventory.push({ uid: p.nextUid++, key: 'mamut_muhru', n: 1 }); p.quests.gmMamut = 1;
+    }
     // özel zırhlar ve Uşak Ceketi sonradan eklendi: GM üstünde görsün diye bir kez çantaya
     if ((p.quests.gmZirh || 0) < 2) { giveSpecials(p); p.quests.gmZirh = 2; }
     if (p.quests.gmKit === 1) return;
@@ -229,7 +232,7 @@ function createWorld(io) {
     for (const slot of R.EQUIP_SLOTS) if (p.equip[slot] && p.inventory.length < R.invSize(p)) p.inventory.push(p.equip[slot]);
     p.equip = { weapon: maxedItem(top(wtype)), armor: maxedItem(top('armor')), helmet: maxedItem(top('helmet')),
       shoes: maxedItem(top('shoes')), bracelet: maxedItem(top('bracelet')), earring: maxedItem(top('earring')), shield: maxedItem(top('shield')), necklace: maxedItem(top('necklace')) };
-    const give = [['isin_yuzugu', 1], ['at_muhru', 1], ['savas_muhru', 1], ['olta', 1], ['yem', 200], ['p_hp4', 200], ['p_mp4', 200], ['p_green', 50], ['p_speed', 50], ['efsun', 100], ['efsun_degis', 100]];
+    const give = [['isin_yuzugu', 1], ['at_muhru', 1], ['savas_muhru', 1], ['mamut_muhru', 1], ['olta', 1], ['yem', 200], ['p_hp4', 200], ['p_mp4', 200], ['p_green', 50], ['p_speed', 50], ['efsun', 100], ['efsun_degis', 100]];
     for (const [key, n] of give) {
       if (!R.ITEMS[key] || p.inventory.some((i) => i.key === key)) continue;
       if (p.inventory.length >= R.invSize(p)) break;
@@ -724,7 +727,7 @@ function createWorld(io) {
       const cd = R.attackCooldown(p);
       if (now - p.lastAttack < cd) return;
       if (p.zone.def.safe) return;
-      if (p.quests.warhorse !== 'done') setMounted(p, false);   // savaş atıyla atın üstünde vurulabilir
+      if (p.quests.warhorse !== 'done' && p.mounted !== 'mamut') setMounted(p, false);   // savaş atıyla atın üstünde vurulabilir
       p.combo = now - p.lastAttack < 1200 ? (p.combo + 1) % 3 : 0;
       p.lastAttack = now;
       p.zone.attack(p, p.combo);
@@ -857,11 +860,11 @@ function createWorld(io) {
         sendInv(p);
         return;
       }
-      if (it.key === 'at_muhru' || it.key === 'savas_muhru') {
+      if (it.key === 'at_muhru' || it.key === 'savas_muhru' || it.key === 'mamut_muhru') {
         if (p.zone && p.zone.def.safe && !p.mounted) { notice(p, 'Burada ata binemezsin.'); return; }
-        const kind = it.key === 'savas_muhru' ? 'kaplan' : 'at';
+        const kind = it.key === 'savas_muhru' ? 'kaplan' : it.key === 'mamut_muhru' ? 'mamut' : 'at';
         setMounted(p, p.mounted ? false : kind);
-        notice(p, p.mounted ? (kind === 'kaplan' ? 'Savaş kaplanına bindin.' : 'Atına bindin.') : 'Bineğinden indin.');
+        notice(p, p.mounted ? (kind === 'kaplan' ? 'Savaş kaplanına bindin.' : kind === 'mamut' ? 'Mastodonta bindin. Üstünde saldırabilirsin.' : 'Atına bindin.') : 'Bineğinden indin.');
         return;
       }
       if (it.key === 'olta' || it.key === 'yem') { notice(p, 'Balık tutmak için Gümüş Göl kıyısına git.'); return; }

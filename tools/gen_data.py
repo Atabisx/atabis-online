@@ -235,6 +235,7 @@ def build_items():
                             'lv': 1, 'price': 2500000, 'rarity': 3, 'color': '#4fd1c5'}
     items['at_muhru'] = {'name': 'At Mührü', 'slot': 'use', 'desc': 'Kullanınca atına biner ya da iner. Atlıyken %60 daha hızlısın.',
                          'lv': 25, 'price': 0, 'rarity': 2, 'color': '#c9a35a'}
+    items['mamut_muhru'] = {'name': 'Mastodont Mührü', 'slot': 'use', 'desc': 'Kullanınca dev mastodonta biner ya da iner. Mastodontun üstünde saldırabilir ve beceri kullanabilirsin; at kadar hızlıdır. Mastodont ve Buz Mamutu boss\'larından düşer.', 'lv': 40, 'price': 0, 'rarity': 3, 'color': '#b8a58a'}
     items['savas_muhru'] = {'name': 'Savaş Kaplanı Mührü', 'slot': 'use', 'desc': 'Kullanınca zırhlı savaş kaplanına biner ya da iner. Kaplanın üstünde saldırabilirsin; kaplan %76 daha hızlıdır.', 'lv': 50, 'price': 0, 'rarity': 2, 'color': '#e8b54a'}
 
     # ruh taşları (Metin2 gibi): metin taşlarından düşer, silah/zırh yuvalarına takılır, demircide +4'e kadar yükselir
@@ -810,6 +811,9 @@ if __name__ == '__main__':
     items = build_items()
     mobs, maps = build(items)
     # silahlar: canavar ve boss'lardan hiçbir silah düşmez; sadece dönüşüm zincirlerinin ilk silahları (stoneDrop) metin taşlarından düşer
+    for k, d in mobs.items():
+        if (d.get('style') or {}).get('model') == 'mastodont':
+            d.setdefault('drops', []).append(['mamut_muhru', 0.06 if d.get('boss') else 0.004])
     for d in mobs.values():
         if d.get('drops'):
             d['drops'] = [x for x in d['drops'] if (items.get(x[0]) or {}).get('slot') != 'weapon']
