@@ -2122,6 +2122,16 @@ let drag = null, dragBlock = 0, dragHot = null;
 function dragKind(it) { const d = ITEMS[it.key]; if (!d) return null; if (d.slot === 'stone') return 'stone'; return DRAG_KEYS.includes(it.key) ? it.key : null; }
 function dragTarget(x, y) {
   const el = document.elementFromPoint(x, y); if (!el) return null;
+  // tam üstüne denk gelmese de silah/zırh yuvasına yakınsa onu say (parmak payı)
+  if (!el.closest('.eq[data-slot], #grid [data-uid]')) {
+    let best = null, bd = 56;
+    for (const q of invEl.querySelectorAll('.eq[data-slot="weapon"], .eq[data-slot="armor"]')) {
+      if (!inv.equip[q.dataset.slot]) continue;
+      const r = q.getBoundingClientRect(), d = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom));
+      if (d < bd) { bd = d; best = q; }
+    }
+    if (best) return { el: best, ref: { slot: best.dataset.slot }, def: ITEMS[inv.equip[best.dataset.slot].key] };
+  }
   const eq = el.closest('.eq[data-slot]');
   if (eq && inv.equip[eq.dataset.slot] && EQUIP.includes(eq.dataset.slot)) return { el: eq, ref: { slot: eq.dataset.slot }, def: ITEMS[inv.equip[eq.dataset.slot].key] };
   const sl = el.closest('#invgrid [data-uid], [data-uid]');
@@ -2142,7 +2152,9 @@ gridEl.addEventListener('pointerdown', (e) => {
   const b = e.target.closest('[data-uid]'); if (!b) return;
   const it = inv.inventory.find((x) => x.uid === Number(b.dataset.uid)); const k = it && dragKind(it); if (!k) return;
   drag = { it, k, sx: e.clientX, sy: e.clientY, on: false, ghost: null };
+  try { b.setPointerCapture(e.pointerId); } catch (_) {}
 });
+window.addEventListener('touchmove', (e) => { if (drag && drag.on) e.preventDefault(); }, { passive: false });
 window.addEventListener('pointermove', (e) => {
   if (!drag) return;
   if (!drag.on) {
@@ -2163,7 +2175,8 @@ window.addEventListener('pointerup', (e) => {
   dragBlock = Date.now() + 350;
   const { it, k } = drag, t = dragTarget(e.clientX, e.clientY);
   dragEnd();
-  if (!t || !socket) return;
+  if (!socket) return;
+  if (!t) { toast('Silahın veya zırhın üstüne bırak.'); return; }
   if (k === 'efsun') { socket.emit('enchant', t.ref); sfx.click(); }
   else if (k === 'efsun_degis') { socket.emit('reroll', t.ref); sfx.click(); }
   else if (k === 'kutsama') { socket.emit('upgrade', { ...t.ref, scroll: true }); sfx.click(); }

@@ -967,3 +967,4 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.51 Sürükle-bırak ve yeni Hız Taşı
 - Envanterde taş, Efsun Nesnesi, Efsun Değiştirme Nesnesi ve Kutsama Kâğıdı parmakla/fareyle sürüklenip silaha ya da zırha bırakılır: taş → yuvaya takılır (silah taşı silaha, zırh taşı kuşanılı zırha), efsun → efsunlar, değiştirme → efsun yeniler, kutsama → demirci yükseltmesi kâğıtla yapılır (demirci köyde). Hedef parlar; yanlış hedefte uyarı çıkar. Eski düğmeler de duruyor.
 - Hız Taşı yeniden tasarlandı: kanatlı rüzgâr kristali (`ruh_hiz`, LOD ve ikon dahil). `tools/stonegen.py ruh_hiz`.
+- Sürükle-bırak sağlamlaştırıldı: parmak payı (yuvaya 56 px yakınsa sayılır), dokunmatikte kaydırma engellenir, boşa bırakınca uyarı çıkar.
