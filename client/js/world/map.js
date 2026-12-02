@@ -1034,6 +1034,7 @@ const MODEL_PROPS = {
   c_nekro: { f: 's_necropolis-circle', w: 8, r: 0, v: 0.2, tint: ['#3a3640', '#b07aff'] },
   c_element: { f: 's_elemental-runic-circle', w: 8, r: 0, v: 0.2, tint: ['#5a6068', '#5ad8ff'] },
   c_yesil: { f: 's_verdant-runic-circle', w: 7, r: 0, v: 0.2, tint: ['#3e4a38', '#6aff6a'] },
+  dev_agac: { h: 35, r: 0.1, v: 0 },
   agac_banyan: { h: 9, r: 0.06, v: 0.1 }, cali_genis: { h: 1.9, r: 0.2, v: 0.3 },
   // Japon tapınak seti (kullanıcının modelleri; dokulu, ~250 KB'a kadar)
   j_tori_gate: { h: 7, r: 0, v: 0 }, j_small_temple: { h: 6.5, r: 0.28, v: 0 }, j_home_1: { h: 7.5, r: 0.7, v: 0.05 },
@@ -1763,6 +1764,7 @@ export function loadMap(scene, def) {
   if (def.dungeon) buildDungeon(th, rnd, def);
   if (def.desert) buildDesertRealm(def, rnd);
   if (def.npcList) for (const n of def.npcList) npcs.push({ ...n });
+  if (def.decor && !def.model) for (const [n, x, z, rot] of def.decor) { modelProp(n, x, z, rnd, rot); group.children[group.children.length - 1].position.y = groundH(x, z); }   // modelsiz haritalarda özel süsler
 
   // doğa: köy merkezinden, yoldan ve geçitlerden uzak
   const blocked = (x, z) => {

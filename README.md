@@ -1040,3 +1040,9 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Canavar bölgeleri: `spawns[].zone = [x, z, r]`; sunucu `Zone.randomSpot(zone)` ile bölge içinde doğurur, ölünce aynı bölgede yeniden doğar. `noSpawn` daireleri (köy, doğuş, vaha gölü) boş kalır. Bölgeler: kum tepeleri (Kum Kertenkelesi), vaha (Sırtlan), haydut kampı (Çöl Haydudu), iki tapınak (Mumya), akbaba sırtı, yılan çukuru. Boss alanında 2 Sırtlan Reisi + 1 Lav Canavarı (`bossSpots`).
 - NPC'ler: `npcList` (Vaha Tüccarı, Çöl Demircisi, Zindan Bekçisi). Kamera `camClamp` ile harita kenarının ötesine geçmez ve tepenin içine girmez.
 - Not: telefonda denenmedi; masaüstü önizlemesinde görsel olarak kontrol edildi.
+
+### 9.67 Giysi giyilince alttaki kıyafet gizlenir + Dev Ağaç dekoru
+- Giyilebilir kostüm takılınca karakterin gövde, kalça, omuz ve üst kol/bacak parçaları da gizlenir (`bodyWithout(core)`); alttaki kıyafet giysinin içinden görünmez. Yüz, eller, ayaklar ve alt uzuvlar kalır.
+- `tools/treeprop.py`: fantasy_cliff_1.fbx → köşe renkli, sadeleştirilmiş GLB (`client/models/props/dev_agac.glb`, ince dallar ve sarmaşıklar atıldı). Gümüş Göl'ün kuzeydoğu köşesinde dev ağaç dekoru olarak durur. Modelsiz haritalarda `decor` listesi artık işleniyor.
+- Siyah şövalye zırhı, kask ve Noel şapkası henüz eklenmedi (şapka için USD yerine GLB/FBX/OBJ gerekir).
+- Not: telefonda denenmedi.

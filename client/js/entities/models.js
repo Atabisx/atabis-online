@@ -590,7 +590,7 @@ function parseWorn(buf) {
   return { geometry: g, hide };
 }
 // beden geometrisinin, giysinin örttüğü üçgenleri çıkarılmış kopyası (noktalar ortak)
-function bodyWithout(base, hide) {
+function bodyWithout(base, hide, core) {
   const src = base.index.array;
   let keep = new Uint8Array(src.length / 3).fill(1);
   const lq = base.attributes._lqtri;
@@ -601,6 +601,12 @@ function bodyWithout(base, hide) {
     for (let i = 0; i < hide.length; i += 2) hid.fill(1, hide[i], hide[i] + hide[i + 1]);
     for (let t = 0; t < keep.length; t++) if (hid[lq.getX(src[t * 3])]) keep[t] = 0;
   } else for (let i = 0; i < hide.length; i += 2) keep.fill(0, hide[i], hide[i] + hide[i + 1]);
+  if (core) {
+    // giysi giyilince gövde, kalça ve üst bacak/omuz üçgenleri de gizlenir: alttaki kıyafet giysinin içinden görünmez
+    const ji = base.attributes.skinIndex, jw = base.attributes.skinWeight;
+    const dom = (v) => { let b = 0, w = -1; for (let k = 0; k < 4; k++) if (jw.getComponent(v, k) > w) { w = jw.getComponent(v, k); b = ji.getComponent(v, k); } return b; };
+    for (let t = 0; t < keep.length; t++) if (keep[t] && core.has(dom(src[t * 3]))) keep[t] = 0;
+  }
   let n = 0; for (const k of keep) n += k;
   const out = new src.constructor(n * 3);
   for (let t = 0, o = 0; t < keep.length; t++) if (keep[t]) { out[o++] = src[t * 3]; out[o++] = src[t * 3 + 1]; out[o++] = src[t * 3 + 2]; }
@@ -619,7 +625,7 @@ export function loadWorn(key, cls) {
       w.material = mat ? mat.clone() : new THREE.MeshStandardMaterial({ color: '#888888' });
       w.material.side = THREE.DoubleSide;
       const bodies = new Map();
-      w.bodyFor = (base) => { if (!bodies.has(base)) bodies.set(base, bodyWithout(base, w.hide)); return bodies.get(base); };
+      w.bodyFor = (base, core) => { if (!bodies.has(base)) bodies.set(base, bodyWithout(base, w.hide, core)); return bodies.get(base); };
       return w;
     }).catch((e) => { console.warn('Giysi yüklenemedi:', id, e); return null; });
   }

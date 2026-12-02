@@ -920,7 +920,9 @@ function dressWorn(p, key) {
     m.bind(body.skeleton, body.bindMatrix);
     m.frustumCulled = false; m.castShadow = true;
     body.parent.add(m);
-    body.geometry = w.bodyFor(body.userData.baseGeo);
+    // örtülen bölgenin dışında kalan gövde/kalça/omuz/üst bacak parçaları da gizlenir (kıyafet üst üste görünmesin)
+    const core = new Set(); body.skeleton.bones.forEach((b, i) => { if (/Hips|Spine|Shoulder|UpLeg|(?<!Fore)Arm$/i.test(b.name)) core.add(i); });
+    body.geometry = w.bodyFor(body.userData.baseGeo, core);
     cur.mesh = m;
   });
 }

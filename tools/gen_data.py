@@ -690,7 +690,7 @@ def build(items):
     # balık tutma haritası: yaratık yok, sadece ışınlayıcıyla gelinir
     maps.append({'id': len(maps), 'name': 'Gümüş Göl', 'minLevel': 30, 'theme': 'lake', 'village': False, 'fishing': True,
                  'safe': True, 'tier': 0, 'seed': 4242, 'bounds': [-15, 65], 'spawns': [], 'bosses': [], 'stoneDrops': [], 'stones': 0,
-                 'spawn': [25, 22], 'portals': [], 'lake': {'x': 25, 'z': 44, 'r': 15},
+                 'spawn': [25, 22], 'portals': [], 'lake': {'x': 25, 'z': 44, 'r': 15}, 'decor': [['dev_agac', 58, 6, 0.6]],
                  'shop': {'potions': ['yem', 'p_hp1', 'p_mp1'], 'weapons': [], 'armor': []}})
     # krallık savaşı meydanı: sadece savaş sırasında girilir, üç krallığın üssü üç köşede
     # model: kullanıcının getirdiği Nexus Arena; üsler arenanın kuzey meydanında ve iki güney yolunun ucunda
