@@ -758,27 +758,6 @@ def build(items):
                  'spawn': [25, 25], 'portals': [{'to': 0, 'x': 5, 'z': 25}],
                  'model': {'file': 'kis_ovasi', 'lod': 'kis_ovasi_lod', 'scale': 1, 'x': 25, 'z': 25},
                  'decor': []})
-    # Deneme haritaları: kullanıcının getirdiği arazi/dağ/kaya sahneleri (tools/hfmap.py + tools/mapglb.py); yürünecek ızgaradan doğma ve geçit noktası seçilir
-    import numpy as np
-    from scipy import ndimage
-    def walk_spot(name):
-        j = json.load(open(os.path.join(ROOT, '..', 'client', 'models', 'maps', name + '.json'))); nx, nz = j['nx'], j['nz']
-        def dec(r):
-            a = []; v = r['start']
-            for k in r['runs']: a += [v] * k; v = not v
-            return np.array(a[:nx * nz] + [False] * (nx * nz - len(a))).reshape(nx, nz)
-        free = ~dec(j['block']); lab, nl = ndimage.label(free); big = lab == 1 + int(np.argmax(ndimage.sum(free, lab, range(1, nl + 1))))
-        idx = np.argwhere(big); c = idx.mean(0); i, k = idx[np.argmin(((idx - c) ** 2).sum(1))]
-        far = [(a, b) for a, b in idx if abs(a - i) + abs(b - k) in range(6, 9)]
-        pi, pk = far[0] if far else (i, k)
-        w = lambda a, b: (round(25 + j['x0'] + a * j['cell'], 1), round(25 + j['z0'] + b * j['cell'], 1))
-        return w(i, k), w(pi, pk)
-    for mname, file_, theme, bnd, sd in (('Deneme: Vadi Ovası', 'vadi_ovasi', 'pine_forest', [-35, 85], 9101), ('Deneme: Dağ Zirvesi', 'dag_zirvesi', 'rocky', [-12, 62], 9102), ('Deneme: Kaya Kemer', 'kaya_kemer', 'rocky', [-32, 82], 9103)):
-        sp, pt = walk_spot(file_)
-        maps.append({'id': len(maps), 'name': mname, 'minLevel': 1, 'theme': theme, 'village': False, 'tier': 0, 'seed': sd, 'bounds': bnd,
-                     'spawns': [{'mob': 'vkurt', 'count': 6}, {'mob': 'golgekurt', 'count': 4}], 'bosses': [], 'stoneDrops': [], 'stones': 0,
-                     'spawn': list(sp), 'portals': [{'to': 0, 'x': pt[0], 'z': pt[1]}],
-                     'model': {'file': file_, 'lod': file_ + '_lod', 'scale': 1, 'x': 25, 'z': 25}})
     return mobs, maps
 
 

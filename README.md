@@ -1029,3 +1029,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.64 Deneme haritalarında karlı görünüm giderildi
 - Köşe renkleri doğrusal uzayda okunduğu için yeşil ve kaya renkleri solgun, karlı görünüyordu; `tools/hfmap.py` artık kar dışındaki paletleri çevirerek yazar. Vadi Ovası gerçek yeşil, Dağ Zirvesi ve Kaya Kemer gerçek kaya rengi.
+
+### 9.65 Deneme haritaları kaldırıldı
+- Vadi Ovası, Dağ Zirvesi ve Kaya Kemer haritaları (id 22-24) silindi; `tools/hfmap.py` ve `tools/ascfbx.py` yeni haritalar için duruyor.
