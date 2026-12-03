@@ -1046,3 +1046,7 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - `tools/treeprop.py`: fantasy_cliff_1.fbx → köşe renkli, sadeleştirilmiş GLB (`client/models/props/dev_agac.glb`, ince dallar ve sarmaşıklar atıldı). Gümüş Göl'ün kuzeydoğu köşesinde dev ağaç dekoru olarak durur. Modelsiz haritalarda `decor` listesi artık işleniyor.
 - Siyah şövalye zırhı, kask ve Noel şapkası henüz eklenmedi (şapka için USD yerine GLB/FBX/OBJ gerekir).
 - Not: telefonda denenmedi.
+
+### 9.68 Zırh görünümü geri açıldı
+- Giyilen zırh artık karakterde görünür ve karakterin kendi kıyafetinin yerine geçer (9.67'deki gövde gizleme ile). Kostüm takılıysa kostüm zırhın önüne geçer. Zırh modeli olmayan sınıf/eşyalarda (ör. Solgun Elf) görünüm değişmez.
+- Not: telefonda denenmedi.
