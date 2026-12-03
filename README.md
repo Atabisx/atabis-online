@@ -1076,3 +1076,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Elf becerileri (Gölge Atılışı, Şeytan Kılıcı, Hayalet Kesik, Kıyamet), alev/duman/kanat parıltısı ve seçim ekranı efekti mordan kırmızıya çevrildi (`fx.js`, `game.js`, `tools/gen_data.py` → `shared/skills.json`).
 - Elf için tüm giyilebilir zırh/kostümler üretildi (`CLS=elf python3 tools/wornglb.py`, `models/worn/*_elf`, toplam ~3.8 MB, giyilince iner).
 - Not: telefonda denenmedi.
+
+### 9.75 Yeni boss: Kızıl Karanlık Koloss (Kum Denizi)
+- Kullanıcının `monster.fbx` modeli (kırmızı-siyah kanatlı iblis; gömülü taban rengi + ışıma dokusu) `tools/monsterglb.py` ile 447 KB'lık dokulu GLB'ye çevrildi (`models/mobs/kizil_koloss.glb`). İskeletsiz olduğu için diğer yaratıklar gibi insansı yürüyüş/kol sallama shader animasyonu kullanır.
+- Kum Denizi'nde Sırtlan Reisi'nin ikinci yerine boss olarak geldi: Sv. 49, 120 sn doğma, aynı eşya düşürme tablosu. 
+- Not: telefonda denenmedi; masaüstü yazılım render'ında görüntü doğrulandı.

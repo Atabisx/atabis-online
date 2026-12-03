@@ -62,6 +62,7 @@ export const MOB_MODELS = {
   carpik_dev:  { kind: 'humanoid', size: 2.6, legTop: 0.42, armX: 0.24, armMin: 0.4, shoulder: 0.76, headY: 0.86, freq: 5, amp: 0.3 },
   yozlastirici: { kind: 'humanoid', size: 2.1, legTop: 0.42, armX: 0.19, armMin: 0.4, shoulder: 0.76, headY: 0.86, freq: 6, amp: 0.3 },
   solgun_elf:  { kind: 'humanoid', size: 1.9, legTop: 0.45, armX: 0.17, armMin: 0.4, shoulder: 0.76, headY: 0.86, freq: 9, amp: 0.38 },
+  kizil_koloss: { kind: 'humanoid', size: 2.6, legTop: 0.33, armX: 0.2, armMin: 0.3, shoulder: 0.7, headY: 0.8, freq: 5, amp: 0.3 },
   curuk_agac:  { kind: 'humanoid', size: 2.8, legTop: 0.4, armX: 0.2, armMin: 0.4, shoulder: 0.76, headY: 0.86, freq: 5, amp: 0.3 },
   iblis_mor:   { kind: 'skel', size: 2.3, clips: { idle: 'Idle', walk: 'Walk', run: 'Run', atk: 'Atk', die: 'Death' } },
 };

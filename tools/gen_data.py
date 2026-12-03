@@ -765,6 +765,7 @@ def build(items):
     DS_BOSSES = [
         ('sirtlanreis', 'Sırtlan Reisi Kahkaha', 40, 'wolf', '#c9a36a', 2.4, {'model': 'sirtlan', 'aura': '#ffb347', 'hitR': 2.4}),
         ('lavcanavari', 'Lav Canavarı', 47, 'frog', '#b0362b', 2.0, {'model': 'lav_canavari', 'aura': '#ff3b2f', 'breath': '#ff6a3d'}),
+        ('kizilkoloss', 'Kızıl Karanlık Koloss', 49, 'humanoid', '#5a0e0e', 1.9, {'model': 'kizil_koloss', 'aura': '#ff2a2a', 'hitR': 3.2}),
     ]
     ds_nxt = [k for k, v in items.items() if v.get('tier') == ds_tier + 1 and not v.get('evolved') and not k.endswith('_L')]
     ds_leg = [k for k, v in items.items() if v.get('tier') == ds_tier and not v.get('evolved') and k.endswith('_L')]
@@ -791,7 +792,7 @@ def build(items):
     maps.append({'id': len(maps), 'name': 'Kum Denizi', 'minLevel': 36, 'theme': 'desert_realm', 'village': False, 'tier': ds_tier, 'seed': 7373,
                  'camClamp': True, 'bounds': [-35, 85], 'desert': DESERT,
                  'spawns': [{'mob': k, 'count': n, 'zone': z} for k, n, z in ds_spawns],
-                 'bosses': ['sirtlanreis', 'sirtlanreis', 'lavcanavari'], 'bossSpots': [[58, 25], [70, 16], [70, 34]],
+                 'bosses': ['sirtlanreis', 'kizilkoloss', 'lavcanavari'], 'bossSpots': [[58, 25], [70, 16], [70, 34]],
                  'noSpawn': [[-8, 25, 17], [-27, 25, 10], [20, 50, 7]],
                  'stoneDrops': ds_own, 'stones': 0, 'spawn': [-27, 25], 'portals': [{'to': 0, 'x': -32, 'z': 25}],
                  'npcList': [{'kind': 'potions', 'name': 'Vaha Tüccarı', 'x': -4, 'z': 19}, {'kind': 'blacksmith', 'name': 'Çöl Demircisi', 'x': -13, 'z': 31},
