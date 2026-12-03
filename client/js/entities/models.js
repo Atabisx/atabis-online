@@ -544,6 +544,18 @@ export const ITEM_MODELS = {
   ayaz_yay: { grip: 0.5, len: 1.25, center: true }, magma_yay: { grip: 0.5, len: 1.25, center: true },
   // kullanıcının yeni silahları: Kök Asa Sv. 70, Kızıl Kılıç Sv. 75, Alev Kılıcı Sv. 95, Ejder Buz Asası Sv. 100
   zumrut_asa: { grip: 0.3, len: 1.5, center: true }, maymun_asa: { grip: 0.3, len: 1.55, center: true }, kristal_kilic: { grip: 0.1, len: 1.15, center: true },
+  // asses_de_aramas paketi: 10 dokulu kılıç (2 zincir) ve Ayaz Üçlü Mızrak Asası
+  kok_ruh_kilic: { grip: 0.1, len: 1.2, center: true },
+  mavi_kristal_kilic: { grip: 0.1, len: 1.15, center: true },
+  zumrut_dalga_kilic: { grip: 0.1, len: 1.2, center: true },
+  mor_gul_kilic: { grip: 0.1, len: 1.2, center: true },
+  yosun_kadim_kilic: { grip: 0.1, len: 1.2, center: true },
+  kor_pala: { grip: 0.1, len: 1.1, center: true },
+  orman_hanceri: { grip: 0.1, len: 1.15, center: true },
+  gece_tasi_kilic: { grip: 0.1, len: 1.15, center: true },
+  altin_sarmasik_kilic: { grip: 0.1, len: 1.15, center: true },
+  ametist_kilic: { grip: 0.1, len: 1.1, center: true },
+  buz_mizrak: { grip: 0.3, len: 1.7, center: true },
   kok_asa: { grip: 0.3, len: 1.5, center: true }, ejderbuz_asa: { grip: 0.3, len: 1.6, center: true },
   alev_kilic: { grip: 0.1, len: 1.2, center: true }, kizil_kilic: { grip: 0.1, len: 1.15, center: true },
   ayaz_asa: { grip: 0.3, len: 1.45, center: true }, magma_asa: { grip: 0.3, len: 1.45, center: true },

@@ -1112,3 +1112,11 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Gönderilen kurt adam modeli (iskeletli, `Idle` animasyonu, orijinal siyah kürk dokusuyla) `client/models/mobs/kurt_adam.glb` olarak eklendi. Önceki sürüm baş aşağı ve bozuktu; `--meshworld` ile yeniden dönüştürülerek düzeltildi.
 - **Boss Vadisi** (Sv.70) haritasına Sv.78 boss olarak 3 adet eklendi; kırmızı aura.
 - Not: gönderilen `Move` klibi hareketsiz bir poz olduğu için yürüme/saldırı da `Idle` kullanır; ölüm animasyonu yok. Telefonda denenmedi.
+
+### 9.81 Yeni silahlar: 10 kılıç paketi ve Ayaz Üçlü Mızrak Asası
+- `asses_de_aramas.fbx` tek dosyada 10 dokulu kılıçtı; `tools/swordpack.py` ile ızgaradan tek tek GLB'ye ayrıldı (sap altta, doku 512 px).
+- İki yeni dönüşüm zinciri (6 sınıfın hepsi kullanır, ilk basamak metin taşından düşer, +9'da sıradakine dönüşür):
+  - Kök Ruh Kılıcı (Sv.30) → Mavi Kristal Kılıç (45) → Zümrüt Dalga Kılıcı (60) → Mor Gül Kılıcı (75) → Yosunlu Kadim Kılıç (90)
+  - Kor Pala (32) → Orman Kılıcı (47) → Gece Taşı Kılıcı (62) → Altın Sarmaşık Kılıcı (77) → Ametist Kılıç (92)
+- `Frostbite_Trident.fbx` (2 milyon üçgen, dokusu dosyada gömülü değildi) ~17 bin noktaya indirildi, buz mavisi boyandı; Kam (asa) zincirinin 6. ve son basamağı: Magma Asası → **Ayaz Üçlü Mızrak Asası** (Sv.100).
+- Not: telefonda ve elde tutarken denenmedi; kılıç boyları `models.js` içindeki `len` değerleriyle ayarlanır.
