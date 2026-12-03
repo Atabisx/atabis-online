@@ -839,10 +839,10 @@ SKILLS = {
         sk('w_nefes', 'Cehennem Ejder Nefesi', 'Önüne dev kızıl ejder ateşi püskürtür; düşmanları geri savurur.', 'front', 34, 4, 13, '#ff7a1a', radius=10, mult=2.2, multLv=0.16, knock=4.5, combo=1),
     ],
     'elf': [
-        sk('e_golge', 'Gölge Atılışı', 'Hedefin arkasına ışınlanır ve karanlık bir kesikle vurur; sersemletir.', 'single', 18, 3, 7, '#9b4dff', range=7.5, blink=True, mult=2.0, multLv=0.15, stun=0.8, combo=2),
-        sk('e_kilic', 'Şeytan Kılıcı', 'Kılıcını mor alevlere boğar; 60 saniye saldırı gücünü artırır.', 'self', 30, 3, 60, '#b84dff', buff={'stat': 'atk', 'base': 10, 'perLv': 5, 'dur': 60}),
-        sk('e_hayalet', 'Hayalet Kesik', 'Gölge klonlar çağırır; en yakın üç düşmana aynı anda saldırırlar.', 'multi', 32, 4, 10, '#a56bff', range=8, count=3, mult=1.9, multLv=0.14, combo=2),
-        sk('e_kiyamet', 'Kıyamet', 'Dev karanlık kanatlar açar; devasa mor enerji patlamasıyla çevreyi yok eder.', 'aoe', 60, 6, 45, '#d04dff', radius=10, mult=3.4, multLv=0.22, stun=1.8, dot={'mult': 0.35, 'multLv': 0.03, 'sec': 6}, combo=1),
+        sk('e_golge', 'Gölge Atılışı', 'Hedefin arkasına ışınlanır ve karanlık bir kesikle vurur; sersemletir.', 'single', 18, 3, 7, '#ff3b2f', range=7.5, blink=True, mult=2.0, multLv=0.15, stun=0.8, combo=2),
+        sk('e_kilic', 'Şeytan Kılıcı', 'Kılıcını kızıl alevlere boğar; 60 saniye saldırı gücünü artırır.', 'self', 30, 3, 60, '#ff4a3a', buff={'stat': 'atk', 'base': 10, 'perLv': 5, 'dur': 60}),
+        sk('e_hayalet', 'Hayalet Kesik', 'Gölge klonlar çağırır; en yakın üç düşmana aynı anda saldırırlar.', 'multi', 32, 4, 10, '#ff5a4a', range=8, count=3, mult=1.9, multLv=0.14, combo=2),
+        sk('e_kiyamet', 'Kıyamet', 'Dev karanlık kanatlar açar; devasa kızıl enerji patlamasıyla çevreyi yok eder.', 'aoe', 60, 6, 45, '#ff6a4a', radius=10, mult=3.4, multLv=0.22, stun=1.8, dot={'mult': 0.35, 'multLv': 0.03, 'sec': 6}, combo=1),
     ],
 }
 

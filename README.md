@@ -1071,3 +1071,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.73 +9 zırhta karakteri saran ışık sütunu kaldırıldı
 - +9 ve üstü zırhta karakterin tüm gövdesini saran yarı saydam ışık sütunu kaldırıldı. Ayak altı halkası ve silah parlaması duruyor.
 - Not: telefonda denenmedi.
+
+### 9.74 Solgun Elf efektleri kırmızı, elf zırh giyebiliyor
+- Elf becerileri (Gölge Atılışı, Şeytan Kılıcı, Hayalet Kesik, Kıyamet), alev/duman/kanat parıltısı ve seçim ekranı efekti mordan kırmızıya çevrildi (`fx.js`, `game.js`, `tools/gen_data.py` → `shared/skills.json`).
+- Elf için tüm giyilebilir zırh/kostümler üretildi (`CLS=elf python3 tools/wornglb.py`, `models/worn/*_elf`, toplam ~3.8 MB, giyilince iner).
+- Not: telefonda denenmedi.

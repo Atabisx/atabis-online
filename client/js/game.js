@@ -1172,7 +1172,7 @@ function applyNight() {
 }
 function elfWings(p, dur) {
   if (p.tempWings) { p.group.remove(p.tempWings.holder); p.tempWings = null; }
-  const w = buildWings({ model: 'kanat_karanlik', scale: 1, glow: '#7a2cff' });
+  const w = buildWings({ model: 'kanat_karanlik', scale: 1, glow: '#d81e1e' });
   const holder = new THREE.Group(); holder.rotation.y = -FACE_OFFSET;
   const an = wingAnchor(p), ws = 1.9;
   w.position.set(0, an.y / ws, an.z / ws);
@@ -1188,8 +1188,8 @@ function updateCosmetics(p, dt, t) {
     while (p.elfAcc > 1) {
       p.elfAcc -= 1;
       const ang = Math.random() * Math.PI * 2, r = 0.25 + Math.random() * 0.35;
-      fx.emit(gp.x + Math.cos(ang) * r, 0.1 + Math.random() * 0.3, gp.z + Math.sin(ang) * r, { vx: Math.cos(ang) * 0.25, vy: 0.9 + Math.random() * 0.9, vz: Math.sin(ang) * 0.25, color: Math.random() < 0.4 ? '#b266ff' : '#2a1448', size: 0.2 + Math.random() * 0.14, life: 0.9, drag: 1.2 });
-      if (p.wMesh && p.wMesh.parent && Math.random() < (hot ? 1.5 : 0.7)) { _ev.set((Math.random() - 0.5) * 0.04, 0.1 + Math.random() * 0.9, 0); p.wMesh.localToWorld(_ev); fx.emit(_ev.x, _ev.y, _ev.z, { vx: (Math.random() - 0.5) * 0.4, vy: 0.5 + Math.random() * 0.6, vz: (Math.random() - 0.5) * 0.4, color: Math.random() < 0.5 ? '#c77dff' : '#7a2cff', size: 0.16, life: 0.5, drag: 1.5 }); }
+      fx.emit(gp.x + Math.cos(ang) * r, 0.1 + Math.random() * 0.3, gp.z + Math.sin(ang) * r, { vx: Math.cos(ang) * 0.25, vy: 0.9 + Math.random() * 0.9, vz: Math.sin(ang) * 0.25, color: Math.random() < 0.4 ? '#ff5a4a' : '#2a0808', size: 0.2 + Math.random() * 0.14, life: 0.9, drag: 1.2 });
+      if (p.wMesh && p.wMesh.parent && Math.random() < (hot ? 1.5 : 0.7)) { _ev.set((Math.random() - 0.5) * 0.04, 0.1 + Math.random() * 0.9, 0); p.wMesh.localToWorld(_ev); fx.emit(_ev.x, _ev.y, _ev.z, { vx: (Math.random() - 0.5) * 0.4, vy: 0.5 + Math.random() * 0.6, vz: (Math.random() - 0.5) * 0.4, color: Math.random() < 0.5 ? '#ff7a5a' : '#d81e1e', size: 0.16, life: 0.5, drag: 1.5 }); }
     }
   }
   if (p.tempWings) {                                         // Kıyamet: geçici dev karanlık kanatlar
@@ -3806,7 +3806,7 @@ function lobbyFlourish(appear) {
 }
 
 // ---------- karakter seçme: dörde kadar karakter yan yana, seçilen öne çıkar ----------
-const LINE_FLARE = { savasci: ['#ffd36b'], ninja: ['#bfe6ff', '#ffb0b0'], saman: ['#9dffb0'], sura: ['#c77dff'], okcu: ['#ff6a4a'], elf: ['#b266ff'] };
+const LINE_FLARE = { savasci: ['#ffd36b'], ninja: ['#bfe6ff', '#ffb0b0'], saman: ['#9dffb0'], sura: ['#ff7a5a'], okcu: ['#ff6a4a'], elf: ['#ff5a4a'] };
 let flareTex = null;
 function flareTexture() {
   if (flareTex) return flareTex;
