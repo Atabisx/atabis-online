@@ -920,8 +920,8 @@ function dressWorn(p, key) {
     m.bind(body.skeleton, body.bindMatrix);
     m.frustumCulled = false; m.castShadow = true;
     body.parent.add(m);
-    // örtülen bölgenin dışında kalan gövde/kalça/omuz/üst bacak parçaları da gizlenir (kıyafet üst üste görünmesin)
-    const core = new Set(); body.skeleton.bones.forEach((b, i) => { if (/Hips|Spine|Shoulder|UpLeg|(?<!Fore)Arm$/i.test(b.name)) core.add(i); });
+    // önce kendi kıyafeti çıkar: baş/boyun/eller/ayaklar dışındaki tüm gövde parçaları gizlenir (üst üste görünmesin)
+    const core = new Set(); body.skeleton.bones.forEach((b, i) => { if (!/Head|Neck|Hand|Foot|Toe/i.test(b.name)) core.add(i); });   // baş, boyun, eller ve ayaklar dışında her şey gizlenir
     body.geometry = w.bodyFor(body.userData.baseGeo, core);
     cur.mesh = m;
   });

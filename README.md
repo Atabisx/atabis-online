@@ -1050,3 +1050,7 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.68 Zırh görünümü geri açıldı
 - Giyilen zırh artık karakterde görünür ve karakterin kendi kıyafetinin yerine geçer (9.67'deki gövde gizleme ile). Kostüm takılıysa kostüm zırhın önüne geçer. Zırh modeli olmayan sınıf/eşyalarda (ör. Solgun Elf) görünüm değişmez.
 - Not: telefonda denenmedi.
+
+### 9.69 Zırh giyilince kendi kıyafeti tamamen çıkar
+- Zırh/kostüm giyilince karakterin baş, boyun, el ve ayak dışındaki tüm gövde parçaları gizlenir (9.67'deki liste genişletildi); alttaki kıyafetin kalıntıları (kol, bacak, pelerin) görünmez. Saç ve yüz kalır.
+- Not: telefonda denenmedi.
