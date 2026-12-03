@@ -60,7 +60,7 @@ def load_motion(path, stack=None):
     if allowed is not None and anim:
         # yığının kendi eğrileri varsa süre eğrilerin anahtarlarından alınır (LocalStop tüm çizgiyi gösterebilir)
         ks = [ch[0] for d in anim.values() for chans in d.values() for ch in chans if isinstance(ch, tuple)]
-        if ks: t0 = min(k[0] for k in ks); t1 = max(k[-1] for k in ks)
+        if ks and t1 is None: t0 = min(k[0] for k in ks); t1 = max(k[-1] for k in ks)   # yığının LocalStart/LocalStop aralığı varsa o geçerli
     if t0 is None: t0 = 0.0
     if t1 is None or t1 <= t0: t1 = end
     return models, base, anim, parent, unit, (t0, t1), byname

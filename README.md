@@ -1139,3 +1139,9 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Kullanıcının `calabaza22_1.fbx` modeli düz turuncu kabaktı (yüzü ve ateşi yok, altında yeşil zemin düzlemi vardı). Zemin atılıp `models/mobs/kabak_feneri.glb` yapıldı; Kabak Metini artık bu model. Kabağa kodla oyuk yüz eklendi (iki göz, burun, dişli ağız: kabak yüzeyine oturan parlak, titreşen çokgenler), tepesinden alev yükselir (9.84).
 - `snowgirl.glb` (eşarplı, fiyonklu sabit kardan kadın, iskeletsiz) `models/props/kar_kizi.glb` olarak Atabis Köyü'nde yılbaşı ağacının yanına dekor konuldu (2,1 m).
 - Önizleme: kabaklar ve alevleri oyun içinde görüntülendi; kar kızı köyde ayrıca görüntülenmedi, telefonda denenmedi.
+
+### 9.86 Boynuzlu Şeytan Demonson (boss) ve iki yeni kılıç
+- **Boss:** `Animation__1_.rar` içindeki boynuzlu şeytan (kılıç/pala taşıyan, iskeletli) `models/mobs/boynuzlu_seytan.glb` olarak eklendi. Dokuları gönderilmediği için parça parça düz renkle boyandı (kızıl deri, çelik pala, demir kelepçe/omuz, kemik diş). Klipler: Idle, Walk, Run, Atk (kılıç savurma), Die, Roar. **Ejder Boss Vadisi**'ne Sv.88 boss olarak 3 adet; kılıç elinde durur ve saldırı klibinde karakterlere kılıçla vurur.
+- **Kılıçlar** (dönüşüm zincirlerinin sonuna, Sv.100, saldırı 430): `Kryven Kılıcı` (6 sınıf; Kanatlı Kılıç'tan +9'da), `Uraku Misugiri` (Suikastçı/Elf zinciri; Lav Kılıcı'ndan +9'da; uç aşağı geldiği için ters çevrildi).
+- Araçlar: `fbxskin.py --nulls` (3ds Max Biped 'Footsteps' kemiği), `fbxanim.py` artık yığının LocalStart/LocalStop aralığını doğru keser (tek dosyada birden çok hareket), `weaponnorm.py` (tek parça silahı dikleştirir/boyar).
+- Not: boss ve kılıçlar telefonda denenmedi; boss oyunda yüklendiği görüntülendi, kılıç savurma animasyonu önizlemede oynatılmadı.

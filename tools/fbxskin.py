@@ -104,6 +104,7 @@ def main():
     ap.add_argument('--transfer', default=None); ap.add_argument('--dump', default=None)
     ap.add_argument('--texmap', default='')   # malzeme=dosya,malzeme=dosya (eksik doku için)
     ap.add_argument('--fitbody', default='Man'); ap.add_argument('--sx', type=float, default=0.9); ap.add_argument('--srctop', type=float, default=None)
+    ap.add_argument('--nulls', action='store_true')   # Null düğümlerini de kemik say (3ds Max Biped: Footsteps)
     ap.add_argument('--meshworld', action='store_true')   # deri Transform yerine örgünün dünya matrisini kullan (3ds Max çıkışları)
     a = ap.parse_args()
     global MESHWORLD; MESHWORLD = a.meshworld
@@ -127,7 +128,7 @@ def main():
     for i in models: world(i)
     bones = [i for i, o in models.items() if o['props'][2] in ('LimbNode', 'Root', 'Null') and not any(objs.get(k, {}).get('name') == 'Geometry' for k in kids.get(i, []))]
     # sadece iskelet zincirinde olanlar: LimbNode/Root ve bunların ebeveynleri
-    boneset = set(i for i in bones if models[i]['props'][2] in ('LimbNode', 'Root'))
+    boneset = set(i for i in bones if models[i]['props'][2] in (('LimbNode', 'Root', 'Null') if a.nulls else ('LimbNode', 'Root')))
     for i in list(boneset):
         q = i
         while True:

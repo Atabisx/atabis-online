@@ -362,8 +362,8 @@ def build_items():
     # (anahtar, ad, sv, saldırı); ilk basamak metin taşından düşer, diğerleri sadece evrimle elde edilir
     SW5 = ['savasci', 'sura', 'ninja', 'okcu', 'saman', 'elf']
     EVO_WEAPON_CHAINS = [
-        ('sword', SW5, '#c9d1d9', [('gumus_kilic', 'Gümüş Kılıç', 40, 140), ('kivrik_kilic', 'Kıvrık Kılıç', 55, 195), ('alev_kilic', 'Alev Kılıcı', 70, 260), ('kanatli_kilic', 'Kanatlı Kılıç', 85, 335)]),
-        ('sword', ['ninja', 'elf'], '#8a7dff', [('ayaz_hancer', 'Ayaz Hançeri', 40, 150), ('katana', 'Katana', 55, 205), ('magma_hancer', 'Magma Hançeri', 70, 270), ('lav_kilic', 'Lav Kılıcı', 85, 345)]),
+        ('sword', SW5, '#c9d1d9', [('gumus_kilic', 'Gümüş Kılıç', 40, 140), ('kivrik_kilic', 'Kıvrık Kılıç', 55, 195), ('alev_kilic', 'Alev Kılıcı', 70, 260), ('kanatli_kilic', 'Kanatlı Kılıç', 85, 335), ('kryven_kilic', 'Kryven Kılıcı', 100, 430)]),
+        ('sword', ['ninja', 'elf'], '#8a7dff', [('ayaz_hancer', 'Ayaz Hançeri', 40, 150), ('katana', 'Katana', 55, 205), ('magma_hancer', 'Magma Hançeri', 70, 270), ('lav_kilic', 'Lav Kılıcı', 85, 345), ('uraku_kilic', 'Uraku Misugiri', 100, 430)]),
         ('staff', ['saman'], '#5fd35a', [('kok_asa', 'Kök Asa', 35, 135), ('maymun_asa', 'Efsane Maymun Asası', 50, 185), ('ejderbuz_asa', 'Ejder Buz Asası', 65, 245), ('zumrut_asa', 'Zümrüt Küre Asası', 80, 310), ('magma_asa', 'Magma Asası', 95, 380), ('buz_mizrak', 'Ayaz Üçlü Mızrak Asası', 100, 440)]),
         ('sword', ['savasci', 'sura', 'elf'], '#e8b54a', [('ayaz_gurz', 'Ayaz Gürzü', 35, 140), ('ayaz_balta', 'Ayaz Baltası', 50, 195), ('buz_balta', 'Buz Baltası', 65, 250), ('magma_gurz', 'Magma Gürzü', 80, 315), ('ejder_cekic', 'Ejderarması Savaş Çekici', 95, 385), ('magma_balta', 'Magma Baltası', 100, 420)]),
         ('sword', SW5, '#ff8fc0', [('kristal_kilic', 'Kristal Kılıç', 30, 130), ('magma_kilic', 'Magma Kılıcı', 45, 175), ('ayaz_buyukkilic', 'Ayaz Büyük Kılıcı', 60, 230), ('kizil_kilic', 'Kızıl Kılıç', 75, 290), ('mor_kilic', 'Mor Kılıç', 90, 360), ('magma_buyukkilic', 'Magma Büyük Kılıcı', 100, 415)]),
@@ -544,6 +544,7 @@ LEVEL_MAPS = {
         ('lb_kurbaga', 'Kurbağa Kralı Vırak', 94, 'frog', '#4a6a35', 3.4, {'model': 'kurbaga', 'aura': '#9fff7f', 'hitR': 2.8, 'n': 3}),
         ('lb_agac', 'Çürük Ağaç Ruhu', 98, 'humanoid', '#5a6a2a', 1.8, {'model': 'curuk_agac', 'aura': '#9aff5a', 'hitR': 2.6, 'n': 3}),
         ('lb_mastodont', 'Mastodont', 89, 'golem', '#8a7a6a', 1.5, {'model': 'mastodont', 'aura': '#ffb347', 'hitR': 3.2, 'n': 3}),
+        ('lb_seytan', 'Boynuzlu Şeytan Demonson', 88, 'humanoid', '#4a1010', 2.2, {'model': 'boynuzlu_seytan', 'aura': '#ff3a1a', 'hitR': 3.4, 'n': 3}),
         ('lb_golgeejder', 'Gölge Ejder', 99, 'dragon', '#2a1a3a', 1.3, {'model': 'golge_ejder', 'aura': '#6a3aff', 'breath': '#8a5aff', 'hitR': 4.0, 'n': 3})]),
 }
 KEEP_BOSSES = {'zkralice', 'dunyaboss'}   # olay sistemleri buna bağlı: zindan ve dünya boss'u
