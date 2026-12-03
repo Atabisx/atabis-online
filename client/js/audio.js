@@ -101,7 +101,10 @@ export function setMusicOn(on) {
 const MAP_MUSIC = { village_winter: 'koy', ada: 'koy', lake: 'koy', pine_forest: 'orman', forest_mist: 'orman', rocky: 'orman', swamp: 'orman',
   desert_dunes: 'col', desert_realm: 'col', desert_canyon: 'col', snow: 'kar', ice_cave: 'kar' };
 // Atabis Köyü (ilk harita) kendi müziğini çalar
-export function musicForMap(theme, id) { return id === 0 ? 'koy1' : (MAP_MUSIC[theme] || 'karanlik'); }
+// Yılbaşı Şenliği sürerken köyde Jingle Bells çalar
+let eventTrack = null;
+export function setEventTrack(t) { eventTrack = t; }
+export function musicForMap(theme, id) { return id === 0 ? (eventTrack || 'koy1') : (MAP_MUSIC[theme] || 'karanlik'); }
 
 export function unlock() {
   const c = init();
@@ -158,6 +161,18 @@ function noise({ t = 0, dur = 0.2, vol = 0.3, type = 'bandpass', f0 = 1000, f1, 
 const NOTE = (n) => 440 * Math.pow(2, (n - 69) / 12);
 
 // ---------- oyun sesleri ----------
+// havai fişek: yükselen ıslık, patlama gümlemesi ve çıtırtı (pos: patlamanın yeri)
+export function firework(pos) {
+  if (!ready()) return;
+  const v = near(pos, 90); if (v <= 0.02) return;
+  const w = 0.55 + Math.random() * 0.1;
+  tone({ type: 'sine', f0: vary(500), f1: vary(2400), dur: w, vol: 0.05 * v, a: 0.05, filter: 3500 });
+  noise({ t: 0, dur: w, vol: 0.03 * v, f0: 1800, f1: 5000, q: 2, a: 0.05 });
+  tone({ type: 'sine', f0: vary(110), f1: 40, t: w, dur: 0.5, vol: 0.5 * v, a: 0.004 });
+  noise({ t: w, dur: 0.45, vol: 0.32 * v, type: 'lowpass', f0: 1400, f1: 200, q: 0.7, a: 0.003 });
+  for (let i = 0; i < 9; i++) noise({ t: w + 0.15 + Math.random() * 0.9, dur: 0.05, vol: (0.05 + Math.random() * 0.06) * v, type: 'highpass', f0: vary(5000, 0.3), q: 1, a: 0.001 });
+}
+
 // rastgele perde: aynı ses üst üste gelince makineli tüfek gibi olmasın
 const vary = (f, k = 0.08) => f * (1 + (Math.random() - 0.5) * 2 * k);
 // madeni çınlama: uyumsuz kısmi tonlar (gerçek metal gibi)

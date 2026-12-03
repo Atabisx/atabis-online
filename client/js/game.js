@@ -3180,11 +3180,15 @@ export function startGame(sock, opts = {}) {
   });
   socket.on('expGain', (n) => { const me = players[myId]; if (me) floatText(`+${n} TP`, me.group.position.x, 2.6, me.group.position.z, false); });
   socket.on('notice', (t) => toast(t));
-  socket.on('events', (list) => { const on = !!(list.find((e) => e.key === 'yilbasi') || {}).active; if (on !== nightOn) { nightOn = on; try { applyNight(); } catch (e) {} } });
+  socket.on('events', (list) => {
+    const on = !!(list.find((e) => e.key === 'yilbasi') || {}).active;
+    if (on !== nightOn) { nightOn = on; try { applyNight(); } catch (e) {} }
+    try { sfx.setEventTrack(on ? 'yilbasi' : null); if (currentMap) sfx.music(sfx.musicForMap(currentMap.theme, currentMap.id)); } catch (e) {}
+  });
   socket.on('fireworks', ({ n }) => {
     const me = players[myId]; if (!me || document.hidden) return;
     const gx = me.group.position.x, gz = me.group.position.z;
-    for (let i = 0; i < (n || 2); i++) setTimeout(() => { try { fx.fireworks(gx + (Math.random() - 0.5) * 36, gz + (Math.random() - 0.5) * 36 - 6); } catch (e) {} }, i * 600);
+    for (let i = 0; i < (n || 2); i++) setTimeout(() => { try { const fxp = gx + (Math.random() - 0.5) * 36, fzp = gz + (Math.random() - 0.5) * 36 - 6; fx.fireworks(fxp, fzp); sfx.firework({ x: fxp, z: fzp }); } catch (e) {} }, i * 600);
   });
   socket.on('announce', (t) => { toast(t); log(`<b style="color:#ffb347">Duyuru:</b> ${esc(t)}`); });
   socket.on('look', ({ id, look }) => { const p = players[id]; if (p) applyLook(p, look); });

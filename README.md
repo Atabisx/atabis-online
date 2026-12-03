@@ -1125,3 +1125,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Eşya ve yaratık listelerine simge (3D/ANİM işaretiyle) eklendi; yaratıklarda "Sadece boss" süzgeci, eşyalarda ayrı "Evcil hayvan (pet)" kategorisi var.
 - Düzenleme penceresinin üstünde 3D görünüm açılır: yaratıklar için Boşta/Yürü/Saldır düğmeleriyle, eşya, pet ve kanatlar için döndürülebilir model.
 - Telefonda gerçek sunucuyla denenmedi; sahte yönetim sunucusunda ekran görüntüsüyle kontrol edildi.
+
+### 9.83 Yılbaşı: havai fişek sesi ve Jingle Bells
+- **Havai fişek sesi** (`sfx.firework`, audio.js): yükselen ıslık, patlama gümlemesi ve çıtırtı; görsel patlamayla aynı anda tetiklenir, uzaklığa göre kısılır. WebAudio ile üretilir, dosya gerekmez.
+- **Müzik:** Yılbaşı Şenliği sürerken Atabis Köyü'nde "Jingle Bells" (1857, kamu malı) çalar; etkinlik bitince köyün normal müziğine döner. Parça sıfırdan sentezlendi (çan, flüt, pad, kızak çıngırakları): `python3 tools/music/yilbasi.py` → `client/audio/music/yilbasi.mp3` (51 sn, döngü).
+- Müzik sadece köyde değişir; diğer haritaların müziği aynı kalır. Etkinlik 31 Aralık 22:30 ve 1 Ocak 20:00'de otomatik başlar. Telefonda denenmedi, sesler dinlenmedi (yalnızca gürlük ölçüldü).
