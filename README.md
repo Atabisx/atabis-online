@@ -1109,6 +1109,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Not: veritabanıyla uçtan uca ve telefonda denenmedi; doğrulama ve uygulama mantığı ile arayüz ayrı ayrı test edildi.
 
 ### 9.80 Kurt Adam Lordu Gorak (yeni boss)
-- Gönderilen kurt adam modeli (iskeletli, `Idle` ve `Move` animasyonları) `client/models/mobs/kurt_adam.glb` olarak eklendi; düz renkli (doku yok): koyu kahverengi gövde, kırmızı parlayan gözler, kemik renkli pençeler.
+- Gönderilen kurt adam modeli (iskeletli, `Idle` animasyonu, orijinal siyah kürk dokusuyla) `client/models/mobs/kurt_adam.glb` olarak eklendi. Önceki sürüm baş aşağı ve bozuktu; `--meshworld` ile yeniden dönüştürülerek düzeltildi.
 - **Boss Vadisi** (Sv.70) haritasına Sv.78 boss olarak 3 adet eklendi; kırmızı aura.
-- Not: modelde saldırı ve ölüm animasyonu yok; saldırıda `Move` klibi kullanılır. Telefonda denenmedi.
+- Not: gönderilen `Move` klibi hareketsiz bir poz olduğu için yürüme/saldırı da `Idle` kullanır; ölüm animasyonu yok. Telefonda denenmedi.
