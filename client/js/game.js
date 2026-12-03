@@ -766,11 +766,6 @@ function setupAuras(p, wMesh, w, a) {
     p.group.add(ring); p.equipMeshes.push(ring);
     p.auraMats.push(ring.material);
     p.armorAura.ring = ring;
-    if (aa.plus9) {   // +9 zırh: karakteri saran yumuşak, nabız gibi atan ışık sütunu
-      const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.78, 2.3, 24, 1, true), new THREE.MeshBasicMaterial({ color: aa.color, transparent: true, opacity: 0.2, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
-      cyl.position.y = 1.15; cyl.renderOrder = 4; cyl.material.userData.cyl = true;
-      p.group.add(cyl); p.equipMeshes.push(cyl); p.auraMats.push(cyl.material);
-    }
   }
 }
 function updateAuras(p, dt, t) {

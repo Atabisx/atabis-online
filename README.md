@@ -1067,3 +1067,7 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.72 Karakter seçim ekranında eldeki beyaz ışık kaldırıldı
 - Karakter seçim sırasında karakterlerin elinde yanıp sönen parlama (flare) sprite'ları kaldırıldı; zemin ışığı ve kıvılcımlar duruyor.
 - Not: telefonda denenmedi.
+
+### 9.73 +9 zırhta karakteri saran ışık sütunu kaldırıldı
+- +9 ve üstü zırhta karakterin tüm gövdesini saran yarı saydam ışık sütunu kaldırıldı. Ayak altı halkası ve silah parlaması duruyor.
+- Not: telefonda denenmedi.
