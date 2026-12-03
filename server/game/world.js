@@ -1457,6 +1457,17 @@ function createWorld(io) {
     return r.rows[0] || null;
   }
   const admin = {
+    // yaratık/harita değişikliğinden sonra ilgili haritaları yeniden doldurur (mapId verilirse sadece o harita)
+    respawn(mobKey, mapId) {
+      let n = 0;
+      for (const z of zones) {
+        if (!z || !z.respawnAll) continue;
+        if (mapId !== undefined && mapId !== null && z.id !== Number(mapId)) continue;
+        const has = mapId !== undefined && mapId !== null ? true : [...z.mobs.values()].some((m) => m.key === mobKey) || z.def.bosses.includes(mobKey) || z.def.spawns.some((sp) => sp.mob === mobKey);
+        if (has) { z.respawnAll(); n++; }
+      }
+      return n;
+    },
     online() {
       return Object.values(players).map((o) => ({ name: o.name, cls: o.class, level: o.level, map: o.zone ? o.zone.id : o.mapId, hp: o.hp, maxHp: o.maxHp, yang: o.yang, gm: !!o.gm }));
     },

@@ -3,6 +3,7 @@
 const db = require('./db');
 const config = require('./config');
 const { requireAuth } = require('./auth');
+const OV = require('./game/overrides');
 
 async function isAdmin(accountId) {
   const r = await db.query('SELECT name FROM characters WHERE account_id = $1', [accountId]);
@@ -63,6 +64,21 @@ function routes(app, world) {
   app.post('/api/admin/announce', ...guard, act((b) => A.announce(b.text)));
   app.post('/api/admin/exprate', ...guard, act((b) => A.setExpRate(b.mul, b.minutes)));
   app.post('/api/admin/event', ...guard, act((b) => A.event(String(b.type || ''), b.minutes, !!b.stop)));
+  // ---- oyun verisi düzenleme: yaratık, eşya, harita, düşme oranları ----
+  app.get('/api/admin/data', ...guard, act(async () => OV.info()));
+  // { section: 'mobs'|'items'|'maps', key, patch: { alan: değer | null } }
+  app.post('/api/admin/set', ...guard, act(async (b) => {
+    await OV.set(db, String(b.section), String(b.key), b.patch);
+    const n = b.section === 'mobs' ? A.respawn(String(b.key)) : b.section === 'maps' ? A.respawn(null, b.key) : 0;
+    return { ok: true, msg: 'Kaydedildi.' + (n ? ` ${n} harita yeniden dolduruldu.` : '') };
+  }));
+  app.post('/api/admin/reset', ...guard, act(async (b) => {
+    await OV.reset(db, String(b.section), String(b.key));
+    const n = b.section === 'mobs' ? A.respawn(String(b.key)) : b.section === 'maps' ? A.respawn(null, b.key) : 0;
+    return { ok: true, msg: 'Özgün değerlere döndürüldü.' + (n ? ` ${n} harita yeniden dolduruldu.` : '') };
+  }));
+  app.post('/api/admin/global', ...guard, act(async (b) => { await OV.setGlobal(db, b); return { ok: true, msg: 'Kaydedildi.' }; }));
+  app.post('/api/admin/respawn', ...guard, act(async (b) => ({ ok: true, msg: `${A.respawn(null, b.map)} harita yeniden dolduruldu.` })));
   app.post('/api/admin/worldboss', ...guard, act((b) => A.worldBoss(b.action)));
 }
 

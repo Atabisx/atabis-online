@@ -8,11 +8,13 @@ const db = require('./db');
 const auth = require('./auth');
 const characters = require('./characters');
 const admin = require('./admin');
+const overrides = require('./game/overrides');
 const { createWorld } = require('./game/world');
 const gzipStatic = require('./gzip');
 
 async function main() {
   await db.migrate();
+  await overrides.load(db);
 
   const app = express();
   app.set('trust proxy', true);
@@ -22,6 +24,17 @@ async function main() {
   app.get('/', page('site.html'));
   app.get('/oyun', page('index.html'));
   app.get('/oyun/', (req, res) => res.redirect(301, '/oyun'));
+  // eşya/yaratık/harita verisi yönetim panelindeki değişikliklerle birlikte bellekten gönderilir
+  const sharedCache = {};
+  for (const n of ['items', 'mobs', 'maps']) {
+    const data = require(`../shared/${n}.json`);
+    app.get(`/shared/${n}.json`, (req, res) => {
+      const v = overrides.version();
+      if (!sharedCache[n] || sharedCache[n].v !== v) sharedCache[n] = { v, body: require('zlib').gzipSync(Buffer.from(JSON.stringify(data))) };
+      res.setHeader('Content-Type', 'application/json; charset=utf-8'); res.setHeader('Cache-Control', 'no-cache'); res.setHeader('Content-Encoding', 'gzip');
+      res.end(sharedCache[n].body);
+    });
+  }
   // modeller, kod ve veriler sıkıştırılmış gönderilir (yaklaşık yarı boyut)
   app.use(gzipStatic(path.join(__dirname, '..', 'client')));
   app.use('/shared', gzipStatic(path.join(__dirname, '..', 'shared')));

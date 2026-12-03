@@ -1,5 +1,6 @@
 // Bir harita (bölge): yaratıklar, metin taşları, yerdeki ganimet ve o haritadaki oyuncular.
 // Her bölge kendi Socket.io odasına yayın yapar.
+const OV = require('./overrides');
 const R = require('./rules');
 
 const DEFAULT_BOUNDS = [-15, 65];
@@ -225,7 +226,15 @@ class Zone {
     this.drops.set(id, d);
     this.emit('drop', this.publicDrop(d));
   }
+  // yönetim panelinden değişiklik sonrası: bütün yaratıkları kaldırıp güncel listeyle yeniden doğurur
+  respawnAll() {
+    this.gen = (this.gen || 0) + 1;
+    for (const m of [...this.mobs.values()]) if (!m.event) { this.mobs.delete(m.id); this.emit('mobGone', { id: m.id }); }
+    for (const sp of this.def.spawns) for (let i = 0; i < sp.count; i++) this.spawnMob(sp.mob, null, sp.zone);
+    this.def.bosses.forEach((key, i) => this.spawnMob(key, this.bossSpots[i % this.bossSpots.length]));
+  }
   rollLoot(x, z, owner, drops, potions, yangRange, dropM = 1, yangM = 1) {
+    const G = OV.global(); yangM *= G.yangMul; dropM *= G.dropMul;
     if (yangRange) this.makeDrop(x, z, owner, null, Math.round(rand(yangRange[0], yangRange[1]) * yangM));
     for (const [key, chance] of drops || []) {
       if (R.ITEMS[key] && Math.random() < chance * dropM * (this.hooks.dropMul ? this.hooks.dropMul() : 1)) this.makeDrop(x, z, owner, { key });
@@ -376,8 +385,8 @@ class Zone {
     if (owner) { this.hooks.giveExp(owner, R.expGain(m.d.lv, owner.level, m.d.exp)); this.hooks.onMobKilled(owner, m); }
     const lt = owner ? R.totals(owner) : null;
     this.rollLoot(m.x, m.z, ownerId, m.d.drops, m.d.potions, m.d.yang, lt ? 1 + lt.drop / 100 : 1, lt ? 1 + lt.yang / 100 : 1);
-    const delay = (m.d.respawn || 12) * 1000;
-    if (!this.noRespawn && !m.event) setTimeout(() => { if (this.alive) this.spawnMob(m.key, m.spot, m.zone); }, delay);
+    const delay = (m.d.respawn || 12) * 1000, gen = this.gen || 0;
+    if (!this.noRespawn && !m.event) setTimeout(() => { if (this.alive && gen === (this.gen || 0)) this.spawnMob(m.key, m.spot, m.zone); }, delay);
     if (this.onKill) this.onKill(m, owner);
     if (m.d.boss && !this.noRespawn && !m.event) this.hooks.announce(`${m.d.name} ${owner ? owner.name + ' tarafından ' : ''}yenildi! ${m.d.respawn || 120} saniye sonra geri dönecek.`, this);
   }

@@ -1097,3 +1097,13 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Binicinin kalçası artık bacak boyuna göre ayarlanıyor (referans Şövalye kalça yüksekliği 0,876): kısa bacaklı sınıflar (Büyücü/Fatih, kalça ~0,57) ata batmıyor, uzun bacaklılar havada kalmıyor.
 - Mamut (Mastodont) üzerinde binici eyerin ~0,65 m üstünde havada duruyordu; binek yüksekliği 2,0 → 1,35 yapıldı, binici artık eyere oturuyor.
 - Not: telefonda denenmedi; masaüstü yazılım render'ında at ve mamut üzerinde kontrol edildi (kaplan ve diğer sınıflar aynı kurala bağlı).
+
+### 9.79 Yönetim paneli: oyun verisi düzenleme ("Oyun Ayarları" sekmesi)
+- Panele **Oyun Ayarları** sekmesi eklendi (`/admin#ayar`). Dört bölüm:
+  - **Genel:** bütün haritalar için eşya düşme çarpanı ve yang çarpanı (1 = normal, 0 = hiç düşmez); "bütün haritaları yeniden doldur".
+  - **Yaratıklar:** ad, seviye, can, saldırı, savunma, tecrübe, yeniden doğma süresi, hız, fark etme/vuruş mesafesi, saldırı aralığı, boyut, yang aralığı ve **düşen eşya ile iksir listesi (her biri için % şans, ekle/sil)**.
+  - **Eşyalar:** ad, açıklama, seviye, nadirlik, fiyat, saldırı, savunma, can, mana, yığın, iyileştirme, yükseltme yaprağı, metin taşı seviye aralığı.
+  - **Haritalar:** ad, giriş seviyesi, metin taşı sayısı, **hangi boss'lar doğacak**, **hangi yaratıklardan kaç tane**, metin taşından düşen eşyalar.
+- Kaydedince anında oyuna yansır (harita/yaratık değişince ilgili haritalar yeniden doldurulur); veriler `settings.overrides` kaydında tutulur, sunucu yeniden başlasa da kalır. Her kayıtta "Özgün değerlere dön" düğmesi var.
+- Teknik: `server/game/overrides.js` (doğrulama + uygulama), `shared/*.json` bellekte yerinde değiştirilir ve `/shared/items|mobs|maps.json` bellekten sunulur (istemci yeni değerleri görür), `Zone.respawnAll()`, yeni API: `/api/admin/data|set|reset|global|respawn`, arayüz `client/js/admin-edit.js`.
+- Not: veritabanıyla uçtan uca ve telefonda denenmedi; doğrulama ve uygulama mantığı ile arayüz ayrı ayrı test edildi.
