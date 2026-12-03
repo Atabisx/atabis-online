@@ -1054,3 +1054,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.69 Zırh giyilince kendi kıyafeti tamamen çıkar
 - Zırh/kostüm giyilince karakterin baş, boyun, el ve ayak dışındaki tüm gövde parçaları gizlenir (9.67'deki liste genişletildi); alttaki kıyafetin kalıntıları (kol, bacak, pelerin) görünmez. Saç ve yüz kalır.
 - Not: telefonda denenmedi.
+
+### 9.70 Yüz, saç ve boyun hep karakterin; el/ayak zırhta yoksa kendisi
+- Zırh/kostümün baş ve boyun parçaları atılır; yüz, saç ve boyun her zaman karakterin kendisidir.
+- Zırhın el ve ayak parçaları (taraf taraf) yeterli değilse (25 üçgenden az) o el/ayak karakterin kendi modelinden gösterilir; gövde, kol ve bacak her zaman zırhtan gelir.
+- Not: telefonda denenmedi.
