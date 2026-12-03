@@ -3869,10 +3869,6 @@ export async function lobbyLineup(list, selId) {
       o.target.set(e.x, 0.9, e.z); o.group.position.set(e.x, 0.9, e.z);
       for (const ch of o.group.children) if (ch.geometry && ch.geometry.type === 'RingGeometry') ch.visible = false;
       e.o = o; e.ph = Math.random() * 6; e.flares = [];
-      (LINE_FLARE[c.class] || ['#ffd36b']).forEach((col, k, arr) => {
-        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: flareTexture(), color: col, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
-        sp.position.set((arr.length > 1 ? (k ? -0.42 : 0.42) : 0.46), 1.05 + k * 0.1, 0.32); sp.scale.setScalar(0.01); o.group.add(sp); e.flares.push({ sp, ph: Math.random() * 6 + k * 2.2 });
-      });
     });
     lobby.lineReady = true;
   }

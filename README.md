@@ -1063,3 +1063,7 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.71 Eksik kol/bacak düzeltmesi
 - Zırh/kostüm giyilince karakterin gövde parçası artık yalnızca zırhın gerçekten örttüğü kemiklerde gizlenir (zırh üçgenlerinin kemik başına örtüm oranına göre). Zırhın örtmediği kol, bacak, el ve ayak karakterin kendisi kalır; böylece ellerin/bacakların kaybolması giderildi. Baş ve boyun yine hep karakterin.
 - Not: telefonda denenmedi.
+
+### 9.72 Karakter seçim ekranında eldeki beyaz ışık kaldırıldı
+- Karakter seçim sırasında karakterlerin elinde yanıp sönen parlama (flare) sprite'ları kaldırıldı; zemin ışığı ve kıvılcımlar duruyor.
+- Not: telefonda denenmedi.
