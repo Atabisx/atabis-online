@@ -1130,3 +1130,7 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - **Havai fişek sesi** (`sfx.firework`, audio.js): yükselen ıslık, patlama gümlemesi ve çıtırtı; görsel patlamayla aynı anda tetiklenir, uzaklığa göre kısılır. WebAudio ile üretilir, dosya gerekmez.
 - **Müzik:** Yılbaşı Şenliği sürerken Atabis Köyü'nde "Jingle Bells" (1857, kamu malı) çalar; etkinlik bitince köyün normal müziğine döner. Parça sıfırdan sentezlendi (çan, flüt, pad, kızak çıngırakları): `python3 tools/music/yilbasi.py` → `client/audio/music/yilbasi.mp3` (51 sn, döngü).
 - Müzik sadece köyde değişir; diğer haritaların müziği aynı kalır. Etkinlik 31 Aralık 22:30 ve 1 Ocak 20:00'de otomatik başlar. Telefonda denenmedi, sesler dinlenmedi (yalnızca gürlük ölçüldü).
+
+### 9.84 Kabak Metinlerinden alev
+- Kabak Şenliği'ndeki Kabak Metinlerinin (büyük olanlar dahil) içinden ve tepesinden sürekli turuncu-sarı alev ve kıvılcım yükselir (`updateStones`, game.js); oyuncuya 70 m'den yakın olanlarda çalışır, uzaktakiler parçacık harcamaz.
+- Not: oyunda ve telefonda görsel olarak denenmedi (önizleme kurulumunda kabaklar çıkmadı); sözdizimi kontrol edildi.

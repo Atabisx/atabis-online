@@ -297,10 +297,23 @@ function createStone(s) {
   stones[s.id] = { ...s, group: g, rock: inner, label, shake: 0, mat: stoneMat, glow, shards, glowColor: color, flash: 0, wisp: 0, phase: rr() * 6 };
 }
 // her karede: rün nabzı, vurulunca parlama, dönen kırıklar, ışık zerreleri
+const FIRE = ['#ff4a10', '#ff9a20', '#ffd860'];
 function updateStones(dt, t) {
   for (const s of Object.values(stones)) {
     if (hasGround()) s.group.position.y = groundH(s.x, s.z);
     if (s.shake > 0) { s.shake -= dt; s.rock.position.x = (Math.random() - 0.5) * 0.25; } else s.rock.position.x = 0;
+    if (s.kind === 'kabak') {      // Kabak Metini: kabağın içinden ve tepesinden alev yükselir
+      const me = players[myId];
+      if (!me || Math.hypot(me.group.position.x - s.x, me.group.position.z - s.z) < 70) {
+        s.fl = (s.fl || 0) + dt;
+        while (s.fl > 0.045) {
+          s.fl -= 0.045;
+          const k = s.big ? 1.25 : 1, a = Math.random() * 6.283, r = Math.random() * 0.55 * k, c = FIRE[(Math.random() * 3) | 0];
+          fx.emit(s.x + Math.cos(a) * r, 1.9 * k + Math.random() * 0.4, s.z + Math.sin(a) * r, { vx: (Math.random() - 0.5) * 0.5, vy: 2.4 + Math.random() * 1.6, vz: (Math.random() - 0.5) * 0.5, color: c, size: (0.5 + Math.random() * 0.4) * k, life: 0.6 + Math.random() * 0.4, drag: 0.8, alpha: 0.85 });
+          if (Math.random() < 0.35) fx.emit(s.x + (Math.random() - 0.5) * 1.4 * k, 0.9 * k + Math.random() * 0.8, s.z + (Math.random() - 0.5) * 1.4 * k, { vy: 0.8 + Math.random(), color: '#ff9a30', size: 0.22, life: 0.7, drag: 0.5, alpha: 0.9 });   // kıvılcım
+        }
+      }
+    }
     if (!s.mat) continue;
     s.flash = Math.max(0, s.flash - dt * 3);
     // ışık çıkan yerler (rün çizgileri) güçlü parlar: emissive haritası zaten sadece onları aydınlatır
