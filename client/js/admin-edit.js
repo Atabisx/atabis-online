@@ -1,9 +1,10 @@
 // Yönetim paneli: oyun verisi düzenleme (düşme oranları, yaratıklar, eşyalar, haritalar).
 // Değişiklikler sunucuda saklanır ve anında oyuna yansır.
 export function editorPage(ctx) {
-  const { api, run, esc, openModal, closeModal, data, reload } = ctx;
+  const { api, run, esc, openModal, closeModal, data, reload, icon, has3D, viewer, itemObject, buildMob, MOB_MODELS } = ctx;
+  const mobIcon = (d) => { const m = d.style && d.style.model; const sp = m && MOB_MODELS[m]; return `<div class="ic" style="border-color:${esc(d.color)}">${d.boss ? '👑' : '🐾'}${m ? `<i>${sp && sp.kind === 'skel' ? 'ANİM' : '3D'}</i>` : ''}</div>`; };
   const main = document.getElementById('main');
-  let tab = 'genel', q = '', cat = 'hepsi', info = null;
+  let tab = 'genel', q = '', cat = 'hepsi', mcat = 'hepsi', info = null;
 
   const itemOptions = () => Object.entries(data().ITEMS).map(([k, d]) => `<option value="${esc(k)}">${esc(d.name)}</option>`).join('');
   const mobOptions = () => Object.entries(data().MOBS).map(([k, d]) => `<option value="${esc(k)}">${esc(d.name)} (Sv.${d.lv})</option>`).join('');
@@ -47,21 +48,22 @@ export function editorPage(ctx) {
   let fill = () => {};
   const lc = (s) => String(s || '').toLocaleLowerCase('tr');
   function listMobs() {
-    listShell('Yaratık ara…');
+    listShell('Yaratık ara…', `<select class="in" id="emc" style="width:auto"><option value="hepsi" ${mcat === 'hepsi' ? 'selected' : ''}>Hepsi</option><option value="boss" ${mcat === 'boss' ? 'selected' : ''}>Sadece boss</option><option value="normal" ${mcat === 'normal' ? 'selected' : ''}>Sadece normal</option></select>`);
+    document.getElementById('emc').onchange = (e) => { mcat = e.target.value; fill(); };
     fill = () => {
-      const rows = Object.entries(data().MOBS).filter(([k, d]) => !q || lc(d.name).includes(lc(q)) || k.includes(lc(q))).sort((a, b) => a[1].lv - b[1].lv);
-      document.getElementById('elist').innerHTML = rows.map(([k, d]) => `<div class="it" data-k="${esc(k)}"><div class="t"><b>${esc(d.name)}</b><span>Sv.${d.lv} · ${d.boss ? 'boss · ' : ''}${changed('mobs', k) ? '✎ değişti' : 'özgün'}</span></div></div>`).join('') || '<div class="muted">Bulunamadı.</div>';
+      const rows = Object.entries(data().MOBS).filter(([k, d]) => (mcat === 'hepsi' || (mcat === 'boss') === !!d.boss) && (!q || lc(d.name).includes(lc(q)) || k.includes(lc(q)))).sort((a, b) => a[1].lv - b[1].lv);
+      document.getElementById('elist').innerHTML = rows.map(([k, d]) => `<div class="it" data-k="${esc(k)}">${mobIcon(d)}<div class="t"><b>${esc(d.name)}</b><span>Sv.${d.lv} · ${d.boss ? 'boss · ' : ''}${changed('mobs', k) ? '✎ değişti' : 'özgün'}</span></div></div>`).join('') || '<div class="muted">Bulunamadı.</div>';
       document.querySelectorAll('#elist .it').forEach((e) => (e.onclick = () => openMob(e.dataset.k)));
     }; fill();
   }
   function listItems() {
-    const cats = [['hepsi', 'Hepsi', () => true], ['weapon', 'Silah', (d) => d.slot === 'weapon'], ['armor', 'Zırh/Kask/Kalkan', (d) => ['armor', 'helmet', 'shield'].includes(d.slot)], ['taki', 'Takı', (d) => ['shoes', 'bracelet', 'earring', 'necklace'].includes(d.slot)], ['koz', 'Kanat/Kostüm/Pet', (d) => ['wings', 'costume', 'pet'].includes(d.slot)], ['use', 'İksir/Diğer', (d) => !['weapon', 'armor', 'helmet', 'shield', 'shoes', 'bracelet', 'earring', 'necklace', 'wings', 'costume', 'pet'].includes(d.slot)]];
+    const cats = [['hepsi', 'Hepsi', () => true], ['weapon', 'Silah', (d) => d.slot === 'weapon'], ['armor', 'Zırh/Kask/Kalkan', (d) => ['armor', 'helmet', 'shield'].includes(d.slot)], ['taki', 'Takı', (d) => ['shoes', 'bracelet', 'earring', 'necklace'].includes(d.slot)], ['pet', 'Evcil hayvan (pet)', (d) => d.slot === 'pet'], ['koz', 'Kanat/Kostüm', (d) => ['wings', 'costume'].includes(d.slot)], ['use', 'İksir/Diğer', (d) => !['weapon', 'armor', 'helmet', 'shield', 'shoes', 'bracelet', 'earring', 'necklace', 'wings', 'costume', 'pet'].includes(d.slot)]];
     listShell('Eşya ara…', `<select class="in" id="ecat" style="width:auto">${cats.map(([k, l]) => `<option value="${k}" ${k === cat ? 'selected' : ''}>${l}</option>`).join('')}</select>`);
     document.getElementById('ecat').onchange = (e) => { cat = e.target.value; fill(); };
     fill = () => {
       const f = cats.find((c) => c[0] === cat)[2];
       const rows = Object.entries(data().ITEMS).filter(([k, d]) => f(d) && (!q || lc(d.name).includes(lc(q)) || k.includes(lc(q)))).sort((a, b) => a[1].lv - b[1].lv).slice(0, 300);
-      document.getElementById('elist').innerHTML = rows.map(([k, d]) => `<div class="it" data-k="${esc(k)}"><div class="t"><b>${esc(d.name)}</b><span>Sv.${d.lv} · ${changed('items', k) ? '✎ değişti' : 'özgün'}</span></div></div>`).join('') || '<div class="muted">Bulunamadı.</div>';
+      document.getElementById('elist').innerHTML = rows.map(([k, d]) => `<div class="it" data-k="${esc(k)}">${icon(d)}<div class="t"><b>${esc(d.name)}</b><span>Sv.${d.lv} · ${changed('items', k) ? '✎ değişti' : 'özgün'}</span></div></div>`).join('') || '<div class="muted">Bulunamadı.</div>';
       document.querySelectorAll('#elist .it').forEach((e) => (e.onclick = () => openItem(e.dataset.k)));
     }; fill();
   }
@@ -123,12 +125,23 @@ export function editorPage(ctx) {
   // ---------- yaratık ----------
   function openMob(key) {
     const d = data().MOBS[key];
-    openModal(`<div class="mhead"><h2>${esc(d.name)}</h2><button class="btn sm" data-close>✕</button></div>
+    openModal(`<div class="mhead">${mobIcon(d)}<h2>${esc(d.name)}</h2><button class="btn sm" data-close>✕</button></div>
+      <div class="view" id="view"><div class="clips"><button class="btn sm" data-a="idle">Boşta</button><button class="btn sm" data-a="walk">Yürü</button><button class="btn sm" data-a="atk">Saldır</button></div><div class="hint">Parmağınla çevir, iki parmakla yakınlaş</div></div>
       <div class="kv" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">${txtField('name', 'Ad', d.name)}${numField('lv', 'Seviye', d.lv)}${numField('hp', 'Can', d.hp)}${numField('atk', 'Saldırı', d.atk)}${numField('def', 'Savunma', d.def)}${numField('exp', 'Tecrübe', d.exp)}${numField('respawn', 'Yeniden doğma (sn)', d.respawn ?? (d.boss ? 120 : 12))}${numField('speed', 'Hız', d.speed, 0.1)}${numField('aggro', 'Saldırı mesafesi (fark etme)', d.aggro, 0.5)}${numField('range', 'Vuruş menzili', d.range, 0.1)}${numField('cd', 'Saldırı arası (ms)', d.cd, 100)}${numField('scale', 'Boyut', d.scale, 0.05)}
       ${numField('yangMin', 'Yang en az', d.yang ? d.yang[0] : 0)}${numField('yangMax', 'Yang en çok', d.yang ? d.yang[1] : 0)}</div>
       ${listEditor('lDrops', 'Düşen eşyalar (şans %)', 'drop', d.drops, 'Örnek: 0,5 = yüzde yarım. Eşya adını yazman yeterli.')}
       ${listEditor('lPot', 'Düşen iksirler (şans %)', 'drop', d.potions)}
       ${foot('mobs', key)}`);
+    {
+      const st = { moving: false, atk: 0 }; let v = null;
+      try {
+        viewer(document.getElementById('view'), () => {
+          v = buildMob({ ...d, boss: false }, null);
+          return { obj: v.root, tick: (t, dt) => { if (st.atk > 0) st.atk = Math.max(0, st.atk - dt); const a = st.atk > 0 ? Math.sin((1 - st.atk / 0.4) * Math.PI) : 0; if (v.update) v.update(t, st.moving, a, dt); } };
+        }, { ground: true });
+      } catch (e) { console.warn(e); }
+      document.querySelectorAll('#view [data-a]').forEach((bt) => (bt.onclick = () => { const a = bt.dataset.a; st.moving = a === 'walk'; if (a === 'atk') st.atk = 0.4; }));
+    }
     const box = document.getElementById('mbox'); wire(box);
     box.querySelector('#fSave').onclick = () => {
       try {
@@ -155,7 +168,8 @@ export function editorPage(ctx) {
     const d = data().ITEMS[key];
     const nums = ['lv', 'rarity', 'price', 'atk', 'def', 'hp', 'mp', 'stack', 'heal', 'mana', 'leaves'].filter((f) => d[f] !== undefined || ['price', 'lv'].includes(f));
     const labels = { lv: 'Seviye', rarity: 'Nadirlik (0-9)', price: 'Fiyat', atk: 'Saldırı', def: 'Savunma', hp: 'Can', mp: 'Mana', stack: 'Yığın', heal: 'İyileştirme', mana: 'Mana verme', leaves: 'Yükseltme yaprağı' };
-    openModal(`<div class="mhead"><h2>${esc(d.name)}</h2><button class="btn sm" data-close>✕</button></div>
+    openModal(`<div class="mhead">${icon(d)}<h2>${esc(d.name)}</h2><button class="btn sm" data-close>✕</button></div>
+    ${has3D(d) ? '<div class="view" id="view"><div class="hint">Parmağınla çevir, iki parmakla yakınlaş</div></div>' : ''}
       <div class="kv" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">${txtField('name', 'Ad', d.name)}${nums.map((f) => numField(f, labels[f], d[f])).join('')}
       ${d.stoneDrop ? numField('sdMin', 'Metin taşı seviye en az', d.stoneDrop[0]) + numField('sdMax', 'Metin taşı seviye en çok', d.stoneDrop[1]) : ''}</div>
       ${txtField('desc', 'Açıklama', d.desc)}${foot('items', key)}`);
@@ -184,6 +198,7 @@ export function editorPage(ctx) {
       ${listEditor('lSpawn', 'Doğan yaratıklar (adet)', 'spawn', m.spawns)}
       ${m.stoneDrops ? listEditor('lStone', 'Metin taşından düşen eşyalar', 'item', m.stoneDrops) : ''}
       <div class="muted" style="margin-top:10px">Kaydedince bu haritadaki bütün yaratıklar silinip yeni listeyle yeniden doğar.</div>${foot('maps', id)}`);
+    if (has3D(d)) { try { viewer(document.getElementById('view'), () => itemObject(d, key)); } catch (e) { console.warn(e); } }
     const box = document.getElementById('mbox'); wire(box);
     box.querySelector('#fSave').onclick = () => {
       try {

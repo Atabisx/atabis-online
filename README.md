@@ -1120,3 +1120,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
   - Kor Pala (32) → Orman Kılıcı (47) → Gece Taşı Kılıcı (62) → Altın Sarmaşık Kılıcı (77) → Ametist Kılıç (92)
 - `Frostbite_Trident.fbx` (2 milyon üçgen, dokusu dosyada gömülü değildi) ~17 bin noktaya indirildi, buz mavisi boyandı; Kam (asa) zincirinin 6. ve son basamağı: Magma Asası → **Ayaz Üçlü Mızrak Asası** (Sv.100).
 - Not: telefonda ve elde tutarken denenmedi; kılıç boyları `models.js` içindeki `len` değerleriyle ayarlanır.
+
+### 9.82 Oyun Ayarları: resimler ve 3D önizleme
+- Eşya ve yaratık listelerine simge (3D/ANİM işaretiyle) eklendi; yaratıklarda "Sadece boss" süzgeci, eşyalarda ayrı "Evcil hayvan (pet)" kategorisi var.
+- Düzenleme penceresinin üstünde 3D görünüm açılır: yaratıklar için Boşta/Yürü/Saldır düğmeleriyle, eşya, pet ve kanatlar için döndürülebilir model.
+- Telefonda gerçek sunucuyla denenmedi; sahte yönetim sunucusunda ekran görüntüsüyle kontrol edildi.

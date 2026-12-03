@@ -444,10 +444,11 @@ function closeModal() {
 $('modal').addEventListener('click', (e) => { if (e.target.id === 'modal') closeModal(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
 
-import { editorPage } from './admin-edit.js?v=1';
+import { editorPage } from './admin-edit.js?v=3';
 PAGES.ayar = () => editorPage({
   api, run, esc, toast, openModal, closeModal,
   data: () => ({ ITEMS, MOBS, MAPS }),
+  icon, has3D, viewer, itemObject, buildMob, MOB_MODELS,
   reload: async () => { [ITEMS, MOBS, MAPS] = await Promise.all(['items', 'mobs', 'maps'].map((n) => fetch(`/shared/${n}.json`, { cache: 'no-store' }).then((r) => r.json()))); },
 });
 
