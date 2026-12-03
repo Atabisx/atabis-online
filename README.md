@@ -1107,3 +1107,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Kaydedince anında oyuna yansır (harita/yaratık değişince ilgili haritalar yeniden doldurulur); veriler `settings.overrides` kaydında tutulur, sunucu yeniden başlasa da kalır. Her kayıtta "Özgün değerlere dön" düğmesi var.
 - Teknik: `server/game/overrides.js` (doğrulama + uygulama), `shared/*.json` bellekte yerinde değiştirilir ve `/shared/items|mobs|maps.json` bellekten sunulur (istemci yeni değerleri görür), `Zone.respawnAll()`, yeni API: `/api/admin/data|set|reset|global|respawn`, arayüz `client/js/admin-edit.js`.
 - Not: veritabanıyla uçtan uca ve telefonda denenmedi; doğrulama ve uygulama mantığı ile arayüz ayrı ayrı test edildi.
+
+### 9.80 Kurt Adam Lordu Gorak (yeni boss)
+- Gönderilen kurt adam modeli (iskeletli, `Idle` ve `Move` animasyonları) `client/models/mobs/kurt_adam.glb` olarak eklendi; düz renkli (doku yok): koyu kahverengi gövde, kırmızı parlayan gözler, kemik renkli pençeler.
+- **Boss Vadisi** (Sv.70) haritasına Sv.78 boss olarak 3 adet eklendi; kırmızı aura.
+- Not: modelde saldırı ve ölüm animasyonu yok; saldırıda `Move` klibi kullanılır. Telefonda denenmedi.

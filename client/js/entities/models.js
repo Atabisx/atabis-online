@@ -31,6 +31,7 @@ export const MOB_MODELS = {
   kertenkele:  { kind: 'quad', size: 1.0, legTop: 0.26, head: 0.28, tail: 0.3, tailFirst: true, freq: 10, amp: 0.5 },
   // iskeletli ve kendi animasyonları olan modeller (kind: skel): klip adları dosyadakilerle aynı
   kurbaga:     { kind: 'skel', size: 1.05, clips: { idle: ['Idle', 'Idle2'], walk: 'Walk', run: 'Run', atk: ['Atk', 'Atk2'], hit: 'Beaten', die: 'Death', roar: 'Roar' }, walkRate: 1.3 },
+  kurt_adam:   { kind: 'skel', size: 2.4, clips: { idle: 'Idle', walk: 'Move', run: 'Move', atk: 'Move' }, walkRate: 1.0 },
   sirtlan:     { kind: 'skel', size: 1.0, clips: { idle: ['Idle', 'Idle2'], walk: 'Walk', run: 'Run', atk: ['Atk', 'Atk2'], die: 'Die', roar: ['Roar', 'Bark'] }, walkRate: 1.4 },
   ates_tukurgec: { kind: 'skel', size: 1.5, clips: { idle: 'Idle', walk: 'Walk', run: 'Run', atk: ['Atk', 'Atk2', 'Bite', 'Spit'], die: 'Die' }, walkRate: 1.2 },
   iblis:       { kind: 'skel', size: 2.3, clips: { idle: 'Idle', walk: 'Walk', run: 'Run', atk: 'Atk', die: 'Death' } },

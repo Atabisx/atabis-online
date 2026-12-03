@@ -534,7 +534,8 @@ LEVEL_MAPS = {
         ('lb_buz', 'Buz Devi', 80, 'golem', '#9fd8ff', 2.8, {'model': 'su_elementi', 'aura': '#9fd8ff', 'tint': '#bfe6ff', 'hitR': 2.8, 'n': 3}),
         ('lb_lav', 'Lav Canavarı', 83, 'frog', '#b0362b', 2.1, {'model': 'lav_canavari', 'aura': '#ff3b2f', 'breath': '#ff6a3d', 'n': 3}),
         ('lb_kopek', 'Cehennem Köpeği', 72, 'wolf', '#8a1a12', 1.9, {'model': 'cehennem_kopegi', 'tint': '#6a1c12', 'aura': '#ff3b2f', 'hitR': 2.4, 'n': 3}),
-        ('lb_dortel', 'Dört Elli Canavar', 79, 'humanoid', '#5a2a3a', 1.1, {'model': 'dort_el', 'tint': '#8a3a52', 'aura': '#ff5a7a', 'hitR': 3.2, 'n': 3})]),
+        ('lb_dortel', 'Dört Elli Canavar', 79, 'humanoid', '#5a2a3a', 1.1, {'model': 'dort_el', 'tint': '#8a3a52', 'aura': '#ff5a7a', 'hitR': 3.2, 'n': 3}),
+        ('lb_kurtadam', 'Kurt Adam Lordu Gorak', 78, 'humanoid', '#2a1e1c', 2.2, {'model': 'kurt_adam', 'aura': '#ff3020', 'hitR': 2.8, 'n': 3})]),
     13: ('Ejder Boss Vadisi', 85, 'dragon_valley', 13, [
         ('lb_sirtlan', 'Sırtlan Reisi Kahkaha', 87, 'wolf', '#c9a36a', 2.6, {'model': 'sirtlan', 'aura': '#ffb347', 'hitR': 2.6, 'n': 3}),
         ('lb_golem', 'Kadim Taş Golem', 90, 'golem', '#8d8a82', 2.4, {'model': 'golem', 'aura': '#9fff7f', 'hitR': 3.0, 'n': 3}),
