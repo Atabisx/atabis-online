@@ -344,12 +344,13 @@ def build_items():
             ('pet_efsane_ejder', 'Efsanevi Ejder Yavrusu', 'dragon', '#f4f1ff', {'atk': 45, 'crit': 5, 'hp': 450}, 'Saldırı +45, kritik +%5, can +450', 'efsane_ejder'),
             ('pet_yumurta_ejder', 'Yumurtadan Çıkan Ejder', 'dog', '#f0a060', {'hp': 500, 'mp': 250, 'crit': 3}, 'Can +500, mana +250, kritik +%3', 'yumurta_ejder'),
             ('pet_kabak', 'Cadı Kabağı', 'frog', '#ff7a1a', {'hp': 350, 'mp': 200, 'atk': 12}, 'Can +350, mana +200, saldırı +12', 'kabak'),
-            ('pet_kristal_ejder', 'Kristal Ejder', 'dog', '#7a5cff', {'atk': 40, 'def': 15, 'hp': 400, 'crit': 4}, 'Saldırı +40, savunma +15, can +400, kritik +%4', 'kristal_ejder')]
-    PET_SCALE = {'horoz': 2.4, 'tavuk': 2.6, 'masal_tilki': 0.9, 'kabak': 2.4}   # küçük modeller pet olunca büyütülür
+            ('pet_kristal_ejder', 'Kristal Ejder', 'dog', '#7a5cff', {'atk': 40, 'def': 15, 'hp': 400, 'crit': 4}, 'Saldırı +40, savunma +15, can +400, kritik +%4', 'kristal_ejder'),
+            ('pet_koloss', 'Kızıl Karanlık Koloss', 'dog', '#5a0e0e', {'atk': 45, 'def': 15, 'hp': 450, 'crit': 4}, 'Saldırı +45, savunma +15, can +450, kritik +%4', 'kizil_koloss')]
+    PET_SCALE = {'kizil_koloss': 0.4, 'horoz': 2.4, 'tavuk': 2.6, 'masal_tilki': 0.9, 'kabak': 2.4}   # küçük modeller pet olunca büyütülür
     for key, name, shape, color, bonus, text, model in PETS:
-        items[key] = {'name': name, 'slot': 'pet', 'lv': 1, 'price': 5000000, 'rarity': 2 if key in ('pet_ejder', 'pet_efsane_ejder', 'pet_mavi_ejder', 'pet_kristal_ejder') else 1, 'color': color,
-                      'pet': {'shape': 'worm' if shape == 'snake' else shape, 'color': color, 'model': model, **({'scale': PET_SCALE[model]} if model in PET_SCALE else {})}, 'bonus': bonus,
-                      'desc': f'Peşinden gelen evcil hayvan. {text}. Metin taşlarından düşer' + (' (çok nadir).' if key in ('pet_ejder', 'pet_efsane_ejder', 'pet_mavi_ejder', 'pet_kristal_ejder') else '.')}
+        items[key] = {'name': name, 'slot': 'pet', 'lv': 1, 'price': 5000000, 'rarity': 2 if key in ('pet_ejder', 'pet_efsane_ejder', 'pet_mavi_ejder', 'pet_kristal_ejder', 'pet_koloss') else 1, 'color': color,
+                      'pet': {'shape': 'worm' if shape == 'snake' else shape, 'color': color, 'model': model, **({'scale': PET_SCALE[model]} if model in PET_SCALE else {}), **({'glide': True} if model == 'kizil_koloss' else {})}, 'bonus': bonus,
+                      'desc': f'Peşinden gelen evcil hayvan. {text}. Metin taşlarından düşer' + (' (çok nadir).' if key in ('pet_ejder', 'pet_efsane_ejder', 'pet_mavi_ejder', 'pet_kristal_ejder', 'pet_koloss') else '.')}
     for key, name, color in [('yaprak_mor', 'Mor Yaprak', '#9b59d0'), ('yaprak_mavi', 'Yeşil Yaprak', '#4fbf5a'), ('yaprak_kirmizi', 'Kırmızı Yaprak', '#e0453a')]:
         items[key] = {'name': name, 'slot': 'material', 'desc': "Demircide eşyaları +6'dan sonra yükseltmek ve +9'dan sonra evrimleştirmek için gerekir. Metin taşlarından düşer.",
                       'lv': 1, 'price': 400, 'rarity': 1, 'color': color, 'stack': 200}

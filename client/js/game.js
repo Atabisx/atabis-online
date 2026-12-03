@@ -1148,7 +1148,7 @@ function applyCosmetics(p) {
       const gp = p.group.position;
       v.root.position.set(gp.x + 1, 0, gp.z + 1);
       scene.add(v.root);
-      p.pet = { root: v.root, v, evo: pevo, acc: 0, t: Math.random() * 10, fly: d.pet.shape === 'flyer' };   // Ejder Yavrusu havada değil, yerde yürür
+      p.pet = { root: v.root, v, evo: pevo, acc: 0, t: Math.random() * 10, fly: d.pet.shape === 'flyer', glide: !!d.pet.glide, air: 0 };   // Ejder Yavrusu havada değil, yerde yürür
     }
   }
 }
@@ -1224,7 +1224,7 @@ function updateCosmetics(p, dt, t) {
     pet.idle = (pet.idle || 0) + dt;
     if (pet.idle > (pet.nextIdle ??= 2 + Math.random() * 3)) {
       const a = Math.random() * 6.283, r = pet.fly ? 2.4 + Math.random() * 1.6 : 1.2 + Math.random() * 1.0;
-      pet.wd = { x: tx + Math.cos(a) * r, z: tz + Math.sin(a) * r, back: false, t0: pet.t }; pet.idle = 0; pet.nextIdle = 3 + Math.random() * 4;
+      pet.wd = { x: tx + Math.cos(a) * r, z: tz + Math.sin(a) * r, back: false, t0: pet.t }; pet.idle = 0; if (pet.glide) pet.flyUntil = pet.t + 3.2; pet.nextIdle = 3 + Math.random() * 4;
     }
   }
   if (pet.wd) {
@@ -1237,8 +1237,14 @@ function updateCosmetics(p, dt, t) {
   if (d > 25) pet.root.position.set(tx, 0, tz);
   else if (moving) { const k = Math.min(1, dt * (2 + d * 1.6)); pet.root.position.x += dx * k; pet.root.position.z += dz * k; pet.root.rotation.y = angleLerp(pet.root.rotation.y, Math.atan2(dx, dz), 1 - Math.exp(-8 * dt)); }
   pet.t += dt;
-  pet.root.position.y = (pet.fly ? 1.1 + (pet.wd ? 0.45 + Math.abs(Math.sin(pet.t * 9)) * 0.35 : Math.sin(pet.t * 3) * 0.15) : 0) + groundH(pet.root.position.x, pet.root.position.z);
-  if (pet.v.update) pet.v.update(pet.t, moving, 0, dt);
+  if (pet.glide) {   // Koloss: çoğu zaman yerde durur, ara sıra kanat çırpıp havalanır
+    if (pet.nextFly === undefined) pet.nextFly = pet.t + 6 + Math.random() * 6;
+    if (pet.t > pet.nextFly) { pet.flyUntil = pet.t + 3 + Math.random() * 2; pet.nextFly = pet.t + 12 + Math.random() * 10; }
+    const want = pet.flyUntil && pet.t < pet.flyUntil ? 1 : 0;
+    pet.air += (want - pet.air) * Math.min(1, dt * 2.5);
+  }
+  pet.root.position.y = (pet.glide ? pet.air * (1.3 + Math.sin(pet.t * 3) * 0.12 + Math.abs(Math.sin(pet.t * 8)) * 0.18) : pet.fly ? 1.1 + (pet.wd ? 0.45 + Math.abs(Math.sin(pet.t * 9)) * 0.35 : Math.sin(pet.t * 3) * 0.15) : 0) + groundH(pet.root.position.x, pet.root.position.z);
+  if (pet.v.update) pet.v.update(pet.t, moving || (pet.glide && pet.air > 0.3), 0, dt);
   // evrimleşen evcil hayvanın etrafında kademesinin renginde kıvılcımlar (Genç mavi, Olgun mor, Efsanevi altın)
   if (pet.evo > 0 && pet.root.visible) {
     pet.acc += dt * (4 + pet.evo * 4);

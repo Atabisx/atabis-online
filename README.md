@@ -1087,3 +1087,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Eşya: Kanatlı Kalkanı, Sv. 100, savunma 140, can 320; Sv. 100-114 metin taşlarından nadiren düşer (Ayaz/Magma kalkanları gibi).
 - Beklemede: `Chibi_Character_Up.FBX` iskeletli ama dokusuz/animasyonsuz geldi (dokular `Chibi_Body_DF_02.png`, `Chibi_Body_Spec.psd`, `Chibi_Body_NM.psd`, `Weapons_DF.psd`); doku gelmeden oyuna bağlanmadı. `AncientSword_Daybreaker_06_dn.tga` yalnızca doku atlası, kılıcın 3D modeli yok. `ghost_egg.7z` sunucuda açılamadı (7z aracı yok).
 - Not: telefonda denenmedi.
+
+### 9.77 Koloss artık evcil hayvan (arada havalanır)
+- Yeni pet: **Kızıl Karanlık Koloss** (`pet_koloss`, model `kizil_koloss`, ölçek 0,4 → ~1 m): Saldırı +45, savunma +15, can +450, kritik +%4; pet becerisi "Karanlık Hışım" (ort. hasar). Pet sandığından (nadir) ve premium mağazadan (420) alınır.
+- Hareket: çoğu zaman yerde durur/yürür; her 12-22 sn'de bir ve sahibi durunca gezinirken 3-5 sn kanat çırpıp havalanır (yumuşak iniş-çıkış).
+- Not: telefonda denenmedi; masaüstü yazılım render'ında yerde ve havada görüntü doğrulandı.
