@@ -314,7 +314,7 @@ def build_items():
                       'atk': atk, 'glow': True, 'price': lv * 25000, 'model': key, 'leaves': 5, 'stoneDrop': [lv, lv + 14],
                       'len': 1.55 if wtype == 'staff' else 0.95,
                       'desc': f"{', '.join(CLS_TR[c] for c in classes)} kullanır. Sadece Sv. {lv}-{lv + 14} metin taşlarından nadiren düşer. Her yükseltme 5'er Mor, Yeşil ve Kırmızı Yaprak ister."}
-    for pre, setname, lv, color, df, hp in [('ayaz', 'Ayaz', 80, '#bfe6ff', 104, 250), ('magma', 'Magma', 90, '#ff5a2a', 122, 290)]:
+    for pre, setname, lv, color, df, hp in [('ayaz', 'Ayaz', 80, '#bfe6ff', 104, 250), ('magma', 'Magma', 90, '#ff5a2a', 122, 290), ('kanatli', 'Kanatlı', 100, '#e0b040', 140, 320)]:
         items[f'{pre}_kalkan'] = {'name': f'{setname} Kalkanı', 'slot': 'shield', 'lv': lv, 'rarity': 2, 'color': color, 'price': lv * 20000,
                                   'model': f'{pre}_kalkan', 'def': df, 'hp': hp, 'leaves': 5, 'stoneDrop': [lv, lv + 14],
                                   'desc': f"Sadece Sv. {lv}-{lv + 14} metin taşlarından nadiren düşer. Her yükseltme 5'er Mor, Yeşil ve Kırmızı Yaprak ister."}

@@ -1081,3 +1081,9 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Kullanıcının `monster.fbx` modeli (kırmızı-siyah kanatlı iblis; gömülü taban rengi + ışıma dokusu) `tools/monsterglb.py` ile 447 KB'lık dokulu GLB'ye çevrildi (`models/mobs/kizil_koloss.glb`). İskeletsiz olduğu için diğer yaratıklar gibi insansı yürüyüş/kol sallama shader animasyonu kullanır.
 - Kum Denizi'nde Sırtlan Reisi'nin ikinci yerine boss olarak geldi: Sv. 49, 120 sn doğma, aynı eşya düşürme tablosu. 
 - Not: telefonda denenmedi; masaüstü yazılım render'ında görüntü doğrulandı.
+
+### 9.76 Yeni kalkan: Kanatlı Kalkanı
+- Kullanıcının dokusuz `shield.FBX` modeli (animasyon pozundan eğik duruyordu) `tools/shieldglb.py` ile düzeltildi: kalkan düzlemi bulunup yüzü öne çevrildi, köşe renkleriyle boyandı (kenar altın, alan çelik, orta çıkıntı koyu kırmızı). `models/items/kanatli_kalkan.glb` (125 KB).
+- Eşya: Kanatlı Kalkanı, Sv. 100, savunma 140, can 320; Sv. 100-114 metin taşlarından nadiren düşer (Ayaz/Magma kalkanları gibi).
+- Beklemede: `Chibi_Character_Up.FBX` iskeletli ama dokusuz/animasyonsuz geldi (dokular `Chibi_Body_DF_02.png`, `Chibi_Body_Spec.psd`, `Chibi_Body_NM.psd`, `Weapons_DF.psd`); doku gelmeden oyuna bağlanmadı. `AncientSword_Daybreaker_06_dn.tga` yalnızca doku atlası, kılıcın 3D modeli yok. `ghost_egg.7z` sunucuda açılamadı (7z aracı yok).
+- Not: telefonda denenmedi.

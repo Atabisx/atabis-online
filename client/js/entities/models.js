@@ -547,7 +547,7 @@ export const ITEM_MODELS = {
   alev_kilic: { grip: 0.1, len: 1.2, center: true }, kizil_kilic: { grip: 0.1, len: 1.15, center: true },
   ayaz_asa: { grip: 0.3, len: 1.45, center: true }, magma_asa: { grip: 0.3, len: 1.45, center: true },
   ejder_cekic: { grip: 0.16, len: 1.35, center: true },
-  ayaz_kalkan: { armor: true, height: 0.62, y: 0 }, magma_kalkan: { armor: true, height: 0.62, y: 0 },
+  ayaz_kalkan: { armor: true, height: 0.62, y: 0 }, kanatli_kalkan: { armor: true, height: 0.62, y: 0 }, magma_kalkan: { armor: true, height: 0.62, y: 0 },
 };
 // ---------- giyilebilir zırh/kostüm (tools/wornglb.py) ----------
 // Her sınıfın karakterine önceden oturtulmuş, deri ağırlıklı giysi; doku eşyanın kendi GLB'sinden gelir.
