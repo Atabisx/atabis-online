@@ -268,11 +268,23 @@ function createStone(s) {
   const inner = new THREE.Group(); inner.add(body);
   if (s.kind === 'kabak') {   // Kabak Metini: taş yerine kabak modeli
     inner.remove(body); const ry = rr() * Math.PI * 2;
-    loadModel('models/mobs/kabak.glb').then((src) => {
+    loadModel('models/mobs/kabak_feneri.glb').then((src) => {
       const m = src.clone(true), bb = new THREE.Box3().setFromObject(m), k = 2.6 / Math.max(1e-3, bb.max.y - bb.min.y);
       m.scale.setScalar(k); m.position.set(-(bb.min.x + bb.max.x) / 2 * k, -bb.min.y * k, -(bb.min.z + bb.max.z) / 2 * k);
       const h = new THREE.Group(); h.add(m); h.rotation.y = ry;
-      h.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.material = o.material.clone(); o.material.emissive = new THREE.Color('#ff6a10'); o.material.emissiveIntensity = 0.35; } });
+      h.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.material = o.material.clone(); o.material.emissive = new THREE.Color('#ff4a08'); o.material.emissiveIntensity = 0.12; } });
+      // oyuk yüz: iki üçgen göz, burun ve dişli ağız; içeriden yanan ateş gibi parlar (kabağın ön yüzüne oturtulur)
+      const RX = (bb.max.x - bb.min.x) / 2 * k * 0.97, RY = 0.87, YC = 0.87;
+      const fm = new THREE.MeshBasicMaterial({ color: '#fff2a0', side: THREE.DoubleSide, toneMapped: false });
+      const poly = (pts) => {
+        const sh = new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y))), g = new THREE.ShapeGeometry(sh), ps = g.attributes.position;
+        for (let i = 0; i < ps.count; i++) { const x = ps.getX(i), y = ps.getY(i), q = 1 - (x / RX) ** 2 - ((y - YC) / RY) ** 2; ps.setZ(i, RX * Math.sqrt(Math.max(q, 0.05)) + 0.05); }
+        const me = new THREE.Mesh(g, fm); h.add(me); return me;
+      };
+      poly([[-0.62, 1.12], [-0.2, 1.12], [-0.41, 1.5]]); poly([[0.2, 1.12], [0.62, 1.12], [0.41, 1.5]]);   // gözler
+      poly([[-0.07, 0.9], [0.07, 0.9], [0, 1.03]]);                                                       // burun
+      poly([[-0.75, 0.74], [-0.5, 0.52], [-0.33, 0.66], [-0.15, 0.42], [0, 0.62], [0.15, 0.42], [0.33, 0.66], [0.5, 0.52], [0.75, 0.74], [0.5, 0.3], [0, 0.18], [-0.5, 0.3]]);   // dişli ağız
+      const st = stones[s.id]; if (st) st.faceMat = fm;
       inner.add(h);
     }).catch(() => {});
   }
@@ -306,14 +318,15 @@ function updateStones(dt, t) {
       const me = players[myId];
       if (!me || Math.hypot(me.group.position.x - s.x, me.group.position.z - s.z) < 70) {
         s.fl = (s.fl || 0) + dt;
-        while (s.fl > 0.045) {
-          s.fl -= 0.045;
+        while (s.fl > 0.03) {
+          s.fl -= 0.03;
           const k = s.big ? 1.25 : 1, a = Math.random() * 6.283, r = Math.random() * 0.55 * k, c = FIRE[(Math.random() * 3) | 0];
-          fx.emit(s.x + Math.cos(a) * r, 1.9 * k + Math.random() * 0.4, s.z + Math.sin(a) * r, { vx: (Math.random() - 0.5) * 0.5, vy: 2.4 + Math.random() * 1.6, vz: (Math.random() - 0.5) * 0.5, color: c, size: (0.5 + Math.random() * 0.4) * k, life: 0.6 + Math.random() * 0.4, drag: 0.8, alpha: 0.85 });
+          fx.emit(s.x + Math.cos(a) * r, 1.9 * k + Math.random() * 0.4, s.z + Math.sin(a) * r, { vx: (Math.random() - 0.5) * 0.5, vy: 2.4 + Math.random() * 1.6, vz: (Math.random() - 0.5) * 0.5, color: c, size: (0.8 + Math.random() * 0.6) * k, life: 0.7 + Math.random() * 0.5, drag: 0.8, alpha: 0.9 });
           if (Math.random() < 0.35) fx.emit(s.x + (Math.random() - 0.5) * 1.4 * k, 0.9 * k + Math.random() * 0.8, s.z + (Math.random() - 0.5) * 1.4 * k, { vy: 0.8 + Math.random(), color: '#ff9a30', size: 0.22, life: 0.7, drag: 0.5, alpha: 0.9 });   // kıvılcım
         }
       }
     }
+    if (s.faceMat) s.faceMat.color.setRGB(1, 0.85 + Math.sin(t * 9 + s.phase) * 0.08 + Math.random() * 0.07, 0.35);
     if (!s.mat) continue;
     s.flash = Math.max(0, s.flash - dt * 3);
     // ışık çıkan yerler (rün çizgileri) güçlü parlar: emissive haritası zaten sadece onları aydınlatır

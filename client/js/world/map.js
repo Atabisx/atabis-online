@@ -535,6 +535,7 @@ function buildVillage(th, rnd) {
   const top = flagMonument(u(10), u(10), snow);
   portraitBoard(u(10) + 5.2, u(7.3), 0);
   modelProp('xmas_tree', u(13.6), u(12.4), rnd, 0.6);   // meydandaki tek yılbaşı ağacı
+  modelProp('kar_kizi', u(15.4), u(13.6), rnd, 3.9);   // ağacın yanında eşarplı kar kızı
   // meydan kalabalık olmasın: tek yılbaşı ağacı merkezde; kızak ve öbür çamlar köyün dış kısmında
   for (const [n, deg, rad, rot] of [['kizak', 215, 50, -0.5], ['xmas_tree_dec', 100, 52, 0.3], ['xmas_tree_small', 305, 55, 1.2]]) { const a = deg * Math.PI / 180; modelProp(n, 25 + Math.cos(a) * rad, 25 + Math.sin(a) * rad, rnd, rot); }
   // meydanın dört köşesinde altın parıltılı çağırıcı dikilitaşları
@@ -1018,7 +1019,7 @@ function banner(X, Z, rnd) {
 
 // kullanıcının getirdiği dokulu süs modelleri: boy (m), çarpışma yarıçapı oranı (0: içinden geçilir), boy oynaması
 const MODEL_PROPS = {
-  xmas_tree: { h: 5.4, r: 0.09, v: 0 },
+  xmas_tree: { h: 5.4, r: 0.09, v: 0 }, kar_kizi: { h: 2.1, r: 0.25, v: 0 },
   xmas_tree_dec: { h: 6.2, r: 0.07, v: 0 }, xmas_tree_small: { h: 3.0, r: 0.1, v: 0 }, kizak: { h: 1.7, r: 0.35, v: 0 },   // yılbaşı süsleri: süslü ağaç, küçük ağaç, hediyeli kızak   // yılbaşı ağacı (hediye kutuları dahil), köy meydanında
   diken: { h: 1.3, r: 0.35, v: 0.3 }, balcik: { h: 1.0, r: 0, v: 0.3 }, harabe_kapi: { h: 4.6, r: 0.4, v: 0.15 },
   ejder_heykeli: { h: 3.8, r: 0.35, v: 0.15 }, kokler: { h: 1.6, r: 0, v: 0.3 }, tezgah: { h: 1.2, r: 0.45, v: 0.1 },

@@ -1134,3 +1134,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.84 Kabak Metinlerinden alev
 - Kabak Şenliği'ndeki Kabak Metinlerinin (büyük olanlar dahil) içinden ve tepesinden sürekli turuncu-sarı alev ve kıvılcım yükselir (`updateStones`, game.js); oyuncuya 70 m'den yakın olanlarda çalışır, uzaktakiler parçacık harcamaz.
 - Not: oyunda ve telefonda görsel olarak denenmedi (önizleme kurulumunda kabaklar çıkmadı); sözdizimi kontrol edildi.
+
+### 9.85 Cadı feneri kabağı ve kar kızı
+- Kullanıcının `calabaza22_1.fbx` modeli düz turuncu kabaktı (yüzü ve ateşi yok, altında yeşil zemin düzlemi vardı). Zemin atılıp `models/mobs/kabak_feneri.glb` yapıldı; Kabak Metini artık bu model. Kabağa kodla oyuk yüz eklendi (iki göz, burun, dişli ağız: kabak yüzeyine oturan parlak, titreşen çokgenler), tepesinden alev yükselir (9.84).
+- `snowgirl.glb` (eşarplı, fiyonklu sabit kardan kadın, iskeletsiz) `models/props/kar_kizi.glb` olarak Atabis Köyü'nde yılbaşı ağacının yanına dekor konuldu (2,1 m).
+- Önizleme: kabaklar ve alevleri oyun içinde görüntülendi; kar kızı köyde ayrıca görüntülenmedi, telefonda denenmedi.
