@@ -1092,3 +1092,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Yeni pet: **Kızıl Karanlık Koloss** (`pet_koloss`, model `kizil_koloss`, ölçek 0,4 → ~1 m): Saldırı +45, savunma +15, can +450, kritik +%4; pet becerisi "Karanlık Hışım" (ort. hasar). Pet sandığından (nadir) ve premium mağazadan (420) alınır.
 - Hareket: çoğu zaman yerde durur/yürür; her 12-22 sn'de bir ve sahibi durunca gezinirken 3-5 sn kanat çırpıp havalanır (yumuşak iniş-çıkış).
 - Not: telefonda denenmedi; masaüstü yazılım render'ında yerde ve havada görüntü doğrulandı.
+
+### 9.78 Binekte oturuş düzeltmesi
+- Binicinin kalçası artık bacak boyuna göre ayarlanıyor (referans Şövalye kalça yüksekliği 0,876): kısa bacaklı sınıflar (Büyücü/Fatih, kalça ~0,57) ata batmıyor, uzun bacaklılar havada kalmıyor.
+- Mamut (Mastodont) üzerinde binici eyerin ~0,65 m üstünde havada duruyordu; binek yüksekliği 2,0 → 1,35 yapıldı, binici artık eyere oturuyor.
+- Not: telefonda denenmedi; masaüstü yazılım render'ında at ve mamut üzerinde kontrol edildi (kaplan ve diğer sınıflar aynı kurala bağlı).

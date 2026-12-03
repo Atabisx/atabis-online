@@ -1282,8 +1282,18 @@ function setMount(p, on) {
   if (p.horse) { p.horse.root.visible = on; p.horse.root.rotation.y = -FACE_OFFSET; }
   seatRider(p);
 }
+const HIP_REF = 0.876;   // referans bacak boyu (Şövalye); kısa/uzun bacaklı sınıflarda kalça aynı yüksekliğe gelsin
+function hipHeight(p) {
+  if (p.hipH !== undefined) return p.hipH;
+  if (!p.bones || !p.bones.upL || !p.model) return null;
+  p.group.updateMatrixWorld(true);
+  const h = p.bones.upL.matrixWorld.elements[13] - p.group.matrixWorld.elements[13] - p.model.parent.position.y;
+  if (h > 0.2 && h < 2) p.hipH = h;
+  return p.hipH ?? null;
+}
 function riderBaseY(p) {
-  const lift = p.mounted ? (p.horse && p.horse.modelLoaded ? (p.horse.riderY || MOUNT.riderY) : 1.0) : 0;
+  let lift = p.mounted ? (p.horse && p.horse.modelLoaded ? (p.horse.riderY || MOUNT.riderY) : 1.0) : 0;
+  if (p.mounted) { const h = hipHeight(p); if (h) lift += HIP_REF - h; }
   const calib = p.calib || calibBase();
   return (calib ? -calib.minY / calib.k : 0) + lift;
 }
