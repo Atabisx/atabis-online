@@ -1059,3 +1059,7 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Zırh/kostümün baş ve boyun parçaları atılır; yüz, saç ve boyun her zaman karakterin kendisidir.
 - Zırhın el ve ayak parçaları (taraf taraf) yeterli değilse (25 üçgenden az) o el/ayak karakterin kendi modelinden gösterilir; gövde, kol ve bacak her zaman zırhtan gelir.
 - Not: telefonda denenmedi.
+
+### 9.71 Eksik kol/bacak düzeltmesi
+- Zırh/kostüm giyilince karakterin gövde parçası artık yalnızca zırhın gerçekten örttüğü kemiklerde gizlenir (zırh üçgenlerinin kemik başına örtüm oranına göre). Zırhın örtmediği kol, bacak, el ve ayak karakterin kendisi kalır; böylece ellerin/bacakların kaybolması giderildi. Baş ve boyun yine hep karakterin.
+- Not: telefonda denenmedi.

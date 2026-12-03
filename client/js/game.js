@@ -917,15 +917,16 @@ function dressWorn(p, key) {
     if (!w || p.worn !== cur || !body.parent) return;
     const names = body.skeleton.bones.map((x) => x.name);
     // zırhın hangi bölgeleri örttüğü: zırh üçgenlerinin baskın kemiğinden bulunur
-    const wg = w.geometry, wi = wg.attributes.skinIndex, ww = wg.attributes.skinWeight, ix = wg.index.array, per = new Map();
-    const dom = (v) => { let bi = 0, bw = -1; for (let k = 0; k < 4; k++) if (ww.getComponent(v, k) > bw) { bw = ww.getComponent(v, k); bi = wi.getComponent(v, k); } return bi; };
+    const wg = w.geometry, wi = wg.attributes.skinIndex, ww = wg.attributes.skinWeight, ix = wg.index.array;
+    const domOf = (ia, wa, v) => { let bi = 0, bw = -1; for (let k = 0; k < 4; k++) if (wa.getComponent(v, k) > bw) { bw = wa.getComponent(v, k); bi = ia.getComponent(v, k); } return bi; };
+    const wornCnt = new Map(), bodyCnt = new Map();
     const headTri = new Uint8Array(ix.length / 3);
     for (let t = 0; t < headTri.length; t++) {
-      const n = names[dom(ix[t * 3])] || '';
-      if (/Head|Neck/i.test(n)) headTri[t] = 1;
-      const g = /Hand/i.test(n) ? 'h' : /Foot|Toe/i.test(n) ? 'f' : null;
-      if (g) { const k = g + (/Left/i.test(n) ? 'L' : 'R'); per.set(k, (per.get(k) || 0) + 1); }
+      const bi = domOf(wi, ww, ix[t * 3]);
+      if (/Head|Neck/i.test(names[bi] || '')) headTri[t] = 1; else wornCnt.set(bi, (wornCnt.get(bi) || 0) + 1);
     }
+    const bg = body.userData.baseGeo, bix = bg.index.array;
+    for (let t = 0; t < bix.length / 3; t++) { const bi = domOf(bg.attributes.skinIndex, bg.attributes.skinWeight, bix[t * 3]); bodyCnt.set(bi, (bodyCnt.get(bi) || 0) + 1); }
     // yüz, saç ve boyun her zaman karakterin kendisidir; zırhın baş/boyun parçası atılır
     if (!w.noHead) {
       const keepIx = []; for (let t = 0; t < headTri.length; t++) if (!headTri[t]) keepIx.push(ix[t * 3], ix[t * 3 + 1], ix[t * 3 + 2]);
@@ -937,12 +938,11 @@ function dressWorn(p, key) {
     m.frustumCulled = false; m.castShadow = true;
     body.parent.add(m);
     // önce kendi kıyafeti çıkar: gövde ve kollar/bacaklar gizlenir; baş/boyun hep kalır, el ve ayak zırhta yoksa karakterin kendisi kalır
+    // zırhın örttüğü kemikler (örtüm oranı yeterli) için gövde gizlenir; zırhın örtmediği kol/bacak/el/ayak karakterin kendisi kalır
     const core = new Set();
     names.forEach((n, i) => {
       if (/Head|Neck/i.test(n)) return;
-      const g = /Hand/i.test(n) ? 'h' : /Foot|Toe/i.test(n) ? 'f' : null;
-      if (g && (per.get(g + (/Left/i.test(n) ? 'L' : 'R')) || 0) < 25) return;
-      core.add(i);
+      if ((wornCnt.get(i) || 0) >= Math.max(6, 0.3 * (bodyCnt.get(i) || 0))) core.add(i);
     });
     body.geometry = w.bodyFor(body.userData.baseGeo, core);
     cur.mesh = m;
