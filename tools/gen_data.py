@@ -206,7 +206,7 @@ def build_items():
             'lv': 1, 'price': 0, 'rarity': 2, 'color': '#ffd23f', 'stack': 20}
     items['pet_sandik'] = {'name': 'Pet Sandığı', 'slot': 'use', 'desc': 'Aç: içinden rastgele bir evcil hayvan çıkar (Ejder Yavrusu çok nadir). Balık tutarken nadiren takılır.', 'lv': 1, 'price': 0, 'rarity': 2, 'color': '#b48ad9', 'stack': 50}
     items['pet_persomen'] = {'name': 'Pet Geliştirme Perşömeni', 'slot': 'use', 'desc': 'Kuşandığın evcil hayvan 1 seviye atlar (en çok Sv. 30). Metin Avcısı görevinin ödülü.', 'lv': 1, 'price': 0, 'rarity': 2, 'color': '#7fe0b0', 'stack': 50}
-    items['pet_yumurta'] = {'name': 'Pet Yumurtası', 'slot': 'use', 'desc': 'Aç: yumurtadan rastgele bir evcil hayvan çıkar; niteliği Sıradan, Güçlü ya da Mükemmel olabilir. Boss, metin taşı ve balık tutarken düşer.', 'lv': 1, 'price': 0, 'rarity': 1, 'color': '#f2e7c9', 'stack': 50}
+    items['pet_yumurta'] = {'name': 'Pet Yumurtası', 'slot': 'use', 'desc': 'Aç: yumurtadan rastgele bir evcil hayvan çıkar; niteliği Sıradan, Güçlü ya da Mükemmel olabilir. Boss, metin taşı ve balık tutarken düşer.', 'lv': 1, 'price': 0, 'rarity': 1, 'color': '#f2e7c9', 'stack': 50, 'model': 'yumurta_pet'}
     items['kanat_tuyu'] = {'name': 'Kanat Tüyü', 'slot': 'material', 'desc': 'Kanatları evrimleştirmek için gerekir. Boss ve metin taşlarından düşer.', 'lv': 1, 'price': 0, 'rarity': 2, 'color': '#ffe9a8', 'stack': 200}
     # ---------- meslekler: madencilik, simya, zanaat ----------
     items['kazma'] = {'name': 'Kazma', 'slot': 'use', 'desc': '(Kaldırıldı, artık kullanılmıyor.) Madenci kazması. Taş, kanyon, dağ ve mağara haritalarında Kaz düğmesiyle cevher çıkarırsın.', 'lv': 10, 'price': 0, 'rarity': 1, 'color': '#b0b6bd'}

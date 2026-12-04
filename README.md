@@ -1148,3 +1148,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.87 Kryven Kılıcı ve Uraku Misugiri kaldırıldı
 - İki kılıç dönüşüm zincirlerinden, model listesinden ve dosyalardan silindi (dokuları yoktu).
+
+### 9.88 Pet Yumurtası yeni modeli
+- Gönderilen ejder yumurtası dokularıyla (BaseColor, Roughness) yumurta biçimli model üretildi (`tools/eggglb.py`, `client/models/items/yumurta_pet.glb`). Rar'da mesh yoktu; üst/alt yarı için dokudaki iki daire adası kullanıldı.
+- `pet_yumurta` eşyası bu modeli kullanır (envanter simgesi ve yerde düşünce). Açınca zaten rastgele pet çıkar (Sıradan/Güçlü/Mükemmel).
+- Gerçek telefonda test edilmedi; ekvatorda hafif dikiş görülebilir. Normal haritası kullanılmadı.
