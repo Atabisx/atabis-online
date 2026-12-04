@@ -1146,7 +1146,5 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Araçlar: `fbxskin.py --nulls` (3ds Max Biped 'Footsteps' kemiği), `fbxanim.py` artık yığının LocalStart/LocalStop aralığını doğru keser (tek dosyada birden çok hareket), `weaponnorm.py` (tek parça silahı dikleştirir/boyar).
 - Not: boss ve kılıçlar telefonda denenmedi; boss oyunda yüklendiği görüntülendi, kılıç savurma animasyonu önizlemede oynatılmadı.
 
-### 9.87 Kryven Kılıcı ve Uraku Misugiri görünümü
-- İki kılıcın FBX'inde doku görüntüsü yoktu (Uraku `tripo_image_..._0.jpg` harici dosya, Kryven zip'inde sadece .fbx). Bu yüzden düz beyaz/gri görünüyordu.
-- `tools/weaponnorm.py --paint kryven|uraku` ile yüksekliğe göre köşe rengi boyandı: çelik bıçak, altın siper, koyu deri sap (Kryven'de uca doğru kızıl).
-- Dokuları gönderirseniz gerçek görünümle değiştirilir. Gerçek telefonda test edilmedi.
+### 9.87 Kryven Kılıcı ve Uraku Misugiri kaldırıldı
+- İki kılıç dönüşüm zincirlerinden, model listesinden ve dosyalardan silindi (dokuları yoktu).
