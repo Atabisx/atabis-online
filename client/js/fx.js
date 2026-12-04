@@ -581,6 +581,25 @@ export function breath(from, to, color) {
   }
 }
 
+// ejderin ağzından uzayan alev: ~0.9 sn süren koni; çekirdek parlak, uç koyu renkli, duman ve ışık
+export function dragonBreath(from, to, color, len = 9) {
+  color = tc(color);
+  const dx = to.x - from.x, dz = to.z - from.z, d = Math.max(0.1, Math.hypot(dx, dz)), nx = dx / d, nz = dz / d;
+  const ty = 1.1, ny = (ty - from.y) / Math.max(d, 4);
+  flash(from.x + nx * 1.5, from.y, from.z + nz * 1.5, color, 35, 0.9);
+  addFx(null, 0.9, (k, dt) => {
+    const n = Math.round(30 * Math.min(1, k * 6) * (1 - k * 0.4));
+    for (let i = 0; i < n; i++) {
+      const sp = rnd(len * 0.8, len * 1.7), spread = 0.13;
+      const c = i % 9 === 0 ? '#e9dcff' : i % 3 === 0 ? '#c08cff' : color;
+      emit(from.x + rnd(-0.12, 0.12), from.y + rnd(-0.12, 0.12), from.z + rnd(-0.12, 0.12), {
+        vx: (nx + rnd(-spread, spread)) * sp, vy: (ny + rnd(-0.05, 0.08)) * sp, vz: (nz + rnd(-spread, spread)) * sp,
+        color: c, size: rnd(0.22, 0.5), life: rnd(0.35, 0.65), drag: 1.6, grow: 1.6 });
+    }
+    if (Math.random() < 0.5) emit(from.x + nx * len * 0.7 + rnd(-1, 1), from.y + rnd(0, 0.8), from.z + nz * len * 0.7 + rnd(-1, 1), { vx: nx * 2, vy: rnd(0.6, 1.4), vz: nz * 2, color: '#2a1a3a', size: 0.9, life: 0.9, drag: 0.5, grow: 1.5 });
+  });
+}
+
 // ---------- imza efektleri: her beceriyi birbirinden ayıran şekiller ----------
 const lights = []; let lightIdx = 0;
 // çevreyi bir anlığına beceri renginde aydınlatır

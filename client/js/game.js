@@ -3367,7 +3367,12 @@ export function startGame(sock, opts = {}) {
     // ateş püskürten yaratıklar (ör. Ateş Kertenkelesi)
     if (m && p && m.def && m.def.style && m.def.style.breath) {
       const mp = m.v.root.position;
-      fx.breath({ x: mp.x, y: (m.height || 2) * 0.45, z: mp.z }, p.group.position, m.def.style.breath);
+      if (m.def.style.model === 'golge_ejder') {
+        // Gölge Ejder: alev ağzından (başın önü, üst kısım) hedefe doğru püskürür
+        const h = m.height || 4, dx = p.group.position.x - mp.x, dz = p.group.position.z - mp.z, dd = Math.max(0.1, Math.hypot(dx, dz));
+        fx.dragonBreath({ x: mp.x + dx / dd * h * 0.6, y: h * 0.78, z: mp.z + dz / dd * h * 0.6 }, p.group.position, m.def.style.breath, 10);
+        sfx.mobAttack(mp);
+      } else fx.breath({ x: mp.x, y: (m.height || 2) * 0.45, z: mp.z }, p.group.position, m.def.style.breath);
     }
     if (p) floatText('-' + fmtK(dmg), p.group.position.x, 2.4, p.group.position.z, false);
     if (target === myId) document.body.classList.add('hurt'), setTimeout(() => document.body.classList.remove('hurt'), 180);

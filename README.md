@@ -1153,3 +1153,7 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Gönderilen ejder yumurtası dokularıyla (BaseColor, Roughness) yumurta biçimli model üretildi (`tools/eggglb.py`, `client/models/items/yumurta_pet.glb`). Rar'da mesh yoktu; üst/alt yarı için dokudaki iki daire adası kullanıldı.
 - `pet_yumurta` eşyası bu modeli kullanır (envanter simgesi ve yerde düşünce). Açınca zaten rastgele pet çıkar (Sıradan/Güçlü/Mükemmel).
 - Gerçek telefonda test edilmedi; ekvatorda hafif dikiş görülebilir. Normal haritası kullanılmadı.
+
+### 9.89 Gölge Ejder ağzından alev
+- Gölge Ejder (Boss Vadisi/Kara Taht boss'u ve normal haritadaki ejder) her saldırıda ağzından hedefe doğru mor alev püskürtür (`fx.dragonBreath`, ~0.9 sn koni, ışık parlaması, duman).
+- Diğer ateş püskürten yaratıklar eski efekti kullanır. Gerçek telefonda test edilmedi; alevin ağız konumu başın önü için tahmini ayarlandı.
