@@ -47,7 +47,7 @@ const THEMES = {
   dragon_valley: { ground: '#7a8a5a', ground2: '#768656', path: '#9a8a6a', sky: '#c8b8a8', fog: [35, 95], props: { boulder: 30, bones: 15, tree: 10, m_ejder_heykeli: 6, m_boynuz: 8, m_totem: 3, m_s_taht: 4, m_s_isik: 3, m_c_kor: 3 } },
   lake: { ground: '#6c9b4b', ground2: '#689748', path: '#b8996a', sky: '#a8d0e8', fog: [45, 110], props: { tree: 16, pine: 12, reed: 25, rock: 8, m_s_isik: 2 } },
   kabak: { ground: '#1c0f0d', ground2: '#190d0b', path: '#2e1812', sky: '#1a0604', fog: [18, 62], props: { lava: 22, lavarock: 28, spike: 16, dead: 12, m_diken: 8, m_kokler: 7, m_s_nobetci: 3, m_c_kizil: 5, m_c_kor: 4 } },
-  dark_throne: { ground: '#1a1a22', ground2: '#18181f', path: '#2a2a35', sky: '#1a1028', fog: [20, 65], props: { pillar: 25, darkcrystal: 30, spike: 10, m_harabe_kapi: 4, m_diken: 8, m_kokler: 6, m_s_kafatasi: 5, m_s_nobetci: 4, m_c_nekro: 6 } },
+  dark_throne: { ground: '#15141a', ground2: '#131218', path: '#24222c', sky: '#08060e', fog: [16, 60], props: { pillar: 25, darkcrystal: 30, spike: 10, m_harabe_kapi: 4, m_diken: 8, m_kokler: 6, m_s_kafatasi: 5, m_s_nobetci: 4, m_c_nekro: 6 } },
 };
 
 let group = null;

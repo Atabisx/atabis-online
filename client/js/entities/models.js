@@ -67,6 +67,8 @@ export const MOB_MODELS = {
   kizil_koloss: { kind: 'humanoid', size: 2.6, legTop: 0.33, armX: 0.2, armMin: 0.3, shoulder: 0.7, headY: 0.8, freq: 5, amp: 0.3 },
   curuk_agac:  { kind: 'humanoid', size: 2.8, legTop: 0.4, armX: 0.2, armMin: 0.4, shoulder: 0.76, headY: 0.86, freq: 5, amp: 0.3 },
   iblis_mor:   { kind: 'skel', size: 2.3, clips: { idle: 'Idle', walk: 'Walk', run: 'Run', atk: 'Atk', die: 'Death' } },
+  // Kara Taht boss'u: kullanıcının getirdiği demon ejder (FBX'ten GLB'ye çevrildi, 10 animasyon)
+  demon_ejder: { kind: 'skel', size: 4.6, clips: { idle: ['Idle', 'Idle2'], walk: 'Walk', run: 'Run', atk: ['Atk', 'Atk2'], hit: 'Hit', die: 'Death', roar: 'Roar' }, walkRate: 1.1 },
 };
 const KIND = { quad: 0, sit: 0, humanoid: 1, robe: 2, snake: 3, bird: 4 };
 

@@ -3097,7 +3097,9 @@ function enterMap(data) {
   { const arena = currentMap.theme === 'crimson_arena', dng = currentMap.theme === 'dungeon';
     camera.far = arena ? 520 : 220; camera.updateProjectionMatrix();
     hemi.color.set(arena ? '#ff9a7a' : dng ? '#8a7aa0' : '#dfefff'); hemi.groundColor.set(arena ? '#40100c' : dng ? '#1c1612' : '#4a6a35'); hemi.intensity = arena ? 0.85 : dng ? 1.5 : 0.9;
-    sun.color.set(arena ? '#ffb48a' : dng ? '#9a8ac8' : '#fff3dc'); sun.intensity = arena ? 2.2 : dng ? 1.3 : 2.0; }
+    sun.color.set(arena ? '#ffb48a' : dng ? '#9a8ac8' : '#fff3dc'); sun.intensity = arena ? 2.2 : dng ? 1.3 : 2.0;
+    // Kara Taht: karanlık harita, soğuk ay ışığı ve kızıl alt ışık
+    if (currentMap.theme === 'dark_throne') { hemi.color.set('#6a6aa8'); hemi.groundColor.set('#2a0c0c'); hemi.intensity = 0.6; sun.color.set('#9fb0ff'); sun.intensity = 0.95; } }
   nightSaved = null; applyNight();
   // açık renkli gökyüzü (kar, çöl): efektler normal karışımla çizilsin ki renkleri seçilsin
   { const c = scene.background; fx.setBright(c && (0.299 * c.r + 0.587 * c.g + 0.114 * c.b) > 0.62); }
