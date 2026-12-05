@@ -1155,5 +1155,5 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Gerçek telefonda test edilmedi; ekvatorda hafif dikiş görülebilir. Normal haritası kullanılmadı.
 
 ### 9.89 Gölge Ejder ağzından alev
-- Gölge Ejder (Boss Vadisi/Kara Taht boss'u ve normal haritadaki ejder) her saldırıda ağzından hedefe doğru mor alev püskürtür (`fx.dragonBreath`, ~0.9 sn koni, ışık parlaması, duman).
+- Gölge Ejder her saldırıda 'Head' kemiğinin dünya konumundan (ağız) hedefe doğru kırmızı-turuncu alev püskürtür (`fx.dragonBreath`, ~0.9 sn koni, ışık parlaması, duman).
 - Diğer ateş püskürten yaratıklar eski efekti kullanır. Gerçek telefonda test edilmedi; alevin ağız konumu başın önü için tahmini ayarlandı.

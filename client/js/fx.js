@@ -591,12 +591,12 @@ export function dragonBreath(from, to, color, len = 9) {
     const n = Math.round(30 * Math.min(1, k * 6) * (1 - k * 0.4));
     for (let i = 0; i < n; i++) {
       const sp = rnd(len * 0.8, len * 1.7), spread = 0.13;
-      const c = i % 9 === 0 ? '#e9dcff' : i % 3 === 0 ? '#c08cff' : color;
+      const c = i % 4 === 0 ? '#ffd23f' : i % 3 === 0 ? '#ff8a1a' : i % 7 === 0 ? '#fff2b0' : color;
       emit(from.x + rnd(-0.12, 0.12), from.y + rnd(-0.12, 0.12), from.z + rnd(-0.12, 0.12), {
         vx: (nx + rnd(-spread, spread)) * sp, vy: (ny + rnd(-0.05, 0.08)) * sp, vz: (nz + rnd(-spread, spread)) * sp,
         color: c, size: rnd(0.22, 0.5), life: rnd(0.35, 0.65), drag: 1.6, grow: 1.6 });
     }
-    if (Math.random() < 0.5) emit(from.x + nx * len * 0.7 + rnd(-1, 1), from.y + rnd(0, 0.8), from.z + nz * len * 0.7 + rnd(-1, 1), { vx: nx * 2, vy: rnd(0.6, 1.4), vz: nz * 2, color: '#2a1a3a', size: 0.9, life: 0.9, drag: 0.5, grow: 1.5 });
+    if (Math.random() < 0.5) emit(from.x + nx * len * 0.7 + rnd(-1, 1), from.y + rnd(0, 0.8), from.z + nz * len * 0.7 + rnd(-1, 1), { vx: nx * 2, vy: rnd(0.6, 1.4), vz: nz * 2, color: '#3a1810', size: 0.9, life: 0.9, drag: 0.5, grow: 1.5 });
   });
 }
 

@@ -3368,9 +3368,13 @@ export function startGame(sock, opts = {}) {
     if (m && p && m.def && m.def.style && m.def.style.breath) {
       const mp = m.v.root.position;
       if (m.def.style.model === 'golge_ejder') {
-        // Gölge Ejder: alev ağzından (başın önü, üst kısım) hedefe doğru püskürür
+        // Gölge Ejder: kırmızı alev 'Jaw'/'Head' kemiğinin dünya konumundan (ağız) hedefe doğru püskürür
+        if (m.mouthBone === undefined) { m.mouthBone = null; m.v.root.traverse((o) => { if (o.isBone && /^head$/i.test(o.name)) m.mouthBone = o; }); if (!m.mouthBone) m.v.root.traverse((o) => { if (o.isBone && /^head$/i.test(o.name)) m.mouthBone = o; }); }
         const h = m.height || 4, dx = p.group.position.x - mp.x, dz = p.group.position.z - mp.z, dd = Math.max(0.1, Math.hypot(dx, dz));
-        fx.dragonBreath({ x: mp.x + dx / dd * h * 0.6, y: h * 0.78, z: mp.z + dz / dd * h * 0.6 }, p.group.position, m.def.style.breath, 10);
+        const mouth = new THREE.Vector3();
+        if (m.mouthBone) { m.v.root.updateMatrixWorld(true); m.mouthBone.getWorldPosition(mouth); mouth.x += dx / dd * 0.4; mouth.z += dz / dd * 0.4; }
+        else mouth.set(mp.x + dx / dd * h * 0.6, h * 0.78, mp.z + dz / dd * h * 0.6);
+        fx.dragonBreath({ x: mouth.x, y: mouth.y + 0.4 - groundH(mouth.x, mouth.z), z: mouth.z }, p.group.position, '#ff3a10', 10);
         sfx.mobAttack(mp);
       } else fx.breath({ x: mp.x, y: (m.height || 2) * 0.45, z: mp.z }, p.group.position, m.def.style.breath);
     }
