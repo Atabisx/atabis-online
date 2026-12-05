@@ -258,7 +258,7 @@ def build_items():
              ('kanat_melek', 'Melek Kanadı', 'model', '#f4f1ea', '#fff4d8', 60, 0, 2, {'atk': 24, 'hp': 320, 'mp': 220, 'def': 10})]
     for key, name, kind, color, glow, lv, pr, rar, st in WINGS:
         items[key] = {'name': name, 'slot': 'wings', 'lv': lv, 'price': pr or 5000000, 'rarity': rar, 'color': color,
-                      'wing': {'kind': kind, 'color': color, 'glow': glow, **({'model': key, 'scale': 1.15} if kind == 'model' else {})}, 'desc': 'Sırtına takılan kanat. ' + ('Sadece boss\'lardan düşer.' if not pr else 'Kostümcüden alınır, boss\'lardan da düşebilir.'), **st}
+                      'wing': {'kind': kind, 'color': color, 'glow': glow, **({'model': key, 'scale': 1.15, **({'flap': 'up'} if key == 'kanat_melek' else {})} if kind == 'model' else {})}, 'desc': 'Sırtına takılan kanat. ' + ('Sadece boss\'lardan düşer.' if not pr else 'Kostümcüden alınır, boss\'lardan da düşebilir.'), **st}
     # taçlar (kullanıcının getirdiği modeller): miğfer yerine takılır, sadece boss'lardan nadiren düşer
     # (fiyat dükkânda satılmaz, sadece NPC'ye satarken çeyreği alınır; 'tier' yok ki sıradan düşme listelerine girmesin)
     CROWNS = [('tac_gumus', 'Mücevherli Gümüş Taç', 'gumus_tac', '#c9cdd8', 43, 400000, {'def': 42, 'hp': 160, 'mp': 100}),

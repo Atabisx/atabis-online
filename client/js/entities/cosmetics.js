@@ -21,6 +21,12 @@ function modelWings(w) {
   }).catch((e) => console.warn('kanat modeli', e));
   root.userData.flap = (t, moving) => {
     if (!L || !R) return;
+    if (w.flap === 'up') {   // düz melek kanadı: kanat uçları aşağı yukarı çırpılır (hareketteyken hızlı ve geniş)
+      const sp = moving ? 9 : 2.6, amp = moving ? 0.55 : 0.28, base = moving ? 0.25 : 0.1;
+      const f = base + Math.sin(t * sp) * amp, g = Math.sin(t * sp + 0.8) * amp * 0.25;
+      L.rotation.z = -f; R.rotation.z = f; L.rotation.y = -g; R.rotation.y = g;
+      return;
+    }
     const sp = moving ? 6.5 : 2.0, amp = moving ? 0.38 : 0.12;
     const a = Math.sin(t * sp) * amp;
     // kökten öne-arkaya açılıp kapanır, uçlar hafif yukarı kalkar
