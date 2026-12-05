@@ -1157,3 +1157,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.89 Gölge Ejder ağzından alev
 - Gölge Ejder her saldırıda 'Head' kemiğinin dünya konumundan (ağız) hedefe doğru kırmızı-turuncu alev püskürtür (`fx.dragonBreath`, ~0.9 sn koni, ışık parlaması, duman).
 - Diğer ateş püskürten yaratıklar eski efekti kullanır. Gerçek telefonda test edilmedi; alevin ağız konumu başın önü için tahmini ayarlandı.
+
+### 9.90 Melek Kanadı
+- Gönderilen düz melek kanadı (OBJ + doku + alfa) `tools/wingobj.py` ile oyunun kanat biçimine çevrildi (`client/models/wings/kanat_melek.glb`, 'sol' ve 'sag' düğümleri; yürürken hızlı, dururken yavaş çırpar).
+- Yeni kanat eşyası: **Melek Kanadı** (seviye 60, nadir, boss'lardan düşer; atk 24, hp 320, mp 220, def 10).
+- FBX hızlı/yavaş çırpma animasyonları kullanılmadı: oyundaki kanatlar kodla çırpılıyor (hızlı = hareket, yavaş = durma). Gerçek telefonda test edilmedi.

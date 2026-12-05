@@ -1895,8 +1895,27 @@ function updateMobs(dt) {
     const atk = m.atkT > 0 ? Math.sin((1 - m.atkT / 0.4) * Math.PI) : 0;
     if (!(m.frozenUntil > performance.now())) m.v.update(m.t, m.moving, atk, dt);
     placeLabel(m.label, m.v.root.position.x, m.height + 0.4 + m.v.root.position.y, m.v.root.position.z);
+    // Gölge Ejder: kanat kemikleri boyunca kırmızı alev yanar
+    if (m.def && m.def.style && m.def.style.model === 'golge_ejder') {
+      if (!m.wingBones) { m.wingBones = []; m.v.root.traverse((o) => { if (o.isBone && /^Wing_(Fore|Hand|Finger\d?b?)_[LR]$/.test(o.name)) m.wingBones.push(o); }); }
+      const me = players[myId];
+      if (m.wingBones.length && (!me || Math.hypot(me.group.position.x - m.v.root.position.x, me.group.position.z - m.v.root.position.z) < 70)) {
+        m.wf = (m.wf || 0) + dt;
+        while (m.wf > 0.05) {
+          m.wf -= 0.05;
+          m.v.root.updateMatrixWorld(true);
+          for (let q = 0; q < 5; q++) {
+            const b = m.wingBones[(Math.random() * m.wingBones.length) | 0], w = _wv;
+            b.getWorldPosition(w);
+            fx.emit(w.x + (Math.random() - 0.5) * 0.3, w.y - groundH(w.x, w.z) + 0.1, w.z + (Math.random() - 0.5) * 0.3,
+              { vx: (Math.random() - 0.5) * 0.4, vy: 1.2 + Math.random() * 1.2, vz: (Math.random() - 0.5) * 0.4, color: FIRE[(Math.random() * 3) | 0], size: 0.35 + Math.random() * 0.35, life: 0.5 + Math.random() * 0.4, grow: 0.8 });
+          }
+        }
+      }
+    }
   }
 }
+const _wv = new THREE.Vector3();
 
 
 // ---------- yerdeki ganimet ----------
