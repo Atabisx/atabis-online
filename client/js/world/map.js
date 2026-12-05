@@ -1019,6 +1019,7 @@ function banner(X, Z, rnd) {
 
 // kullanıcının getirdiği dokulu süs modelleri: boy (m), çarpışma yarıçapı oranı (0: içinden geçilir), boy oynaması
 const MODEL_PROPS = {
+  col_agac1: { h: 3.2, r: 0.05, v: 0.3 }, col_agac2: { h: 3.8, r: 0.05, v: 0.3 }, col_agac3: { h: 4.0, r: 0.05, v: 0.3 }, col_agac4: { h: 2.7, r: 0.06, v: 0.3 },   // Kum Denizi: kuru çöl ağaçları
   xmas_tree: { h: 5.4, r: 0.09, v: 0 }, kar_kizi: { h: 2.1, r: 0.25, v: 0 },
   xmas_tree_dec: { h: 6.2, r: 0.07, v: 0 }, xmas_tree_small: { h: 3.0, r: 0.1, v: 0 }, kizak: { h: 1.7, r: 0.35, v: 0 },   // yılbaşı süsleri: süslü ağaç, küçük ağaç, hediyeli kızak   // yılbaşı ağacı (hediye kutuları dahil), köy meydanında
   diken: { h: 1.3, r: 0.35, v: 0.3 }, balcik: { h: 1.0, r: 0, v: 0.3 }, harabe_kapi: { h: 4.6, r: 0.4, v: 0.15 },
@@ -1398,6 +1399,16 @@ function buildDesertRealm(def, rnd) {
   const g = group; group = main;
   group.add(mergeStatic(g));
   for (const [n, x, z, rot] of later) { modelProp(n, x, z, rnd, rot); group.children[group.children.length - 1].position.y = groundH(x, z); }
+  // kuru çöl ağaçları (kullanıcının çöl modelinden): ayrı tohumlu rastgele dağılım, yapılardan uzak
+  { let st = 90210; const r2 = () => ((st = (st * 1664525 + 1013904223) >>> 0) / 4294967296);
+    const names = ['col_agac1', 'col_agac2', 'col_agac3', 'col_agac4'], put = [];
+    for (let tries = 0; tries < 400 && put.length < 34; tries++) {
+      const x = -26 + r2() * 104, z = -22 + r2() * 98;
+      if (desertBlocked(D, x, z) || put.some((q) => Math.hypot(q[0] - x, q[1] - z) < 7)) continue;
+      put.push([x, z]);
+      modelProp(names[(r2() * 4) | 0], x, z, r2);
+      group.children[group.children.length - 1].position.y = groundH(x, z);
+    } }
 }
 // rastgele süslerin yapıların üstüne gelmemesi için engeller
 function desertBlocked(D, x, z) {

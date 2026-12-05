@@ -1162,3 +1162,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Gönderilen düz melek kanadı (OBJ + doku + alfa) `tools/wingobj.py` ile oyunun kanat biçimine çevrildi (`client/models/wings/kanat_melek.glb`, 'sol' ve 'sag' düğümleri; yürürken hızlı, dururken yavaş çırpar).
 - Yeni kanat eşyası: **Melek Kanadı** (seviye 60, nadir, boss'lardan düşer; atk 24, hp 320, mp 220, def 10).
 - FBX'teki iskeletli çırpma animasyonları denendi ama bağlama (skin) oyunda bozuk çıktı; onun yerine temiz düz kanat modeli kodla çırpılıyor (`flap: 'up'`). Gerçek telefonda test edilmedi.
+
+### 9.91 Çöl ağaçları (Kum Denizi)
+- Gönderilen `desert-fbx.fbx` bir Maya sahnesiydi: kuru ağaç öbekleri (3 mesh, her biri ~100 bin üçgen, onlarca ağaç birleşik), çim öbeği ve düz zemin; doku yok. STL dosyası boştu (0 üçgen).
+- Öbeklerden 4 tek ağaç ayrıldı (`client/models/props/col_agac1-4.glb`, 1.7-8 bin üçgen, koyu odun rengi) ve Kum Denizi haritasına 34 adet (tohumlu, yapı/dağlardan uzak, birbirinden ≥7 m) serpildi.
+- Çim öbeği ve zemin kullanılmadı (çim aşırı ağır, zemin oyunun yüksekliğe göre prosedürel çölüne uymuyor). Gerçek telefonda test edilmedi.
