@@ -804,6 +804,13 @@ def build(items):
                  'npcList': [{'kind': 'potions', 'name': 'Vaha Tüccarı', 'x': -4, 'z': 19}, {'kind': 'blacksmith', 'name': 'Çöl Demircisi', 'x': -13, 'z': 31},
                              {'kind': 'dungeon', 'name': 'Zindan Bekçisi', 'x': 8, 'z': -9}],
                  'shop': {'potions': ['p_hp2', 'p_hp3', 'p_mp2', 'p_mp3', 'p_speed'], 'weapons': [], 'armor': []}})
+    # Çöl Ovası: kullanıcının çöl modeli görünümü (turuncu kum, kuru ağaçlar); Kum Denizi yaratıkları, açık arazi
+    maps.append({'id': len(maps), 'name': 'Çöl Ovası', 'minLevel': 36, 'theme': 'col_ovasi', 'village': False, 'tier': ds_tier, 'seed': 9191,
+                 'camClamp': True, 'bounds': [-35, 85],
+                 'spawns': [{'mob': k, 'count': n, 'zone': z} for k, n, z in [('kumakrep', 10, [15, 10, 16]), ('colkurt', 8, [55, 40, 14]), ('colhaydut', 8, [10, 60, 13]),
+                                                                                ('mumya', 8, [60, 5, 13]), ('akbaba', 6, [30, 45, 15]), ('solucan', 7, [45, 70, 11])]],
+                 'bosses': ['sirtlanreis', 'kizilkoloss', 'lavcanavari'], 'bossSpots': [[70, 25], [75, 40], [75, 10]],
+                 'noSpawn': [[-27, 25, 10]], 'stoneDrops': ds_own, 'stones': 0, 'spawn': [-27, 25], 'portals': [{'to': 0, 'x': -32, 'z': 25}]})
     return mobs, maps
 
 

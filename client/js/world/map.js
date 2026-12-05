@@ -35,6 +35,7 @@ const THEMES = {
   forest_mist: { ground: '#4f7a40', ground2: '#4b763c', path: '#7a6a4a', sky: '#b8c4c8', fog: [18, 60], props: { tree: 45, pine: 25, rock: 10, mushroom: 15, m_kokler: 8, m_diken: 6, m_s_sarmasik: 5, m_c_yesil: 4 } },
   rocky: { ground: '#8a8070', ground2: '#857b6b', path: '#a89a80', sky: '#b8c8d8', fog: [40, 100], props: { boulder: 40, rock: 30, dead: 8, m_totem: 3, m_pano: 3, m_tezgah: 2, m_s_isik: 3, m_c_element: 3 } },
   desert: { ground: '#d9b56a', ground2: '#d4b065', path: '#c9a35a', sky: '#f0d9a8', fog: [45, 110], props: { cactus: 30, sandrock: 25, bones: 6 } },
+  col_ovasi: { ground: '#e8a550', ground2: '#e0a04a', path: '#c9954a', sky: '#f2c98f', fog: [45, 120], props: { m_col_agac1: 12, m_col_agac2: 10, m_col_agac3: 8, m_col_agac4: 10, sandrock: 10, bones: 4 } },
   desert_village: { ground: '#d4b06a', ground2: '#cfab65', path: '#b8955a', sky: '#f0d9a8', fog: [45, 110], village: { wall: '#e0c89a', roofs: ['#8a6440', '#c9a35a'] }, props: { cactus: 18, sandrock: 15, palm: 10 } },
   swamp: { ground: '#4a5a35', ground2: '#465631', path: '#5a4a35', sky: '#8a9a7a', fog: [15, 55], props: { dead: 30, pool: 14, reed: 30, mushroom: 10, m_balcik: 10, m_kokler: 10, m_diken: 6, m_totem: 3, m_s_sarmasik: 4, m_c_yesil: 4, m_c_nekro: 2 } },
   kis_ovasi: { ground: '#eff4fb', ground2: '#e6edf6', path: '#c8d0d8', sky: '#cfdcea', fog: [40, 110], snow: true, props: { snowpine: 26, rock: 6, snowpile: 10 } },

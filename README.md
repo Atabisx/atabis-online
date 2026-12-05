@@ -1167,3 +1167,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Gönderilen `desert-fbx.fbx` bir Maya sahnesiydi: kuru ağaç öbekleri (3 mesh, her biri ~100 bin üçgen, onlarca ağaç birleşik), çim öbeği ve düz zemin; doku yok. STL dosyası boştu (0 üçgen).
 - Öbeklerden 4 tek ağaç ayrıldı (`client/models/props/col_agac1-4.glb`, 1.7-8 bin üçgen, koyu odun rengi) ve Kum Denizi haritasına 34 adet (tohumlu, yapı/dağlardan uzak, birbirinden ≥7 m) serpildi.
 - Çim öbeği ve zemin kullanılmadı (çim aşırı ağır, zemin oyunun yüksekliğe göre prosedürel çölüne uymuyor). Gerçek telefonda test edilmedi.
+
+### 9.92 Çöl Ovası (yeni harita)
+- Gönderilen çöl modelinin görünümüyle (turuncu kum, kuru ağaçlar, çim) yeni açık harita: **Çöl Ovası** (seviye 36). Ağaçlar 9.91'deki `col_agac1-4` modelleri; tema `col_ovasi`.
+- Kum Denizi yaratıkları (kum akrebi, çöl kurdu, haydut, mumya, akbaba, solucan) ve 3 boss (Sırtlan Reisi, Kızıl Koloss, Lav Canavarı); çıkış portalı köye.
+- Modelin kendi zemini düz bir düzlemdi, bu yüzden zemin oyunun kendi arazisiyle çizildi. Gerçek telefonda test edilmedi; yaratıkların doğuşu önizlemede görülmedi.
