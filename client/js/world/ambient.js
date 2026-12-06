@@ -136,7 +136,7 @@ export function buildAmbient(scene, def, th) {
   if (!def.model && !def.village) {
     if (kind === 'green') grass = grassTufts(def, th, low);
     else if (kind === 'mist') grass = grassTufts(def, th, low, '#5a7a3a', 1.1);
-    else if (kind === 'desert') grass = grassTufts(def, th, low, '#c4a860', 0.5);
+    else if (kind === 'desert' && def.theme !== 'col_ovasi') grass = grassTufts(def, th, low, '#c4a860', 0.5);
     else if (kind === 'rock') grass = grassTufts(def, th, low, '#7a8654', 0.5);
     if (grass) root.add(grass.mesh);
   }

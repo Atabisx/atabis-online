@@ -1172,3 +1172,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Gönderilen çöl modelinin görünümüyle (turuncu kum, kuru ağaçlar, çim) yeni açık harita: **Çöl Ovası** (seviye 36). Ağaçlar 9.91'deki `col_agac1-4` modelleri; tema `col_ovasi`.
 - Kum Denizi yaratıkları (kum akrebi, çöl kurdu, haydut, mumya, akbaba, solucan) ve 3 boss (Sırtlan Reisi, Kızıl Koloss, Lav Canavarı); çıkış portalı köye.
 - Modelin kendi zemini düz bir düzlemdi, bu yüzden zemin oyunun kendi arazisiyle çizildi. Gerçek telefonda test edilmedi; yaratıkların doğuşu önizlemede görülmedi.
+
+### 9.93 Çöl Ovası sadeleştirme
+- Çöl Ovası'ndan kaya (kum taşı) ve çim öbekleri kaldırıldı; geriye turuncu zemin, kuru ağaçlar ve birkaç kemik kaldı. Gerçek telefonda test edilmedi.
