@@ -2052,6 +2052,8 @@ function iconBuilder(key, def) {
     g.userData.ready.then(() => g.traverse((o) => { if (o.isMesh && o.material && o.material.emissiveMap) { o.material = o.material.clone(); o.material.emissiveIntensity = 0.5 + 0.3 * def.stone.grade; } }));
     return g;
   };
+  if (key === 'tas_cilasi') return () => icons.polishMesh(def.color);
+  if (s === 'material' && /^cevher_/.test(key)) return () => icons.oreMesh(def.color);
   if (s === 'material') return () => icons.leafMesh(def.color);
   if (RELIC_KIND[key]) return () => relicMesh(RELIC_KIND[key], { tier: RELIC_TIER[RELIC_KIND[key]], fx: false });
   const tiltScroll = (m) => { const t = new THREE.Group(); m.rotation.set(1.0, 0, -0.35); t.add(m); return t; };   // parşömen simgede yukarıdan görünsün, taşı belli olsun

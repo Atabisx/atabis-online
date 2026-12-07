@@ -351,6 +351,7 @@ class Zone {
         if (tier >= 10 && Math.random() < 0.05) g = 3;
         this.makeDrop(best.x, best.z, p.id, { key: `tas_${STONE_TYPES[Math.floor(Math.random() * STONE_TYPES.length)]}_${g}`, n: 1 });
       }
+      if (R.ITEMS.tas_cilasi && Math.random() < (best.color === 'purple' ? 0.45 : 0.3)) this.makeDrop(best.x, best.z, p.id, { key: 'tas_cilasi', n: 1 });
       if (Math.random() < 0.03) this.makeDrop(best.x, best.z, p.id, { key: 'kutsama', n: 1 });
       // özel zırhlar: taşın seviyesine uyanlar, her biri %1,5 (zor) şansla
       for (const [key, lo, hi] of R.STONE_SPECIALS) {

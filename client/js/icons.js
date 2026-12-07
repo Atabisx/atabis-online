@@ -332,6 +332,41 @@ export function spiritStoneMesh(color, grade = 0) {
   }
   return g;
 }
+// cevher: kayanın içinde parlayan damarlar ve kristal parçalar
+export function oreMesh(color = '#c97b4a') {
+  const g = new THREE.Group();
+  const geo = new THREE.IcosahedronGeometry(0.32, 1), pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) { const k = 1 + Math.sin(i * 7.31) * 0.14 + Math.cos(i * 3.7) * 0.06; pos.setXYZ(i, pos.getX(i) * k, pos.getY(i) * k * 0.8, pos.getZ(i) * k); }
+  geo.computeVertexNormals();
+  const rock = new THREE.Mesh(geo, std('#6b655d', 0.1, 0.85, { flatShading: true }));
+  g.add(rock);
+  const spots = [[0.2, 0.2, 0.2, 0.2], [-0.22, 0.1, 0.22, 0.16], [0.05, 0.32, -0.12, 0.17], [-0.18, -0.06, -0.26, 0.13], [0.28, -0.08, -0.06, 0.13]];
+  for (const [x, y, z, r] of spots) {
+    const c = new THREE.Mesh(new THREE.OctahedronGeometry(r, 0), std(color, 0.4, 0.25, { emissive: color, emissiveIntensity: 0.7, flatShading: true }));
+    c.position.set(x, y, z); c.scale.y = 1.5; c.rotation.set(x * 3, y * 4, z * 2); g.add(c);
+  }
+  return g;
+}
+// taş cilası: cam kavanoz, içinde ışıldayan mavi cila, altın kapak ve parıltılar
+export function polishMesh(color = '#7fe3ff') {
+  const g = new THREE.Group();
+  const glass = new THREE.MeshStandardMaterial({ color: '#e8f6ff', metalness: 0.1, roughness: 0.05, transparent: true, opacity: 0.32 });
+  const jar = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.3, 0.46, 24), glass); jar.position.y = 0.23;
+  const fluid = new THREE.Mesh(new THREE.CylinderGeometry(0.235, 0.265, 0.34, 24), glow(color, 0.7)); fluid.position.y = 0.19;
+  const swirl = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.028, 8, 28), glow('#ffffff', 0.9)); swirl.rotation.x = Math.PI / 2 + 0.25; swirl.position.y = 0.24;
+  const shoulder = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.27, 0.08, 24), glass); shoulder.position.y = 0.5;
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.08, 20), glass); neck.position.y = 0.58;
+  const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.1, 20), std('#e8b54a', 0.3, 0.35, { emissive: '#8a5a10', emissiveIntensity: 0.6 })); lid.position.y = 0.67;
+  const knob = new THREE.Mesh(new THREE.SphereGeometry(0.07, 14, 10), std('#e8b54a', 0.3, 0.35, { emissive: '#8a5a10', emissiveIntensity: 0.6 })); knob.position.y = 0.76;
+  const band = new THREE.Mesh(new THREE.TorusGeometry(0.285, 0.016, 6, 28), std('#e8b54a', 0.3, 0.35, { emissive: '#8a5a10', emissiveIntensity: 0.6 })); band.rotation.x = Math.PI / 2; band.position.y = 0.34;
+  const shine = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), new THREE.MeshBasicMaterial({ color: '#ffffff' })); shine.position.set(-0.16, 0.33, 0.2);
+  g.add(fluid, swirl, jar, shoulder, neck, lid, knob, band, shine);
+  for (const [x, y, z, r] of [[0.38, 0.72, 0.05, 0.07], [-0.36, 0.55, 0.12, 0.055], [0.3, 0.92, -0.1, 0.05]]) {
+    const st = new THREE.Mesh(new THREE.OctahedronGeometry(r, 0), new THREE.MeshBasicMaterial({ color: '#ffffff' })); st.position.set(x, y, z); st.scale.y = 1.8; g.add(st);
+  }
+  g.position.y = -0.38;
+  return g;
+}
 // kutsama kağıdı: dürülmüş parşömen ve kırmızı kurdele
 export function scrollMesh() {
   const g = new THREE.Group();

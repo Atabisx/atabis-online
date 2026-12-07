@@ -1203,3 +1203,9 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Panelde: Oyun Ayarları → Kurallar → "Ruh taşı yükseltme: ekstra eşya". Demirci ekranı gereken eşyaları gösterir.
 - Düzeltme: demirci ekranındaki başarı şansları ve ücret artık sunucudan (`/api/tune`) gelir; panelde şans/ücret değişince oyuncuya da doğru görünür (önceden istemcide sabitti).
 - Gerçek telefonda denenmedi.
+
+### 9.99 Taş Cilası ve cevher simgeleri
+- Yeni eşya **Taş Cilası**: ışıldayan mavi cilalı, altın kapaklı cam kavanoz (3D simge). Metin taşından %30 (mor taştan %45) düşer, köy dükkânında 120.000 Yang'a satılır.
+- Cevherler (bakır, demir, gümüş, altın, mithril) artık yaprak yerine rengine göre parlayan kristalli **cevher kayası** simgesiyle görünür.
+- Ruh taşı yükseltme varsayılanları: +0→+1: 3 Bakır + 1 Cila; +1→+2: 3 Demir + 1 Cila; +2→+3: 3 Gümüş + 1 Efsun + 2 Cila; +3→+4: 2 Altın + 1 Mithril + 3 Cila. Panelden (Kurallar) değişir.
+- Gerçek telefonda denenmedi; simgeler bilgisayarda çizilip kontrol edildi.

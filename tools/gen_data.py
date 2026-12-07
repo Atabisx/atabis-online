@@ -213,6 +213,7 @@ def build_items():
     for key, name, color in [('cevher_bakir', 'Bakır Cevheri', '#c97b4a'), ('cevher_demir', 'Demir Cevheri', '#9aa3ab'), ('cevher_gumus', 'Gümüş Cevheri', '#e3e8ee'),
                              ('cevher_altin', 'Altın Cevheri', '#ffd23f'), ('cevher_mithril', 'Mithril Cevheri', '#7fe3ff')]:
         items[key] = {'name': name, 'slot': 'material', 'desc': 'Madencilikle çıkar. Zanaat pencerelerinde kullanılır.', 'lv': 1, 'price': 0, 'rarity': 1, 'color': color, 'stack': 200}
+    items['tas_cilasi'] = {'name': 'Taş Cilası', 'slot': 'material', 'desc': 'Ruh taşlarını bir üst dereceye çıkarırken demirci bunu kullanır. Metin taşlarından düşer, köy dükkânında da satılır.', 'lv': 1, 'price': 120000, 'rarity': 3, 'color': '#7fe3ff', 'stack': 200}
     for key, name, color in [('ot_sifa', 'Şifa Otu', '#6fe06f'), ('ot_guc', 'Güç Otu', '#ff7a5a'), ('ot_ruh', 'Ruh Çiçeği', '#b98aff')]:
         items[key] = {'name': name, 'slot': 'material', 'desc': 'Yaratıklardan düşer. Simya için kullanılır.', 'lv': 1, 'price': 0, 'rarity': 1, 'color': color, 'stack': 200}
     for key, name, stat, val, color in [('el_guc', 'Güç İksiri', 'atk', 250, '#ff6a4a'), ('el_savun', 'Taş Deri İksiri', 'def', 180, '#9aa3ab'),
@@ -564,7 +565,7 @@ LEVEL_BOSS_RESPAWN = 40  # saniye
 # tek köy var: bütün alışveriş Atabis Köyü'nde (harita sırası -> (iksirler, satılan kademeler))
 SHOPS = {
     # kırmızı ve mavi iksirler satıcıda; yeşil iksir sadece metin taşlarından düşer. Eşyalar 9-10. kademe (gerisi evrimle)
-    0: (['p_hp2', 'p_hp3', 'p_hp4', 'p_mp2', 'p_mp3', 'p_mp4', 'p_speed', 'kutsama', 'isin_yuzugu'], [9]),
+    0: (['p_hp2', 'p_hp3', 'p_hp4', 'p_mp2', 'p_mp3', 'p_mp4', 'p_speed', 'kutsama', 'isin_yuzugu', 'tas_cilasi'], [9]),
 }
 
 # harita sınırları: köy haritası orta boy, vahşi haritalar büyük
