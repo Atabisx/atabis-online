@@ -139,6 +139,8 @@ export function editorPage(ctx) {
   }
 
   // ---------- kurallar (genel sayılar) ----------
+  const WB_TIERS = [['first', '🥇 1. sıra'], ['top3', '🥈 2-3. sıra'], ['top10', '🥉 4-10. sıra'], ['all', '👥 Katılan herkes (boss ölürse)'], ['lastHit', '🗡️ Son vuruşu yapan']];
+  const wbRow = (it = []) => `<div class="row" data-wrow style="margin-bottom:4px"><input class="in" data-wk list="dlItems" style="flex:1;min-width:120px" placeholder="eşya adı" value="${esc(it[0] && data().ITEMS[it[0]] ? data().ITEMS[it[0]].name : '')}"><input class="in" data-wn type="number" min="1" style="width:64px" title="adet" value="${it[1] ?? 1}"><input class="in" data-wc type="number" min="0" max="100" style="width:70px" title="şans %" value="${it[2] ?? 100}"><button class="btn sm red" data-wdel>✕</button></div>`;
   function rules() {
     const t = info.tune.now, b = info.tune.base, sv = info.tune.saved || {};
     const one = (id, label, step, hint) => `<label class="f">${label}${sv[id] !== undefined ? ' ✎' : ''}<input class="in" data-t="${id}" type="number" step="${step}" value="${t[id]}"><span class="muted" style="font-size:11px">${hint} · özgün: ${b[id]}</span></label>`;
@@ -156,9 +158,32 @@ export function editorPage(ctx) {
       ${arr('upChance', 'Yükseltme başarı şansı (%)', (i) => '+' + (i + 1))}
       ${arr('stoneUpChance', 'Ruh taşı yükseltme şansı (%)', (i) => 'taş +' + (i + 1))}
       ${arr('stoneAddChance', 'Taş takma şansı (%)', (i) => 'taş +' + i)}</div>
+      <div class="card" style="margin-top:10px"><h3 style="margin-top:0">🎁 Dünya boss'u ödülleri${sv.wbRewards !== undefined ? ' ✎' : ''}</h3>
+      <div class="muted" style="margin-bottom:6px">Boss ölünce verilir. İlk 3 / ilk 10 grubu ve "herkes" ödülü birlikte alınır; Ejder Parası en yüksek gruptan gelir. Şans: 100 = kesin.</div>
+      ${WB_TIERS.map(([k, l]) => `<div data-tier="${k}" style="border-top:1px solid #333;padding-top:6px;margin-top:6px"><b>${l}</b>
+        <div class="row" style="margin:4px 0"><label class="f" style="flex:1">Yang<input class="in" data-w="yang" type="number" min="0" value="${t.wbRewards[k].yang}"></label><label class="f" style="flex:1">Ejder Parası<input class="in" data-w="ep" type="number" min="0" value="${t.wbRewards[k].ep}"></label></div>
+        <div data-items>${t.wbRewards[k].items.map(wbRow).join('')}</div><button class="btn sm" data-wadd>+ Eşya</button></div>`).join('')}</div>
       <div class="row" style="margin-top:10px"><button class="btn gold" id="rSave">Kaydet</button><button class="btn red" id="rReset">Hepsini özgün değerlere döndür</button></div>`;
+    const wireW = () => {
+      document.querySelectorAll('[data-wadd]').forEach((b) => (b.onclick = () => { b.previousElementSibling.insertAdjacentHTML('beforeend', wbRow()); wireW(); }));
+      document.querySelectorAll('[data-wdel]').forEach((b) => (b.onclick = () => b.closest('[data-wrow]').remove()));
+    }; wireW();
+    const readW = () => {
+      const out = {};
+      for (const [k] of WB_TIERS) {
+        const box = document.querySelector(`[data-tier="${k}"]`), items = [];
+        for (const r of box.querySelectorAll('[data-wrow]')) {
+          const raw = r.querySelector('[data-wk]').value.trim(); if (!raw) continue;
+          const key = resolveKey(raw, data().ITEMS); if (!key) throw new Error('Bulunamadı: ' + raw);
+          items.push([key, Number(r.querySelector('[data-wn]').value), Number(r.querySelector('[data-wc]').value)]);
+        }
+        out[k] = { yang: Number(box.querySelector('[data-w="yang"]').value), ep: Number(box.querySelector('[data-w="ep"]').value), items };
+      }
+      return out;
+    };
     const read = () => {
       const out = {};
+      const w = readW(); if (!sameJSON(w, t.wbRewards)) out.wbRewards = w;
       document.querySelectorAll('[data-t]').forEach((el) => { const v = Number(el.value); if (el.value !== '' && v !== t[el.dataset.t]) out[el.dataset.t] = v; });
       for (const id of ['upChance', 'stoneUpChance', 'stoneAddChance']) {
         const a = [...document.querySelectorAll(`[data-ta="${id}"]`)].map((el) => Number(el.value));
@@ -166,7 +191,7 @@ export function editorPage(ctx) {
       }
       return out;
     };
-    document.getElementById('rSave').onclick = async () => { const p = read(); if (!Object.keys(p).length) return ctx.toast('Değişiklik yok.'); if (await run('/api/admin/tune', p)) render(); };
+    document.getElementById('rSave').onclick = async () => { let p; try { p = read(); } catch (e) { return ctx.toast(e.message, true); } if (!Object.keys(p).length) return ctx.toast('Değişiklik yok.'); if (await run('/api/admin/tune', p)) render(); };
     document.getElementById('rReset').onclick = async () => {
       if (!confirm('Bütün kural ayarları özgün değerlere dönsün mü?')) return;
       const p = {}; Object.keys(sv).forEach((k) => (p[k] = null)); if (!Object.keys(p).length) return ctx.toast('Zaten özgün.');

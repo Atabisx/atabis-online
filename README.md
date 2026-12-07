@@ -1193,3 +1193,7 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Etkinlik, duyuru ve EXP oranı zaten "Duyuru, EXP ve Etkinlik" sekmesinde.
 - Hatalı bir değer girilirse hiçbir kural kısmen uygulanmaz (önce hepsi doğrulanır).
 - Gerçek telefonda denenmedi.
+
+### 9.97 Yönetim paneli: dünya boss'u ödülleri
+- Kurallar sekmesinde **Dünya boss'u ödülleri** kartı: 1. sıra, 2-3., 4-10., katılan herkes ve son vuruş grupları için yang, Ejder Parası ve eşya (adet + şans %) listesi düzenlenir. Eşya adını yazman yeterli.
+- Özgün değerler eskisiyle aynıdır (pet sandığı, efsun değiştirme, ışık kanadı %25 vb.); tek tuşla geri dönülür. Gerçek telefonda denenmedi.

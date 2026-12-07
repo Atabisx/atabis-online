@@ -103,17 +103,20 @@ function createWorldBoss(W) {
     const items = [];
     const give = (key, n = 1) => { if (R.ITEMS[key] && addItem(p, key, n)) items.push([key, n]); };
     let yang = Math.round((killed ? 60000 : 25000) + (killed ? 2500000 : 800000) * share);
+    const RW = T.wbRewards;
+    let ep = 0;
     if (killed) {
-      if (rank === 1) { yang += 1500000; give('pet_sandik', 2); give('efsun_degis', 5); if (Math.random() < 0.25) give('kanat_isik', 1); }
-      else if (rank <= 3) { yang += 700000; give('pet_sandik', 1); give('efsun_degis', 3); }
-      else if (rank <= 10) { yang += 250000; give('efsun_degis', 2); give('efsun', 2); }
-      give('kutsama', 1); give('efsun', 1);
-      if (wb.lastHit === p.charId) { give('pet_sandik', 1); }
+      const tier = rank === 1 ? RW.first : rank <= 3 ? RW.top3 : rank <= 10 ? RW.top10 : null;
+      for (const t of [tier, RW.all, wb.lastHit === p.charId ? RW.lastHit : null]) {
+        if (!t) continue;
+        yang += t.yang;
+        for (const [k, n, c] of t.items) if (c >= 100 || Math.random() * 100 < c) give(k, n);
+      }
+      ep = (tier || RW.all).ep;
       give(R.LEAVES[Math.floor(Math.random() * R.LEAVES.length)], 3);
     } else give('kutsama', 1);
     yang = Math.round(yang * T.wbRewardMul); p.yang += yang;
     // Ejder Parası (Nesne Market'te harcanır)
-    const ep = killed ? (rank === 1 ? 30 : rank <= 3 ? 20 : rank <= 10 ? 10 : 3) : 0;
     if (ep && W.addEp) W.addEp(p, ep);
     const exp = Math.round(R.expForLevel(p.level) * (killed ? 0.08 + Math.min(0.25, share * 2) : 0.03));
     if (exp > 0) giveExp(p, exp);

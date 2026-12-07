@@ -18,7 +18,8 @@ const MELEE_RANGE = 4.4;
 const SKILL_UNLOCK = 5;        // beceriler bu seviyede açılır
 const SKILL_MAX = 20;          // 1-17, sonra M1-M3
 // yönetim panelinden canlı ayarlanabilen sayılar (server/game/overrides.js, 'tune')
-const TUNE = { expNeedMul: 0.55, expGainMul: 2, evolveChance: 60, statPerLevel: 3, upgradeCostMul: 1, mountSpeed: 1.6, wbMinLevel: 10, wbMinutes: 30, wbBaseHp: 300000, wbRewardMul: 1, dgMinLevel: 30, dgMinutes: 25, dgCooldown: 30 };
+const TUNE = { expNeedMul: 0.55, expGainMul: 2, evolveChance: 60, statPerLevel: 3, upgradeCostMul: 1, mountSpeed: 1.6, wbMinLevel: 10, wbMinutes: 30, wbBaseHp: 300000, wbRewardMul: 1, dgMinLevel: 30, dgMinutes: 25, dgCooldown: 30,
+  wbRewards: { first: { yang: 1500000, ep: 30, items: [['pet_sandik', 2, 100], ['efsun_degis', 5, 100], ['kanat_isik', 1, 25]] }, top3: { yang: 700000, ep: 20, items: [['pet_sandik', 1, 100], ['efsun_degis', 3, 100]] }, top10: { yang: 250000, ep: 10, items: [['efsun_degis', 2, 100], ['efsun', 2, 100]] }, all: { yang: 0, ep: 3, items: [['kutsama', 1, 100], ['efsun', 1, 100]] }, lastHit: { yang: 0, ep: 0, items: [['pet_sandik', 1, 100]] } } };
 
 // ilk 25 seviye normal, sonrası giderek zorlaşır
 function expForLevel(lv) {
@@ -323,7 +324,7 @@ function startKit(cls) {
   };
 }
 // panelden gelen ayarları doğrulayıp uygular (diziler yerinde değişir: başka modüller aynı diziye bakıyor)
-const TUNE_DEFAULT = { ...TUNE, upChance: [...UP_CHANCE], stoneUpChance: [...STONE_UP_CHANCE], stoneAddChance: [...STONE_ADD_CHANCE] };
+const TUNE_DEFAULT = { ...TUNE, wbRewards: JSON.parse(JSON.stringify(TUNE.wbRewards)), upChance: [...UP_CHANCE], stoneUpChance: [...STONE_UP_CHANCE], stoneAddChance: [...STONE_ADD_CHANCE] };
 const TUNE_RANGE = { expNeedMul: [0.05, 20], expGainMul: [0.1, 50], evolveChance: [0, 100], statPerLevel: [0, 20], upgradeCostMul: [0, 20], mountSpeed: [1, 4], wbMinLevel: [1, 200], wbMinutes: [5, 240], wbBaseHp: [1000, 1e9], wbRewardMul: [0, 20], dgMinLevel: [1, 200], dgMinutes: [3, 180], dgCooldown: [0, 1440] };
 function setTune(t) {
   t = t || {};
@@ -338,6 +339,22 @@ function setTune(t) {
     if (!Array.isArray(v) || v.length !== n || v.some((x) => !Number.isFinite(Number(x)) || x < 0 || x > 100)) throw new Error(`${k}: ${n} sayı (0-100) olmalı.`);
     arrs.push([arr, v.map(Number)]);
   }
+  let rw = TUNE_DEFAULT.wbRewards;
+  if (t.wbRewards !== undefined) {
+    rw = {};
+    for (const tier of ['first', 'top3', 'top10', 'all', 'lastHit']) {
+      const r = (t.wbRewards || {})[tier] || {};
+      const yang = Number(r.yang || 0), ep = Number(r.ep || 0), items = r.items || [];
+      if (!(yang >= 0 && yang <= 1e9) || !(ep >= 0 && ep <= 10000) || !Array.isArray(items) || items.length > 12) throw new Error(`wbRewards.${tier}: geçersiz.`);
+      rw[tier] = { yang: Math.round(yang), ep: Math.round(ep), items: items.map((it) => {
+        const [k, n, c] = it; if (!ITEMS[k]) throw new Error('Böyle bir eşya yok: ' + k);
+        const nn = Math.round(Number(n)), cc = c === undefined ? 100 : Number(c);
+        if (!(nn >= 1 && nn <= 999) || !(cc >= 0 && cc <= 100)) throw new Error('Ödül adedi/şansı geçersiz: ' + k);
+        return [String(k), nn, cc];
+      }) };
+    }
+  }
+  next.wbRewards = rw;
   Object.assign(TUNE, next);          // her şey geçerliyse uygula
   for (const [arr, v] of arrs) arr.splice(0, arr.length, ...v);
 }
