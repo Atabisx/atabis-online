@@ -1222,3 +1222,7 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Madencilik zaten kapalıydı; artık kalıntıları da silindi: Kaz düğmesi, kazı sunucu kodu, meslek penceresindeki madencilik sekmesi, Kazma eşyası ve ilgili yazılar. Oyunda sadece **Simya** ve **Zanaat** meslekleri kaldı.
 - Cevherler yaratıklardan ve boss'lardan düşmeye devam eder; zanaat ve ruh taşı yükseltmede kullanılır. Envanterinde eski Kazma olan oyuncuların Kazması giriş yapınca sessizce silinir.
 - Gerçek telefonda denenmedi.
+
+### 9.102 Zanaat: Pet Yumurtası tarifi kaldırıldı
+- Zanaat'tan Pet Yumurtası üretilemez. Yumurta boss, metin taşı ve balık tutmadan düşmeye devam eder.
+- Gerçek telefonda denenmedi.

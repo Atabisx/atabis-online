@@ -17,7 +17,6 @@ const RECIPES = {
   c_yaprak: { prof: 'craft', lv: 1, name: 'Yükseltme Yaprağı (3 renk)', cost: 100000, in: [['cevher_bakir', 6]], out: ['yaprak_mor', 1], also: [['yaprak_mavi', 1], ['yaprak_kirmizi', 1]], xp: 8 },
   c_kutsama: { prof: 'craft', lv: 2, name: 'Kutsama Kağıdı', cost: 150000, in: [['cevher_demir', 4], ['cevher_gumus', 2]], out: ['kutsama', 1], xp: 14 },
   c_efsun: { prof: 'craft', lv: 4, name: 'Efsun Değiştirme', cost: 300000, in: [['cevher_gumus', 3], ['cevher_altin', 2]], out: ['efsun_degis', 1], xp: 24 },
-  c_yumurta: { prof: 'craft', lv: 6, name: 'Pet Yumurtası', cost: 400000, in: [['cevher_altin', 5], ['cevher_mithril', 1]], out: ['pet_yumurta', 1], xp: 34 },
   c_tuy: { prof: 'craft', lv: 8, name: 'Kanat Tüyü x2', cost: 600000, in: [['cevher_altin', 3], ['cevher_mithril', 3]], out: ['kanat_tuyu', 2], xp: 48 },
 };
 const HERB_TABLE = [['ot_sifa', 55], ['ot_guc', 35], ['ot_ruh', 10]];
