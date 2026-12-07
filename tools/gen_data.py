@@ -327,6 +327,9 @@ def build_items():
     items['kostum_usak'] = {'name': 'Uşak Ceketi', 'slot': 'costume', 'lv': 1, 'price': 3000000, 'rarity': 2, 'color': '#2a2a30',
                             'tint': '#2a2a30', 'model': 'kostum_usak', 'atk': 50, 'hp': 600,
                             'desc': 'Siyah kuyruklu uşak ceketi. Saldırı +50, Maks. Can +600 (efsunun en yüksek değeri). Kostümcüden alınır.'}
+    items['kostum_forma'] = {'name': 'Kırmızı Forma', 'slot': 'costume', 'lv': 1, 'price': 0, 'rarity': 1, 'color': '#d0130c',
+                             'tint': '#d0130c', 'model': 'kostum_forma',
+                             'desc': 'Kırmızı futbol forması (şort ve çorap dahil). Her karakter varsayılan olarak bunu giyer.'}
     # evcil hayvanlar metin taşlarından düşer; her biri farklı bir güç verir
     # sadece kullanıcının getirdiği modellerle evcil hayvanlar (anahtarlar eski kayıtlar bozulmasın diye korunur)
     PETS = [('pet_kurt', 'Kurt Yavrusu', 'wolf', '#8a8f99', {'crit': 5}, 'Kritik vuruş +%5', 'kurt'),

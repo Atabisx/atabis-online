@@ -536,7 +536,7 @@ export const ITEM_MODELS = {
   tas_kritik: { armor: true, fit: 0.5, y: 0 }, tas_deli: { armor: true, fit: 0.5, y: 0 }, tas_hiz: { armor: true, fit: 0.5, y: 0 },
   // özel zırhlar ve Uşak Ceketi (kullanıcının modelleri; simge, yerde ve panelde görünür)
   zirh_kemik: { armor: true, fit: 0.6, y: 0 }, zirh_paladin: { armor: true, fit: 0.6, y: 0 }, zirh_altin_pul: { armor: true, fit: 0.6, y: 0 },
-  zirh_kizil_pul: { armor: true, fit: 0.6, y: 0 }, zirh_agir_plaka: { armor: true, fit: 0.75, y: 0 }, kostum_usak: { armor: true, fit: 0.7, y: 0 },
+  zirh_kizil_pul: { armor: true, fit: 0.6, y: 0 }, zirh_agir_plaka: { armor: true, fit: 0.75, y: 0 }, kostum_usak: { armor: true, fit: 0.7, y: 0 }, kostum_forma: { armor: true, fit: 0.7, y: 0 },
   zirh_ejderderi: { armor: true, fit: 0.6, y: 0 },
   zirh_yildiz: { armor: true, fit: 0.75, y: 0 }, zirh_auric: { armor: true, fit: 0.75, y: 0 }, zirh_altin_paladin: { armor: true, fit: 0.75, y: 0 }, zirh_ejderplaka: { armor: true, fit: 0.75, y: 0 },
   // kullanıcının silah takımları (Ayaz Sv. 80, Magma Sv. 90) ve Ejderarması Savaş Çekici (Sv. 100)
@@ -569,7 +569,7 @@ export const ITEM_MODELS = {
 // ---------- giyilebilir zırh/kostüm (tools/wornglb.py) ----------
 // Her sınıfın karakterine önceden oturtulmuş, deri ağırlıklı giysi; doku eşyanın kendi GLB'sinden gelir.
 // hide: giysinin altında kalan beden üçgenleri (içinden taşmasın diye gizlenir)
-export const WORN = new Set(['zirh_kemik', 'zirh_paladin', 'zirh_altin_pul', 'zirh_kizil_pul', 'zirh_agir_plaka', 'kostum_usak', 'zirh_ejderderi', 'zirh_yildiz', 'zirh_auric', 'zirh_altin_paladin', 'zirh_ejderplaka']);
+export const WORN = new Set(['kostum_forma', 'zirh_kemik', 'zirh_paladin', 'zirh_altin_pul', 'zirh_kizil_pul', 'zirh_agir_plaka', 'kostum_usak', 'zirh_ejderderi', 'zirh_yildiz', 'zirh_auric', 'zirh_altin_paladin', 'zirh_ejderplaka']);
 const wornCache = {};
 async function fetchGz(url) {
   const r = await fetch(url);

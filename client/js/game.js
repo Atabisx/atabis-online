@@ -880,7 +880,7 @@ function applyLook(p, look) {
   if (p.custom) {
     // giyilebilir kostüm/zırh karakterin üstünde görünür (kostüm zırhı örter); öbür kostümler kıyafeti boyar
     const wornOf = (d) => (d && d.model && WORN.has(d.model) ? d.model : null);
-    const cosWorn = wornOf(cos) || wornOf(a);   // kostüm zırhın önüne geçer; kostüm yoksa zırh görünür
+    const cosWorn = wornOf(cos) || wornOf(a) || 'kostum_forma';   // kostüm zırhın önüne geçer; kostüm yoksa zırh görünür
     dressWorn(p, cosWorn);   // giyilen zırh/kostüm karakterin kendi kıyafetinin yerine geçer (alttaki gövde gizlenir)
     p.model.traverse((o) => {
       if (!o.isMesh || o.userData.outline) return;
@@ -965,6 +965,8 @@ function dressWorn(p, key) {
       if (/Head|Neck/i.test(n)) return;
       if ((wornCnt.get(i) || 0) >= Math.max(6, 0.3 * (bodyCnt.get(i) || 0))) core.add(i);
     });
+    // forma: karakterin kendi kıyafeti (pelerin, omuzluk, etek, bot...) tamamen gizlenir; yüz, boyun, ön kol ve eller kalır
+    if (key === 'kostum_forma') { core.clear(); names.forEach((n, i) => { if (!/Head|Neck|ForeArm|Hand/i.test(n)) core.add(i); }); }
     body.geometry = w.bodyFor(body.userData.baseGeo, core);
     cur.mesh = m;
   });

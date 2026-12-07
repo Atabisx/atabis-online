@@ -1226,3 +1226,10 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.102 Zanaat: Pet Yumurtası tarifi kaldırıldı
 - Zanaat'tan Pet Yumurtası üretilemez. Yumurta boss, metin taşı ve balık tutmadan düşmeye devam eder.
 - Gerçek telefonda denenmedi.
+
+### 9.103 Forma ve yeni mücevher taşları
+- **Kırmızı Forma** (`kostum_forma`): gönderilen Shirt/Short/Socks FBX parçaları `tools/formaglb.py` ile tek dokulu (logolu atlas) hafif modele çevrildi; `tools/wornglb.py` içindeki `fit_forma` ile 6 sınıfın iskeletine oturtuldu (`client/models/worn/kostum_forma_*.bin.gz`).
+- Zırh/kostüm giymeyen her karakter **varsayılan olarak forma giyer**; karakterin kendi pelerini, omuzluğu, eteği ve botu gizlenir, yüz/boyun/ön kol/eller kalır. Zırh veya kostüm takılırsa o görünür.
+- `tools/glbrig.py` normalize edilmiş (int8/int16) dosyaları da okur.
+- **Mücevher taşları**: `tools/gemglb.py` ile `gems_all_cuts.fbx` kesimlerinden yeni modeller: Yakut (kalp), Safir (oval), Zümrüt (zümrüt kesim), Ametist (yastık), Mücevher (elmas). Eski dokulu taşların yerini aldı.
+- Telefonda gerçek cihazda denenmedi; masaüstü tarayıcı önizlemesinde doğrulandı.

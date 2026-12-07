@@ -23,6 +23,7 @@ ITEMS = {
     'zirh_altin_pul': {'bottom': 'thigh', 'wide': 1.25, 'deep': 1.3},
     'zirh_kizil_pul': {'bottom': 'thigh', 'wide': 1.2, 'deep': 1.3},
     'zirh_agir_plaka': {'suit': True},
+    'kostum_forma': {'forma': True},
     'kostum_usak': {'bottom': 'knee', 'wide': 1.2, 'deep': 1.3, 'sleeves': True},
     'zirh_ejderderi': {'bottom': 'hips', 'wide': 1.2, 'deep': 1.3},
     # tam boy, miğferli takımlar (miğfer karakterin başına oturur)
@@ -201,6 +202,46 @@ def fit_suit(A, J, P):
         Q = Q * (1 - wl)[:, None] + TQ * wl[:, None]
     return Q
 
+def fit_forma(A, J, P):
+    # forma (gömlek+şort+çorap, T-pozlu, boy 0..~9.1): boy parça parça (ayak-diz-kalça-boyun) karaktere eşlenir;
+    # kısa kollar omuz ekleminden üst kol yönüne, bacaklar ayağa döndürülür
+    b = measure_body(P, J)
+    gy = [0.0, 3.2, 5.8, 9.12]
+    cy = [P[:, 1].min(), J['LeftLeg'][1], J['Hips'][1], J['Neck'][1] - 0.01]
+    Q = A.copy(); Q[:, 1] = np.interp(A[:, 1], gy, cy)
+    yc = b['chestY']; sy = (cy[3] - cy[2]) / (gy[3] - gy[2])
+    gchest = np.interp(yc, cy, gy)
+    band = np.abs(A[:, 1] - gchest) < 0.3
+    xm = np.median(A[band, 0]); core = band & (np.abs(A[:, 0] - xm) < 0.6 * np.abs(A[band, 0] - xm).max())
+    w = np.subtract(*np.percentile(A[core, 0], [97, 3])); z0, z1 = np.percentile(A[band, 2], [5, 95])
+    sx = b['chestW'] * 1.12 / w; sz = min(b['chestD'] * 1.15 / (z1 - z0), sx * 1.2)
+    Q[:, 0] = (A[:, 0] - xm) * sx + b['cx']; Q[:, 2] = (A[:, 2] - (z0 + z1) / 2) * sz + b['chestZ']
+    for side, sg in (('Left', 1), ('Right', -1)):
+        piv = J[side + 'Arm']; Sb, Eb = J[side + 'Arm'], J[side + 'ForeArm']
+        rel = (Q[:, 0] - piv[0]) * sg; m = rel > -0.03
+        far = m & (rel > np.percentile(rel[m], 96)); tip = Q[far].mean(0); dc = tip - piv; L = np.linalg.norm(dc)
+        u = ((Q - piv) @ dc) / L ** 2
+        perp = np.linalg.norm((Q - piv) - np.outer(u, dc), axis=1)
+        R1 = rodrigues(dc, Eb - Sb); k1 = 0.8 * np.linalg.norm(Eb - Sb) / L
+        dn = (Eb - Sb) / np.linalg.norm(Eb - Sb)
+        r = (Q - piv) @ R1.T; T1 = Sb + r + np.outer((r @ dn) * (k1 - 1), dn)
+        ro = 0.15 - 0.05 * np.clip(u, 0, 1)
+        wa = np.clip(u / 0.15, 0, 1) * np.clip((ro - perp) / 0.05, 0, 1) * m
+        Q = Q * (1 - wa)[:, None] + T1 * wa[:, None]
+    for side, sg in (('Left', 1), ('Right', -1)):
+        piv = J[side + 'UpLeg']; hy = J['Hips'][1]
+        wl = np.clip((Q[:, 0] - b['cx']) * sg / 0.06 + 0.5, 0, 1) * np.clip((hy - 0.02 - Q[:, 1]) / 0.12, 0, 1)
+        m = wl > 0.5
+        foot = m & (Q[:, 1] < np.percentile(Q[m, 1], 3))
+        bm = (P[:, 1] < np.percentile(P[:, 1], 30)) & ((P[:, 0] - b['cx']) * sg > 0)
+        bf = bm & (P[:, 1] < np.percentile(P[bm, 1], 3))
+        src, dst = Q[foot].mean(0), P[bf].mean(0)
+        R = rodrigues(src - piv, dst - piv); kk = np.linalg.norm(dst - piv) / np.linalg.norm(src - piv)
+        r = (Q - piv) @ R.T; dn = (dst - piv) / np.linalg.norm(dst - piv); a = r @ dn
+        TQ = piv + r + np.outer(a * (kk - 1), dn)
+        Q = Q * (1 - wl)[:, None] + TQ * wl[:, None]
+    return Q, (sx + sz + sy) / 3
+
 TORSO = {'Hips', 'Spine', 'Spine1', 'Spine2', 'Neck', 'LeftShoulder', 'RightShoulder', 'LeftUpLeg', 'RightUpLeg'}
 def restrict(full, deform, allow):
     # izin verilmeyen kemiklerin ağırlığı sıfırlanır (göğüs zırhı kol sallanınca gerilmesin)
@@ -314,6 +355,8 @@ def build(cls, key):
         Q, AT, allow = fit_pieces(A, AT, J, P)
         ref = 1.0 / np.nanmedian(np.linalg.norm(Q[AT[:, 0]] - Q[AT[:, 1]], axis=1) / np.linalg.norm(A[AT[:, 0]] - A[AT[:, 1]], axis=1))
         Q = np.nan_to_num(Q)
+    elif spec.get('forma'):
+        Q, ref = fit_forma(A, J, P); allow = np.ones(len(Q))
     elif spec.get('suit'):
         Q = fit_suit(A, J, P); allow = np.ones(len(Q))
         ref = (A[:, 1].max() - A[:, 1].min()) / J['HeadTop_End'][1]
