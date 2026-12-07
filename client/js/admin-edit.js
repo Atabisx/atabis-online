@@ -345,6 +345,7 @@ export function editorPage(ctx) {
     ${has3D(d) ? '<div class="view" id="view"><div class="hint">Parmağınla çevir, iki parmakla yakınlaş</div></div>' : ''}
       <div class="kv" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">${txtField('name', 'Ad', d.name)}${nums.map((f) => numField(f, labels[f], d[f])).join('')}
       ${d.stoneDrop ? numField('sdMin', 'Metin taşı seviye en az', d.stoneDrop[0]) + numField('sdMax', 'Metin taşı seviye en çok', d.stoneDrop[1]) : ''}</div>
+      ${d.slot === 'weapon' || d.evolve !== undefined ? txtField('evolve', `Evrim sonrası eşya (anahtar, boş = son kademe)${d.evolve && data().ITEMS[d.evolve] ? ' → ' + esc(data().ITEMS[d.evolve].name) : ''}`, d.evolve) : ''}
       ${txtField('desc', 'Açıklama', d.desc)}${foot('items', key)}`);
     const box = document.getElementById('mbox');
     box.querySelector('#fSave').onclick = () => {
@@ -354,6 +355,7 @@ export function editorPage(ctx) {
           const v = readNum(box, f); if (v === undefined) continue;
           if (f === 'name' || f === 'desc') { if (v !== (d[f] ?? '')) patch[f] = v; } else if (v !== '' && Number(v) !== d[f]) patch[f] = Number(v);
         }
+        { const ev = readNum(box, 'evolve'); if (ev !== undefined && ev.trim() !== (d.evolve || '')) patch.evolve = ev.trim(); }
         if (d.stoneDrop) { const sd = [Number(readNum(box, 'sdMin')), Number(readNum(box, 'sdMax'))]; if (!sameJSON(sd, d.stoneDrop)) patch.stoneDrop = sd; }
         if (!Object.keys(patch).length) return ctx.toast('Değişiklik yok.');
         save('items', key, patch);

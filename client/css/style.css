@@ -1021,3 +1021,13 @@ body.desk #mineBtn { bottom: 100px; }
 #authScreen .lg-foot { position: absolute; right: 1%; bottom: .6%; margin: 0; font-size: calc(var(--u) * .9); opacity: .7; }
 #authScreen #authBtn, #authScreen #tabRegister, #authScreen #lgOptBtn, #authScreen #lgAboutBtn, #authScreen #lgExitBtn { background: none !important; box-shadow: none !important; text-shadow: none; }
 #authScreen #authForm:has(#tabRegister.on) #authBtn { background: linear-gradient(#c01a14, #6e0a08) !important; }
+
+/* dönüşüm başarılı yazısı */
+#evoBanner { position: fixed; left: 0; right: 0; top: 30%; z-index: 90; text-align: center; pointer-events: none; animation: evoBan 3.2s ease-out forwards; }
+#evoBanner b { display: block; font: 900 clamp(34px, 9vw, 72px)/1 'Cinzel Decorative', Georgia, serif; letter-spacing: .08em; color: #ffe08a; text-shadow: 0 0 12px #ff9a1a, 0 0 28px #ff5a00, 0 3px 0 #7a3a00; animation: evoPop .7s cubic-bezier(.2,1.6,.4,1) both, evoGlow 1s ease-in-out .7s 3 alternate; }
+#evoBanner span { display: block; margin-top: 8px; font: 700 clamp(16px, 4vw, 28px)/1.2 Rubik, sans-serif; color: #fff; text-shadow: 0 2px 6px #000; animation: evoPop .7s .25s cubic-bezier(.2,1.6,.4,1) both; }
+#evoBanner .evo-rays { position: absolute; left: 50%; top: 50%; width: min(120vw, 900px); aspect-ratio: 1; transform: translate(-50%, -50%); background: repeating-conic-gradient(from 0deg, rgba(255,200,80,.28) 0 6deg, transparent 6deg 16deg); -webkit-mask-image: radial-gradient(circle, #000 0, transparent 66%); mask-image: radial-gradient(circle, #000 0, transparent 66%); animation: evoSpin 3.2s linear forwards; z-index: -1; }
+@keyframes evoPop { 0% { transform: scale(.2); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes evoGlow { to { filter: brightness(1.35) drop-shadow(0 0 14px #ffb347); } }
+@keyframes evoSpin { to { transform: translate(-50%, -50%) rotate(90deg); } }
+@keyframes evoBan { 0%, 78% { opacity: 1; } 100% { opacity: 0; transform: translateY(-20px); } }

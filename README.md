@@ -1304,3 +1304,13 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Yeni karakterler artık farklı silahla başlar (+9): Şövalye → Kristal Kılıç, Suikastçı → Ayaz Hançeri, Lanetli → Ayaz Gürzü, Büyücü → Kök Asa, Ejder Fatihi → Kor Pala, Solgun Elf → Kök Ruh Kılıcı. Var olan karakterlerin silahı değişmez.
 - Ağır silah dönüşüm zincirine **Kor Pala** (Sv. 88, saldırı 350) eklendi: Ayaz Gürzü → Ayaz Baltası → Buz Baltası → Magma Gürzü → **Kor Pala** → Ejderarması Savaş Çekici → Magma Baltası (sondan 3. sıra, sonunda 2 silah kalır).
 - Gerçek telefonda test edilmedi.
+
+### 9.116 Silah zincirleri, panelden evrim ayarı, "BAŞARILI" animasyonu
+
+- Büyük kılıç zinciri artık şöyle biter: … Magma Büyük Kılıcı → **Orman Kılıcı** → **Mavi Kristal Kılıç** (son).
+- Kılıç zincirinin (Gümüş → Kıvrık → Alev → Kanatlı) sonuna **Zümrüt Dalga Kılıcı** eklendi.
+- Suikastçı zincirinin (Ayaz Hançeri → Katana → Magma Hançeri → Lav Kılıcı) sonuna **Gece Taşı Kılıcı** eklendi.
+- Eklenen silahlar, diğer zincirlerdeki aynı adlı silahların kopyasıdır (aynı model); eski zincirler bozulmadı.
+- Yönetim panelinde silah açıklamasında yeni alan: **Evrim sonrası eşya (anahtar)**. Buradan her silahın dönüşeceği eşya değiştirilir, boş bırakılırsa son kademe olur.
+- Evrim başarılı olunca ekranın ortasında dönen ışınlı, animasyonlu **BAŞARILI!** yazısı ve yeni eşyanın adı çıkar.
+- Gerçek telefonda test edilmedi.

@@ -2446,6 +2446,15 @@ smithList.addEventListener('click', (e) => {
 });
 document.getElementById('smithScroll').addEventListener('change', (e) => { smithScroll = e.target.checked; renderSmith(); });
 document.getElementById('smithClose').addEventListener('click', () => smithEl.classList.remove('open'));
+// dönüşüm (evrim) başarılı olunca ekranın ortasında animasyonlu yazı
+function evoBanner(name) {
+  const old = document.getElementById('evoBanner'); if (old) old.remove();
+  const el = document.createElement('div'); el.id = 'evoBanner';
+  el.innerHTML = '<div class="evo-rays"></div><b>BAŞARILI!</b><span></span>';
+  el.querySelector('span').textContent = name;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 3200);
+}
 function smithResult(ok, text) {
   const r = document.getElementById('smithResult');
   r.textContent = text; r.className = ''; void r.offsetWidth; r.className = ok ? 'ok' : 'fail';
@@ -3193,7 +3202,7 @@ export function startGame(sock, opts = {}) {
   const onMapChange = (data) => { closeAllWindows(); setTimeout(() => social.refreshWb(), 50); if (MAPS[data.map] && MAPS[data.map].worldBoss) camYaw = Math.PI;   // ejder yuvasında kamera boss'a bakar
   amDead = false; auto.target = null; auto.skip.clear(); if (auto.on && data && MAPS[data.map] && (MAPS[data.map].safe || MAPS[data.map].war)) setAuto(false); deadEl.classList.remove('open'); setFishState('idle'); enterMap(data); updateToolButtons(); renderSkillbar(); refreshFoes(); if (!(currentMap && currentMap.dungeon)) social.clearDungeon(); };
   socket.on('inv', (data) => { Object.assign(inv, data); renderInv(); if (depotWin.classList.contains('open')) renderDepot(); if (shopKind) renderShop(); renderSmith(); if (trade) renderTrade(); social.refreshGuild(); social.refreshStallWins(); });
-  socket.on('upgraded', ({ ok, name, up, stone, evolved }) => smithResult(ok, evolved ? `EVRİM · ${name}` : ok ? (stone ? `BAŞARILI · ${name}` : `BAŞARILI · ${name} +${up}`) : (stone ? 'BAŞARISIZ · taş kırıldı' : `BAŞARISIZ · ${name} +${up}`)));
+  socket.on('upgraded', ({ ok, name, up, stone, evolved }) => { if (evolved && ok) evoBanner(name); smithResult(ok, evolved ? `EVRİM · ${name}` : ok ? (stone ? `BAŞARILI · ${name}` : `BAŞARILI · ${name} +${up}`) : (stone ? 'BAŞARISIZ · taş kırıldı' : `BAŞARISIZ · ${name} +${up}`)); });
   socket.on('pearlResult', ({ ok, text }) => { toast(text); if (ok) { sfx.enchant(); const me = players[myId]; if (me) fx.levelUp(me); } else sfx.hit('stone', false, null); });
   socket.on('socketed', ({ ok }) => { if (ok) sfx.enchant(); else sfx.hit('stone', false, null); });
   // ---------- sohbet, fısıltı, arkadaşlar, düello ----------

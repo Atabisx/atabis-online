@@ -39,6 +39,7 @@ const FIELDS = {
     price: (v) => Math.round(num(v, 0, 1e12)), def: (v) => Math.round(num(v, 0, 1e7)), hp: (v) => Math.round(num(v, 0, 1e8)), atk: (v) => Math.round(num(v, 0, 1e7)),
     mp: (v) => Math.round(num(v, 0, 1e8)), stack: (v) => Math.round(num(v, 1, 9999)), heal: (v) => Math.round(num(v, 0, 1e8)), mana: (v) => Math.round(num(v, 0, 1e8)),
     leaves: (v) => Math.round(num(v, 0, 999)), stoneDrop: pair,
+    evolve: (v) => { v = String(v || '').trim(); if (v && !ITEMS[v]) throw new Error('Böyle bir eşya yok: ' + v); return v; },
   },
   skills: {
     name: (v) => String(v).slice(0, 40), desc: (v) => String(v).slice(0, 300), mp: (v) => Math.round(num(v, 0, 9999)), mpLv: (v) => num(v, 0, 999), cd: (v) => num(v, 0, 600),
