@@ -5,7 +5,8 @@ const { Zone } = require('./zone');
 
 const MAP = R.MAPS.findIndex((m) => m.dungeon);
 const DEF = R.MAPS[MAP];
-const MIN_LEVEL = 30, TIME_LIMIT = 25 * 60e3, COOLDOWN = 30 * 60e3, EXIT_AFTER = 60e3, GATHER = 25;
+const T = R.TUNE;       // panelden canlı değişir
+const EXIT_AFTER = 60e3, GATHER = 25;
 const WAVES = [
   { name: 'Mağara Golemi', mobs: [['zkralice', 1]], boss: 'zkralice' },
 ];
@@ -73,21 +74,21 @@ function createDungeons(W) {
   }
 
   function onConnect(p, socket) {
-    socket.on('dungeonInfo', () => socket.emit('dungeonInfo', { name: DEF.name, minLevel: MIN_LEVEL, waves: WAVES.map((w) => w.name),
-      cooldown: Math.max(0, (p.quests.dungeonAt || 0) + COOLDOWN - Date.now()), runs: p.quests.dungeons || 0 }));
+    socket.on('dungeonInfo', () => socket.emit('dungeonInfo', { name: DEF.name, minLevel: T.dgMinLevel, waves: WAVES.map((w) => w.name),
+      cooldown: Math.max(0, (p.quests.dungeonAt || 0) + (T.dgCooldown * 60e3) - Date.now()), runs: p.quests.dungeons || 0 }));
     socket.on('dungeonEnter', () => {
       if (MAP < 0 || !p.zone || p.dead) return;
       if (p.zone.instance) { notice(p, 'Zaten bir zindandasın.'); return; }
       if (p.party && p.party.leader !== p) { notice(p, 'Zindana grup lideri girer, seni de yanında götürür.'); return; }
       if (p.zone.def.war) return;
       const group = p.party ? p.party.members.filter((m) => m.zone === p.zone && !m.dead && Math.hypot(m.x - p.x, m.z - p.z) < GATHER) : [p];
-      const low = group.filter((m) => m.level < MIN_LEVEL && !m.gm);
-      if (low.length) { notice(p, `Zindan için ${MIN_LEVEL}. seviye gerekir: ${low.map((m) => m.name).join(', ')}`); return; }
-      const wait = group.filter((m) => !m.gm && (m.quests.dungeonAt || 0) + COOLDOWN > Date.now());
-      if (wait.length) { notice(p, `Bekleme süresi dolmamış: ${wait.map((m) => `${m.name} (${Math.ceil(((m.quests.dungeonAt || 0) + COOLDOWN - Date.now()) / 60000)} dk)`).join(', ')}`); return; }
+      const low = group.filter((m) => m.level < T.dgMinLevel && !m.gm);
+      if (low.length) { notice(p, `Zindan için ${T.dgMinLevel}. seviye gerekir: ${low.map((m) => m.name).join(', ')}`); return; }
+      const wait = group.filter((m) => !m.gm && (m.quests.dungeonAt || 0) + (T.dgCooldown * 60e3) > Date.now());
+      if (wait.length) { notice(p, `Bekleme süresi dolmamış: ${wait.map((m) => `${m.name} (${Math.ceil(((m.quests.dungeonAt || 0) + (T.dgCooldown * 60e3) - Date.now()) / 60000)} dk)`).join(', ')}`); return; }
       const zone = new Zone(io, DEF, hooks, { room: 'zindan:' + nextId++, noRespawn: true });
       zone.instance = true;
-      const run = { zone, stage: 0, ends: Date.now() + TIME_LIMIT, done: false, from: p.zone.id, timer: null };
+      const run = { zone, stage: 0, ends: Date.now() + (T.dgMinutes * 60e3), done: false, from: p.zone.id, timer: null };
       zone.onKill = (m, owner) => onKill(run, m, owner);
       runs.add(run);
       for (const m of group) {

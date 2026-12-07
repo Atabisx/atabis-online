@@ -18,7 +18,7 @@ const MELEE_RANGE = 4.4;
 const SKILL_UNLOCK = 5;        // beceriler bu seviyede açılır
 const SKILL_MAX = 20;          // 1-17, sonra M1-M3
 // yönetim panelinden canlı ayarlanabilen sayılar (server/game/overrides.js, 'tune')
-const TUNE = { expNeedMul: 0.55, expGainMul: 2, evolveChance: 60, statPerLevel: 3, upgradeCostMul: 1, mountSpeed: 1.6 };
+const TUNE = { expNeedMul: 0.55, expGainMul: 2, evolveChance: 60, statPerLevel: 3, upgradeCostMul: 1, mountSpeed: 1.6, wbMinLevel: 10, wbMinutes: 30, wbBaseHp: 300000, wbRewardMul: 1, dgMinLevel: 30, dgMinutes: 25, dgCooldown: 30 };
 
 // ilk 25 seviye normal, sonrası giderek zorlaşır
 function expForLevel(lv) {
@@ -324,19 +324,22 @@ function startKit(cls) {
 }
 // panelden gelen ayarları doğrulayıp uygular (diziler yerinde değişir: başka modüller aynı diziye bakıyor)
 const TUNE_DEFAULT = { ...TUNE, upChance: [...UP_CHANCE], stoneUpChance: [...STONE_UP_CHANCE], stoneAddChance: [...STONE_ADD_CHANCE] };
-const TUNE_RANGE = { expNeedMul: [0.05, 20], expGainMul: [0.1, 50], evolveChance: [0, 100], statPerLevel: [0, 20], upgradeCostMul: [0, 20], mountSpeed: [1, 4] };
+const TUNE_RANGE = { expNeedMul: [0.05, 20], expGainMul: [0.1, 50], evolveChance: [0, 100], statPerLevel: [0, 20], upgradeCostMul: [0, 20], mountSpeed: [1, 4], wbMinLevel: [1, 200], wbMinutes: [5, 240], wbBaseHp: [1000, 1e9], wbRewardMul: [0, 20], dgMinLevel: [1, 200], dgMinutes: [3, 180], dgCooldown: [0, 1440] };
 function setTune(t) {
   t = t || {};
+  const next = {}, arrs = [];
   for (const [k, [lo, hi]] of Object.entries(TUNE_RANGE)) {
     const v = t[k] === undefined ? TUNE_DEFAULT[k] : Number(t[k]);
     if (!Number.isFinite(v) || v < lo || v > hi) throw new Error(`${k}: ${lo}-${hi} arasında olmalı.`);
-    TUNE[k] = v;
+    next[k] = v;
   }
   for (const [k, arr, n] of [['upChance', UP_CHANCE, 15], ['stoneUpChance', STONE_UP_CHANCE, 4], ['stoneAddChance', STONE_ADD_CHANCE, 5]]) {
     const v = t[k] === undefined ? TUNE_DEFAULT[k] : t[k];
     if (!Array.isArray(v) || v.length !== n || v.some((x) => !Number.isFinite(Number(x)) || x < 0 || x > 100)) throw new Error(`${k}: ${n} sayı (0-100) olmalı.`);
-    arr.splice(0, arr.length, ...v.map(Number));
+    arrs.push([arr, v.map(Number)]);
   }
+  Object.assign(TUNE, next);          // her şey geçerliyse uygula
+  for (const [arr, v] of arrs) arr.splice(0, arr.length, ...v);
 }
 const skillLabel = (lv) => (lv > 17 ? 'M' + (lv - 17) : String(lv));
 

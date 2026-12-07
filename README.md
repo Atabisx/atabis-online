@@ -1187,3 +1187,9 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Oyun Ayarları'na **Dükkânlar** sekmesi: dükkânı olan haritalar (Atabis Köyü, Gümüş Göl, çöl vahası) kartlarla listelenir; iksir/özel, silah, zırh-takı, kostüm-kanat listeleri eşya adı yazılarak eklenip çıkarılır.
 - Haritadaki NPC'lerin adı ve konumu (x, z) değiştirilebilir. Tek tuşla özgün haline döner.
 - Fiyatlar "Eşyalar" sekmesinden değişir. Gerçek telefonda denenmedi.
+
+### 9.96 Yönetim paneli: Dünya boss'u ve zindan ayarları
+- Kurallar sekmesine iki kart: **Dünya boss'u** (giriş seviyesi, süre, boss canı, yang ödül çarpanı) ve **Zindan** (giriş seviyesi, süre sınırı, bekleme süresi). Canlı değişir, sıfırlanır.
+- Etkinlik, duyuru ve EXP oranı zaten "Duyuru, EXP ve Etkinlik" sekmesinde.
+- Hatalı bir değer girilirse hiçbir kural kısmen uygulanmaz (önce hepsi doğrulanır).
+- Gerçek telefonda denenmedi.

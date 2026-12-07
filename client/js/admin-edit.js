@@ -147,6 +147,10 @@ export function editorPage(ctx) {
       <div class="kv" style="grid-template-columns:repeat(auto-fill,minmax(210px,1fr))">
       ${one('expGainMul', 'Tecrübe kazanma çarpanı', 0.1, 'yaratık/boss/taştan gelen EXP × bu sayı')}${one('expNeedMul', 'Seviye için gereken EXP çarpanı', 0.05, 'küçük = daha çabuk seviye atlar')}
       ${one('statPerLevel', 'Seviye başı durum puanı', 1, 'her seviyede kazanılan puan')}${one('mountSpeed', 'Binek hız çarpanı', 0.1, 'ata binince hız ×')}</div></div>
+      <div class="card" style="margin-top:10px"><h3 style="margin-top:0">🐉 Dünya boss'u (Pazar 21:00)</h3>
+      <div class="kv" style="grid-template-columns:repeat(auto-fill,minmax(210px,1fr))">${one('wbMinLevel', 'Giriş seviyesi', 1, 'katılmak için gereken seviye')}${one('wbMinutes', 'Süre (dakika)', 1, 'boss ne kadar kalır')}${one('wbBaseHp', 'Boss canı', 10000, 'her katılımcıyla büyür')}${one('wbRewardMul', 'Yang ödül çarpanı', 0.1, 'ödül yangı × bu sayı')}</div></div>
+      <div class="card" style="margin-top:10px"><h3 style="margin-top:0">🏰 Zindan</h3>
+      <div class="kv" style="grid-template-columns:repeat(auto-fill,minmax(210px,1fr))">${one('dgMinLevel', 'Giriş seviyesi', 1, 'gruptaki herkes için')}${one('dgMinutes', 'Süre sınırı (dakika)', 1, 'zindanı bitirme süresi')}${one('dgCooldown', 'Bekleme (dakika)', 1, 'tekrar girmek için')}</div></div>
       <div class="card" style="margin-top:10px"><h3 style="margin-top:0">Demirci ve evrim</h3>
       <div class="kv" style="grid-template-columns:repeat(auto-fill,minmax(210px,1fr))">${one('upgradeCostMul', 'Yükseltme ücreti çarpanı', 0.1, '1 = normal, 0 = bedava')}${one('evolveChance', 'Evrim başarı şansı (%)', 1, '+9 eşyanın üst kademeye evrimi')}</div>
       ${arr('upChance', 'Yükseltme başarı şansı (%)', (i) => '+' + (i + 1))}

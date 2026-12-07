@@ -7,10 +7,9 @@ const R = require('./rules');
 
 const WB_MAP = R.MAPS.findIndex((m) => m.worldBoss);
 const WB_KEY = 'dunyaboss';
-const MIN_LEVEL = 10, MINUTES = 30;
+const T = R.TUNE;                                         // panelden canlı değişir (minLevel, süre, can, ödül)
 const SCHEDULE = [{ day: 0, hour: 21 }];                 // Pazar
 const ist = (ms = Date.now()) => new Date(ms + 3 * 3600e3);
-const BASE_HP = 300000;
 
 function createWorldBoss(W) {
   const { db, io, players, zones, notice, moveToZone, sendInv, addItem, save, giveExp, villageFor } = W;
@@ -40,7 +39,7 @@ function createWorldBoss(W) {
   const m = () => (wb.mob && zone() && zone().mobs.has(wb.mob.id) ? wb.mob : null);
   const state = () => {
     const b = m();
-    return { active: wb.active, ends: wb.ends, next: nextAt(), map: WB_MAP, minLevel: MIN_LEVEL, hp: b ? b.hp : 0, max: b ? b.max : 0,
+    return { active: wb.active, ends: wb.ends, next: nextAt(), map: WB_MAP, minLevel: T.wbMinLevel, hp: b ? b.hp : 0, max: b ? b.max : 0,
       count: wb.joined.size, name: R.MOBS[WB_KEY].name, last };
   };
   const broadcast = () => io.emit('wbState', state());
@@ -72,20 +71,20 @@ function createWorldBoss(W) {
     if (wb.active || WB_MAP < 0 || !zone()) return;
     const z = zone();
     for (const old of [...z.mobs.values()]) z.mobs.delete(old.id);
-    wb.active = true; wb.ends = Date.now() + MINUTES * 60e3; wb.names = new Map(); wb.joined = new Set(); wb.lastHit = null; wb.skillN = 0;
+    wb.active = true; wb.ends = Date.now() + T.wbMinutes * 60e3; wb.names = new Map(); wb.joined = new Set(); wb.lastHit = null; wb.skillN = 0;
     wb.nextSkill = Date.now() + 9000;
     const b = z.spawnMob(WB_KEY, [25, 32]);
-    b.max = b.hp = BASE_HP; b.event = true; b.ry = Math.PI;      // girişe (güneye) bakar
+    b.max = b.hp = T.wbBaseHp; b.event = true; b.ry = Math.PI;      // girişe (güneye) bakar
     z.emit('mobHeal', { id: b.id, hp: b.hp, max: b.max });
     wb.mob = b;
-    io.emit('announce', `${R.MOBS[WB_KEY].name} UYANDI! ${MINUTES} dakika içinde yenilmeli. Menü › Etkinlikler'den Ejder Yuvası'na git (Sv. ${MIN_LEVEL}+).`);
+    io.emit('announce', `${R.MOBS[WB_KEY].name} UYANDI! ${T.wbMinutes} dakika içinde yenilmeli. Menü › Etkinlikler'den Ejder Yuvası'na git (Sv. ${T.wbMinLevel}+).`);
     io.emit('wbStart', state());
     console.log('Dünya boss\'u başladı', by || 'zamanlayıcı');
     broadcast();
   }
   function join(p) {
     if (!wb.active || !m()) { notice(p, 'Şu an dünya boss\'u yok.'); return; }
-    if (p.level < MIN_LEVEL && !p.gm) { notice(p, `Katılmak için ${MIN_LEVEL}. seviye olmalısın.`); return; }
+    if (p.level < T.wbMinLevel && !p.gm) { notice(p, `Katılmak için ${T.wbMinLevel}. seviye olmalısın.`); return; }
     if (p.dead || p.trade || p.duel) return;
     if (p.zone && (p.zone.def.dungeon || p.zone.def.war)) { notice(p, 'Önce bulunduğun yerden çık.'); return; }
     if (!wb.joined.has(p.charId)) {
@@ -112,7 +111,7 @@ function createWorldBoss(W) {
       if (wb.lastHit === p.charId) { give('pet_sandik', 1); }
       give(R.LEAVES[Math.floor(Math.random() * R.LEAVES.length)], 3);
     } else give('kutsama', 1);
-    p.yang += yang;
+    yang = Math.round(yang * T.wbRewardMul); p.yang += yang;
     // Ejder Parası (Nesne Market'te harcanır)
     const ep = killed ? (rank === 1 ? 30 : rank <= 3 ? 20 : rank <= 10 ? 10 : 3) : 0;
     if (ep && W.addEp) W.addEp(p, ep);
