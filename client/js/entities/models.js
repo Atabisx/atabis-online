@@ -53,6 +53,7 @@ export const MOB_MODELS = {
   masal_tilki: { kind: 'humanoid', size: 1.1, legTop: 0.12, armX: 0.2, armMin: 0.3, shoulder: 0.5, headY: 0.6, tail: 0.3, freq: 9, amp: 0.4 },
   // kullanıcının getirdiği yeni canavarlar
   cehennem_kopegi: { kind: 'quad', size: 1.5, legTop: 0.35, head: 0.3, tail: 0.12, freq: 11, amp: 0.5 },
+  kaplumbaga:  { kind: 'quad', size: 0.75, legTop: 0.35, head: 0.2, tail: 0.1, freq: 6, amp: 0.3 },
   mastodont:   { kind: 'quad', size: 2.3, legTop: 0.4, head: 0.22, tail: 0.1, freq: 7, amp: 0.35 },
   dort_el:     { kind: 'sit', size: 3.3, legTop: 0.15, head: 0.2, tail: 0.0, freq: 6, amp: 0.3, hop: 0.5 },
   golge_ejder: { kind: 'skel', size: 3.4, clips: { idle: 'Idle', walk: 'Walk', run: 'Fly', atk: 'Attack', roar: 'Roar' }, walkRate: 1.1 },

@@ -11,10 +11,10 @@ const MALL = [
   ['exp_yuzuk_1g', 20, 'Güçlendirme'], ['exp_yuzuk_7g', 100, 'Güçlendirme'], ['exp_yuzuk_30g', 300, 'Güçlendirme'],
   ['oto_hp_1s', 5, 'Güçlendirme'], ['oto_hp_1g', 30, 'Güçlendirme'], ['oto_hp_20g', 250, 'Güçlendirme'],
   ['oto_mp_1s', 5, 'Güçlendirme'], ['oto_mp_1g', 30, 'Güçlendirme'], ['oto_mp_20g', 250, 'Güçlendirme'],
-  ['pet_yumurta', 40, 'Evcil hayvan'], ['pet_kurt', 100, 'Evcil hayvan'], ['pet_tilki', 100, 'Evcil hayvan'], ['pet_ayi', 100, 'Evcil hayvan'], ['pet_baykus', 100, 'Evcil hayvan'],
-  ['pet_yilan', 100, 'Evcil hayvan'], ['pet_uzayli', 150, 'Evcil hayvan'], ['pet_horoz', 100, 'Evcil hayvan'], ['pet_tavuk', 100, 'Evcil hayvan'], ['pet_fantazi_tilki', 180, 'Evcil hayvan'], ['pet_ejder', 400, 'Evcil hayvan'], ['pet_koloss', 420, 'Evcil hayvan'], ['pet_limon_civciv', 120, 'Evcil hayvan'], ['pet_emberkit', 250, 'Evcil hayvan'], ['pet_kabak', 140, 'Evcil hayvan'], ['pet_mavi_ejder', 320, 'Evcil hayvan'], ['pet_efsane_ejder', 380, 'Evcil hayvan'], ['pet_yumurta_ejder', 260, 'Evcil hayvan'], ['pet_kristal_ejder', 420, 'Evcil hayvan'], ['pet_sandik', 40, 'Evcil hayvan'],
-  ['kostum_altin', 50, 'Kostüm'], ['kostum_gece', 50, 'Kostüm'], ['kostum_kar', 50, 'Kostüm'], ['kostum_kizil', 50, 'Kostüm'],
-  ['kostum_orman', 50, 'Kostüm'], ['kostum_gok', 50, 'Kostüm'],
+  ['pet_yumurta', 40, 'Evcil hayvan'], ['pet_kurt', 100, 'Evcil hayvan'], ['pet_tilki', 100, 'Evcil hayvan'], 
+  ['pet_fantazi_tilki', 180, 'Evcil hayvan'], ['pet_ejder', 400, 'Evcil hayvan'], ['pet_koloss', 420, 'Evcil hayvan'], ['pet_limon_civciv', 120, 'Evcil hayvan'], ['pet_emberkit', 250, 'Evcil hayvan'], ['pet_mavi_ejder', 320, 'Evcil hayvan'], ['pet_efsane_ejder', 380, 'Evcil hayvan'], ['pet_yumurta_ejder', 260, 'Evcil hayvan'], ['pet_kristal_ejder', 420, 'Evcil hayvan'], ['pet_sandik', 40, 'Evcil hayvan'],
+  
+  
   ['kanat_peri', 100, 'Kanat'], ['kanat_kugu', 100, 'Kanat'], ['kanat_yarasa', 100, 'Kanat'], ['kanat_isik', 100, 'Kanat'],
   ['efsun', 100, 'Eşya'], ['efsun_degis', 5, 'Eşya'], ['kutsama', 8, 'Eşya'],
 ].filter(([k]) => R.ITEMS[k]);

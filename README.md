@@ -1262,3 +1262,10 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Tüm becerilerin hasarına genel çarpan eklendi: `TUNE.skillDmgMul`, varsayılan **0,55** (eskiden 1). Seviye 20 beceriler artık normal vuruşun kabaca 2–4 katı (Kıyamet ~4); düello hasarı ve zamanla yanma hasarı da aynı oranda düşer.
 - Admin › Kurallar'dan "Beceri hasar çarpanı" ile oyunu durdurmadan ayarlanır (1 = eski değer).
 - Telefonda gerçek cihazda denenmedi.
+
+### 9.110 Silmeler, 2 çeşit boss ve Gölge Ejder Mağarası
+- **Silinen evcil hayvanlar:** Sekreter Kuşu, Kuzgun, Horoz, Tavuk, Cadı Kabağı, Uzaylı Yaratık, Yılan. **Silinen kostümler:** Altın, Gece, Gök, Kızıl, Kar, Orman (hepsi). Oyuncularda kalanlar bilinmeyen eşya olarak atılır.
+- **Silinen yaratıklar ve bosslar (aynı modeli taşıyan başka adlar dahil):** Dört Elli Canavar, Cehennem Köpeği, Don Kurdu, Çöl Haydudu, Akbaba, Kum Yılanı, Zehirli Yılan, Kızıl Karanlık Koloss, Vahşi Kurt, Ağaç Ruhu / Çürük Ağaç Ruhu, Kale Muhafızı, Solgun Elf Suikastçı, Zehirli Yaratık, Mağara Yaratığı, Buz Yaratığı (uzaylı).
+- **Her boss haritasında 2 çeşit boss:** Boss Vadisi → Kaplan Adam + Cehennem Şövalyesi; (Ejder Boss Vadisi → **Kadim Boss Vadisi**) → Sırtlan Reisi + Kadim Taş Golem; Kış Ovası → Buz Devi + Kış Golemi; Kum Denizi ve Çöl Ovası → Çöl Kurbağa Kralı + Kadim Çöl Kaplumbağası (yeni kod ile üretilmiş kaplumbağa modeli, `tools/turtleglb.py`).
+- **Gölge Ejder Mağarası** (yeni harita, Sv. 90+, Lanetli Metin Harabesi'nin sağ ucundaki portaldan): tek başına Gölge Ejder; can ×9, tecrübe ×4, 900 sn'de bir doğar. Her ölümde 3–5 milyon Yang, Hız/Can/Güç iksirleri, büyük kırmızı-mavi iksirler, yeşil-mor-kırmızı yaprak (%85), kutsama ve efsun düşer.
+- Telefonda gerçek cihazda denenmedi.

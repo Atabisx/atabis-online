@@ -266,9 +266,7 @@ def build_items():
     for key, name, model, color, lv, pr, st in CROWNS:
         items[key] = {'name': name, 'slot': 'helmet', 'lv': lv, 'rarity': 2, 'color': color, 'price': pr, 'model': model,
                       'desc': 'Başa takılan taç. Sadece boss\'lardan düşer.', **st}
-    COSTUMES = [('kostum_altin', 'Altın Kostüm', '#e8b54a', 250000), ('kostum_gece', 'Gece Kostümü', '#2b2445', 250000),
-                ('kostum_kar', 'Kar Kostümü', '#eef4ff', 250000), ('kostum_kizil', 'Kızıl Kostüm', '#b8321f', 250000),
-                ('kostum_orman', 'Orman Kostümü', '#3f7a3a', 250000), ('kostum_gok', 'Gök Kostümü', '#3d8fe0', 250000)]
+    COSTUMES = []
     for key, name, color, pr in COSTUMES:
         items[key] = {'name': name, 'slot': 'costume', 'lv': 1, 'price': pr, 'rarity': 1, 'color': color, 'tint': color,
                       'desc': 'Zırhının görünüşünü değiştirir (istatistik vermez). Kostümcüden alınır.'}
@@ -343,20 +341,13 @@ def build_items():
     # sadece kullanıcının getirdiği modellerle evcil hayvanlar (anahtarlar eski kayıtlar bozulmasın diye korunur)
     PETS = [('pet_kurt', 'Kurt Yavrusu', 'wolf', '#8a8f99', {'crit': 5}, 'Kritik vuruş +%5', 'kurt'),
             ('pet_tilki', 'Tilki Yavrusu', 'dog', '#d9762b', {'pierce': 5}, 'Delici vuruş +%5', 'kopek'),
-            ('pet_yilan', 'Yılan', 'snake', '#4f7a2a', {'dodge': 5, 'pierce': 3}, 'Kaçınma +%5, delici +%3', 'yilan'),
-            ('pet_ayi', 'Sekreter Kuşu', 'flyer', '#c9c2b0', {'hp': 600, 'def': 12}, 'Can +600, savunma +12', 'sekreter'),
-            ('pet_baykus', 'Kuzgun', 'flyer', '#3a3550', {'atkspeed': 6, 'mp': 300}, 'Saldırı hızı +%6, mana +300', 'kuzgun'),
-            ('pet_uzayli', 'Uzaylı Yaratık', 'dog', '#3a4430', {'atk': 25, 'dodge': 4}, 'Saldırı +25, kaçınma +%4', 'uzayli'),
             ('pet_ejder', 'Ejder Yavrusu', 'dragon', '#5a1a14', {'atk': 40, 'crit': 4, 'hp': 400}, 'Saldırı +40, kritik +%4, can +400', 'ejder_yavru'),
-            ('pet_horoz', 'Horoz', 'frog', '#c0392b', {'atk': 15, 'crit': 3}, 'Saldırı +15, kritik +%3', 'horoz'),
-            ('pet_tavuk', 'Tavuk', 'frog', '#f4f1e8', {'hp': 300, 'mp': 150}, 'Can +300, mana +150', 'tavuk'),
             ('pet_fantazi_tilki', 'Masal Tilkisi', 'dog', '#e07a2a', {'crit': 4, 'dodge': 4, 'mp': 200}, 'Kritik +%4, kaçınma +%4, mana +200', 'masal_tilki'),
             ('pet_limon_civciv', 'Limon Tacı Civcivi', 'frog', '#f2e04a', {'hp': 450, 'mp': 200, 'def': 8}, 'Can +450, mana +200, savunma +8', 'limon_civciv'),
             ('pet_emberkit', 'Altın Boynuzlu Emberkit', 'dog', '#cfe0f5', {'crit': 5, 'dodge': 5, 'mp': 250}, 'Kritik +%5, kaçınma +%5, mana +250', 'emberkit'),
             ('pet_mavi_ejder', 'Mavi Ejder Yavrusu', 'dog', '#7fc4e8', {'def': 20, 'hp': 500, 'dodge': 3}, 'Savunma +20, can +500, kaçınma +%3', 'mavi_ejder'),
             ('pet_efsane_ejder', 'Efsanevi Ejder Yavrusu', 'dragon', '#f4f1ff', {'atk': 45, 'crit': 5, 'hp': 450}, 'Saldırı +45, kritik +%5, can +450', 'efsane_ejder'),
             ('pet_yumurta_ejder', 'Yumurtadan Çıkan Ejder', 'dog', '#f0a060', {'hp': 500, 'mp': 250, 'crit': 3}, 'Can +500, mana +250, kritik +%3', 'yumurta_ejder'),
-            ('pet_kabak', 'Cadı Kabağı', 'frog', '#ff7a1a', {'hp': 350, 'mp': 200, 'atk': 12}, 'Can +350, mana +200, saldırı +12', 'kabak'),
             ('pet_kristal_ejder', 'Kristal Ejder', 'dog', '#7a5cff', {'atk': 40, 'def': 15, 'hp': 400, 'crit': 4}, 'Saldırı +40, savunma +15, can +400, kritik +%4', 'kristal_ejder'),
             ('pet_koloss', 'Kızıl Karanlık Koloss', 'dog', '#5a0e0e', {'atk': 45, 'def': 15, 'hp': 450, 'crit': 4}, 'Saldırı +45, savunma +15, can +450, kritik +%4', 'kizil_koloss')]
     PET_SCALE = {'kizil_koloss': 0.4, 'horoz': 2.4, 'tavuk': 2.6, 'masal_tilki': 0.9, 'kabak': 2.4}   # küçük modeller pet olunca büyütülür
@@ -545,18 +536,10 @@ METIN_MAPS = {  # harita sırası -> (ad, en düşük seviye, taş seviye aralı
 LEVEL_MAPS = {
     12: ('Boss Vadisi', 70, 'demon', 11, [
         ('lb_kaplan', 'Kaplan Adam', 74, 'humanoid', '#e67e22', 1.8, {'model': 'kaplan_adam', 'aura': '#ffb347', 'n': 3}),
-        ('lb_cehennem', 'Cehennem Şövalyesi', 77, 'humanoid', '#2a2522', 1.8, {'model': 'cehennem_sovalyesi', 'aura': '#ff6a3d', 'n': 3}),
-        ('lb_buz', 'Buz Devi', 80, 'golem', '#9fd8ff', 2.8, {'model': 'su_elementi', 'aura': '#9fd8ff', 'tint': '#bfe6ff', 'hitR': 2.8, 'n': 3}),
-        ('lb_lav', 'Lav Canavarı', 83, 'frog', '#b0362b', 2.1, {'model': 'lav_canavari', 'aura': '#ff3b2f', 'breath': '#ff6a3d', 'n': 3}),
-        ('lb_kopek', 'Cehennem Köpeği', 72, 'wolf', '#8a1a12', 1.9, {'model': 'cehennem_kopegi', 'tint': '#6a1c12', 'aura': '#ff3b2f', 'hitR': 2.4, 'n': 3}),
-        ('lb_dortel', 'Dört Elli Canavar', 79, 'humanoid', '#5a2a3a', 1.1, {'model': 'dort_el', 'tint': '#8a3a52', 'aura': '#ff5a7a', 'hitR': 3.2, 'n': 3}),
-        ('lb_kurtadam', 'Kurt Adam Lordu Gorak', 78, 'humanoid', '#2a1e1c', 2.2, {'model': 'kurt_adam', 'aura': '#ff3020', 'hitR': 2.8, 'n': 3})]),
-    13: ('Ejder Boss Vadisi', 85, 'dragon_valley', 13, [
+        ('lb_cehennem', 'Cehennem Şövalyesi', 77, 'humanoid', '#2a2522', 1.8, {'model': 'cehennem_sovalyesi', 'aura': '#ff6a3d', 'n': 3})]),
+    13: ('Kadim Boss Vadisi', 85, 'dragon_valley', 13, [
         ('lb_sirtlan', 'Sırtlan Reisi Kahkaha', 87, 'wolf', '#c9a36a', 2.6, {'model': 'sirtlan', 'aura': '#ffb347', 'hitR': 2.6, 'n': 3}),
-        ('lb_golem', 'Kadim Taş Golem', 90, 'golem', '#8d8a82', 2.4, {'model': 'golem', 'aura': '#9fff7f', 'hitR': 3.0, 'n': 3}),
-        ('lb_kurbaga', 'Kurbağa Kralı Vırak', 94, 'frog', '#4a6a35', 3.4, {'model': 'kurbaga', 'aura': '#9fff7f', 'hitR': 2.8, 'n': 3}),
-        ('lb_agac', 'Çürük Ağaç Ruhu', 98, 'humanoid', '#5a6a2a', 1.8, {'model': 'curuk_agac', 'aura': '#9aff5a', 'hitR': 2.6, 'n': 3}),
-        ('lb_golgeejder', 'Gölge Ejder', 99, 'dragon', '#2a1a3a', 1.3, {'model': 'golge_ejder', 'aura': '#6a3aff', 'breath': '#8a5aff', 'hitR': 4.0, 'n': 3})]),
+        ('lb_golem', 'Kadim Taş Golem', 90, 'golem', '#8d8a82', 2.4, {'model': 'golem', 'aura': '#9fff7f', 'hitR': 3.0, 'n': 3})]),
 }
 KEEP_BOSSES = {'zkralice', 'dunyaboss'}   # olay sistemleri buna bağlı: zindan ve dünya boss'u
 # metin haritalarının dev boss'ları: para ve level kasılır (her harita farklı, 3'er tane, çok büyük)
@@ -589,6 +572,11 @@ def tier_for_map(i):
     return min(i + 1, len(TIERS) - 1) if i > 0 else 0
 
 
+# kullanıcının istediği silmeler: anahtar ya da model (aynı yaratığın başka adla görünümü de gider)
+DEL_MOBS = {'vkurt', 'agacruhu', 'solucan', 'colhaydut', 'akbaba', 'muhafiz', 'suikastci', 'zorumcek', 'zzehir', 'yilan', 'buzorumcek', 'kizilkoloss', 'cehennemkopegi'}
+DEL_MODELS = {'dort_el', 'cehennem_kopegi', 'curuk_agac', 'uzayli', 'yilan', 'kizil_koloss', 'solgun_elf', 'sekreter'}
+
+
 def build(items):
     mobs, maps = {}, []
     for i, m in enumerate(MAPS):
@@ -614,6 +602,7 @@ def build(items):
         leg = [k for k, v in items.items() if v.get('tier') == base_t and ok(v) and k.endswith('_L')]
         low = [k for k, v in items.items() if v.get('tier') == max(0, tier - 1) and ok(v) and not k.endswith('_L')]
         for t in m['mobs']:
+            if t[0] in DEL_MOBS or (len(t) > 8 and t[8].get('model') in DEL_MODELS): continue
             key, name, lv, shape, color, scale, aggro, speed = t[:8]
             d = mob_stats(lv)
             style = dict(t[8]) if len(t) > 8 else None
@@ -715,10 +704,6 @@ def build(items):
                  'spawn': [25, 24.7], 'portals': [], 'bases': {'1': [24.9, 4.7], '2': [-0.6, 55.2], '3': [49.9, 55.2]},
                  'model': {'file': 'arena', 'scale': 45, 'x': 25, 'z': 25}})
     # grup zindanı: Karanlık Mağara (dalgalar + kraliçe), zindan kapısından girilir
-    mobs['zorumcek'] = dict(mob_stats(32), name='Mağara Yaratığı', shape='spider', color='#3a2f45', scale=0.8, aggro=12, speed=6.2,
-                            range=2.2, cd=1300, respawn=0, drops=[], potions=[['p_hp2', 0.15]], style={'model': 'uzayli', 'tint': '#8a6aa0'})
-    mobs['zzehir'] = dict(mob_stats(35), name='Zehirli Yaratık', shape='spider', color='#4f8a2a', scale=0.95, aggro=12, speed=5.8,
-                          range=2.4, cd=1400, respawn=0, drops=[], potions=[['p_hp2', 0.2]], style={'model': 'uzayli', 'tint': '#7fcf4a', 'aura': '#7dff3a'})
     q = mob_stats(40, boss=True)
     q.update({'name': 'Mağara Golemi', 'shape': 'golem', 'color': '#8d8a82', 'scale': 2.4, 'aggro': 0, 'speed': 4.6, 'range': 6.0, 'cd': 1800,
               'boss': True, 'respawn': 0, 'hitR': 3.2, 'drops': [], 'potions': [['p_hp3', 1.0]], 'style': {'model': 'golem', 'aura': '#c03aff'}})
@@ -752,10 +737,8 @@ def build(items):
     k_nxt = [k for k, v in items.items() if v.get('tier') == kis_tier + 1 and not v.get('evolved') and not k.endswith('_L')]
     k_leg = [k for k, v in items.items() if v.get('tier') == kis_tier and not v.get('evolved') and k.endswith('_L')]
     KIS_BOSSES = [
-        ('kb_buz', 'Buz Devi', 34, 'golem', '#9fd8ff', 2.8, {'model': 'su_elementi', 'aura': '#9fd8ff', 'tint': '#bfe6ff', 'hitR': 2.8, 'n': 2}),
-        ('kb_kaplan', 'Kar Kaplanı', 31, 'humanoid', '#e8f1f8', 1.8, {'model': 'kaplan_adam', 'aura': '#cfe8ff', 'tint': '#e6f2ff', 'n': 2}),
-        ('kb_kurt', 'Don Kurdu', 33, 'wolf', '#bcd6ea', 1.9, {'model': 'cehennem_kopegi', 'tint': '#a9d4f5', 'aura': '#8fd0ff', 'hitR': 2.4, 'n': 2}),
-        ('kb_golem', 'Kış Golemi', 40, 'golem', '#8fb6d4', 2.4, {'model': 'golem', 'aura': '#9fd8ff', 'tint': '#a9c8e0', 'hitR': 3.0, 'n': 2}),
+        ('kb_buz', 'Buz Devi', 34, 'golem', '#9fd8ff', 2.8, {'model': 'su_elementi', 'aura': '#9fd8ff', 'tint': '#bfe6ff', 'hitR': 2.8, 'n': 3}),
+        ('kb_golem', 'Kış Golemi', 40, 'golem', '#8fb6d4', 2.4, {'model': 'golem', 'aura': '#9fd8ff', 'tint': '#a9c8e0', 'hitR': 3.0, 'n': 3}),
     ]
     kis_boss_keys = []
     for key, name, lv, shape, color, scale, style in KIS_BOSSES:
@@ -777,10 +760,9 @@ def build(items):
     # Mevcut Kuru Çöl / Kızıl Kanyon yaratıkları kullanılır (mumya, sırtlan, akbaba vb.); bölgesel doğma + boss alanı
     ds_tier = 5
     ds_own = [k for k, v in items.items() if v.get('tier') == ds_tier and not v.get('evolved') and not k.endswith('_L')]
-    DS_BOSSES = [
-        ('sirtlanreis', 'Sırtlan Reisi Kahkaha', 40, 'wolf', '#c9a36a', 2.4, {'model': 'sirtlan', 'aura': '#ffb347', 'hitR': 2.4}),
-        ('lavcanavari', 'Lav Canavarı', 47, 'frog', '#b0362b', 2.0, {'model': 'lav_canavari', 'aura': '#ff3b2f', 'breath': '#ff6a3d'}),
-        ('kizilkoloss', 'Kızıl Karanlık Koloss', 49, 'humanoid', '#5a0e0e', 1.9, {'model': 'kizil_koloss', 'aura': '#ff2a2a', 'hitR': 3.2}),
+    DS_BOSSES = [   # çöl boss'ları: kurbağa ve kaplumbağa (iki çeşit)
+        ('col_kurbaga', 'Çöl Kurbağa Kralı', 44, 'frog', '#7a8a3a', 3.0, {'model': 'kurbaga', 'tint': '#c9b36a', 'aura': '#ffd36a', 'hitR': 2.8}),
+        ('col_kaplumbaga', 'Kadim Çöl Kaplumbağası', 48, 'golem', '#6a7a3a', 2.6, {'model': 'kaplumbaga', 'aura': '#9fff7f', 'hitR': 3.2}),
     ]
     ds_nxt = [k for k, v in items.items() if v.get('tier') == ds_tier + 1 and not v.get('evolved') and not k.endswith('_L')]
     ds_leg = [k for k, v in items.items() if v.get('tier') == ds_tier and not v.get('evolved') and k.endswith('_L')]
@@ -802,12 +784,11 @@ def build(items):
         'mountains': [[-30, -26, 9], [-18, -29, 11], [-4, -30, 10], [8, -31, 12], [24, -31, 11], [38, -29, 9], [52, -31, 12], [66, -30, 10], [80, -28, 9],
                       [-32, 80, 8], [-14, 82, 9], [10, 83, 8], [40, 83, 9], [66, 82, 8], [82, 78, 9], [82, 4, 8], [83, 48, 8], [-33, 4, 7], [-33, 46, 7]],
     }
-    ds_spawns = [('kumakrep', 10, [0, 62, 16]), ('colkurt', 6, [20, 50, 10]), ('colhaydut', 8, [-18, 72, 11]), ('mumya', 9, [42, 0, 13]),
-                 ('mumya', 6, [72, 62, 11]), ('akbaba', 6, [48, 44, 14]), ('solucan', 7, [34, 76, 10])]
+    ds_spawns = [('kumakrep', 10, [0, 62, 16]), ('colkurt', 6, [20, 50, 10]), ('mumya', 9, [42, 0, 13]), ('mumya', 6, [72, 62, 11]), ('kumakrep', 8, [34, 76, 10])]
     maps.append({'id': len(maps), 'name': 'Kum Denizi', 'minLevel': 36, 'theme': 'desert_realm', 'village': False, 'tier': ds_tier, 'seed': 7373,
                  'camClamp': True, 'bounds': [-35, 85], 'desert': DESERT,
                  'spawns': [{'mob': k, 'count': n, 'zone': z} for k, n, z in ds_spawns],
-                 'bosses': ['sirtlanreis', 'kizilkoloss', 'lavcanavari'], 'bossSpots': [[58, 25], [70, 16], [70, 34]],
+                 'bosses': ['col_kurbaga', 'col_kurbaga', 'col_kaplumbaga', 'col_kaplumbaga'], 'bossSpots': [[58, 25], [70, 16], [70, 34], [64, 25]],
                  'noSpawn': [[-8, 25, 17], [-27, 25, 10], [20, 50, 7]],
                  'stoneDrops': ds_own, 'stones': 0, 'spawn': [-27, 25], 'portals': [{'to': 0, 'x': -32, 'z': 25}],
                  'npcList': [{'kind': 'potions', 'name': 'Vaha Tüccarı', 'x': -4, 'z': 19}, {'kind': 'blacksmith', 'name': 'Çöl Demircisi', 'x': -13, 'z': 31},
@@ -816,10 +797,26 @@ def build(items):
     # Çöl Ovası: kullanıcının çöl modeli görünümü (turuncu kum, kuru ağaçlar); Kum Denizi yaratıkları, açık arazi
     maps.append({'id': len(maps), 'name': 'Çöl Ovası', 'minLevel': 36, 'theme': 'col_ovasi', 'village': False, 'tier': ds_tier, 'seed': 9191,
                  'camClamp': True, 'bounds': [-35, 85],
-                 'spawns': [{'mob': k, 'count': n, 'zone': z} for k, n, z in [('kumakrep', 10, [15, 10, 16]), ('colkurt', 8, [55, 40, 14]), ('colhaydut', 8, [10, 60, 13]),
-                                                                                ('mumya', 8, [60, 5, 13]), ('akbaba', 6, [30, 45, 15]), ('solucan', 7, [45, 70, 11])]],
-                 'bosses': ['sirtlanreis', 'kizilkoloss', 'lavcanavari'], 'bossSpots': [[70, 25], [75, 40], [75, 10]],
+                 'spawns': [{'mob': k, 'count': n, 'zone': z} for k, n, z in [('kumakrep', 10, [15, 10, 16]), ('colkurt', 8, [55, 40, 14]), ('kumakrep', 8, [10, 60, 13]),
+                                                                                ('mumya', 8, [60, 5, 13]), ('mumya', 6, [30, 45, 15]), ('colkurt', 6, [45, 70, 11])]],
+                 'bosses': ['col_kurbaga', 'col_kurbaga', 'col_kaplumbaga', 'col_kaplumbaga'], 'bossSpots': [[70, 25], [75, 40], [75, 10], [72, 32]],
                  'noSpawn': [[-27, 25, 10]], 'stoneDrops': ds_own, 'stones': 0, 'spawn': [-27, 25], 'portals': [{'to': 0, 'x': -32, 'z': 25}]})
+    # Gölge Ejder Mağarası: ejderha ayrı, zindan gibi bir haritada TEK başına durur; çok zor ölür, içinden iksir, yaprak ve bol Yang çıkar
+    zd = mob_stats(99, boss=True)
+    zd.update({'name': 'Gölge Ejder', 'shape': 'dragon', 'color': '#2a1a3a', 'scale': 1.6, 'aggro': 0, 'speed': 5.4, 'range': 5.0, 'cd': 1700,
+               'boss': True, 'respawn': 900, 'hitR': 4.2, 'worldBoss': False,
+               'hp': int(zd['hp'] * 9), 'atk': int(zd['atk'] * 1.35), 'def': int(zd['def'] * 1.4), 'exp': int(zd['exp'] * 4),
+               'yang': [3_000_000, 5_000_000],
+               'drops': [['kutsama', 0.8], ['efsun', 0.7], ['kanat_isik', 0.01], ['pet_ejder', 0.02]],
+               'potions': [['p_hp4', 1.0], ['p_mp4', 1.0], ['p_green', 1.0], ['p_speed', 1.0], ['el_guc', 0.5], ['el_savun', 0.5], ['el_can', 0.5], ['el_hiz', 0.5],
+                           ['yaprak_kirmizi', 0.85], ['yaprak_mavi', 0.85], ['yaprak_mor', 0.85], ['efsun_degis', 0.6]],
+               'style': {'model': 'golge_ejder', 'aura': '#6a3aff', 'breath': '#8a5aff'}})
+    mobs['zej_golge'] = zd
+    zid = len(maps)
+    maps.append({'id': zid, 'name': 'Gölge Ejder Mağarası', 'minLevel': 90, 'theme': 'dark_throne', 'village': False, 'tier': 13, 'seed': 6767,
+                 'bounds': [-15, 85], 'spawns': [], 'bosses': ['zej_golge'], 'bossSpots': [[55, 25]], 'stoneDrops': [], 'stones': 0,
+                 'spawn': [-5, 25], 'portals': [{'to': 11, 'x': -12, 'z': 25}]})
+    maps[11]['portals'].append({'to': zid, 'x': WILD_BOUNDS[1] - 3, 'z': 25, 'label': 'Gölge Ejder Mağarası'})
     return mobs, maps
 
 

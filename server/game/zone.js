@@ -328,7 +328,7 @@ class Zone {
         if (Math.random() < 0.25) at('p_speed', 1);
         const rare = [['kutsama', 0.012], ['efsun', 0.02], ['efsun_degis', 0.015]];
         for (const [key, ch] of rare) if (R.ITEMS[key] && Math.random() < ch * k) { at(key, 1); this.hooks.announce(`${p.name}, ${best.name} kırarak ${R.ITEMS[key].name} buldu!`, this); }
-        if (this.def.kabak && Math.random() < 0.008 * k && R.ITEMS.pet_kabak) { at('pet_kabak', 1); this.hooks.announce(`${p.name}, ${best.name} kırarak Cadı Kabağı evcil hayvanını buldu!`, this); }
+        if (this.def.kabak && Math.random() < 0.008 * k && R.ITEMS.pet_kabak) { at(1); this.hooks.announce(`${p.name}, ${best.name} kırarak Cadı Kabağı evcil hayvanını buldu!`, this); }
         this.makeDrop(best.x, best.z, p.id, null, Math.round((50 + best.lv * 30) * (k + Math.random())));
         if (!best.extra && (!this.def.kabak || this.eventOn)) setTimeout(() => { if (!this.def.kabak || this.eventOn) this.spawnStone(); }, 15000);
         return;
@@ -365,7 +365,7 @@ class Zone {
       if (Math.random() < 0.04) { this.makeDrop(best.x, best.z, p.id, { key: 'pet_yumurta' }); this.hooks.announce(`${p.name}, ${best.name} kırarak Pet Yumurtası buldu!`, this); }
       // evcil hayvan: %1,5 şans (Ejder Yavrusu bunların içinde çok nadir)
       if (Math.random() < 0.015) {
-        const pets = ['pet_kurt', 'pet_tilki', 'pet_ayi', 'pet_baykus', 'pet_yilan', 'pet_uzayli', 'pet_horoz', 'pet_tavuk', 'pet_fantazi_tilki', 'pet_limon_civciv', 'pet_kabak', 'pet_emberkit', 'pet_yumurta_ejder'];
+        const pets = ['pet_kurt', 'pet_tilki', 'pet_fantazi_tilki', 'pet_limon_civciv', 'pet_emberkit', 'pet_yumurta_ejder'];
         const rare = ['pet_ejder', 'pet_mavi_ejder', 'pet_efsane_ejder'];
         const key = Math.random() < 0.06 ? rare[Math.floor(Math.random() * rare.length)] : pets[Math.floor(Math.random() * pets.length)];
         if (R.ITEMS[key]) { this.makeDrop(best.x, best.z, p.id, { key }); this.hooks.announce(`${p.name}, ${best.name} kırarak ${R.ITEMS[key].name} buldu!`, this); }
