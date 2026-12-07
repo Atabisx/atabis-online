@@ -1175,3 +1175,10 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.93 Çöl Ovası sadeleştirme
 - Çöl Ovası'ndan kaya (kum taşı) ve çim öbekleri kaldırıldı; geriye turuncu zemin, kuru ağaçlar ve birkaç kemik kaldı. Gerçek telefonda test edilmedi.
+
+### 9.94 Yönetim paneli: Beceriler, Sınıflar, Kurallar
+- **Oyun Ayarları** sayfasına üç sekme eklendi: **Beceriler** (24 beceri; hasar çarpanı, mana, bekleme, menzil, sersemletme, savurma, kritik… ve açıklama), **Sınıflar** (can, mana, saldırı, savunma, açıklama), **Kurallar**.
+- **Kurallar:** tecrübe kazanma/gereken çarpanı, seviye başı durum puanı, binek hızı, yükseltme ücreti çarpanı, evrim şansı, +1…+15 yükseltme şansları, ruh taşı yükseltme ve taş takma şansları. Hepsi canlı değişir, veritabanında saklanır, "özgün" değerler yanında gösterilir, tek tuşla sıfırlanır.
+- Altyapı: `rules.js` içindeki sabitler `TUNE` nesnesine taşındı (`setTune`), `overrides.js` yeni `skills`, `classes`, `tune` bölümlerini saklar. Yeni uç: `POST /api/admin/tune`.
+- Sıradaki aşamalar: Dükkân/NPC, etkinlik/boss/zindan/ödül.
+- Gerçek telefonda denenmedi.

@@ -4,14 +4,19 @@
 const MOBS = require('../../shared/mobs.json');
 const ITEMS = require('../../shared/items.json');
 const MAPS = require('../../shared/maps.json');
+const SKILLS = require('../../shared/skills.json');
+const CLASSES = require('../../shared/classes.json');
+const R = require('./rules');
 
 const clone = (x) => JSON.parse(JSON.stringify(x));
-const SECTIONS = { mobs: MOBS, items: ITEMS, maps: MAPS };
-const orig = { mobs: {}, items: {}, maps: {} };       // ilk dokunuştaki özgün hal
-let saved = { mobs: {}, items: {}, maps: {}, global: { dropMul: 1, yangMul: 1 } };
+const SECTIONS = { mobs: MOBS, items: ITEMS, maps: MAPS, skills: null, classes: CLASSES };
+const SEC_LIST = ['mobs', 'items', 'maps', 'skills', 'classes'];
+const orig = { mobs: {}, items: {}, maps: {}, skills: {}, classes: {} };       // ilk dokunuştaki özgün hal
+let saved = { mobs: {}, items: {}, maps: {}, skills: {}, classes: {}, global: { dropMul: 1, yangMul: 1 }, tune: {} };
 let version = 1;
 
-const getObj = (sec, key) => (sec === 'maps' ? MAPS.find((m) => String(m.id) === String(key)) : SECTIONS[sec][key]);
+const findSkill = (key) => { for (const arr of Object.values(SKILLS)) { const s = arr.find((x) => x.key === key); if (s) return s; } return null; };
+const getObj = (sec, key) => (sec === 'maps' ? MAPS.find((m) => String(m.id) === String(key)) : sec === 'skills' ? findSkill(key) : SECTIONS[sec][key]);
 const num = (v, lo, hi) => { const n = Number(v); if (!Number.isFinite(n) || n < lo || n > hi) throw new Error(`Sayı ${lo}-${hi} arasında olmalı.`); return n; };
 const pair = (v) => { if (!Array.isArray(v) || v.length !== 2) throw new Error('İki sayı gerekli.'); const a = num(v[0], 0, 1e12), b = num(v[1], 0, 1e12); return [Math.min(a, b), Math.max(a, b)]; };
 const dropList = (v) => {
@@ -34,6 +39,16 @@ const FIELDS = {
     price: (v) => Math.round(num(v, 0, 1e12)), def: (v) => Math.round(num(v, 0, 1e7)), hp: (v) => Math.round(num(v, 0, 1e8)), atk: (v) => Math.round(num(v, 0, 1e7)),
     mp: (v) => Math.round(num(v, 0, 1e8)), stack: (v) => Math.round(num(v, 1, 9999)), heal: (v) => Math.round(num(v, 0, 1e8)), mana: (v) => Math.round(num(v, 0, 1e8)),
     leaves: (v) => Math.round(num(v, 0, 999)), stoneDrop: pair,
+  },
+  skills: {
+    name: (v) => String(v).slice(0, 40), desc: (v) => String(v).slice(0, 300), mp: (v) => Math.round(num(v, 0, 9999)), mpLv: (v) => num(v, 0, 999), cd: (v) => num(v, 0, 600),
+    mult: (v) => num(v, 0, 100), multLv: (v) => num(v, 0, 10), radius: (v) => num(v, 0, 60), stun: (v) => num(v, 0, 30), dist: (v) => num(v, 0, 60),
+    range: (v) => num(v, 0, 80), splash: (v) => num(v, 0, 60), knock: (v) => num(v, 0, 60), lifesteal: (v) => num(v, 0, 5), crit: (v) => num(v, 0, 100), dot: (v) => num(v, 0, 100),
+    count: (v) => Math.round(num(v, 0, 30)), combo: (v) => Math.round(num(v, 0, 30)), blink: (v) => num(v, 0, 60),
+  },
+  classes: {
+    name: (v) => String(v).slice(0, 30), desc: (v) => String(v).slice(0, 300), hp: (v) => Math.round(num(v, 1, 1e6)), mp: (v) => Math.round(num(v, 0, 1e6)),
+    atk: (v) => num(v, 0, 100), def: (v) => num(v, 0, 1e5),
   },
   maps: {
     name: (v) => String(v).slice(0, 40), minLevel: (v) => Math.round(num(v, 1, 200)), stones: (v) => Math.round(num(v, 0, 60)),
@@ -70,10 +85,11 @@ function applyOne(sec, key) {
 async function load(db) {
   try {
     const r = await db.query("SELECT value FROM settings WHERE key = 'overrides'");
-    if (r.rows[0]) saved = { mobs: {}, items: {}, maps: {}, global: { dropMul: 1, yangMul: 1 }, ...r.rows[0].value };
+    if (r.rows[0]) saved = { mobs: {}, items: {}, maps: {}, skills: {}, classes: {}, global: { dropMul: 1, yangMul: 1 }, tune: {}, ...r.rows[0].value };
   } catch (e) { console.warn('Değişiklikler okunamadı:', e.message); }
-  for (const sec of ['mobs', 'items', 'maps']) for (const key of Object.keys(saved[sec])) { try { applyOne(sec, key); } catch (e) { console.warn('Değişiklik atlandı', sec, key, e.message); } }
-  console.log('Yönetim değişiklikleri uygulandı:', ['mobs', 'items', 'maps'].map((s) => `${s}:${Object.keys(saved[s]).length}`).join(' '));
+  try { R.setTune(saved.tune); } catch (e) { console.warn('Kural ayarları atlandı:', e.message); }
+  for (const sec of SEC_LIST) for (const key of Object.keys(saved[sec] || {})) { try { applyOne(sec, key); } catch (e) { console.warn('Değişiklik atlandı', sec, key, e.message); } }
+  console.log('Yönetim değişiklikleri uygulandı:', SEC_LIST.map((s) => `${s}:${Object.keys(saved[s] || {}).length}`).join(' '));
 }
 async function persist(db) {
   await db.query("INSERT INTO settings (key, value) VALUES ('overrides', $1) ON CONFLICT (key) DO UPDATE SET value = $1", [JSON.stringify(saved)]);
@@ -96,10 +112,18 @@ async function setGlobal(db, g) {
   version++; await persist(db);
 }
 const global = () => saved.global;
+// kurallar: { expNeedMul, expGainMul, ..., upChance: [15 sayı] ... }; boş / null alan = özgün değer
+async function setTune(db, t) {
+  const cur = { ...saved.tune };
+  for (const [k, v] of Object.entries(t || {})) { if (v === null) delete cur[k]; else cur[k] = v; }
+  R.setTune(cur);                      // geçersizse hata atar, kaydedilmez
+  saved.tune = cur; version++; await persist(db);
+}
 // panelin okuyacağı özet: özgün değerler + yapılan değişiklikler
 function info() {
   const base = {};
-  for (const sec of ['mobs', 'items', 'maps']) { base[sec] = {}; for (const key of Object.keys(saved[sec])) base[sec][key] = orig[sec][key] || null; }
-  return { saved, original: base, global: saved.global, fields: Object.fromEntries(Object.entries(FIELDS).map(([s, f]) => [s, Object.keys(f)])) };
+  for (const sec of SEC_LIST) { base[sec] = {}; for (const key of Object.keys(saved[sec] || {})) base[sec][key] = orig[sec][key] || null; }
+  const tuneNow = { ...R.TUNE, upChance: [...R.UP_CHANCE], stoneUpChance: [...R.STONE_UP_CHANCE], stoneAddChance: [...R.STONE_ADD_CHANCE] };
+  return { saved, original: base, global: saved.global, tune: { now: tuneNow, base: R.TUNE_DEFAULT, saved: saved.tune }, fields: Object.fromEntries(Object.entries(FIELDS).map(([s, f]) => [s, Object.keys(f)])) };
 }
-module.exports = { load, set, reset, setGlobal, global, info, version: () => version };
+module.exports = { load, set, reset, setGlobal, setTune, global, info, version: () => version };

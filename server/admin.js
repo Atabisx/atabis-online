@@ -77,6 +77,7 @@ function routes(app, world) {
     const n = b.section === 'mobs' ? A.respawn(String(b.key)) : b.section === 'maps' ? A.respawn(null, b.key) : 0;
     return { ok: true, msg: 'Özgün değerlere döndürüldü.' + (n ? ` ${n} harita yeniden dolduruldu.` : '') };
   }));
+  app.post('/api/admin/tune', ...guard, act(async (b) => { await OV.setTune(db, b); return { ok: true, msg: 'Kaydedildi.' }; }));
   app.post('/api/admin/global', ...guard, act(async (b) => { await OV.setGlobal(db, b); return { ok: true, msg: 'Kaydedildi.' }; }));
   app.post('/api/admin/respawn', ...guard, act(async (b) => ({ ok: true, msg: `${A.respawn(null, b.map)} harita yeniden dolduruldu.` })));
   app.post('/api/admin/worldboss', ...guard, act((b) => A.worldBoss(b.action)));

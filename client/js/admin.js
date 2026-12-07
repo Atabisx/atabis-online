@@ -13,7 +13,7 @@ const fmt = (n) => Number(n || 0).toLocaleString('tr-TR');
 const CLS = { savasci: 'Şövalye', ninja: 'Suikastçı', sura: 'Lanetli', saman: 'Büyücü', okcu: 'Ejder Fatihi', elf: 'Solgun Elf Suikastçısı' };
 const TOKEN_KEY = 'atabis_admin_token';
 let token = localStorage.getItem(TOKEN_KEY);
-let ITEMS = {}, MOBS = {}, MAPS = [];
+let ITEMS = {}, MOBS = {}, MAPS = [], SKILLS = {}, CLASSES = {};
 
 // ---------- sunucu ----------
 async function api(path, body) {
@@ -59,7 +59,7 @@ async function start() {
     const me = await api('/api/admin/me');
     $('who').textContent = me.username;
   } catch (e) { logout(); $('lerr').textContent = e.message; return; }
-  [ITEMS, MOBS, MAPS] = await Promise.all(['items', 'mobs', 'maps'].map((n) => fetch(`/shared/${n}.json`).then((r) => r.json())));
+  [ITEMS, MOBS, MAPS, SKILLS, CLASSES] = await Promise.all(['items', 'mobs', 'maps', 'skills', 'classes'].map((n) => fetch(`/shared/${n}.json`).then((r) => r.json())));
   $('login').classList.add('hide'); $('app').classList.remove('hide');
   show(location.hash.slice(1) || 'ozet');
 }
@@ -444,12 +444,12 @@ function closeModal() {
 $('modal').addEventListener('click', (e) => { if (e.target.id === 'modal') closeModal(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
 
-import { editorPage } from './admin-edit.js?v=3';
+import { editorPage } from './admin-edit.js?v=4';
 PAGES.ayar = () => editorPage({
   api, run, esc, toast, openModal, closeModal,
-  data: () => ({ ITEMS, MOBS, MAPS }),
+  data: () => ({ ITEMS, MOBS, MAPS, SKILLS, CLASSES }),
   icon, has3D, viewer, itemObject, buildMob, MOB_MODELS,
-  reload: async () => { [ITEMS, MOBS, MAPS] = await Promise.all(['items', 'mobs', 'maps'].map((n) => fetch(`/shared/${n}.json`, { cache: 'no-store' }).then((r) => r.json()))); },
+  reload: async () => { [ITEMS, MOBS, MAPS, SKILLS, CLASSES] = await Promise.all(['items', 'mobs', 'maps', 'skills', 'classes'].map((n) => fetch(`/shared/${n}.json`, { cache: 'no-store' }).then((r) => r.json()))); },
 });
 
 if (token) start(); else $('login').classList.remove('hide');

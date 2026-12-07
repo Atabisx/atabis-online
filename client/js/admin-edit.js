@@ -17,12 +17,12 @@ export function editorPage(ctx) {
 
   async function render() {
     info = await api('/api/admin/data');
-    const chips = [['genel', 'Genel'], ['mobs', 'Yaratıklar'], ['items', 'Eşyalar'], ['maps', 'Haritalar']]
+    const chips = [['genel', 'Genel'], ['mobs', 'Yaratıklar'], ['items', 'Eşyalar'], ['maps', 'Haritalar'], ['skills', 'Beceriler'], ['classes', 'Sınıflar'], ['rules', 'Kurallar']]
       .map(([k, l]) => `<button data-k="${k}" class="${tab === k ? 'on' : ''}">${l}</button>`).join('');
     main.innerHTML = `<h2>Oyun Ayarları</h2><div class="chips" id="ech">${chips}</div><div id="ebody" style="margin-top:10px"></div>
       <datalist id="dlItems">${itemOptions()}</datalist><datalist id="dlMobs">${mobOptions()}</datalist>`;
     main.querySelectorAll('#ech button').forEach((b) => (b.onclick = () => { tab = b.dataset.k; q = ''; render(); }));
-    ({ genel, mobs: listMobs, items: listItems, maps: listMaps })[tab]();
+    ({ genel, mobs: listMobs, items: listItems, maps: listMaps, skills: listSkills, classes: listClasses, rules })[tab]();
   }
 
   // ---------- genel ----------
@@ -37,6 +37,102 @@ export function editorPage(ctx) {
       <div class="card" style="margin-top:10px"><b>Nasıl çalışır?</b><p class="muted" style="margin:6px 0 0">Yaratıklar sekmesinden can, saldırı, savunma, tecrübe, yang, doğma süresi ve düşürdükleri eşyaları; Eşyalar sekmesinden fiyat, seviye ve değerleri; Haritalar sekmesinden hangi boss ve yaratıkların doğacağını değiştirirsin. Kaydedince anında oyuna yansır ve sunucu yeniden başlasa da kalır. "Özgün değerlere dön" düğmesi kendi yaptığın değişikliği siler.</p></div>`;
     document.getElementById('gSave').onclick = () => run('/api/admin/global', { dropMul: Number(document.getElementById('gDrop').value), yangMul: Number(document.getElementById('gYang').value) }, render);
     document.getElementById('gRespawn').onclick = () => run('/api/admin/respawn', {});
+  }
+
+
+  // ---------- beceriler ve sınıflar ----------
+  const CLS_NAME = { savasci: 'Şövalye', ninja: 'Suikastçı', sura: 'Lanetli', saman: 'Büyücü', okcu: 'Ejder Fatihi', elf: 'Solgun Elf Suikastçısı' };
+  const TARGET = { front: ['⚔️', 'Öndekilere'], aoe: ['💥', 'Çevre (alan)'], single: ['🎯', 'Tek hedef'], self: ['✨', 'Kendine'], dash: ['💨', 'Atılış'], chain: ['⚡', 'Zincir'], multi: ['🏹', 'Çoklu'] };
+  const skillIcon = (sk) => `<div class="ic" style="border-color:${esc(sk.color)};box-shadow:inset 0 0 14px ${esc(sk.color)}66">${(TARGET[sk.target] || ['✨'])[0]}</div>`;
+  const classIcon = (c) => `<div class="ic" style="border-color:${esc(c.color)};box-shadow:inset 0 0 14px ${esc(c.color)}66">🧙</div>`;
+  const flatSkills = () => Object.entries(data().SKILLS).flatMap(([cls, arr]) => arr.map((sk) => ({ ...sk, cls })));
+  const SKILL_FIELDS = [['mult', 'Hasar çarpanı', 0.05], ['multLv', 'Seviye başı hasar', 0.01], ['mp', 'Mana', 1], ['mpLv', 'Seviye başı mana', 0.5], ['cd', 'Bekleme (sn)', 0.5], ['radius', 'Menzil/yarıçap', 0.5],
+    ['range', 'Uzaklık', 0.5], ['dist', 'Atılış mesafesi', 0.5], ['stun', 'Sersemletme (sn)', 0.1], ['knock', 'Savurma', 0.5], ['splash', 'Sıçrama', 0.5], ['crit', 'Kritik %', 1], ['dot', 'Zamanla hasar', 0.05], ['lifesteal', 'Can çalma', 0.01],
+    ['count', 'Adet', 1], ['combo', 'Vuruş sayısı', 1], ['blink', 'Işınlanma', 0.5]];
+  function listSkills() {
+    listShell('Beceri ara…');
+    fill = () => {
+      const rows = flatSkills().filter((sk) => !q || lc(sk.name).includes(lc(q)) || lc(CLS_NAME[sk.cls]).includes(lc(q)));
+      document.getElementById('elist').innerHTML = rows.map((sk) => `<div class="it" data-k="${esc(sk.key)}">${skillIcon(sk)}<div class="t"><b>${esc(sk.name)}${changed('skills', sk.key) ? ' ✎' : ''}</b><span>${esc(CLS_NAME[sk.cls] || sk.cls)} · ${(TARGET[sk.target] || ['', sk.target])[1]} · ${sk.mp} mana · ${sk.cd} sn</span></div></div>`).join('') || '<div class="muted">Bulunamadı.</div>';
+      document.querySelectorAll('#elist .it').forEach((e) => (e.onclick = () => openSkill(e.dataset.k)));
+    }; fill();
+  }
+  function openSkill(key) {
+    const d = flatSkills().find((x) => x.key === key);
+    const fields = SKILL_FIELDS.filter(([f]) => d[f] !== undefined || ['mult', 'mp', 'cd'].includes(f));
+    openModal(`<div class="mhead">${skillIcon(d)}<h2>${esc(d.name)}</h2><button class="btn sm" data-close>✕</button></div>
+      <div class="muted" style="margin-bottom:6px">${esc(CLS_NAME[d.cls] || d.cls)} · ${(TARGET[d.target] || ['', d.target])[1]}</div>
+      <div class="kv" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">${txtField('name', 'Ad', d.name)}${fields.map(([f, l, st]) => numField(f, l, d[f] ?? 0, st)).join('')}</div>
+      <label class="f" style="margin-top:8px">Açıklama<textarea class="in" data-f="desc" rows="3">${esc(d.desc || '')}</textarea></label>
+      <p class="muted">Seviye başına: hasar = çarpan + seviye başı hasar × (seviye-1), mana benzer. Değişiklik anında kaydolur; oyuncular sayfayı yenileyince görür.</p>
+      ${foot('skills', key)}`);
+    const box = document.getElementById('mbox');
+    box.querySelector('#fSave').onclick = () => {
+      try {
+        const patch = {};
+        for (const f of ['name', 'desc']) { const v = readNum(box, f); if (v !== undefined && v !== d[f]) patch[f] = v; }
+        for (const [f] of fields) { const v = readNum(box, f); if (v === '' || v === undefined) continue; if (Number(v) !== (d[f] ?? 0)) patch[f] = Number(v); }
+        if (!Object.keys(patch).length) return ctx.toast('Değişiklik yok.');
+        save('skills', key, patch);
+      } catch (e) { ctx.toast(e.message, true); }
+    };
+    const rs = box.querySelector('#fReset'); if (rs) rs.onclick = () => resetBtn('skills', key);
+  }
+  function listClasses() {
+    document.getElementById('ebody').innerHTML = '<div class="grid" id="elist" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px"></div>';
+    document.getElementById('elist').innerHTML = Object.entries(data().CLASSES).map(([k, c]) => `<div class="it" data-k="${esc(k)}">${classIcon(c)}<div class="t"><b>${esc(c.name)}${changed('classes', k) ? ' ✎' : ''}</b><span>Can ${c.hp} · Mana ${c.mp} · Saldırı ×${c.atk} · Savunma ${c.def}</span></div></div>`).join('');
+    document.querySelectorAll('#elist .it').forEach((e) => (e.onclick = () => openClass(e.dataset.k)));
+  }
+  function openClass(key) {
+    const d = data().CLASSES[key];
+    openModal(`<div class="mhead">${classIcon(d)}<h2>${esc(d.name)}</h2><button class="btn sm" data-close>✕</button></div>
+      <div class="kv" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">${txtField('name', 'Ad', d.name)}${numField('hp', 'Başlangıç canı', d.hp)}${numField('mp', 'Başlangıç manası', d.mp)}${numField('atk', 'Saldırı çarpanı', d.atk, 0.05)}${numField('def', 'Savunma', d.def)}</div>
+      <label class="f" style="margin-top:8px">Açıklama<textarea class="in" data-f="desc" rows="3">${esc(d.desc || '')}</textarea></label>
+      <p class="muted">Bu değerler karakterin temel değerleridir; seviye, eşya ve durum puanları üstüne eklenir.</p>
+      ${foot('classes', key)}`);
+    const box = document.getElementById('mbox');
+    box.querySelector('#fSave').onclick = () => {
+      try {
+        const patch = {};
+        for (const f of ['name', 'desc']) { const v = readNum(box, f); if (v !== undefined && v !== d[f]) patch[f] = v; }
+        for (const f of ['hp', 'mp', 'atk', 'def']) { const v = readNum(box, f); if (v === '' || v === undefined) continue; if (Number(v) !== d[f]) patch[f] = Number(v); }
+        if (!Object.keys(patch).length) return ctx.toast('Değişiklik yok.');
+        save('classes', key, patch);
+      } catch (e) { ctx.toast(e.message, true); }
+    };
+    const rs = box.querySelector('#fReset'); if (rs) rs.onclick = () => resetBtn('classes', key);
+  }
+
+  // ---------- kurallar (genel sayılar) ----------
+  function rules() {
+    const t = info.tune.now, b = info.tune.base, sv = info.tune.saved || {};
+    const one = (id, label, step, hint) => `<label class="f">${label}${sv[id] !== undefined ? ' ✎' : ''}<input class="in" data-t="${id}" type="number" step="${step}" value="${t[id]}"><span class="muted" style="font-size:11px">${hint} · özgün: ${b[id]}</span></label>`;
+    const arr = (id, title, names) => `<h3>${title}${sv[id] !== undefined ? ' ✎' : ''}</h3><div class="kv" style="grid-template-columns:repeat(auto-fill,minmax(88px,1fr))">${t[id].map((v, i) => `<label class="f">${names(i)}<input class="in" data-ta="${id}" data-i="${i}" type="number" step="1" min="0" max="100" value="${v}"></label>`).join('')}</div><div class="muted">Özgün: ${b[id].join(', ')}</div>`;
+    document.getElementById('ebody').innerHTML = `<div class="card"><h3 style="margin-top:0">Tecrübe ve gelişim</h3>
+      <div class="kv" style="grid-template-columns:repeat(auto-fill,minmax(210px,1fr))">
+      ${one('expGainMul', 'Tecrübe kazanma çarpanı', 0.1, 'yaratık/boss/taştan gelen EXP × bu sayı')}${one('expNeedMul', 'Seviye için gereken EXP çarpanı', 0.05, 'küçük = daha çabuk seviye atlar')}
+      ${one('statPerLevel', 'Seviye başı durum puanı', 1, 'her seviyede kazanılan puan')}${one('mountSpeed', 'Binek hız çarpanı', 0.1, 'ata binince hız ×')}</div></div>
+      <div class="card" style="margin-top:10px"><h3 style="margin-top:0">Demirci ve evrim</h3>
+      <div class="kv" style="grid-template-columns:repeat(auto-fill,minmax(210px,1fr))">${one('upgradeCostMul', 'Yükseltme ücreti çarpanı', 0.1, '1 = normal, 0 = bedava')}${one('evolveChance', 'Evrim başarı şansı (%)', 1, '+9 eşyanın üst kademeye evrimi')}</div>
+      ${arr('upChance', 'Yükseltme başarı şansı (%)', (i) => '+' + (i + 1))}
+      ${arr('stoneUpChance', 'Ruh taşı yükseltme şansı (%)', (i) => 'taş +' + (i + 1))}
+      ${arr('stoneAddChance', 'Taş takma şansı (%)', (i) => 'taş +' + i)}</div>
+      <div class="row" style="margin-top:10px"><button class="btn gold" id="rSave">Kaydet</button><button class="btn red" id="rReset">Hepsini özgün değerlere döndür</button></div>`;
+    const read = () => {
+      const out = {};
+      document.querySelectorAll('[data-t]').forEach((el) => { const v = Number(el.value); if (el.value !== '' && v !== t[el.dataset.t]) out[el.dataset.t] = v; });
+      for (const id of ['upChance', 'stoneUpChance', 'stoneAddChance']) {
+        const a = [...document.querySelectorAll(`[data-ta="${id}"]`)].map((el) => Number(el.value));
+        if (JSON.stringify(a) !== JSON.stringify(t[id])) out[id] = a;
+      }
+      return out;
+    };
+    document.getElementById('rSave').onclick = async () => { const p = read(); if (!Object.keys(p).length) return ctx.toast('Değişiklik yok.'); if (await run('/api/admin/tune', p)) render(); };
+    document.getElementById('rReset').onclick = async () => {
+      if (!confirm('Bütün kural ayarları özgün değerlere dönsün mü?')) return;
+      const p = {}; Object.keys(sv).forEach((k) => (p[k] = null)); if (!Object.keys(p).length) return ctx.toast('Zaten özgün.');
+      if (await run('/api/admin/tune', p)) render();
+    };
   }
 
   // ---------- listeler ----------

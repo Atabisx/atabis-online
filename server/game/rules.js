@@ -17,16 +17,15 @@ const BASE_SPEED = 6;          // m/sn
 const MELEE_RANGE = 4.4;
 const SKILL_UNLOCK = 5;        // beceriler bu seviyede açılır
 const SKILL_MAX = 20;          // 1-17, sonra M1-M3
-const MOUNT_SPEED = 1.6;
+// yönetim panelinden canlı ayarlanabilen sayılar (server/game/overrides.js, 'tune')
+const TUNE = { expNeedMul: 0.55, expGainMul: 2, evolveChance: 60, statPerLevel: 3, upgradeCostMul: 1, mountSpeed: 1.6 };
 
 // ilk 25 seviye normal, sonrası giderek zorlaşır
 function expForLevel(lv) {
   const base = 100 + lv * 60 + lv * lv * 4;
   // Sv. 70-99 sunucusu: seviye atlamak için gereken tecrübe %45 daha az (daha akıcı gelişim)
-  return Math.round((lv > 25 ? base * (1 + (lv - 25) * 0.05) : base) * EXP_NEED_MUL);
+  return Math.round((lv > 25 ? base * (1 + (lv - 25) * 0.05) : base) * TUNE.expNeedMul);
 }
-const EXP_NEED_MUL = 0.55;
-const EXP_GAIN_MUL = 2;         // canavar, boss ve metin taşı tecrübesi 2 katı
 const classOf = (p) => CLASSES[p.class] || CLASSES.savasci;
 const skillsOf = (p) => SKILLS[p.class] || [];
 const skillPoints = (p) => Math.max(0, p.level - (SKILL_UNLOCK - 1)) - Object.values(p.skills || {}).reduce((a, b) => a + b, 0);
@@ -75,7 +74,6 @@ function rollBonus(type, tier) {
 // Her seviyede 3 puan; bir özellik en fazla 90 olur. Ana saldırı özelliği sınıfa göre değişir.
 const STAT_KEYS = ['str', 'vit', 'int', 'dex'];
 const STAT_MAX = 90;
-const STAT_PER_LEVEL = 3;
 const BASE_STATS = {
   savasci: { str: 6, vit: 4, int: 3, dex: 3 }, ninja: { str: 4, vit: 3, int: 3, dex: 6 },
   sura: { str: 5, vit: 3, int: 5, dex: 3 }, saman: { str: 3, vit: 4, int: 6, dex: 3 }, okcu: { str: 3, vit: 3, int: 3, dex: 7 }, elf: { str: 3, vit: 3, int: 4, dex: 6 },
@@ -88,7 +86,7 @@ function statValues(p) {
 }
 function statPointsFree(p) {
   const spent = STAT_KEYS.reduce((a, k) => a + ((p.stats || {})[k] || 0), 0);
-  return Math.max(0, (p.level - 1) * STAT_PER_LEVEL - spent);
+  return Math.max(0, (p.level - 1) * TUNE.statPerLevel - spent);
 }
 // özelliklerin etkisi
 function statBonus(p) {
@@ -112,7 +110,7 @@ const maxUpOf = (def) => (!def.evolve && (def.lv || 1) >= 70 ? MAX_UP_PLUS : MAX
 const STONE_UP_CHANCE = [70, 60, 50, 40];                         // taş +1 ... +4
 const STONE_ADD_CHANCE = [95, 85, 75, 65, 55];                    // taş takma (+0 ... +4); başarısızsa taş kırılır
 const SOCKETS = { weapon: 3, armor: 3 };
-function upgradeCost(def, up) { return Math.round((2000 + (def.lv || 1) * 300) * (up + 1) * (1 + up * 0.35)); }
+function upgradeCost(def, up) { return Math.round((2000 + (def.lv || 1) * 300) * (up + 1) * (1 + up * 0.35) * TUNE.upgradeCostMul); }
 function stoneUpCost(g) { return 5000 * (g + 1) * (g + 1); }
 // 30. seviye ve üstü eşyalarda +6'dan sonra her yükseltme üç renk yapraktan istenir: +6→+7 7'şer, +7→+8 8'er, +8→+9 9'ar
 // metin taşlarından düşen ruh taşı türleri (items.json'daki tüm taşlar)
@@ -256,7 +254,7 @@ function maxMp(p) {
 function defense(p) { return (classOf(p).def || 0) + totals(p).def; }
 function attackPower(p) { return totals(p).atk; }
 function speedMul(p) {
-  return (classOf(p).speed || 1) * (1 + totals(p).movespeed / 100) * (p.mounted ? MOUNT_SPEED * (p.quests && p.quests.warhorse === 'done' ? 1.1 : 1) : 1);
+  return (classOf(p).speed || 1) * (1 + totals(p).movespeed / 100) * (p.mounted ? TUNE.mountSpeed * (p.quests && p.quests.warhorse === 'done' ? 1.1 : 1) : 1);
 }
 function attackCooldown(p) {
   const base = (p.class === 'ninja' || p.class === 'elf') ? 400 : 480;
@@ -311,7 +309,6 @@ function fixEquip(eq) {
   return eq;
 }
 // Metin2 gibi evrim: +9 eşya bir üst kademedeki eşyaya dönüşür (artı sıfırlanır, efsun ve taşlar kalır)
-const EVOLVE_CHANCE = 60;
 const EVOLVE_LEAVES = 3;       // her renk yapraktan
 const EVOLVE_PEARLS = 5;       // herhangi renkten 5 inci (balıklardan çıkar)
 const PEARL_KEYS = ['inci_beyaz', 'inci_mavi', 'inci_kirmizi'];
@@ -325,10 +322,26 @@ function startKit(cls) {
     inv: [['at_muhru', 1], ['isin_yuzugu', 1], ['p_hp3', 100], ['p_mp3', 100], ['p_green', 5]],
   };
 }
+// panelden gelen ayarları doğrulayıp uygular (diziler yerinde değişir: başka modüller aynı diziye bakıyor)
+const TUNE_DEFAULT = { ...TUNE, upChance: [...UP_CHANCE], stoneUpChance: [...STONE_UP_CHANCE], stoneAddChance: [...STONE_ADD_CHANCE] };
+const TUNE_RANGE = { expNeedMul: [0.05, 20], expGainMul: [0.1, 50], evolveChance: [0, 100], statPerLevel: [0, 20], upgradeCostMul: [0, 20], mountSpeed: [1, 4] };
+function setTune(t) {
+  t = t || {};
+  for (const [k, [lo, hi]] of Object.entries(TUNE_RANGE)) {
+    const v = t[k] === undefined ? TUNE_DEFAULT[k] : Number(t[k]);
+    if (!Number.isFinite(v) || v < lo || v > hi) throw new Error(`${k}: ${lo}-${hi} arasında olmalı.`);
+    TUNE[k] = v;
+  }
+  for (const [k, arr, n] of [['upChance', UP_CHANCE, 15], ['stoneUpChance', STONE_UP_CHANCE, 4], ['stoneAddChance', STONE_ADD_CHANCE, 5]]) {
+    const v = t[k] === undefined ? TUNE_DEFAULT[k] : t[k];
+    if (!Array.isArray(v) || v.length !== n || v.some((x) => !Number.isFinite(Number(x)) || x < 0 || x > 100)) throw new Error(`${k}: ${n} sayı (0-100) olmalı.`);
+    arr.splice(0, arr.length, ...v.map(Number));
+  }
+}
 const skillLabel = (lv) => (lv > 17 ? 'M' + (lv - 17) : String(lv));
 
-module.exports = { WING_STAGES, wingEvo, wingMul, TF_LEVEL, TF_RAGE, TF_BASE_SEC, TF_FORMS, tfOn, EXP_GAIN_MUL, LEAF_N, EVOLVE_PEARLS, PEARL_KEYS, START_LEVEL, EVOLVE_CHANCE, EVOLVE_LEAVES, evolveCost, startKit, STONE_TYPES, STONE_SPECIALS, CLASS_KEYS, fixKey, fixItems, fixEquip,
+module.exports = { WING_STAGES, wingEvo, wingMul, TF_LEVEL, TF_RAGE, TF_BASE_SEC, TF_FORMS, tfOn, get EXP_GAIN_MUL() { return TUNE.expGainMul; }, get EVOLVE_CHANCE() { return TUNE.evolveChance; }, get STAT_PER_LEVEL() { return TUNE.statPerLevel; }, TUNE, TUNE_DEFAULT, setTune, LEAF_N, EVOLVE_PEARLS, PEARL_KEYS, START_LEVEL, EVOLVE_LEAVES, evolveCost, startKit, STONE_TYPES, STONE_SPECIALS, CLASS_KEYS, fixKey, fixItems, fixEquip,
   ITEMS, CLASSES, MOBS, MAPS, SKILLS, MAX_LEVEL, INV_SIZE, invSize, EQUIP_SLOTS, GEAR_SLOTS, BASE_SPEED, MELEE_RANGE, SKILL_UNLOCK, SKILL_MAX,
-  BONUS_TYPES, bonusPool, PET_MAX, PET_STAGES, PET_QUALITY, PET_SKILLS, petExpFor, petLv, petEvo, petInfo, rollPetQuality, MAX_UP_PLUS, maxUpOf, setInfo, setBonusAt, rollBonus, maxBonus, MAX_UP, LEAVES, leafNeed, UP_CHANCE, STONE_UP_CHANCE, STONE_ADD_CHANCE, SOCKETS, upgradeCost, stoneUpCost, upBonus, expForLevel, STAT_KEYS, STAT_MAX, STAT_PER_LEVEL, BASE_STATS, MAIN_STAT, statValues, statPointsFree, statBonus, skillMul, classOf, skillsOf, skillPoints, totals, maxHp, maxMp, defense, attackPower,
+  BONUS_TYPES, bonusPool, PET_MAX, PET_STAGES, PET_QUALITY, PET_SKILLS, petExpFor, petLv, petEvo, petInfo, rollPetQuality, MAX_UP_PLUS, maxUpOf, setInfo, setBonusAt, rollBonus, maxBonus, MAX_UP, LEAVES, leafNeed, UP_CHANCE, STONE_UP_CHANCE, STONE_ADD_CHANCE, SOCKETS, upgradeCost, stoneUpCost, upBonus, expForLevel, STAT_KEYS, STAT_MAX, BASE_STATS, MAIN_STAT, statValues, statPointsFree, statBonus, skillMul, classOf, skillsOf, skillPoints, totals, maxHp, maxMp, defense, attackPower,
   speedMul, attackCooldown, playerDamage, mobDamage, expGain, skillLabel,
 };
