@@ -1334,3 +1334,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Işık Halkası'ndaki yuvarlak halka kaldırıldı; eşya artık **Işık Kanadı** (ışıklı yarım kanatlar ve kıvılcımlar).
 - Işık Kanadı da diğer kanatlar gibi evrimleşir: Parlak (x1,3 güç, hafif büyür), Kadim (x1,7), Ölümsüz (x2,2); Kadim ve sonrasında etrafında kıvılcım yağar.
 - Gerçek telefonda test edilmedi.
+
+### 9.120 Karakter penceresinde tüm bonuslar
+
+- Karakter penceresine eksik olan değerler eklendi: Ortalama hasar, Hasara dayanıklılık, Can yenileme, Eşya düşme şansı, Yang bonusu, Tecrübe bonusu (eşyalardaki efsunlardan gelen toplamlar).
+- Gerçek telefonda test edilmedi.

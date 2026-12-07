@@ -79,7 +79,7 @@ function createWorld(io) {
       main: R.MAIN_STAT[p.class], bonus: R.statBonus(p), set: R.setInfo(p),
       atk: R.attackPower(p), def: R.defense(p), maxHp: p.maxHp, maxMp: p.maxMp,
       crit: Math.round(((R.classOf(p).crit || 0.12) * 100) + t.crit), skill: t.skill, atkspeed: t.atkspeed, movespeed: t.movespeed,
-      pierce: t.pierce, dodge: t.dodge, monster: t.monster, hpsteal: t.hpsteal, vs: Object.fromEntries(R.CLASS_KEYS.map((c) => [c, t['vs_' + c] || 0])) });
+      pierce: t.pierce, dodge: t.dodge, monster: t.monster, hpsteal: t.hpsteal, avgdmg: t.avgdmg, avgdef: t.avgdef, hpregen: t.hpregen, exp: t.exp, yang: t.yang, drop: t.drop, vs: Object.fromEntries(R.CLASS_KEYS.map((c) => [c, t['vs_' + c] || 0])) });
   }
   function sendSkills(p) {
     // kaldırılmış becerilere harcanan puanlar iade edilir (kayıttan silinir)

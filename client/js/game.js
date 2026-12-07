@@ -2686,6 +2686,8 @@ function renderChar() {
   document.getElementById('charDerived').innerHTML = row('Saldırı', attrs.atk) + row('Savunma', attrs.def) + row('Azami can', attrs.maxHp) + row('Azami mana', attrs.maxMp) +
     row('Kritik', attrs.crit + '%') + row('Beceri hasarı', '+' + (attrs.skill || 0) + '%') + row('Saldırı hızı', '+' + (attrs.atkspeed || 0) + '%') + row('Hareket hızı', '+' + (attrs.movespeed || 0) + '%') +
     row('Delici vuruş', (attrs.pierce || 0) + '%') + row('Kaçınma', (attrs.dodge || 0) + '%') + row('Canavarlara karşı', '+' + (attrs.monster || 0) + '%') + row('Can çalma', (attrs.hpsteal || 0) + '%') +
+    row('Ortalama hasar', '+' + (attrs.avgdmg || 0) + '%') + row('Hasara dayanıklılık', '+' + (attrs.avgdef || 0) + '%') + row('Can yenileme', (attrs.hpregen || 0) + '%') +
+    row('Eşya düşme şansı', '+' + (attrs.drop || 0) + '%') + row('Yang bonusu', '+' + (attrs.yang || 0) + '%') + row('Tecrübe bonusu', '+' + (attrs.exp || 0) + '%') +
     Object.entries(attrs.vs || {}).filter(([, v]) => v > 0).map(([c, v]) => row(((CLASSES[c] || {}).name || c) + 'lara karşı', '+' + v + '%')).join('') +
     (attrs.set ? `<div class="setbox"><b>${esc(attrs.set.name)} Takımı (${attrs.set.n}/8)</b>` + attrs.set.steps.map((x) => `<small class="${x.on ? 'on' : ''}">${x.need} parça: ${esc(x.text)}</small>`).join('') + '</div>' : '<div class="setbox"><small>Aynı kademeden 2+ parça giyersen takım bonusu gelir.</small></div>');
 }
