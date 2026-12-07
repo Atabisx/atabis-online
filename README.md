@@ -1238,3 +1238,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - At biniş duruşu düzeltildi: uylukler öne-aşağı, baldırlar aşağı sarkar, gövde hafif öne eğik; binici eyerin tam üstüne oturur (eskiden semer çantasının üstünde, arkaya yaslı ve bacakları düz öne uzanık görünüyordu). Kaplan/mastodont da aynı duruşu kullanır.
 - Boss listesinden çıkarıldı: Boynuzlu Şeytan Demonson, Mastodont (Kadim Av alanı) ve Buz Mamutu. Mastodont yaratığı ve binek mührü yerinde.
 - Telefonda gerçek cihazda denenmedi.
+
+### 9.105 Forma boşlukları
+- Forma kolları dirseğe kadar uzatıldı; çorap uzatılıp şortun altına bindirildi: kolda ve dizde boşluk kalmaz (`fit_forma`, `client/models/worn/kostum_forma_*`).

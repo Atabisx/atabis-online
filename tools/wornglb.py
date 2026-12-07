@@ -208,7 +208,9 @@ def fit_forma(A, J, P):
     b = measure_body(P, J)
     gy = [0.0, 3.2, 5.8, 9.12]
     cy = [P[:, 1].min(), J['LeftLeg'][1], J['Hips'][1], J['Neck'][1] - 0.01]
-    Q = A.copy(); Q[:, 1] = np.interp(A[:, 1], gy, cy)
+    # çorap üstü ile şort altı arasındaki diz boşluğu kapansın: çorap biraz uzatılır, şortun altına biner
+    Ay = np.where(A[:, 1] < 3.2, A[:, 1] * 1.14, A[:, 1])
+    Q = A.copy(); Q[:, 1] = np.interp(Ay, gy, cy)
     yc = b['chestY']; sy = (cy[3] - cy[2]) / (gy[3] - gy[2])
     gchest = np.interp(yc, cy, gy)
     band = np.abs(A[:, 1] - gchest) < 0.3
@@ -222,7 +224,7 @@ def fit_forma(A, J, P):
         far = m & (rel > np.percentile(rel[m], 96)); tip = Q[far].mean(0); dc = tip - piv; L = np.linalg.norm(dc)
         u = ((Q - piv) @ dc) / L ** 2
         perp = np.linalg.norm((Q - piv) - np.outer(u, dc), axis=1)
-        R1 = rodrigues(dc, Eb - Sb); k1 = 0.8 * np.linalg.norm(Eb - Sb) / L
+        R1 = rodrigues(dc, Eb - Sb); k1 = 1.0 * np.linalg.norm(Eb - Sb) / L
         dn = (Eb - Sb) / np.linalg.norm(Eb - Sb)
         r = (Q - piv) @ R1.T; T1 = Sb + r + np.outer((r @ dn) * (k1 - 1), dn)
         ro = 0.15 - 0.05 * np.clip(u, 0, 1)
