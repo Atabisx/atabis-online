@@ -3363,7 +3363,7 @@ export function startGame(sock, opts = {}) {
       m.hp = hp; m.label.hp.style.width = (100 * hp / m.max) + '%';
       floatText((crit ? 'KRİTİK ' : '') + '-' + fmtK(dmg), m.v.root.position.x, m.height + 0.6, m.v.root.position.z, crit);
       sfx.hit('mob', crit, m.v.root.position);
-      fx.hitSpark(m.v.root.position, crit, 'mob');
+      fx.hitSpark(m.v.root.position, crit, 'mob', { cls: players[by] && players[by].cls });
       if (m.v.hit && hp > 0) m.v.hit();
     } else {
       const s = stones[id]; if (!s) return;

@@ -1209,3 +1209,11 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Cevherler (bakır, demir, gümüş, altın, mithril) artık yaprak yerine rengine göre parlayan kristalli **cevher kayası** simgesiyle görünür.
 - Ruh taşı yükseltme varsayılanları: +0→+1: 3 Bakır + 1 Cila; +1→+2: 3 Demir + 1 Cila; +2→+3: 3 Gümüş + 1 Efsun + 2 Cila; +3→+4: 2 Altın + 1 Mithril + 3 Cila. Panelden (Kurallar) değişir.
 - Gerçek telefonda denenmedi; simgeler bilgisayarda çizilip kontrol edildi.
+
+### 9.100 Beceri efektleri: sınıf imzaları, üç aşama, cihaza göre kalite
+- Bütün sınıfların becerilerine (Şövalye, Suikastçı, Lanetli, Büyücü, Ejder Fatihi, Solgun Elf, yay becerileri) mevcut efektlerin üstüne **kendine özgü imza efekti** eklendi. Her beceri üç aşamalı: **hazırlık** (silahta/elde toplanan ışık, dönen çember), **vuruş** (imza efekti, kamera sarsıntısı, hedefte savrulan kıvılcımlar), **dağılma** (kor, duman, sönen halka).
+- **Şövalye:** kızıl-turuncu ateş; parlayan, dallanan **yer çatlakları**, yere yayılan geniş ateş dalgaları, yanan yol (Yıldırım Atılışı), alev sütunları. **Suikastçı:** mavi-yeşil seri hançer kesikleri, gölge izi, yağan hançerler. **Lanetli:** kara-mor büyü, elektrik mavisi yay ve zincirler, kılıçta dönen karanlık alevler. **Büyücü:** altın-mavi-beyaz; **Gök Mızrağı, Fırtına Çöküşü, Kutsal Yıldırım, Zincir Şimşek** (eski kara büyü kaldırıldı; renk ve adlar güncellendi), yerden yükselen enerji halkaları, dev yıldırım sütunları.
+- **Kritik vuruşlar:** sınıfın renginde büyük patlama (ışık çakması, iki halka, kıvılcım küresi) ve kısa kamera sarsıntısı. Her vuruşta hedeften savrulan kıvılcım ve çarpma çizgileri.
+- **Kalite ayarı:** efekt sayısı cihaza göre başlar (telefon/zayıf cihaz %60) ve oyun sırasında FPS 38'in altına düşerse otomatik azalır (en az %40), toparlanınca artar. Savaş mekaniği ve karakter modelleri değişmedi.
+- Beceri renkleri: Kasırga turuncu, Yıldırım Atılışı kızıl, Tunç Deri altın, Gölge Darbesi ve Hançer Yağmuru mavi.
+- Önizleme bilgisayarda çizilen karelerle kontrol edildi; gerçek telefonda denenmedi.

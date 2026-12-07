@@ -825,14 +825,14 @@ def sk(key, name, desc, target, mp, mpLv, cd, color, **kw):
 SKILLS = {
     'savasci': [
         sk('s_ucluk', 'Kartal Pençesi', 'Önündeki düşmanlara üç yönlü güçlü bir kesik.', 'front', 15, 3, 6, '#ff6a5a', radius=5, mult=1.6, multLv=0.12, combo=1),
-        sk('s_firtina', 'Kasırga', 'Havaya sıçrayıp dönerek yere çakılır; çevresindekileri biçer ve 1 saniye sersemletir.', 'aoe', 25, 4, 10, '#e8b54a', radius=4.5, mult=1.3, multLv=0.1, combo=1, stun=1.2),
-        sk('s_hamle', 'Yıldırım Atılışı', 'İleri atılır, vardığı yerdeki düşmanlara vurur.', 'dash', 20, 3, 12, '#ffb347', radius=3, dist=7, mult=1.8, multLv=0.14, combo=2),
-        sk('s_demir', 'Tunç Deri', '60 saniye savunmanı artırır.', 'self', 30, 3, 60, '#c9d1d9', buff={'stat': 'def', 'base': 10, 'perLv': 4, 'dur': 60}),
+        sk('s_firtina', 'Kasırga', 'Havaya sıçrayıp dönerek yere çakılır; çevresindekileri biçer ve 1 saniye sersemletir.', 'aoe', 25, 4, 10, '#ff7a2a', radius=4.5, mult=1.3, multLv=0.1, combo=1, stun=1.2),
+        sk('s_hamle', 'Yıldırım Atılışı', 'İleri atılır, vardığı yerdeki düşmanlara vurur.', 'dash', 20, 3, 12, '#ff5a1a', radius=3, dist=7, mult=1.8, multLv=0.14, combo=2),
+        sk('s_demir', 'Tunç Deri', '60 saniye savunmanı artırır.', 'self', 30, 3, 60, '#ffb02e', buff={'stat': 'def', 'base': 10, 'perLv': 4, 'dur': 60}),
     ],
     'ninja': [
-        sk('n_golge', 'Gölge Darbesi', 'Hedefin arkasına sıçrar; her zaman kritik vuran, kısa süre sersemleten sinsi bir darbe.', 'single', 18, 3, 7, '#8a7dff', range=4.8, mult=2.0, multLv=0.15, crit=True, combo=2, stun=0.8),
+        sk('n_golge', 'Gölge Darbesi', 'Hedefin arkasına sıçrar; her zaman kritik vuran, kısa süre sersemleten sinsi bir darbe.', 'single', 18, 3, 7, '#3fe0ff', range=4.8, mult=2.0, multLv=0.15, crit=True, combo=2, stun=0.8),
         sk('n_zehir', 'Zehirli Hançer', 'Vurur ve 8 saniye zehirler.', 'single', 15, 2, 9, '#6fd36f', range=4.8, mult=1.0, multLv=0.06, dot={'mult': 0.45, 'multLv': 0.05, 'sec': 8}, combo=0),
-        sk('n_yagmur', 'Hançer Yağmuru', 'Çevresine hançer yağdırır.', 'aoe', 28, 4, 12, '#c9d1d9', radius=5, mult=1.2, multLv=0.1, combo=1),
+        sk('n_yagmur', 'Hançer Yağmuru', 'Çevresine hançer yağdırır.', 'aoe', 28, 4, 12, '#3fe0ff', radius=5, mult=1.2, multLv=0.1, combo=1),
         sk('n_adim', 'Kaçış Adımı', '30 saniye hareket ve saldırı hızını artırır.', 'self', 25, 2, 45, '#7be08f', buff={'stat': 'movespeed', 'base': 15, 'perLv': 1, 'dur': 30, 'extra': {'atkspeed': 10}}),
     ],
     'sura': [
@@ -842,10 +842,10 @@ SKILLS = {
         sk('u_kalkan', 'Gölge Kalkanı', '60 saniye savunmanı artırır.', 'self', 25, 3, 60, '#5a5e6a', buff={'stat': 'def', 'base': 8, 'perLv': 3, 'dur': 60}),
     ],
     'saman': [
-        sk('m_ejdatis', 'Boşluk Mızrağı', 'Gökten kara-mor mızraklar yağdırır; çarptığı yerde yer yarılır, çevresine de vurur ve 6 saniye yakar.', 'single', 24, 3, 7, '#9b4dff', range=6.5, splash=3.0, mult=2.4, multLv=0.17, dot={'mult': 0.35, 'multLv': 0.03, 'sec': 6}, combo=1),
-        sk('m_kukreme', 'Kara Delik', 'Çevrendeki her şeyi içine çeken bir girdap açar, sonra dört halkalı kara patlamayla ezer ve sersemletir.', 'aoe', 42, 5, 14, '#7a2cff', radius=6.5, mult=1.9, multLv=0.14, stun=1.0, combo=1),
-        sk('m_cagir', 'Portal Çöküşü', 'Hedefin üstünde devasa bir boşluk portalı açar; yıldırımlar ve kristal enkaz düşer, çevreyi sarsar ve sersemletir.', 'single', 36, 4, 12, '#b57bff', range=6.5, splash=3.6, mult=2.6, multLv=0.18, stun=1.3, combo=1),
-        sk('m_pence', 'Ruh Zincirleri', 'Mor ruh zincirleri düşmandan düşmana sıçrar (3 hedef, 10. seviyede 4, M1\'de 5); her hedefi pençe izleriyle yırtar.', 'chain', 28, 3, 9, '#d9a8ff', range=6.5, mult=1.6, multLv=0.13, combo=1),
+        sk('m_ejdatis', 'Gök Mızrağı', 'Gökten altın yıldırım mızrağı indirir; çarptığı yerde yer yarılır, çevresine de vurur ve 6 saniye yakar.', 'single', 24, 3, 7, '#ffd23f', range=6.5, splash=3.0, mult=2.4, multLv=0.17, dot={'mult': 0.35, 'multLv': 0.03, 'sec': 6}, combo=1),
+        sk('m_kukreme', 'Fırtına Çöküşü', 'Çevrende mavi-beyaz yıldırım fırtınası koparır; halka halka enerji dalgasıyla ezer ve sersemletir.', 'aoe', 42, 5, 14, '#4fa8ff', radius=6.5, mult=1.9, multLv=0.14, stun=1.0, combo=1),
+        sk('m_cagir', 'Kutsal Yıldırım', 'Hedefin üstüne devasa altın-beyaz bir yıldırım sütunu düşürür; çevreyi sarsar ve sersemletir.', 'single', 36, 4, 12, '#fff2b0', range=6.5, splash=3.6, mult=2.6, multLv=0.18, stun=1.3, combo=1),
+        sk('m_pence', 'Zincir Şimşek', 'Mavi şimşek düşmandan düşmana sıçrar (3 hedef, 10. seviyede 4, M1\'de 5); her hedefe yıldırım çarpar.', 'chain', 28, 3, 9, '#7fd0ff', range=6.5, mult=1.6, multLv=0.13, combo=1),
     ],
     'okcu': [
         sk('w_kesik', 'Ejder Kesiği', 'Silahını kaldırıp yere indirir; arkasında kızıl-altın ejder alevi bırakır, geniş alanda hasar verir.', 'front', 16, 3, 5, '#ff5a3c', radius=6.5, mult=1.7, multLv=0.13, combo=1),

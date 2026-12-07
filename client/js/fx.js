@@ -503,6 +503,7 @@ export function updateFx(dt, alive = () => true) {
     } catch (err) { effects.splice(i, 1); console.warn('efekt', err); }
   }
   TINT = null;
+  adaptQuality(dt);
   updateAuras(dt, alive);
   updateParticles(dt);
 }
@@ -512,10 +513,12 @@ export function clearFx() {
 }
 
 // normal vuruş kıvılcımı
-export function hitSpark(pos, crit, kind) {
-  const y = (pos.y || 0) + 1.1;
-  if (kind === 'stone') burst(pos.x, y, pos.z, ['#d9d4c7', '#ffd23f'], crit ? 18 : 9, 5, { size: 0.16, life: 0.45, gravity: 9 });
-  else burst(pos.x, y, pos.z, crit ? ['#ffd23f', '#ff6a3d', '#ffffff'] : ['#ffffff', '#ffd9a0'], crit ? 22 : 8, crit ? 7 : 4.5, { size: crit ? 0.24 : 0.16, life: 0.35 });
+export function hitSpark(pos, crit, kind, o = {}) {
+  const y = (pos.y || 0) + 1.1, C = CLS_FX[o.cls];
+  if (kind === 'stone') { burst(pos.x, y, pos.z, ['#d9d4c7', '#ffd23f'], crit ? 18 : 9, 5, { size: 0.16, life: 0.45, gravity: 9 }); if (crit) shockwave(pos.x, pos.z, 1.6, '#ffb347', 0.35, { y: 0.9 }); return; }
+  if (C && crit) { critBlast(pos, C.cols, 1); return; }                         // kritik: sınıfın renginde büyük patlama
+  if (C) { burst(pos.x, y, pos.z, [C.cols[0], C.cols[1], '#ffffff'], qn(10), 5, { size: 0.18, life: 0.35 }); flash(pos.x, y, pos.z, C.cols[0], 22, 0.15); return; }
+  burst(pos.x, y, pos.z, crit ? ['#ffd23f', '#ff6a3d', '#ffffff'] : ['#ffffff', '#ffd9a0'], crit ? 22 : 8, crit ? 7 : 4.5, { size: crit ? 0.24 : 0.16, life: 0.35 });
   if (crit) shockwave(pos.x, pos.z, 1.6, '#ffb347', 0.35, { y: 0.9 });
 }
 // seviye atlama (Metin2 tarzı): yükselen iki altın sarmal, ışınlar, ışık sütunu ve yıldız patlaması
@@ -847,6 +850,363 @@ function masteryFx(tier, f, follow, color, r) {
 }
 
 // Bir becerinin görüntüsü. ctx: { caster: oyuncu nesnesi | null, from: {x,z}, facing, targets: [{x,y,z,obj}], lv }
+// =====================================================================================
+// 9.100 · Sınıf imza efektleri: her beceri üç aşamalı (hazırlık → vuruş → dağılma)
+// Şövalye: kızıl-turuncu ateş, yer çatlakları · Lanetli/Elf: kara-mor büyü, elektrik mavisi · Suikastçı: mavi-yeşil iz, seri kesik
+// Büyücü: altın-mavi-beyaz yıldırım ve yükselen halkalar. Efekt yoğunluğu cihaza ve anlık FPS'e göre ayarlanır.
+// =====================================================================================
+let FXQ = (/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) || (navigator.hardwareConcurrency || 8) <= 4) ? 0.6 : 1;
+const FXQ_MAX = FXQ;
+let _ema = 1 / 60, _qT = 0;
+export const fxQuality = () => FXQ;
+const qn = (n) => Math.max(1, Math.round(n * FXQ));
+function adaptQuality(dt) {         // FPS düşerse efekt sayısı azalır, toparlanınca geri artar
+  _ema += (Math.min(dt, 0.1) - _ema) * 0.05; _qT += dt;
+  if (_qT < 1.5) return; _qT = 0;
+  if (_ema > 1 / 38 && FXQ > 0.4) FXQ = Math.max(0.4, FXQ - 0.1);
+  else if (_ema < 1 / 54 && FXQ < FXQ_MAX) FXQ = Math.min(FXQ_MAX, FXQ + 0.05);
+}
+const CLS_FX = {
+  savasci: { cols: ['#ff3a10', '#ffb02e', '#ffe9a8'], dark: '#7a1608', shake: 1.0 },
+  ninja: { cols: ['#3fe0ff', '#3cff9a', '#e8fff8'], dark: '#0a3a4a', shake: 0.55 },
+  sura: { cols: ['#7a2cff', '#2a8cff', '#d9a8ff'], dark: '#1a0a2e', shake: 0.8 },
+  saman: { cols: ['#ffd23f', '#4fa8ff', '#ffffff'], dark: '#1a2a5a', shake: 0.9 },
+  okcu: { cols: ['#ff5a3c', '#ffd23f', '#ffffff'], dark: '#5a1008', shake: 1.0 },
+  elf: { cols: ['#ff3b2f', '#b06bff', '#ffd9d0'], dark: '#2a0a1a', shake: 0.9 },
+};
+const UNIT = new THREE.PlaneGeometry(1, 1); UNIT.userData = { shared: true };
+// parlayan yer çatlakları: kıvrımlı, dallı, kor sıçratır
+function fissure(x, z, dir, len, color, o = {}) {
+  color = tc(color);
+  const g = new THREE.Group(); g.position.set(x, 0.06, z);
+  const dark = new THREE.MeshBasicMaterial({ color: '#120a06', transparent: true, opacity: 0.9, depthWrite: false });
+  const glowM = new THREE.MeshBasicMaterial({ color, ...add() }), hot = new THREE.MeshBasicMaterial({ color: '#ffffff', ...add() });
+  const nb = qn(o.n || 5), spread = o.spread == null ? 0.55 : o.spread, steps = 6, segs = [];
+  for (let b = 0; b < nb; b++) {
+    let a = dir + (nb > 1 ? (b / (nb - 1) - 0.5) * 2 * spread : 0) + rnd(-0.08, 0.08), px = 0, pz = 0;
+    const L = len * rnd(0.6, 1), sl = L / steps;
+    for (let s = 0; s < steps; s++) {
+      a += rnd(-0.35, 0.35);
+      const nx = px + Math.sin(a) * sl, nz = pz + Math.cos(a) * sl;
+      const grp = new THREE.Group(); grp.position.set((px + nx) / 2, 0, (pz + nz) / 2); grp.rotation.y = a;
+      const w = (o.w || 0.24) * (1 - s / steps * 0.7);
+      for (const [m, k, y] of [[dark, 1.7, 0], [glowM, 0.85, 0.012], [hot, 0.32, 0.024]]) {
+        const p = new THREE.Mesh(UNIT, m); p.scale.set(w * k, sl * 1.2, 1); p.rotation.x = -Math.PI / 2; p.position.y = y; p.renderOrder = 2 + Math.round(y * 100); grp.add(p);
+      }
+      grp.visible = false; g.add(grp); segs.push({ grp, at: 0.04 + (s / steps) * 0.2 + b * 0.008, x: (px + nx) / 2, z: (pz + nz) / 2 });
+      px = nx; pz = nz;
+    }
+  }
+  addFx(g, o.dur || 1.7, (k, dt, e) => {
+    for (const s of segs) {
+      if (!s.grp.visible && k >= s.at) { s.grp.visible = true; if (Math.random() < 0.7) emit(x + s.x, 0.15, z + s.z, { vx: rnd(-0.6, 0.6), vy: rnd(1.5, 3.4), vz: rnd(-0.6, 0.6), color: Math.random() < 0.5 ? color : '#ffd9a0', size: 0.2, life: 0.7, drag: 0.8, gravity: -0.5 }); }
+    }
+    glowM.opacity = 0.95 * Math.max(0, 1 - Math.max(0, k - 0.15) * 1.6); hot.opacity = 0.9 * Math.max(0, 1 - Math.max(0, k - 0.1) * 2.6);
+    dark.opacity = 0.9 * (k < 0.6 ? 1 : 1 - (k - 0.6) / 0.4);
+    if (k < 0.55 && Math.random() < 0.3 * FXQ && segs.length) { const s = segs[Math.floor(Math.random() * segs.length)]; emit(x + s.x, 0.1, z + s.z, { vy: rnd(1, 2.2), color, size: 0.16, life: 0.6, drag: 0.5 }); }
+  });
+}
+// yere yayılan geniş enerji dalgası (hilal ya da tam halka)
+function floorArc(x, z, dir, r, color, dur, o = {}) {
+  color = tc(color);
+  const len = o.len || Math.PI * 2, g = new THREE.Group(); g.position.set(x, o.y || 0.11, z);
+  const mat = new THREE.MeshBasicMaterial({ color, vertexColors: true, ...add() });
+  const m = new THREE.Mesh(arcGeo(0.62, 1, len, len > 4 ? 48 : 28), mat), core = new THREE.Mesh(arcGeo(0.86, 0.98, len, len > 4 ? 48 : 28), new THREE.MeshBasicMaterial({ color: '#ffffff', vertexColors: true, ...add() }));
+  m.rotation.y = core.rotation.y = dir - len / 2; g.add(m, core);
+  addFx(g, dur, (k) => {
+    const e = 1 - Math.pow(1 - k, 3); g.scale.setScalar(Math.max(0.05, (o.from || 0.25) + e * r));
+    mat.opacity = 1 - k * k; core.material.opacity = (1 - k) * 0.85;
+    if (o.sparks && Math.random() < 0.7 * FXQ) { const a = dir + (Math.random() - 0.5) * (len > 4 ? 6.28 : len), rr = g.scale.x; emit(x + Math.sin(a) * rr, 0.2, z + Math.cos(a) * rr, { vy: rnd(0.8, 2.4), color: Math.random() < 0.5 ? color : '#ffffff', size: 0.2, life: 0.5, drag: 1 }); }
+  });
+}
+// yerden yükselip sönen enerji halkaları (kutsal/büyü)
+function risingRings(x, z, color, n, r, h, o = {}) {
+  n = qn(n);
+  for (let i = 0; i < n; i++) later(() => {
+    const m = new THREE.Mesh(new THREE.RingGeometry(0.8, 1, 40), new THREE.MeshBasicMaterial({ color: tc(color), ...add() }));
+    m.rotation.x = -Math.PI / 2; m.position.set(x, 0.1, z);
+    addFx(m, o.dur || 0.9, (k, dt, e) => {
+      if (o.follow) m.position.x = o.follow.x, m.position.z = o.follow.z;
+      m.position.y = 0.1 + h * (1 - Math.pow(1 - k, 2)); m.scale.setScalar(r * (1 - k * 0.35)); m.material.opacity = 0.9 * (1 - k) * Math.min(1, k * 10);
+      if (Math.random() < 0.5 * FXQ) { const a = Math.random() * 6.28; emit(m.position.x + Math.cos(a) * m.scale.x, m.position.y, m.position.z + Math.sin(a) * m.scale.x, { vy: rnd(0.4, 1.2), color: Math.random() < 0.4 ? '#ffffff' : color, size: 0.14, life: 0.5, drag: 1 }); }
+    });
+  }, i * (o.gap || 100));
+}
+// silahın etrafında spiral dönen alevler (kara alev / ateş)
+function weaponOrbit(caster, cols, dur, o = {}) {
+  const w = caster && caster.wMesh; if (!w || !w.parent) return;
+  const tmp = new THREE.Vector3(); let ph = 0;
+  repeat(Math.round(dur / 0.03), 0.03, (i) => {
+    ph += 0.9;
+    for (let j = 0; j < qn(o.n || 3); j++) {
+      const u = Math.random(), a = ph + j * 2.1 + u * 4, rad = o.r || 0.2;
+      tmp.set(Math.cos(a) * rad, 0.05 + u * 1.0, Math.sin(a) * rad); w.localToWorld(tmp);
+      emit(tmp.x, tmp.y, tmp.z, { vx: Math.cos(a + 1.6) * 0.8, vy: rnd(0.6, 1.8), vz: Math.sin(a + 1.6) * 0.8, color: cols[(i + j) % cols.length], size: rnd(0.22, 0.4), life: 0.5, drag: 1.4, grow: -0.5 });
+    }
+  });
+}
+// hazırlık aşaması: ışık topluluğu elde/silahta toplanır
+function gather(caster, follow, cols, dur = 0.28, n = 22) {
+  const w = caster && caster.wMesh, tmp = new THREE.Vector3();
+  repeat(Math.max(2, qn(n / 2)), dur / Math.max(2, qn(n / 2)), (i) => {
+    for (let j = 0; j < 2; j++) {
+      const a = Math.random() * 6.283, rr = rnd(1.2, 2.2), cx = follow ? follow.x : 0, cz = follow ? follow.z : 0;
+      let tx = cx, ty = 1.3, tz = cz;
+      if (w && w.parent) { tmp.set(0, 0.2 + Math.random() * 0.8, 0); w.localToWorld(tmp); tx = tmp.x; ty = tmp.y; tz = tmp.z; }
+      const sx = cx + Math.cos(a) * rr, sz = cz + Math.sin(a) * rr, sy = rnd(0.3, 2.2), k = 1 / 0.26;
+      emit(sx, sy, sz, { vx: (tx - sx) * k, vy: (ty - sy) * k, vz: (tz - sz) * k, color: cols[(i + j) % cols.length], size: 0.2, life: 0.26 });
+    }
+  });
+  if (follow) magicCircle(follow.x, follow.z, 1.5, cols[0], dur + 0.4, { follow, spin: 5, alpha: 0.7 });
+}
+// dağılma aşaması: kor, duman, silinen halka
+function dissipate(x, z, cols, o = {}) {
+  const n = qn(o.n || 22), R = o.r || 2.4;
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * 6.283, r = Math.sqrt(Math.random()) * R;
+    emit(x + Math.cos(a) * r, rnd(0.1, 0.6), z + Math.sin(a) * r, { vx: rnd(-0.3, 0.3), vy: rnd(0.7, 2.0) * (o.rise || 1), vz: rnd(-0.3, 0.3), color: cols[i % cols.length], size: rnd(0.14, 0.3), life: rnd(0.9, 1.6), drag: 0.6, alpha: 0.85 });
+  }
+  if (o.smoke) for (let i = 0; i < qn(6); i++) emit(x + rnd(-R, R) * 0.5, 0.3, z + rnd(-R, R) * 0.5, { vy: rnd(0.4, 1), color: o.smoke, size: rnd(0.7, 1.2), life: 1.4, drag: 0.8, grow: 1.2, alpha: 0.35 });
+}
+// seri hançer kesikleri: ince, hızlı, mavi-yeşil izler
+function flurry(t, cols, n, o = {}) {
+  n = qn(n);
+  for (let i = 0; i < n; i++) later(() => {
+    const a = Math.random() * 6.283, d = rnd(0.5, 1.1);
+    const A = { x: t.x + Math.cos(a) * d, y: rnd(0.7, 1.6), z: t.z + Math.sin(a) * d }, B = { x: t.x - Math.cos(a) * d, y: rnd(0.7, 1.6), z: t.z - Math.sin(a) * d };
+    for (let s = 0; s <= 9; s++) { const u = s / 9; emit(A.x + (B.x - A.x) * u, A.y + (B.y - A.y) * u, A.z + (B.z - A.z) * u, { vx: (B.x - A.x) * 0.5, color: s % 3 ? cols[i % 2] : '#ffffff', size: 0.2 - u * 0.08, life: 0.22, drag: 3 }); }
+    burst(t.x, 1.1, t.z, [cols[i % 2], '#ffffff'], 6, 4, { size: 0.14, life: 0.25 });
+    if (o.shake) shakeCam(o.shake, 0.12, t.x, t.z);
+  }, i * (o.gap || 55));
+}
+// darbe hissi: hedeften savrulan kıvılcımlar, beyaz çakma, kısa sarsıntı
+function hitFeel(t, f, cols, power = 1) {
+  const a = Math.atan2(t.x - f.x, t.z - f.z), dx = Math.sin(a), dz = Math.cos(a);
+  flash(t.x, 1.3, t.z, cols[0], 45 * power, 0.22);
+  for (let i = 0; i < qn(12 * power); i++) { const s = rnd(4, 9) * power, sp = rnd(-0.7, 0.7); emit(t.x, rnd(0.6, 1.6), t.z, { vx: Math.sin(a + sp) * s, vy: rnd(0.5, 2.5), vz: Math.cos(a + sp) * s, color: i % 3 ? cols[i % 2] : '#ffffff', size: rnd(0.12, 0.24), life: rnd(0.25, 0.5), drag: 2.2, gravity: 4 }); }
+  for (let i = 0; i < qn(5); i++) emit(t.x - dx * 0.1, 1.2 + rnd(-0.4, 0.4), t.z - dz * 0.1, { vx: dx * rnd(8, 12), vz: dz * rnd(8, 12), color: '#ffffff', size: 0.2, life: 0.18, drag: 4 });   // çarpma çizgisi
+}
+// kritik vuruşta büyük patlama
+function critBlast(pos, cols, big = 1) {
+  const y = (pos.y || 0) + 1.1;
+  flash(pos.x, y + 0.3, pos.z, cols[0], 110 * big, 0.5);
+  shockwave(pos.x, pos.z, 3.6 * big, cols[0], 0.55); shockwave(pos.x, pos.z, 2.2 * big, '#ffffff', 0.35, { y: 0.9 });
+  const n = qn(46 * big);
+  for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, e = Math.random() * 2 - 1, s = rnd(5, 11) * big; emit(pos.x, y, pos.z, { vx: Math.cos(a) * s * Math.sqrt(1 - e * e), vy: e * s + 1.5, vz: Math.sin(a) * s * Math.sqrt(1 - e * e), color: cols[i % cols.length], size: rnd(0.22, 0.5), life: rnd(0.4, 0.8), drag: 1.8, grow: -0.3 }); }
+  for (let i = 0; i < qn(14); i++) { const a = i / 14 * 6.283; emit(pos.x, 0.4, pos.z, { vx: Math.cos(a) * 9, vz: Math.sin(a) * 9, color: '#ffffff', size: 0.3, life: 0.35, drag: 3 }); }
+  shakeCam(0.5 * big, 0.3, pos.x, pos.z);
+}
+// gökten inen kalın yıldırım sütunu (altın/beyaz/mavi)
+function holyBolt(x, z, cols, o = {}) {
+  const w = o.w || 1;
+  for (let i = 0; i < (o.n || 3); i++) lightning({ x: x + rnd(-0.3, 0.3) * i, y: 12, z: z + rnd(-0.3, 0.3) * i }, { x, y: 0.1, z }, cols[i % cols.length], 0.35 + i * 0.05);
+  lightning({ x, y: 12, z }, { x, y: 0.1, z }, '#ffffff', 0.3);
+  pillar(x, z, cols[0], 11, 0.55, { r: 0.55 * w }); pillar(x, z, '#ffffff', 11, 0.35, { r: 0.25 * w });
+  flash(x, 3, z, cols[0], 140 * w, 0.5); shockwave(x, z, 3.2 * w, cols[0], 0.5); shockwave(x, z, 2 * w, '#ffffff', 0.35);
+  shakeCam(0.55 * w, 0.4, x, z);
+  for (let i = 0; i < qn(30); i++) { const a = Math.random() * 6.283, s = rnd(3, 9) * w; emit(x, 0.3, z, { vx: Math.cos(a) * s, vy: rnd(2, 6), vz: Math.sin(a) * s, color: cols[i % cols.length], size: rnd(0.15, 0.32), life: rnd(0.4, 0.8), drag: 1.6, gravity: 5 }); }
+}
+// zincir/örümcek ağı yıldırımı: noktalar arası ince dallı şimşekler
+function arcWeb(cx, cz, r, color, n) {
+  n = qn(n);
+  for (let i = 0; i < n; i++) later(() => {
+    const a1 = Math.random() * 6.283, a2 = a1 + rnd(0.8, 2.2), r1 = r * rnd(0.3, 1), r2 = r * rnd(0.3, 1);
+    lightning({ x: cx + Math.cos(a1) * r1, y: 0.25, z: cz + Math.sin(a1) * r1 }, { x: cx + Math.cos(a2) * r2, y: 0.25, z: cz + Math.sin(a2) * r2 }, i % 2 ? color : '#ffffff', 0.22);
+  }, i * 45);
+}
+// ---------- her becerinin kendi imzası: 1) hazırlık (0-250 ms) 2) vuruş (250-600 ms) 3) dağılma (600 ms+) ----------
+function signature(sk, ctx, K, tier) {
+  const cls = { s: 'savasci', n: 'ninja', u: 'sura', m: 'saman', w: 'okcu', e: 'elf', o: 'ninja' }[sk.key[0]];
+  const C = CLS_FX[cls]; if (!C) return;
+  const cols = C.cols, f = ctx.from, face = ctx.facing || 0, T = ctx.targets || [], caster = ctx.caster;
+  const follow = caster ? caster.group.position : null;
+  const fwd = (d) => ({ x: f.x + Math.sin(face) * d, z: f.z + Math.cos(face) * d });
+  const t0 = T[0] || fwd(5), R = (sk.radius || 4) * K, S = C.shake * Math.min(1.4, K);
+  const hits = (cb, ms = 280) => later(() => { for (const t of T) { hitFeel(t, f, cols, 1); cb && cb(t); } }, ms);
+  const end = (ms, x = f.x, z = f.z, o = {}) => later(() => dissipate(x, z, cols, o), ms);
+  // --- 1. hazırlık: elde/silahta toplanan ışık ---
+  gather(caster, follow, cols, sk.target === 'self' ? 0.3 : 0.24, 18);
+  switch (sk.key) {
+    // ===== Şövalye: ateş, kılıç dalgaları, çatlayan zemin =====
+    case 's_ucluk': {
+      swordFire(caster, 0.7, cols[0], 1.2);
+      later(() => {
+        fissure(f.x, f.z, face, R * 1.5, cols[0], { n: 5, spread: 0.5 });
+        floorArc(f.x, f.z, face, R * 1.5, cols[1], 0.7, { len: 2.4, sparks: true }); floorArc(f.x, f.z, face, R * 1.1, cols[0], 0.55, { len: 2.0 });
+        for (let i = 1; i <= 4; i++) later(() => { const p = fwd(i * R / 3); flames(p.x, p.z, cols, qn(10), { r: 0.8, power: 1.3 }); }, i * 50);
+        shakeCam(0.5 * S, 0.35, f.x, f.z);
+      }, 260);
+      hits((t) => { if (Math.random() < 0.35) critBlast(t, cols, 0.7); }, 300);
+      end(750, fwd(R * 0.6).x, fwd(R * 0.6).z, { r: R * 0.6, smoke: '#3a2018' });
+      break;
+    }
+    case 's_firtina': {
+      later(() => {
+        for (let i = 0; i < 8; i++) fissure(f.x, f.z, i * 0.785, R * 1.1, i % 2 ? cols[0] : cols[1], { n: 1, spread: 0 });
+        floorArc(f.x, f.z, 0, R * 1.3, cols[0], 0.8, { sparks: true }); later(() => floorArc(f.x, f.z, 0, R * 1.6, cols[1], 0.7), 160);
+        for (let i = 0; i < 8; i++) { const a = i * 0.785; flames(f.x + Math.sin(a) * R * 0.8, f.z + Math.cos(a) * R * 0.8, cols, qn(8), { r: 0.6, power: 1.6, size: 1.2 }); }
+        flash(f.x, 2, f.z, cols[0], 110, 0.6); shakeCam(0.65 * S, 0.45, f.x, f.z);
+      }, 780);
+      repeat(3, 0.18, (i) => { const e = follow || f; emit(e.x, 1.2, e.z, { color: cols[i], size: 0.6, life: 0.3 }); floorArc(e.x, e.z, 0, R * (0.5 + i * 0.3), cols[i % 2], 0.5); });
+      hits(null, 800); end(1250, f.x, f.z, { r: R, smoke: '#3a2018', n: 30 });
+      break;
+    }
+    case 's_hamle': {
+      const e = T[0] || fwd(sk.dist || 5);
+      later(() => {
+        const n = qn(14);
+        for (let i = 0; i <= n; i++) later(() => { const u = i / n, x = f.x + (e.x - f.x) * u, z = f.z + (e.z - f.z) * u; flames(x, z, cols, 3, { r: 0.5, power: 1.1 }); emit(x, 1, z, { color: '#ffffff', size: 0.5, life: 0.2 }); }, i * 14);
+        later(() => { fissure(e.x, e.z, Math.atan2(e.x - f.x, e.z - f.z), R * 0.9, cols[0], { n: 6, spread: 1.2 }); floorArc(e.x, e.z, 0, R * 1.2, cols[1], 0.6, { sparks: true }); critBlast({ x: e.x, y: 0, z: e.z }, cols, 0.9); }, 240);
+      }, 120);
+      hits(null, 360); end(800, e.x, e.z, { r: 2, smoke: '#3a2018' });
+      break;
+    }
+    case 's_demir': {
+      risingRings(f.x, f.z, cols[1], 4, 1.5, 2.6, { follow });
+      later(() => { flash(f.x, 1.6, f.z, cols[1], 80, 0.5); shockwave(f.x, f.z, 3, cols[0], 0.5); shakeCam(0.2, 0.2, f.x, f.z); }, 260);
+      end(800, f.x, f.z, { r: 1.3 });
+      break;
+    }
+    // ===== Suikastçı: çok hızlı hançer, mavi-yeşil iz, gölge =====
+    case 'n_golge': {
+      later(() => { trail(f, t0, cols[0], 22); for (let i = 0; i < 3; i++) emit(f.x, 1 + i * 0.3, f.z, { color: '#0a1a24', size: 0.9, life: 0.5, alpha: 0.4, grow: 1 }); }, 40);
+      later(() => { flurry(t0, cols, 9, { shake: 0.1 * S, gap: 45 }); flash(t0.x, 1.4, t0.z, cols[0], 90, 0.4); fissure(t0.x, t0.z, face, 2.4, cols[0], { n: 4, spread: 1.4, dur: 1 }); }, 220);
+      hits(null, 260); end(750, t0.x, t0.z, { r: 1.4, smoke: '#0a2a30' });
+      break;
+    }
+    case 'n_zehir': {
+      later(() => {
+        flurry(t0, [cols[1], '#9cff7a'], 5, { gap: 60 });
+        for (let i = 0; i < qn(18); i++) emit(t0.x + rnd(-0.6, 0.6), rnd(1.4, 2.2), t0.z + rnd(-0.6, 0.6), { vy: rnd(-0.5, -2), color: i % 2 ? '#6fd36f' : '#b6ff8a', size: 0.2, life: 0.8, gravity: 4 });
+        shockwave(t0.x, t0.z, 2.6, '#6fd36f', 0.7); floorArc(t0.x, t0.z, 0, 2.2, '#3cff9a', 0.9, { sparks: true });
+      }, 240);
+      hits(null, 260); end(800, t0.x, t0.z, { r: 1.6, smoke: '#1a5a2a' });
+      break;
+    }
+    case 'n_yagmur': {
+      repeat(qn(16), 0.035, () => {
+        const a = Math.random() * 6.283, r = Math.sqrt(Math.random()) * R, x = f.x + Math.cos(a) * r, z = f.z + Math.sin(a) * r;
+        for (let j = 0; j < 7; j++) emit(x, 7 - j * 0.9, z, { vy: -22, color: j ? cols[j % 2] : '#ffffff', size: 0.2 - j * 0.015, life: 0.22 });
+        later(() => { burst(x, 0.3, z, [cols[0], cols[1], '#ffffff'], 6, 4, { size: 0.16, life: 0.35, up: 2 }); }, 200);
+      });
+      later(() => { floorArc(f.x, f.z, 0, R * 1.2, cols[0], 0.7, { sparks: true }); fissure(f.x, f.z, 0, R * 0.9, cols[1], { n: 7, spread: 3.1, dur: 1.2 }); shakeCam(0.3 * S, 0.3, f.x, f.z); }, 420);
+      hits(null, 500); end(950, f.x, f.z, { r: R, smoke: '#0a2a30', n: 28 });
+      break;
+    }
+    case 'n_adim': {
+      risingRings(f.x, f.z, cols[1], 3, 1.2, 1.6, { follow, gap: 70, dur: 0.6 });
+      repeat(qn(10), 0.04, (i) => { const a = i * 0.9; const e = follow || f; emit(e.x + Math.cos(a) * 0.9, 0.2 + i * 0.1, e.z + Math.sin(a) * 0.9, { vx: Math.cos(a + 1.6) * 5, vy: 1, vz: Math.sin(a + 1.6) * 5, color: cols[i % 2], size: 0.2, life: 0.3, drag: 1.5 }); });
+      end(700, f.x, f.z, { r: 1.2 });
+      break;
+    }
+    // ===== Lanetli: kara-mor büyü, elektrik mavisi, kılıçta dönen karanlık alev =====
+    case 'u_kara': {
+      weaponOrbit(caster, [cols[0], '#2a0a4a', cols[2], cols[1]], 1.1, { n: 4, r: 0.22 });
+      risingRings(f.x, f.z, cols[0], 3, 1.6, 2.4, { follow });
+      later(() => { for (let i = 0; i < 3; i++) lightning({ x: f.x, y: 1.4, z: f.z }, { x: f.x + rnd(-1.4, 1.4), y: rnd(0.4, 2.2), z: f.z + rnd(-1.4, 1.4) }, cols[1], 0.25); flash(f.x, 1.5, f.z, cols[0], 90, 0.5); shakeCam(0.2, 0.25, f.x, f.z); }, 300);
+      end(900, f.x, f.z, { r: 1.5, smoke: '#1a0a2e' });
+      break;
+    }
+    case 'u_emme': {
+      weaponOrbit(caster, [cols[0], cols[1], '#2a0a4a'], 0.6, { n: 3 });
+      later(() => {
+        const a = { x: t0.x, y: 1.2, z: t0.z }, b = { x: f.x, y: 1.4, z: f.z };
+        lightning(a, b, cols[1], 0.4); lightning({ ...a, y: 0.6 }, { ...b, y: 1.0 }, cols[0], 0.5);
+        floorArc(t0.x, t0.z, 0, 2.4, cols[0], 0.8, { sparks: true });
+        for (let i = 0; i < qn(16); i++) { const k = 1 / 0.5; emit(t0.x + rnd(-0.5, 0.5), rnd(0.6, 1.8), t0.z + rnd(-0.5, 0.5), { vx: (f.x - t0.x) * k * 0.9, vy: rnd(-0.2, 1.2), vz: (f.z - t0.z) * k * 0.9, color: i % 2 ? cols[0] : cols[2], size: 0.3, life: 0.5 }); }
+      }, 250);
+      hits(null, 280); end(800, t0.x, t0.z, { r: 1.5, smoke: '#1a0a2e' });
+      break;
+    }
+    case 'u_alev': {
+      later(() => {
+        for (let i = 0; i < 3; i++) later(() => floorArc(f.x, f.z, 0, R * (1 + i * 0.28), [cols[0], cols[1], cols[2]][i], 0.7, { sparks: true }), i * 130);
+        for (let i = 0; i < 10; i++) { const a = i * 0.628 + rnd(-0.2, 0.2), rr = R * rnd(0.4, 0.95); const x = f.x + Math.sin(a) * rr, z = f.z + Math.cos(a) * rr; later(() => { flames(x, z, [cols[0], '#2a0a4a', cols[1]], qn(10), { r: 0.7, power: 1.8, size: 1.3 }); flash(x, 1, z, cols[0], 30, 0.3); }, i * 40); }
+        fissure(f.x, f.z, 0, R * 1.0, cols[0], { n: 8, spread: 3.1, dur: 1.6 }); arcWeb(f.x, f.z, R, cols[1], 6); shakeCam(0.55 * S, 0.4, f.x, f.z);
+      }, 250);
+      hits(null, 340); end(1000, f.x, f.z, { r: R, smoke: '#1a0a2e', n: 30 });
+      break;
+    }
+    case 'u_kalkan': {
+      weaponOrbit(caster, [cols[0], cols[1], '#2a0a4a'], 0.8, { n: 2 });
+      risingRings(f.x, f.z, cols[1], 4, 1.7, 2.8, { follow, gap: 90 });
+      later(() => { arcWeb(f.x, f.z, 1.8, cols[1], 4); flash(f.x, 1.5, f.z, cols[0], 70, 0.5); }, 260);
+      end(900, f.x, f.z, { r: 1.5, smoke: '#1a0a2e' });
+      break;
+    }
+    // ===== Büyücü: altın, mavi, beyaz yıldırım ve yükselen halkalar =====
+    case 'm_ejdatis': {
+      later(() => {
+        holyBolt(t0.x, t0.z, cols, { n: 3, w: 1.1 });
+        risingRings(t0.x, t0.z, cols[0], 4, 2.6, 4, { gap: 80 }); fissure(t0.x, t0.z, 0, 3, cols[0], { n: 7, spread: 3.1, dur: 1.4 });
+        floorArc(t0.x, t0.z, 0, 4, cols[1], 0.8, { sparks: true });
+        lightning({ x: hand0(f, face).x, y: 1.4, z: hand0(f, face).z }, { x: t0.x, y: 1.2, z: t0.z }, cols[1], 0.35);
+      }, 300);
+      hits((t) => critBlast(t, cols, 0.6), 360); end(900, t0.x, t0.z, { r: 2.4 });
+      break;
+    }
+    case 'm_kukreme': {
+      later(() => {
+        thunderCloud(f.x, f.z, cols[1], 1.4, T.length ? T : [{ x: f.x + 3, z: f.z }, { x: f.x - 3, z: f.z }]);
+        for (let i = 0; i < 3; i++) later(() => floorArc(f.x, f.z, 0, R * (0.9 + i * 0.3), [cols[1], cols[0], cols[2]][i], 0.75, { sparks: true }), i * 150);
+        risingRings(f.x, f.z, cols[1], 5, R * 0.5, 4.5, { gap: 90 }); arcWeb(f.x, f.z, R, cols[1], 12);
+        for (let i = 0; i < 5; i++) later(() => { const a = Math.random() * 6.28, r = R * rnd(0.3, 0.95); holyBolt(f.x + Math.cos(a) * r, f.z + Math.sin(a) * r, cols, { n: 1, w: 0.7 }); }, 120 + i * 140);
+      }, 220);
+      hits(null, 500); end(1100, f.x, f.z, { r: R, n: 34 });
+      break;
+    }
+    case 'm_cagir': {
+      later(() => {
+        // gökte altın halka, ardından kalın beyaz-altın yıldırım sütunu
+        magicCircle(t0.x, t0.z, 4.2, cols[0], 0.9, { spin: 3 }); risingRings(t0.x, t0.z, '#ffffff', 5, 3, 6, { gap: 60 });
+        later(() => { holyBolt(t0.x, t0.z, [cols[0], '#ffffff', cols[1]], { n: 4, w: 1.6 }); critBlast(t0, cols, 1.2); fissure(t0.x, t0.z, 0, 4, cols[0], { n: 9, spread: 3.1, dur: 1.5 }); screenDimGold(); }, 330);
+      }, 150);
+      hits(null, 520); end(1100, t0.x, t0.z, { r: 3, n: 30 });
+      break;
+    }
+    case 'm_pence': {
+      const chain = [{ x: f.x, z: f.z }, ...T];
+      for (let i = 1; i < chain.length; i++) later(() => {
+        const a = { x: chain[i - 1].x, y: 1.4, z: chain[i - 1].z }, b = { x: chain[i].x, y: 1.2, z: chain[i].z };
+        lightning(a, b, cols[1], 0.4); lightning(a, b, '#ffffff', 0.25);
+        holyBolt(chain[i].x, chain[i].z, [cols[1], '#ffffff'], { n: 2, w: 0.8 }); floorArc(chain[i].x, chain[i].z, 0, 2.4, cols[1], 0.55, { sparks: true });
+      }, 240 + i * 150);
+      hits(null, 300); end(1000, f.x, f.z, { r: 2 });
+      break;
+    }
+    // ===== Ejder Fatihi ve Solgun Elf: mevcut büyük efektlerin üstüne sert ayak darbesi ve dağılma =====
+    case 'w_kesik': later(() => { fissure(f.x, f.z, face, R * 1.1, cols[0], { n: 6, spread: 0.7 }); floorArc(f.x, f.z, face, R, cols[1], 0.6, { len: 2.2 }); shakeCam(0.4 * S, 0.3, f.x, f.z); }, 300); hits(null, 320); end(800, f.x, f.z, { r: R * 0.5 }); break;
+    case 'w_patlama': later(() => { floorArc(f.x, f.z, 0, R * 1.3, cols[0], 0.7, { sparks: true }); fissure(f.x, f.z, 0, R, cols[0], { n: 8, spread: 3.1 }); shakeCam(0.6 * S, 0.4, f.x, f.z); }, 450); hits(null, 500); end(1000, f.x, f.z, { r: R * 0.7, smoke: '#3a1810' }); break;
+    case 'w_meteor': later(() => shakeCam(0.45 * S, 0.5, f.x, f.z), 900); hits(null, 700); end(1300, f.x, f.z, { r: R * 0.6, smoke: '#3a1810' }); break;
+    case 'w_nefes': later(() => { floorArc(f.x, f.z, face, R * 0.9, cols[0], 0.6, { len: 1.6, sparks: true }); shakeCam(0.35 * S, 0.4, f.x, f.z); }, 250); hits(null, 300); end(800, fwd(R * 0.4).x, fwd(R * 0.4).z, { r: 2, smoke: '#3a1810' }); break;
+    case 'e_golge': later(() => { flurry(t0, [cols[1], cols[0]], 6, { gap: 50 }); fissure(t0.x, t0.z, face, 2.4, cols[1], { n: 4, spread: 1.4, dur: 1 }); }, 230); hits(null, 260); end(750, t0.x, t0.z, { r: 1.4, smoke: '#1a0a2e' }); break;
+    case 'e_kilic': weaponOrbit(caster, [cols[0], cols[1], '#2a0a4a'], 1.1, { n: 4 }); risingRings(f.x, f.z, cols[0], 3, 1.6, 2.4, { follow }); end(900, f.x, f.z, { r: 1.5, smoke: '#2a0a1a' }); break;
+    case 'e_hayalet': later(() => { for (const t of T) flurry(t, [cols[1], cols[0]], 4, { gap: 60 }); }, 250); hits(null, 280); end(800, t0.x, t0.z, { r: 2, smoke: '#1a0a2e' }); break;
+    case 'e_kiyamet': later(() => { floorArc(f.x, f.z, 0, R * 1.1, cols[0], 0.9, { sparks: true }); later(() => floorArc(f.x, f.z, 0, R * 1.5, cols[1], 0.8), 200); fissure(f.x, f.z, 0, R * 0.9, cols[0], { n: 10, spread: 3.1, dur: 2 }); }, 800); hits(null, 850); end(1500, f.x, f.z, { r: R * 0.7, smoke: '#2a0a1a', n: 36 }); break;
+    // ===== yay becerileri (Ejder Fatihi/Suikastçı ok serisi) =====
+    case 'o_coklu': case 'o_zehirli': case 'o_ates': {
+      const col2 = sk.key === 'o_ates' ? [cols[0], '#ffb02e'] : sk.key === 'o_zehirli' ? ['#7fd8ff', '#ffffff'] : cols;
+      for (const t of (T.length ? T : [t0])) later(() => {
+        const a = { x: f.x + Math.sin(face) * 0.6, y: 1.3, z: f.z + Math.cos(face) * 0.6 }, n = qn(12);
+        for (let i = 0; i <= n; i++) { const u = i / n; emit(a.x + (t.x - a.x) * u, a.y + (1.1 - a.y) * u, a.z + (t.z - a.z) * u, { color: col2[i % 2], size: 0.18, life: 0.3, drag: 2 }); }
+        burst(t.x, 1.1, t.z, [col2[0], col2[1], '#ffffff'], 12, 5, { size: 0.2, life: 0.35 });
+      }, 200);
+      hits(null, 260); end(650, t0.x, t0.z, { r: 1.2 });
+      break;
+    }
+    default: end(700);
+  }
+}
+const hand0 = (f, face) => ({ x: f.x + Math.sin(face) * 0.6, z: f.z + Math.cos(face) * 0.6 });
+// ekranı altın-beyaz kısa parlatır (Kutsal Yıldırım)
+function screenDimGold() {
+  try {
+    const par = renderer && renderer.domElement && renderer.domElement.parentNode; if (!par) return;
+    const d = document.createElement('div');
+    d.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:6;background:radial-gradient(ellipse at center,rgba(255,240,180,.55) 0%,rgba(255,255,255,.0) 80%);opacity:1;transition:opacity .5s';
+    par.appendChild(d); requestAnimationFrame(() => { d.style.opacity = '0'; }); setTimeout(() => d.remove(), 700);
+  } catch (e) { /* süs */ }
+}
 export function playSkill(sk, ctx) {
   const tier = masteryOf(ctx.lv || 0);
   setTint(tier ? MASTERY[tier].color : null);
@@ -1032,6 +1392,7 @@ function swordFire(caster, dur, c, k = 1) {
     }
   });
 }
+const HOLY = new Set(['m_ejdatis', 'm_kukreme', 'm_cagir', 'm_pence']);
 function skillBody(sk0, ctx, tier) {
   const K = tier ? MASTERY[tier].k : 1;
   const sk = { ...sk0, radius: (sk0.radius || 3) * K };
@@ -1044,7 +1405,9 @@ function skillBody(sk0, ctx, tier) {
   masteryFx(tier, f, follow, c, sk.radius);
   try { bladeAnim(sk, c, f, face, follow, T, K, ctx.caster); } catch (e) { /* animasyon hata verirse beceri yine de çalışır */ }
   try { styleLayer(sk, c, f, follow, T, K); } catch (e) { /* süs katmanı hata verirse beceri yine de çalışır */ }
-  switch (sk.key) {
+  try { signature(sk, ctx, K, tier); } catch (e) { console.warn('imza efekti', sk.key, e); }
+  switch (HOLY.has(sk.key) ? '_holy' : sk.key) {
+    case '_holy': break;      // Büyücü: eski kara büyü yerine signature() altın-mavi-beyaz yıldırım çizer
     // ----- savaşçı -----
     case 's_ucluk': {  // üç hilal kesik arka arkaya, sonda önde yer yarığı
       // imza: ileri uçan üç hilal dalga
