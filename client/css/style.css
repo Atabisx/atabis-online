@@ -992,10 +992,10 @@ body.desk #mineBtn { bottom: 100px; }
 @media (max-height: 520px) { .lg-img { max-height: 30vh; } }
 
 /* ===== Orza 2 giriş ekranı: tam sanat arka planı + üstüne gerçek alanlar ===== */
-#authScreen { --u: min(1vw, 1.7778vh); background: #0b0605; }
+#authScreen { --u: 1.7778cqh; container-type: size; background: #0b0605; }
 #authScreen #loginBg { background: url(../img/orza2_login.webp) center/cover; filter: blur(16px) brightness(.55); }
 #authScreen #loginBg > * { display: none; }
-#authScreen .lg-wrap { position: absolute !important; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(100vw, 177.78vh); height: min(100vh, 56.25vw); max-width: none; padding: 0; margin: 0; display: block;
+#authScreen .lg-wrap { position: absolute !important; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 177.78cqh; height: 100cqh; max-width: none; padding: 0; margin: 0; display: block;
   background: url(../img/orza2_login.webp) center/100% 100% no-repeat; }
 #authScreen .lg-logo, #authScreen .lg-gar, #authScreen .lg-row .lg-check, #authScreen #authForm label[for], #authScreen .lg-sub { display: none !important; }
 #authScreen .lg-cols, #authScreen .lg-frame, #authScreen #authForm, #authScreen .tabs, #authScreen .lg-row, #authScreen .lg-btns { display: contents; }

@@ -1286,3 +1286,9 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Kayıt Ol'da "Şifre (tekrar)" ve "Hesap oluştur" düğmesi görselin üstüne açılır; "← Girişe dön" ile geri dönülür.
 - Ayarlar düğmesi şimdilik Haberler penceresini açar; Çıkış sekmeyi kapatmayı dener.
 - Gerçek telefonda test edilmedi.
+
+### 9.113 Giriş ekranı telefon uyumu
+
+- Giriş görseli artık ekran yüksekliğine göre ölçeklenir (kapsayıcı birimleri); dikey ve dar ekranlarda orta kısım (alanlar, düğmeler) ekranı doldurur, geniş ekranlarda kenarlar bulanık arka planla dolar.
+- Telefonda giriş ekranına ilk dokunuşta tam ekrana geçilir.
+- Gerçek telefonda test edilmedi.

@@ -303,3 +303,14 @@ export function initLogin() {
     },
   };
 }
+
+// Telefonda giriş ekranına ilk dokunuşta tam ekrana geç (adres çubuğu kaybolsun)
+(() => {
+  const scr = document.getElementById('authScreen');
+  if (!scr || !('ontouchstart' in window)) return;
+  scr.addEventListener('pointerdown', () => {
+    const d = document.documentElement;
+    if (document.fullscreenElement || !d.requestFullscreen) return;
+    d.requestFullscreen().catch(() => {});
+  }, { once: true });
+})();
