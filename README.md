@@ -1247,3 +1247,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - **Mavi Forma** (`kostum_forma_mavi`, kostümcüde 500.000 Yang): kırmızı formanın lacivert hâli; aynı oturtma dosyalarını kullanır.
 - Forma giyilince üst kol/omuz zırhı gizli kalır, kollar dirseğe kadar forma ile örtülür.
 - Telefonda gerçek cihazda denenmedi.
+
+### 9.107 Mavi Tişört
+- `Soccer_Shirt.fbx` + dokusu `tools/tshirtglb.py` ile hafif GLB'ye çevrildi, 6 sınıfa oturtuldu (`kostum_tisort`, kostümcüde 400.000 Yang). Sadece gövdeyi örter; karakterin kendi pantolon ve botları kalır.
+- `.zprj` (CLO projesi) ve `creed.dae/.blend` (tek parça, iskeletsiz, 177 MB) oyuna eklenmedi.
+- Telefonda gerçek cihazda denenmedi.
