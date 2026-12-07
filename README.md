@@ -1252,3 +1252,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - `Soccer_Shirt.fbx` + dokusu `tools/tshirtglb.py` ile hafif GLB'ye çevrildi, 6 sınıfa oturtuldu (`kostum_tisort`, kostümcüde 400.000 Yang). Sadece gövdeyi örter; karakterin kendi pantolon ve botları kalır.
 - `.zprj` (CLO projesi) ve `creed.dae/.blend` (tek parça, iskeletsiz, 177 MB) oyuna eklenmedi.
 - Telefonda gerçek cihazda denenmedi.
+
+### 9.108 Gölge Suikastçı Takımı
+- `creed.dae` (1,1 milyon üçgen, 17 doku) `tools/creedglb.py` ile ~55 bin üçgen ve tek dokuya (2 MB) indirildi; 6 sınıfa oturtuldu (`kostum_suikast`, kostümcüde 2.000.000 Yang). Giyilince karakterin kendi kıyafeti tamamen gizlenir (yüz, boyun ve eller kalır).
+- `.zprj` CLO dosyası hâlâ eklenemedi (kapalı format); OBJ/FBX dışa aktarımı gerekir.
+- Telefonda gerçek cihazda denenmedi.
