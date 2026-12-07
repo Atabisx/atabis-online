@@ -1298,3 +1298,9 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Karakter seçim ekranı geri alındı (3B sahne, sol liste, bilgi paneli).
 - Giriş görseli artık ekranı tamamen kaplar (yan boşluk yok); çok geniş ekranlarda üstten biraz kırpılır, alt düğmeler görünür kalır.
 - Gerçek telefonda test edilmedi.
+
+### 9.115 Sınıfa göre başlangıç silahı ve Kor Pala
+
+- Yeni karakterler artık farklı silahla başlar (+9): Şövalye → Kristal Kılıç, Suikastçı → Ayaz Hançeri, Lanetli → Ayaz Gürzü, Büyücü → Kök Asa, Ejder Fatihi → Kor Pala, Solgun Elf → Kök Ruh Kılıcı. Var olan karakterlerin silahı değişmez.
+- Ağır silah dönüşüm zincirine **Kor Pala** (Sv. 88, saldırı 350) eklendi: Ayaz Gürzü → Ayaz Baltası → Buz Baltası → Magma Gürzü → **Kor Pala** → Ejderarması Savaş Çekici → Magma Baltası (sondan 3. sıra, sonunda 2 silah kalır).
+- Gerçek telefonda test edilmedi.

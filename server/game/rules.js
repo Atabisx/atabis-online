@@ -317,7 +317,9 @@ const PEARL_KEYS = ['inci_beyaz', 'inci_mavi', 'inci_kirmizi'];
 function evolveCost(def) { return Math.round((def.lv || 1) * 12000); }
 // başlangıç seti: Sv. 70 karakterin kuşandığı ve çantasındakiler
 function startKit(cls) {
-  const w = cls === 'saman' ? 'staff9' : 'sword9';
+  // her sınıf farklı bir silahla başlar (+9)
+  const START_WEAPON = { savasci: 'sword9', ninja: 'ayaz_hancer', sura: 'ayaz_gurz', saman: 'kok_asa', okcu: 'kor_pala', elf: 'kok_ruh_kilic' };
+  const w = (ITEMS[START_WEAPON[cls]] && START_WEAPON[cls]) || (cls === 'saman' ? 'staff9' : 'sword9');
   return {
     // +9 zırh, kolye, küpe, ayakkabı ve silah (görünüşleri uyumlu: Kristal takım); miğfer ve kalkan +0
     equip: { weapon: [w, 9], armor: ['armor9', 9], necklace: ['necklace9', 9], earring: ['earring9', 9], shoes: ['shoes9', 9], helmet: ['helmet9', 0], shield: ['shield9', 0] },
