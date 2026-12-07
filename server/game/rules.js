@@ -18,7 +18,7 @@ const MELEE_RANGE = 4.4;
 const SKILL_UNLOCK = 5;        // beceriler bu seviyede açılır
 const SKILL_MAX = 20;          // 1-17, sonra M1-M3
 // yönetim panelinden canlı ayarlanabilen sayılar (server/game/overrides.js, 'tune')
-const TUNE = { expNeedMul: 0.55, expGainMul: 2, evolveChance: 60, statPerLevel: 3, upgradeCostMul: 1, mountSpeed: 1.6, wbMinLevel: 10, wbMinutes: 30, wbBaseHp: 300000, wbRewardMul: 1, dgMinLevel: 30, dgMinutes: 25, dgCooldown: 30,
+const TUNE = { skillDmgMul: 0.55, expNeedMul: 0.55, expGainMul: 2, evolveChance: 60, statPerLevel: 3, upgradeCostMul: 1, mountSpeed: 1.6, wbMinLevel: 10, wbMinutes: 30, wbBaseHp: 300000, wbRewardMul: 1, dgMinLevel: 30, dgMinutes: 25, dgCooldown: 30,
   stoneUpItems: [[['cevher_bakir', 3], ['tas_cilasi', 1]], [['cevher_demir', 3], ['tas_cilasi', 1]], [['cevher_gumus', 3], ['efsun', 1], ['tas_cilasi', 2]], [['cevher_altin', 2], ['cevher_mithril', 1], ['tas_cilasi', 3]]],     // taş +0→+1 … +3→+4 için istenen ekstra eşyalar: [[eşya, adet], ...]
   wbRewards: { first: { yang: 1500000, ep: 30, items: [['pet_sandik', 2, 100], ['efsun_degis', 5, 100], ['kanat_isik', 1, 25]] }, top3: { yang: 700000, ep: 20, items: [['pet_sandik', 1, 100], ['efsun_degis', 3, 100]] }, top10: { yang: 250000, ep: 10, items: [['efsun_degis', 2, 100], ['efsun', 2, 100]] }, all: { yang: 0, ep: 3, items: [['kutsama', 1, 100], ['efsun', 1, 100]] }, lastHit: { yang: 0, ep: 0, items: [['pet_sandik', 1, 100]] } } };
 
@@ -102,7 +102,7 @@ function statBonus(p) {
     skill: +(v.int * 0.8).toFixed(1),     // beceri hasarı %
   };
 }
-function skillMul(p) { return 1 + (totals(p).skill || 0) / 100; }
+function skillMul(p) { return (1 + (totals(p).skill || 0) / 100) * TUNE.skillDmgMul; }   // beceri hasarı: Metin2 oranı için genel çarpan (admin › Kurallar)
 
 // ---------- demirci: +0..+9 yükseltme ve ruh taşları ----------
 const MAX_UP = 9;                // evrimleşen eşyaların sınırı (+9'da bir üst kademeye evrimleşir)
@@ -326,7 +326,7 @@ function startKit(cls) {
 }
 // panelden gelen ayarları doğrulayıp uygular (diziler yerinde değişir: başka modüller aynı diziye bakıyor)
 const TUNE_DEFAULT = { ...TUNE, stoneUpItems: JSON.parse(JSON.stringify(TUNE.stoneUpItems)), wbRewards: JSON.parse(JSON.stringify(TUNE.wbRewards)), upChance: [...UP_CHANCE], stoneUpChance: [...STONE_UP_CHANCE], stoneAddChance: [...STONE_ADD_CHANCE] };
-const TUNE_RANGE = { expNeedMul: [0.05, 20], expGainMul: [0.1, 50], evolveChance: [0, 100], statPerLevel: [0, 20], upgradeCostMul: [0, 20], mountSpeed: [1, 4], wbMinLevel: [1, 200], wbMinutes: [5, 240], wbBaseHp: [1000, 1e9], wbRewardMul: [0, 20], dgMinLevel: [1, 200], dgMinutes: [3, 180], dgCooldown: [0, 1440] };
+const TUNE_RANGE = { skillDmgMul: [0.05, 10], expNeedMul: [0.05, 20], expGainMul: [0.1, 50], evolveChance: [0, 100], statPerLevel: [0, 20], upgradeCostMul: [0, 20], mountSpeed: [1, 4], wbMinLevel: [1, 200], wbMinutes: [5, 240], wbBaseHp: [1000, 1e9], wbRewardMul: [0, 20], dgMinLevel: [1, 200], dgMinutes: [3, 180], dgCooldown: [0, 1440] };
 function setTune(t) {
   t = t || {};
   const next = {}, arrs = [];

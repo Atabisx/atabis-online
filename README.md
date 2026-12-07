@@ -1257,3 +1257,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - `creed.dae` (1,1 milyon üçgen, 17 doku) `tools/creedglb.py` ile ~55 bin üçgen ve tek dokuya (2 MB) indirildi; 6 sınıfa oturtuldu (`kostum_suikast`, kostümcüde 2.000.000 Yang). Giyilince karakterin kendi kıyafeti tamamen gizlenir (yüz, boyun ve eller kalır).
 - `.zprj` CLO dosyası hâlâ eklenemedi (kapalı format); OBJ/FBX dışa aktarımı gerekir.
 - Telefonda gerçek cihazda denenmedi.
+
+### 9.109 Beceri hasarı dengesi (Metin2 oranı)
+- Tüm becerilerin hasarına genel çarpan eklendi: `TUNE.skillDmgMul`, varsayılan **0,55** (eskiden 1). Seviye 20 beceriler artık normal vuruşun kabaca 2–4 katı (Kıyamet ~4); düello hasarı ve zamanla yanma hasarı da aynı oranda düşer.
+- Admin › Kurallar'dan "Beceri hasar çarpanı" ile oyunu durdurmadan ayarlanır (1 = eski değer).
+- Telefonda gerçek cihazda denenmedi.
