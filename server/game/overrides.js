@@ -53,6 +53,21 @@ const FIELDS = {
   maps: {
     name: (v) => String(v).slice(0, 40), minLevel: (v) => Math.round(num(v, 1, 200)), stones: (v) => Math.round(num(v, 0, 60)),
     bosses: (v) => { if (!Array.isArray(v) || v.length > 12) throw new Error('Boss listesi geçersiz.'); return v.map((k) => { if (!MOBS[k]) throw new Error('Böyle bir yaratık yok: ' + k); return String(k); }); },
+    shop: (v) => {
+      if (!v || typeof v !== 'object') throw new Error('Dükkân listesi geçersiz.');
+      const out = {};
+      for (const k of ['potions', 'weapons', 'armor', 'cosmetics']) {
+        const arr = v[k] || [];
+        if (!Array.isArray(arr) || arr.length > 80) throw new Error('Dükkân listesi geçersiz.');
+        for (const it of arr) if (!ITEMS[it]) throw new Error('Böyle bir eşya yok: ' + it);
+        out[k] = arr.map(String);
+      }
+      return out;
+    },
+    npcList: (v, cur) => {
+      if (!Array.isArray(v) || !Array.isArray(cur) || v.length !== cur.length) throw new Error('NPC sayısı değiştirilemez.');
+      return v.map((n, i) => ({ ...cur[i], name: String(n.name || cur[i].name).slice(0, 30), x: num(n.x, -500, 500), z: num(n.z, -500, 500) }));
+    },
     spawns: (v, cur) => {
       if (!Array.isArray(v) || v.length > 30) throw new Error('Doğma listesi geçersiz.');
       return v.map((s, i) => {

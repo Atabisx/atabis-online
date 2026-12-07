@@ -444,7 +444,7 @@ function closeModal() {
 $('modal').addEventListener('click', (e) => { if (e.target.id === 'modal') closeModal(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
 
-import { editorPage } from './admin-edit.js?v=4';
+import { editorPage } from './admin-edit.js?v=5';
 PAGES.ayar = () => editorPage({
   api, run, esc, toast, openModal, closeModal,
   data: () => ({ ITEMS, MOBS, MAPS, SKILLS, CLASSES }),

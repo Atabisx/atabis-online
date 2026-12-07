@@ -17,12 +17,12 @@ export function editorPage(ctx) {
 
   async function render() {
     info = await api('/api/admin/data');
-    const chips = [['genel', 'Genel'], ['mobs', 'Yaratıklar'], ['items', 'Eşyalar'], ['maps', 'Haritalar'], ['skills', 'Beceriler'], ['classes', 'Sınıflar'], ['rules', 'Kurallar']]
+    const chips = [['genel', 'Genel'], ['mobs', 'Yaratıklar'], ['items', 'Eşyalar'], ['maps', 'Haritalar'], ['skills', 'Beceriler'], ['classes', 'Sınıflar'], ['shops', 'Dükkânlar'], ['rules', 'Kurallar']]
       .map(([k, l]) => `<button data-k="${k}" class="${tab === k ? 'on' : ''}">${l}</button>`).join('');
     main.innerHTML = `<h2>Oyun Ayarları</h2><div class="chips" id="ech">${chips}</div><div id="ebody" style="margin-top:10px"></div>
       <datalist id="dlItems">${itemOptions()}</datalist><datalist id="dlMobs">${mobOptions()}</datalist>`;
     main.querySelectorAll('#ech button').forEach((b) => (b.onclick = () => { tab = b.dataset.k; q = ''; render(); }));
-    ({ genel, mobs: listMobs, items: listItems, maps: listMaps, skills: listSkills, classes: listClasses, rules })[tab]();
+    ({ genel, mobs: listMobs, items: listItems, maps: listMaps, skills: listSkills, classes: listClasses, shops: listShops, rules })[tab]();
   }
 
   // ---------- genel ----------
@@ -101,6 +101,41 @@ export function editorPage(ctx) {
       } catch (e) { ctx.toast(e.message, true); }
     };
     const rs = box.querySelector('#fReset'); if (rs) rs.onclick = () => resetBtn('classes', key);
+  }
+
+  // ---------- dükkânlar ve NPC'ler ----------
+  const SHOP_KINDS = [['potions', '🧪 İksir ve özel'], ['weapons', '⚔️ Silah'], ['armor', '🛡️ Zırh ve takı'], ['cosmetics', '👗 Kostüm ve kanat']];
+  const NPC_KIND = { potions: '🧪', blacksmith: '🔨', dungeon: '🏰', shop: '🏪' };
+  function listShops() {
+    const maps = data().MAPS.filter((m) => m.shop);
+    document.getElementById('ebody').innerHTML = `<div class="grid" id="elist" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px"></div>`;
+    document.getElementById('elist').innerHTML = maps.map((m) => `<div class="it" data-k="${m.id}"><div class="ic">🏪</div><div class="t"><b>${esc(m.name)}${changed('maps', m.id) && info.saved.maps[m.id].shop ? ' ✎' : ''}</b><span>${Object.values(m.shop).reduce((a, l) => a + l.length, 0)} ürün · ${(m.npcList || []).length} NPC</span></div></div>`).join('');
+    document.querySelectorAll('#elist .it').forEach((e) => (e.onclick = () => openShop(Number(e.dataset.k))));
+  }
+  function openShop(id) {
+    const m = data().MAPS.find((x) => x.id === id), items = data().ITEMS;
+    const priceOf = (k) => (items[k] && items[k].price !== undefined ? items[k].price : null);
+    const tot = (l) => l.reduce((a, k) => a + (priceOf(k) || 0), 0);
+    openModal(`<div class="mhead"><div class="ic">🏪</div><h2>${esc(m.name)} dükkânı</h2><button class="btn sm" data-close>✕</button></div>
+      <p class="muted">Eşya adını yazman yeterli. Fiyat ve özellikler "Eşyalar" sekmesinden değişir. Sıra, dükkândaki sıradır.</p>
+      ${SHOP_KINDS.map(([k, t]) => listEditor('s_' + k, `${t} <span class="muted">(${m.shop[k] ? m.shop[k].length : 0} ürün)</span>`, 'item', m.shop[k] || [])).join('')}
+      ${(m.npcList || []).length ? `<h3>NPC'ler</h3>${m.npcList.map((n, i) => `<div class="row" data-npc="${i}" style="margin-bottom:6px"><span style="font-size:22px">${NPC_KIND[n.kind] || '🧍'}</span><input class="in" data-n="name" value="${esc(n.name)}" style="flex:1;min-width:120px"><input class="in" data-n="x" type="number" value="${n.x}" style="width:70px" title="x"><input class="in" data-n="z" type="number" value="${n.z}" style="width:70px" title="z"></div>`).join('')}<div class="muted">Ad, x ve z (harita üzerindeki konum). NPC türü değişmez.</div>` : ''}
+      ${foot('maps', id)}`);
+    const box = document.getElementById('mbox'); wire(box);
+    box.querySelector('#fSave').onclick = () => {
+      try {
+        const patch = {}, shop = {};
+        for (const [k] of SHOP_KINDS) { const l = readList(box, 's_' + k); if (l.length || m.shop[k]) shop[k] = l; }
+        if (!sameJSON(shop, { potions: [], weapons: [], armor: [], cosmetics: [], ...m.shop })) patch.shop = shop;
+        if (m.npcList) {
+          const npcs = [...box.querySelectorAll('[data-npc]')].map((r, i) => ({ name: r.querySelector('[data-n=name]').value, x: Number(r.querySelector('[data-n=x]').value), z: Number(r.querySelector('[data-n=z]').value) }));
+          if (!sameJSON(npcs, m.npcList.map((n) => ({ name: n.name, x: n.x, z: n.z })))) patch.npcList = npcs;
+        }
+        if (!Object.keys(patch).length) return ctx.toast('Değişiklik yok.');
+        save('maps', id, patch);
+      } catch (e) { ctx.toast(e.message, true); }
+    };
+    const rs = box.querySelector('#fReset'); if (rs) rs.onclick = () => resetBtn('maps', id);
   }
 
   // ---------- kurallar (genel sayılar) ----------

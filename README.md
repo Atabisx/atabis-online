@@ -1182,3 +1182,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Altyapı: `rules.js` içindeki sabitler `TUNE` nesnesine taşındı (`setTune`), `overrides.js` yeni `skills`, `classes`, `tune` bölümlerini saklar. Yeni uç: `POST /api/admin/tune`.
 - Sıradaki aşamalar: Dükkân/NPC, etkinlik/boss/zindan/ödül.
 - Gerçek telefonda denenmedi.
+
+### 9.95 Yönetim paneli: Dükkânlar ve NPC'ler
+- Oyun Ayarları'na **Dükkânlar** sekmesi: dükkânı olan haritalar (Atabis Köyü, Gümüş Göl, çöl vahası) kartlarla listelenir; iksir/özel, silah, zırh-takı, kostüm-kanat listeleri eşya adı yazılarak eklenip çıkarılır.
+- Haritadaki NPC'lerin adı ve konumu (x, z) değiştirilebilir. Tek tuşla özgün haline döner.
+- Fiyatlar "Eşyalar" sekmesinden değişir. Gerçek telefonda denenmedi.
