@@ -1292,3 +1292,11 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Giriş görseli artık ekran yüksekliğine göre ölçeklenir (kapsayıcı birimleri); dikey ve dar ekranlarda orta kısım (alanlar, düğmeler) ekranı doldurur, geniş ekranlarda kenarlar bulanık arka planla dolar.
 - Telefonda giriş ekranına ilk dokunuşta tam ekrana geçilir.
 - Gerçek telefonda test edilmedi.
+
+### 9.114 Orza 2 karakter seçim ekranı
+
+- Karakter seçim ekranı verilen sanat görseliyle değişti (`client/img/orza2_char.webp`); gerçek veriler görselin üstüne oturtuldu.
+- Sağ panel: gerçek karakter kartları (Lv, sınıf, ad, krallık), "Karakter Sayısı n / 4", **Oyuna Başla**, **Karakter Sil** (iki dokunuşla onay), **Çıkış**. Boş yer varsa "+ Yeni karakter" kartı.
+- Sol liste: oyundaki 6 sınıf (Şövalye, Suikastçı, Lanetli, Büyücü, Ejder Fatihi, Solgun Elf). Seçili karakterin sınıfı parlar; sınıfa dokununca o sınıftaki karakter seçilir, karakter yoksa oluşturma ekranı açılır.
+- Ortadaki 4 kahraman görselin kendisidir (3B sahne bu ekranda gösterilmiyor).
+- Gerçek telefonda test edilmedi.

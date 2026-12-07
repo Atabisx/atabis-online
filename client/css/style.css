@@ -1021,3 +1021,38 @@ body.desk #mineBtn { bottom: 100px; }
 #authScreen .lg-foot { position: absolute; right: 1%; bottom: .6%; margin: 0; font-size: calc(var(--u) * .9); opacity: .7; }
 #authScreen #authBtn, #authScreen #tabRegister, #authScreen #lgOptBtn, #authScreen #lgAboutBtn, #authScreen #lgExitBtn { background: none !important; box-shadow: none !important; text-shadow: none; }
 #authScreen #authForm:has(#tabRegister.on) #authBtn { background: linear-gradient(#c01a14, #6e0a08) !important; }
+
+/* ===== Orza 2 karakter seçim ekranı: sanat arka planı + gerçek liste/düğmeler ===== */
+#charScreen { --u: 1.7778cqh; container-type: size; background: #0b0605 !important; padding: 0 !important; display: none; }
+#charScreen.show { display: block; }
+#charScreen::before { content: ''; position: absolute; inset: 0; background: url(../img/orza2_char.webp) center/cover; filter: blur(16px) brightness(.55); }
+#charScreen .cs-stage { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 177.78cqh; height: 100cqh; background: url(../img/orza2_char.webp) center/100% 100% no-repeat; pointer-events: auto; }
+#charScreen .logo, #charScreen #lineup, #charScreen #charInfo, #charScreen .selinfo, #charScreen .slotshead, #charScreen #accountName, #charScreen #newCharBtn { display: none !important; }
+#charScreen .cs-stage > * { position: absolute; margin: 0; box-sizing: border-box; }
+#charScreen #charSlots { left: 81.6%; top: 18.2%; width: 16.6%; height: 47%; padding: 0; background: none; border: 0; box-shadow: none; display: block; max-height: none; overflow: visible; transform: none; }
+#charScreen #charSlots::before, #charScreen #charSlots::after { display: none; }
+#charScreen #charList { display: flex; flex-direction: column; gap: 1.6%; height: 100%; overflow: hidden; }
+#charScreen .charcard { flex: 1 1 0; min-height: 0; display: flex; align-items: center; gap: 4%; padding: 0 4%; text-align: left; background: linear-gradient(#24140f, #130a08); border: 1px solid #8a6a2a; border-radius: 6px; color: #f3e3c4; box-shadow: inset 0 0 0 1px #000, 0 0 0 2px #0b0605; cursor: pointer; }
+#charScreen .charcard.sel { border-color: #ffd36a; box-shadow: inset 0 0 14px rgba(255,190,80,.45), 0 0 0 2px #0b0605, 0 0 10px rgba(255,170,60,.6); }
+#charScreen .charcard.new { justify-content: center; color: #e8b54a; font-size: calc(var(--u) * 1.4); font-weight: 700; background: linear-gradient(#1d110c, #0f0806); border-style: dashed; }
+#charScreen .cport { flex: 0 0 auto; width: 25%; aspect-ratio: 1; border-radius: 6px; border: 1px solid #c9a24a; display: grid; place-items: center; font: 700 calc(var(--u) * 2.4)/1 Georgia, serif; color: #fff4cf; text-shadow: 0 2px 4px #000; font-style: normal; }
+#charScreen .ctext { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+#charScreen .ctext small { font-size: calc(var(--u) * 1.1); color: #f0d79a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#charScreen .ctext b { font-size: calc(var(--u) * 1.25); color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#charScreen .ctext em { font-size: calc(var(--u) * 1.05); color: #e0b970; font-style: normal; }
+#charScreen .cemb { flex: 0 0 auto; width: 15%; aspect-ratio: 1; border-radius: 50%; border: 2px solid #c9a24a; box-shadow: 0 0 8px rgba(255,200,100,.5); }
+#charScreen .cs-count { left: 81%; top: 66%; width: 17.8%; height: 5.6%; display: grid; place-items: center; background: linear-gradient(#24140f, #130a08); border: 1px solid #8a6a2a; border-radius: 6px; color: #f3e3c4; font-size: calc(var(--u) * 1.2); font-weight: 600; }
+#charScreen .cs-nav { left: 1.3%; top: 36%; width: 13.4%; height: 53%; display: flex; flex-direction: column; gap: 1.2%; }
+#charScreen .csn { flex: 1 1 0; display: flex; align-items: center; gap: 6%; padding: 0 6% 0 3%; background: linear-gradient(90deg, #3a0f0c, #1a0907); border: 1px solid #8a6a2a; border-radius: 4px 22px 22px 4px; color: #f3e3c4; font-size: calc(var(--u) * 1.3); font-weight: 600; text-align: left; cursor: pointer; box-shadow: 0 0 0 2px #0b0605; }
+#charScreen .csn i { flex: 0 0 auto; height: 78%; aspect-ratio: 1; border-radius: 50%; border: 2px solid #d9b25a; display: grid; place-items: center; font: 700 calc(var(--u) * 1.8)/1 Georgia, serif; color: #fff4cf; text-shadow: 0 2px 3px #000; font-style: normal; }
+#charScreen .csn span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#charScreen .csn.none { opacity: .75; }
+#charScreen .csn.sel { border-color: #ffd36a; background: linear-gradient(90deg, #7a1a12, #2a0c09); box-shadow: 0 0 0 2px #0b0605, 0 0 12px rgba(255,170,60,.7); }
+#charScreen .selbar { display: contents; }
+#charScreen #playBtn, #charScreen #deleteBtn, #charScreen #logoutBtn { position: absolute; margin: 0; padding: 0; font-size: 0; color: transparent; background: none !important; border: 0; box-shadow: none !important; border-radius: 10px; cursor: pointer; text-shadow: none; transform: none; }
+#charScreen #playBtn { left: 80.9%; top: 74.7%; width: 17.8%; height: 9%; }
+#charScreen #deleteBtn { left: 82.5%; top: 84.9%; width: 14.4%; height: 5.6%; }
+#charScreen #logoutBtn { left: 82.5%; top: 91.2%; width: 14.4%; height: 5.6%; }
+#charScreen #playBtn:disabled, #charScreen #deleteBtn:disabled { background: rgba(8,4,3,.62) !important; cursor: default; }
+#charScreen #deleteBtn.armed { background: linear-gradient(#c01a14, #6e0a08) !important; color: #ffe9b8; font-size: calc(var(--u) * 1.1); font-weight: 800; border: 1px solid #e0b060; }
+#charScreen #charMsg { left: 20%; width: 56%; top: 92%; text-align: center; font-size: calc(var(--u) * 1.3); text-shadow: 0 1px 5px #000; pointer-events: none; background: none; }

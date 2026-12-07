@@ -83,6 +83,7 @@ $('authForm').addEventListener('submit', async (e) => {
 let CLASSES = {};
 let characters = [];
 let selectedChar = null;
+const EMPIRES_CS = { 1: { name: 'Kızıl Ejder' }, 2: { name: 'Altın Kartal' }, 3: { name: 'Gök Kurt' } };
 const classesReady = fetch('/shared/classes.json').then((r) => r.json()).then((j) => { CLASSES = j; });
 
 async function openCharacters() {
@@ -101,10 +102,13 @@ function renderCharacters() {
     const b = document.createElement('button');
     b.className = 'charcard' + (c.id === selectedChar ? ' sel' : '');
     const cl = CLASSES[c.class] || {};
-    b.innerHTML = `<i class="cico" style="background:radial-gradient(circle at 40% 30%, #fff8, ${cl.color || '#888'} 60%)"></i><span class="ctext"><b></b><span></span></span>`;
-    b.querySelector('.cico').textContent = String(c.level);
+    b.innerHTML = '<i class="cport"></i><span class="ctext"><small></small><b></b><em></em></span><i class="cemb"></i>';
+    b.querySelector('.cport').style.background = `radial-gradient(circle at 40% 25%, #fff6, ${cl.color || '#888'} 70%)`;
+    b.querySelector('.cport').textContent = (CLS_INI[c.class] || (cl.name || '?')[0]);
+    b.querySelector('.cemb').style.background = `radial-gradient(circle at 40% 30%, #fff8, ${cl.color || '#888'} 60%)`;
+    b.querySelector('small').textContent = `Lv.${c.level} ${cl.name || c.class}`;
     b.querySelector('b').textContent = c.name;
-    b.querySelector('.ctext span').textContent = `${cl.name || c.class} · Sv. ${c.level}`;
+    const em = EMPIRES_CS[c.empire]; b.querySelector('em').textContent = em ? em.name : '';
     b.addEventListener('click', () => { selectedChar = c.id; renderCharacters(); });
     b.addEventListener('dblclick', () => { selectedChar = c.id; enterGame(); });
     list.appendChild(b);
@@ -123,8 +127,26 @@ function renderCharacters() {
   $('selSub').textContent = c ? `${(CLASSES[c.class] || {}).name || c.class} · Seviye ${c.level}` : '';
   lobbyLineup(characters, selectedChar);
   renderInfo(c || null);
+  renderClassNav(c || null);
+  $('charCount').textContent = `Karakter Sayısı: ${characters.length} / 4`;
   $('newCharBtn').style.display = characters.length < 4 ? '' : 'none';
   $('charMsg').textContent = characters.length ? '' : 'Henüz karakterin yok. Yeni bir karakter oluştur.';
+}
+// ---- sol sınıf listesi (karakter seçim ekranı) ----
+const CLS_INI = { savasci: 'Ş', ninja: 'S', sura: 'L', saman: 'B', okcu: 'E', elf: 'S' };
+function renderClassNav(sel) {
+  const nav = $('classNav'); nav.innerHTML = '';
+  for (const [k, cl] of Object.entries(CLASSES)) {
+    const have = characters.filter((x) => x.class === k);
+    const b = document.createElement('button');
+    b.className = 'csn' + (sel && sel.class === k ? ' sel' : '') + (have.length ? '' : ' none');
+    b.innerHTML = '<i></i><span></span>';
+    const i = b.querySelector('i'); i.textContent = CLS_INI[k] || cl.name[0];
+    i.style.background = `radial-gradient(circle at 40% 30%, #fff9, ${cl.color || '#888'} 62%)`;
+    b.querySelector('span').textContent = cl.name;
+    b.addEventListener('click', () => { if (have.length) { const cur = have.findIndex((x) => x.id === selectedChar); selectedChar = have[(cur + 1) % have.length].id; renderCharacters(); } else openCreate(); });
+    nav.appendChild(b);
+  }
 }
 // ---- sağ bilgi paneli ve sahnedeki isim levhaları ----
 const STAT_MAX = { atk: 1.2, def: 7, spd: 1.2, hp: 230, mp: 150 };
@@ -170,12 +192,12 @@ let deleteArmed = false;
 $('deleteBtn').addEventListener('click', async () => {
   const c = characters.find((x) => x.id === selectedChar); if (!c) return;
   if (!deleteArmed) {
-    deleteArmed = true;
+    deleteArmed = true; $('deleteBtn').classList.add('armed');
     $('deleteBtn').textContent = 'Emin misin? Tekrar bas';
-    setTimeout(() => { deleteArmed = false; $('deleteBtn').textContent = 'Sil'; }, 4000);
+    setTimeout(() => { deleteArmed = false; $('deleteBtn').classList.remove('armed'); $('deleteBtn').textContent = 'Sil'; }, 4000);
     return;
   }
-  deleteArmed = false;
+  deleteArmed = false; $('deleteBtn').classList.remove('armed');
   $('deleteBtn').textContent = 'Sil';
   try { await api('DELETE', `/api/characters/${c.id}`); selectedChar = null; await openCharacters(); }
   catch (err) { $('charMsg').textContent = err.message; }
