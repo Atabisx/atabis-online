@@ -1233,3 +1233,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - `tools/glbrig.py` normalize edilmiş (int8/int16) dosyaları da okur.
 - **Mücevher taşları**: `tools/gemglb.py` ile `gems_all_cuts.fbx` kesimlerinden yeni modeller: Yakut (kalp), Safir (oval), Zümrüt (zümrüt kesim), Ametist (yastık), Mücevher (elmas). Eski dokulu taşların yerini aldı.
 - Telefonda gerçek cihazda denenmedi; masaüstü tarayıcı önizlemesinde doğrulandı.
+
+### 9.104 Binek duruşu ve boss temizliği
+- At biniş duruşu düzeltildi: uylukler öne-aşağı, baldırlar aşağı sarkar, gövde hafif öne eğik; binici eyerin tam üstüne oturur (eskiden semer çantasının üstünde, arkaya yaslı ve bacakları düz öne uzanık görünüyordu). Kaplan/mastodont da aynı duruşu kullanır.
+- Boss listesinden çıkarıldı: Boynuzlu Şeytan Demonson, Mastodont (Kadim Av alanı) ve Buz Mamutu. Mastodont yaratığı ve binek mührü yerinde.
+- Telefonda gerçek cihazda denenmedi.

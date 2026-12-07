@@ -1714,9 +1714,10 @@ function applyRide(p) {
   _f.set(Math.sin(a), 0, Math.cos(a));
   _r.crossVectors(_f, _u);
   p.model.updateMatrixWorld(true);
-  rotWorld(p.bones.upL, _r, 1.45); rotWorld(p.bones.upR, _r, 1.45);
-  rotWorld(p.bones.upL, _f, -0.42); rotWorld(p.bones.upR, _f, 0.42);
-  rotWorld(p.bones.legL, _r, -1.5); rotWorld(p.bones.legR, _r, -1.5);
+  rotWorld(p.bones.upL, _r, 1.0); rotWorld(p.bones.upR, _r, 1.0);          // uylukler öne-aşağı (atın sırtını sarar)
+  rotWorld(p.bones.upL, _f, -0.3); rotWorld(p.bones.upR, _f, 0.3);          // hafif yana açık
+  rotWorld(p.bones.legL, _r, -1.3); rotWorld(p.bones.legR, _r, -1.3);        // baldırlar aşağı sarkar, topuklar hafif geride
+  if (p.bones.spine) rotWorld(p.bones.spine, _r, 0.12);                       // gövde hafif öne eğik
   if (p.swingT <= 0) {
     rotWorld(p.bones.arm, _r, 0.55); rotWorld(p.bones.armL, _r, 0.55);
     rotWorld(p.bones.fore, _r, 0.6); rotWorld(p.bones.foreL, _r, 0.6);

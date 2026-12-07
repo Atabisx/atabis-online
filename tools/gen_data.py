@@ -547,8 +547,6 @@ LEVEL_MAPS = {
         ('lb_golem', 'Kadim Taş Golem', 90, 'golem', '#8d8a82', 2.4, {'model': 'golem', 'aura': '#9fff7f', 'hitR': 3.0, 'n': 3}),
         ('lb_kurbaga', 'Kurbağa Kralı Vırak', 94, 'frog', '#4a6a35', 3.4, {'model': 'kurbaga', 'aura': '#9fff7f', 'hitR': 2.8, 'n': 3}),
         ('lb_agac', 'Çürük Ağaç Ruhu', 98, 'humanoid', '#5a6a2a', 1.8, {'model': 'curuk_agac', 'aura': '#9aff5a', 'hitR': 2.6, 'n': 3}),
-        ('lb_mastodont', 'Mastodont', 89, 'golem', '#8a7a6a', 1.5, {'model': 'mastodont', 'aura': '#ffb347', 'hitR': 3.2, 'n': 3}),
-        ('lb_seytan', 'Boynuzlu Şeytan Demonson', 88, 'humanoid', '#4a1010', 2.2, {'model': 'boynuzlu_seytan', 'aura': '#ff3a1a', 'hitR': 3.4, 'n': 3}),
         ('lb_golgeejder', 'Gölge Ejder', 99, 'dragon', '#2a1a3a', 1.3, {'model': 'golge_ejder', 'aura': '#6a3aff', 'breath': '#8a5aff', 'hitR': 4.0, 'n': 3})]),
 }
 KEEP_BOSSES = {'zkralice', 'dunyaboss'}   # olay sistemleri buna bağlı: zindan ve dünya boss'u
@@ -748,7 +746,6 @@ def build(items):
         ('kb_buz', 'Buz Devi', 34, 'golem', '#9fd8ff', 2.8, {'model': 'su_elementi', 'aura': '#9fd8ff', 'tint': '#bfe6ff', 'hitR': 2.8, 'n': 2}),
         ('kb_kaplan', 'Kar Kaplanı', 31, 'humanoid', '#e8f1f8', 1.8, {'model': 'kaplan_adam', 'aura': '#cfe8ff', 'tint': '#e6f2ff', 'n': 2}),
         ('kb_kurt', 'Don Kurdu', 33, 'wolf', '#bcd6ea', 1.9, {'model': 'cehennem_kopegi', 'tint': '#a9d4f5', 'aura': '#8fd0ff', 'hitR': 2.4, 'n': 2}),
-        ('kb_mamut', 'Buz Mamutu', 37, 'golem', '#cfd8e0', 1.5, {'model': 'mastodont', 'aura': '#bfe6ff', 'tint': '#d8e8f4', 'hitR': 3.2, 'n': 2}),
         ('kb_golem', 'Kış Golemi', 40, 'golem', '#8fb6d4', 2.4, {'model': 'golem', 'aura': '#9fd8ff', 'tint': '#a9c8e0', 'hitR': 3.0, 'n': 2}),
     ]
     kis_boss_keys = []

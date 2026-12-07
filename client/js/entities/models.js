@@ -459,7 +459,7 @@ export function attachMobModel(v, def) {
 // ---------- binekler: at (At Mührü) ve savaş kaplanı (Savaş Mührü) ----------
 // riderY: oturan binicinin modelinin yerden yüksekliği (kalça eyere gelir); riderZ: eyerin gövde ortasına göre yeri
 export const MOUNTS = {
-  at: { file: 'at', spec: MOB_MODELS.at, riderY: 0.5, riderZ: -0.28 },
+  at: { file: 'at', spec: MOB_MODELS.at, riderY: 0.3, riderZ: -0.07 },
   // kullanıcının getirdiği Demir Kaplan Şövalyesi modelinden binicisi kesilerek çıkarıldı
   kaplan: { file: 'kaplan_binek', spec: { kind: 'quad', size: 1.35, legTop: 0.43, head: 0.21, tail: 0.1, freq: 7, amp: 0.42 }, riderY: 0.25, riderZ: -0.23 },   // eyer (sırt) yerden 1.2 m; kalça ~0.95 m
   mamut: { file: 'mastodont', spec: MOB_MODELS.mastodont, riderY: 1.35, riderZ: -0.2 },   // dev mastodont: sırtı yerden ~2,4 m
