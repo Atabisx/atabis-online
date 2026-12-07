@@ -280,6 +280,7 @@ export function initLogin() {
   });
   const modal = (btn, id) => { const m = $(id); $(btn).addEventListener('click', () => m.classList.add('show')); m.addEventListener('click', (e) => { if (e.target === m || e.target.hasAttribute('data-close')) m.classList.remove('show'); }); };
   modal('lgOptBtn', 'lgOpt'); modal('lgAboutBtn', 'lgAbout');
+  $('lgExitBtn').addEventListener('click', () => { try { window.close(); } catch (e) {} setTimeout(() => { $('authMsg').textContent = 'Uygulamayı kapatmak için tarayıcı/uygulama sekmesini kapat.'; }, 300); });
   const forgot = $('forgotHelp');
   $('forgotLink').addEventListener('click', (e) => { e.preventDefault(); forgot.classList.add('show'); });
   $('forgotClose').addEventListener('click', () => forgot.classList.remove('show'));

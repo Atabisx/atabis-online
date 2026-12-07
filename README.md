@@ -1278,3 +1278,11 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Değişmeyenler: "Atabis Köyü" harita adı, GM adı, localStorage anahtarları, repo adı.
 - Sunucuda alan adını bağlamak için: `bash scripts/domain.sh orza2.com`
 - Gerçek telefonda test edilmedi.
+
+### 9.112 Orza 2 giriş ekranı
+
+- Giriş ekranı verilen sanat görseliyle değişti (`client/img/orza2_login.webp`); görselin üzerine gerçek giriş alanları ve düğmeler oturtuldu (kullanıcı adı, şifre, GİRİŞ, Kayıt Ol, Şifremi Unuttum, Ayarlar/Haberler, Sunucu Seç, Çıkış).
+- Ekran oranı bozulmadan sığdırılır, kenar boşlukları bulanık arka planla dolar.
+- Kayıt Ol'da "Şifre (tekrar)" ve "Hesap oluştur" düğmesi görselin üstüne açılır; "← Girişe dön" ile geri dönülür.
+- Ayarlar düğmesi şimdilik Haberler penceresini açar; Çıkış sekmeyi kapatmayı dener.
+- Gerçek telefonda test edilmedi.

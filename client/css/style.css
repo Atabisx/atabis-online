@@ -990,3 +990,34 @@ body.desk #mineBtn { bottom: 100px; }
 .lg-img { display: block; width: min(760px, 90vw); max-height: 34vh; object-fit: contain;
   filter: drop-shadow(0 6px 18px rgba(0,0,0,.85)); }
 @media (max-height: 520px) { .lg-img { max-height: 30vh; } }
+
+/* ===== Orza 2 giriş ekranı: tam sanat arka planı + üstüne gerçek alanlar ===== */
+#authScreen { --u: min(1vw, 1.7778vh); background: #0b0605; }
+#authScreen #loginBg { background: url(../img/orza2_login.webp) center/cover; filter: blur(16px) brightness(.55); }
+#authScreen #loginBg > * { display: none; }
+#authScreen .lg-wrap { position: absolute !important; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(100vw, 177.78vh); height: min(100vh, 56.25vw); max-width: none; padding: 0; margin: 0; display: block;
+  background: url(../img/orza2_login.webp) center/100% 100% no-repeat; }
+#authScreen .lg-logo, #authScreen .lg-gar, #authScreen .lg-row .lg-check, #authScreen #authForm label[for], #authScreen .lg-sub { display: none !important; }
+#authScreen .lg-cols, #authScreen .lg-frame, #authScreen #authForm, #authScreen .tabs, #authScreen .lg-row, #authScreen .lg-btns { display: contents; }
+#authScreen #authForm { background: none; border: 0; box-shadow: none; }
+#authScreen #authForm input:not([type=checkbox]), #authScreen #authBtn, #authScreen #tabRegister, #authScreen #tabLogin, #authScreen #forgotLink, #authScreen #lgOptBtn, #authScreen #lgAboutBtn, #authScreen #lgExitBtn, #authScreen #installBtn, #authScreen #authMsg, #authScreen #password2wrap { position: absolute; margin: 0; box-sizing: border-box; }
+#authScreen #username, #authScreen #password { left: 42.6%; width: 17.2%; height: 4.9%; padding: 0 1%; border: 0; border-radius: 4px; background: #120b09; color: #f3e3c4; font-size: calc(var(--u) * 1.35); box-shadow: none; }
+#authScreen #username { top: 48.8%; } #authScreen #password { top: 55.9%; }
+#authScreen #password2wrap { left: 39.8%; top: 64.4%; width: 20.8%; height: 8%; background: #140c0a; border-radius: 8px; display: none; align-items: center; justify-content: center; z-index: 3; }
+#authScreen #authForm:has(#tabRegister.on) #password2wrap { display: flex !important; }
+#authScreen #password2 { position: static !important; width: 82%; height: 62%; padding: 0 3%; border: 1px solid #5a3a22; border-radius: 4px; background: #0d0706; color: #f3e3c4; font-size: calc(var(--u) * 1.35); }
+#authScreen #authBtn { left: 41.3%; top: 64.8%; width: 18.8%; height: 7.4%; background: transparent; border: 0; box-shadow: none; color: transparent; font-size: 0; padding: 0; cursor: pointer; }
+#authScreen #authForm:has(#tabRegister.on) #authBtn { left: 37.4%; top: 74%; width: 25.4%; height: 5%; z-index: 4; background: linear-gradient(#c01a14, #6e0a08); border: 1px solid #e0b060; border-radius: 6px; color: #ffe9b8; font-size: calc(var(--u) * 1.4); font-weight: 800; }
+#authScreen #tabRegister { left: 37.4%; top: 74.4%; width: 11.7%; height: 4.5%; background: transparent; border: 0; box-shadow: none; color: transparent; font-size: 0; padding: 0; cursor: pointer; }
+#authScreen #authForm:has(#tabRegister.on) #tabRegister { display: none; }
+#authScreen #forgotLink { left: 50.8%; top: 74.4%; width: 12%; height: 4.5%; font-size: 0; color: transparent; cursor: pointer; }
+#authScreen #tabLogin { display: none; left: 40%; top: 80%; width: 20%; height: 4%; background: rgba(10,5,4,.7); border: 0; border-radius: 6px; color: #f0c870; font-size: calc(var(--u) * 1.2); cursor: pointer; z-index: 4; }
+#authScreen #authForm:has(#tabRegister.on) #tabLogin { display: block; }
+#authScreen #lgAboutBtn, #authScreen #lgOptBtn, #authScreen #lgExitBtn { top: 83.9%; width: 5.6%; height: 10.4%; background: transparent; border: 0; box-shadow: none; color: transparent; font-size: 0; padding: 0; border-radius: 50%; cursor: pointer; }
+#authScreen #lgAboutBtn { left: 39.1%; } #authScreen #lgOptBtn { left: 47.1%; } #authScreen #lgExitBtn { left: 55.2%; }
+#authScreen .lg-shine::before, #authScreen .lg-shine::after { display: none; }
+#authScreen #authMsg { left: 35%; top: 60.6%; width: 30%; height: 3.6%; text-align: center; font-size: calc(var(--u) * 1.05); text-shadow: 0 1px 4px #000; pointer-events: none; }
+#authScreen #installBtn { left: 50%; transform: translateX(-50%); bottom: 0.6%; width: auto; padding: .3% 1.5%; font-size: calc(var(--u) * 1); background: rgba(10,5,4,.6); border: 1px solid #5a3a22; border-radius: 20px; color: #f0c870; }
+#authScreen .lg-foot { position: absolute; right: 1%; bottom: .6%; margin: 0; font-size: calc(var(--u) * .9); opacity: .7; }
+#authScreen #authBtn, #authScreen #tabRegister, #authScreen #lgOptBtn, #authScreen #lgAboutBtn, #authScreen #lgExitBtn { background: none !important; box-shadow: none !important; text-shadow: none; }
+#authScreen #authForm:has(#tabRegister.on) #authBtn { background: linear-gradient(#c01a14, #6e0a08) !important; }
