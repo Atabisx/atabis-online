@@ -1321,3 +1321,9 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - **Bulut Mührü (herkese bir kez hediye):** Kullanınca ayağının altında bulut belirir, karakter bulutun üstünde ayakta süzülür (hafif salınır, giderken arkada bulut izi). Bulutun üstünde saldırılır; at kadar hızlıdır. Depoya konmaz.
 - **Işık Halkası (herkese bir kez hediye):** Kanat yuvası boşsa otomatik takılır, doluysa çantaya girer. Sırtta dönen ışık halkası, iki yanda ışıklı yarım kanatlar ve dönen kıvılcımlar.
 - Gerçek telefonda test edilmedi.
+
+### 9.118 +9 silah şimşek efekti
+
+- +9 ve üstü silahlarda bıçak çevresinde çatırdayan mavi-beyaz şimşek ağları (Metin2 tarzı): her karede değişen kırık çizgiler ve parlak düğüm noktaları, mevcut parlama ve kıvılcımlara ek.
+- Hata düzeltmesi: evrim zincirindeki silahlarda (Kristal Kılıç, Ayaz Hançeri, Kor Pala vb.) eşya "tier" değeri olmadığı için +9'da hiçbir parlama çıkmıyordu; artık artıya göre parlıyor.
+- Gerçek telefonda test edilmedi.

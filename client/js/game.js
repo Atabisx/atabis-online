@@ -741,8 +741,9 @@ const UP_AURA = { 5: ['#9fd0ff', 0.3], 6: ['#7fe0ff', 0.4], 7: ['#6fffd0', 0.5],
 const RAINBOW = ['#ff5a5a', '#ffd23f', '#7dff6a', '#5ad8ff', '#b06bff', '#ff6adf'];
 function brighten(c) { return '#' + new THREE.Color(c).lerp(new THREE.Color('#ffffff'), 0.28).getHexString(); }
 function auraOf(def, up = 0, wcol = null) {
-  if (!def || def.tier == null) return null;
-  const base = auraOfTier(def);
+  if (!def) return null;
+  if (def.tier == null && up < 5) return null;                     // evrim zinciri silahlarında 'tier' yok: sadece artıya göre parlar
+  const base = def.tier == null ? null : auraOfTier(def);
   if (up < 5) return base;
   const [color, k] = UP_AURA[Math.min(up, 15)];
   const r = { color: up >= 9 && wcol ? brighten(wcol) : up >= 9 || !base ? color : base.color, k: (base ? base.k * 0.6 : 0) + k, plus9: up >= 9 };
@@ -758,6 +759,37 @@ function auraOfTier(def) {
   return null;
 }
 const _av = new THREE.Vector3();
+// +9 silah: bıçak çevresinde çatırdayan mavi-beyaz şimşek ağları (Metin2 tarzı)
+function addLightning(wa, root) {
+  const grp = new THREE.Group(); grp.renderOrder = 6; root.add(grp);
+  const mk = (col, op) => new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false });
+  const cv = document.createElement('canvas'); cv.width = cv.height = 32; const cx = cv.getContext('2d'), gr = cx.createRadialGradient(16, 16, 0, 16, 16, 16);
+  gr.addColorStop(0, '#fff'); gr.addColorStop(0.3, 'rgba(160,220,255,.8)'); gr.addColorStop(1, 'rgba(120,190,255,0)'); cx.fillStyle = gr; cx.fillRect(0, 0, 32, 32);
+  const tex = new THREE.CanvasTexture(cv), bolts = [];
+  for (let i = 0; i < 6; i++) {
+    const n = 9, pos = new Float32Array(n * 3), geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const core = new THREE.Line(geo, mk('#ffffff', 0.95)), halo = new THREE.Line(geo, mk(wa.lightCol || '#7fc8ff', 0.7));
+    const dots = new THREE.Points(geo, new THREE.PointsMaterial({ map: tex, color: '#bfe8ff', size: 0.11, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }));
+    halo.scale.setScalar(1.04); core.frustumCulled = halo.frustumCulled = dots.frustumCulled = false;
+    grp.add(halo, core, dots); bolts.push({ geo, pos, n, core, halo, dots });
+  }
+  wa.bolts = bolts; wa.boltT = 0; wa.boltGrp = grp;
+}
+function zapBolts(wa) {
+  for (const b of wa.bolts) {
+    const vis = Math.random() < 0.75; b.core.visible = b.halo.visible = b.dots.visible = vis; if (!vis) continue;
+    const a = Math.random() * Math.PI * 2, rad = 0.05 + Math.random() * 0.12, y0 = 0.05 + Math.random() * wa.len * 0.5, y1 = y0 + 0.25 + Math.random() * wa.len * 0.55;
+    for (let i = 0; i < b.n; i++) {
+      const k = i / (b.n - 1), j = (i === 0 || i === b.n - 1) ? 0 : 1;
+      const th = a + k * (1.5 + Math.random() * 0.8);
+      b.pos[i * 3] = Math.cos(th) * rad + (Math.random() - 0.5) * 0.09 * j;
+      b.pos[i * 3 + 1] = y0 + (y1 - y0) * k;
+      b.pos[i * 3 + 2] = Math.sin(th) * rad + (Math.random() - 0.5) * 0.09 * j;
+    }
+    b.geo.attributes.position.needsUpdate = true;
+  }
+}
 // eşyanın üstüne hafif büyütülmüş, eklemeli parlayan bir kabuk
 function addGlowShell(root, color, list, p9) {
   const meshes = [];
@@ -783,6 +815,7 @@ function setupAuras(p, wMesh, w, a) {
     let ready = null;
     wMesh.traverse((o) => { if (o.userData && o.userData.ready) ready = o.userData.ready; });
     if (ready) ready.then(go); else go();
+    if (wa.plus9) addLightning(p.weaponAura, wMesh);
   }
   if (aa) {
     p.armorAura = { ...aa, acc: 0, ph: Math.random() * 6 };
@@ -803,6 +836,7 @@ function updateAuras(p, dt, t) {
   if (!near || p.dead) return;
   const wa = p.weaponAura;
   if (wa && wa.mesh.parent) {
+    if (wa.bolts) { wa.boltT -= dt; if (wa.boltT <= 0) { wa.boltT = 0.05 + Math.random() * 0.07; zapBolts(wa); } }
     // bıçak boyunca kıvılcımlar
     wa.acc += dt * 22 * wa.k;
     while (wa.acc > 1) {
