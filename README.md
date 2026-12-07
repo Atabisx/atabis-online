@@ -1269,3 +1269,12 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - **Her boss haritasında 2 çeşit boss:** Boss Vadisi → Kaplan Adam + Cehennem Şövalyesi; (Ejder Boss Vadisi → **Kadim Boss Vadisi**) → Sırtlan Reisi + Kadim Taş Golem; Kış Ovası → Buz Devi + Kış Golemi; Kum Denizi ve Çöl Ovası → Çöl Kurbağa Kralı + Kadim Çöl Kaplumbağası (yeni kod ile üretilmiş kaplumbağa modeli, `tools/turtleglb.py`).
 - **Gölge Ejder Mağarası** (yeni harita, Sv. 90+, Lanetli Metin Harabesi'nin sağ ucundaki portaldan): tek başına Gölge Ejder; can ×9, tecrübe ×4, 900 sn'de bir doğar. Her ölümde 3–5 milyon Yang, Hız/Can/Güç iksirleri, büyük kırmızı-mavi iksirler, yeşil-mor-kırmızı yaprak (%85), kutsama ve efsun düşer.
 - Telefonda gerçek cihazda denenmedi.
+
+### 9.111 Orza 2 yeniden adlandırma
+
+- Oyunun adı **ORZA 2**, site adresi **orza2.com** oldu.
+- Giriş ve harita indirme ekranında yeni logo (`client/img/orza2_logo_login.webp`); site paylaşım görseli `orza2_logo.webp`.
+- Başlıklar, PWA adı, manifest, site.html, admin paneli, simge dosyaları (favicon, 192/512, maskable, apple-touch) yenilendi; servis çalışanı önbelleği `orza2-v1`.
+- Değişmeyenler: "Atabis Köyü" harita adı, GM adı, localStorage anahtarları, repo adı.
+- Sunucuda alan adını bağlamak için: `bash scripts/domain.sh orza2.com`
+- Gerçek telefonda test edilmedi.

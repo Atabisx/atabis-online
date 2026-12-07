@@ -984,3 +984,9 @@ body.desk #mineBtn { bottom: 100px; }
 /* +9 ve üstü eşyalar envanterde ve kuşanılı yuvada parlar */
 .slot.p9, .eq.p9 { border-color: #ffe36a !important; animation: p9glow 1.6s ease-in-out infinite; }
 @keyframes p9glow { 0%,100% { box-shadow: 0 0 6px 1px rgba(255,227,106,.55), inset 0 0 8px rgba(255,227,106,.25); } 50% { box-shadow: 0 0 16px 4px rgba(255,227,106,.95), inset 0 0 14px rgba(255,227,106,.5); } }
+
+/* Orza 2 logosu (giriş ve harita indirme ekranı): kenarları arka plana eriyen yumuşak çerçeve */
+.lg-crest { display: none; }
+.lg-img { display: block; width: min(760px, 90vw); max-height: 34vh; object-fit: contain;
+  filter: drop-shadow(0 6px 18px rgba(0,0,0,.85)); }
+@media (max-height: 520px) { .lg-img { max-height: 30vh; } }

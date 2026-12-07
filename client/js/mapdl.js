@@ -7,7 +7,7 @@ function build() {
   if (el) return el;
   el = document.createElement('div'); el.id = 'mapDl';
   el.innerHTML = `<div class="dl-wrap">
-    <h1 class="lg-title"><span class="lg-a">ATABİS</span><span class="lg-b"><i></i>ONLINE<i></i></span></h1>
+    <h1 class="lg-title"><img class="lg-img" src="img/orza2_logo_login.webp" alt="ORZA 2"></h1>
     <div class="dl-map" id="dlMap"></div>
     <div class="dl-bar"><div class="dl-fill" id="dlFill"></div></div>
     <div class="dl-row"><b id="dlPct">0%</b><span id="dlMb"></span><span id="dlSpeed"></span></div>

@@ -2,7 +2,7 @@
   "name": "atabis-online",
   "version": "0.1.0",
   "private": true,
-  "description": "ATABİS ONLINE – tarayıcıda çalışan 3D MMORPG",
+  "description": "ORZA 2 – tarayıcıda çalışan 3D MMORPG",
   "main": "server/index.js",
   "scripts": {
     "start": "node server/index.js"

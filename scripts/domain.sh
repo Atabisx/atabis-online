@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # ATABİS ONLINE – alan adı bağlama (nginx + ücretsiz HTTPS sertifikası)
 # Kullanım (sunucuda, proje klasöründe, root olarak):
-#   bash scripts/domain.sh atabis2.com
-#   bash scripts/domain.sh atabis2.com mail@ornek.com      (e-posta isteğe bağlı: sertifika uyarıları için)
+#   bash scripts/domain.sh orza2.com
+#   bash scripts/domain.sh orza2.com mail@ornek.com      (e-posta isteğe bağlı: sertifika uyarıları için)
 # Önce alan adının DNS ayarlarında A kaydı bu sunucunun IP adresine yönlendirilmiş olmalı.
 set -e
 cd "$(dirname "$0")/.."
