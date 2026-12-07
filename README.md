@@ -1217,3 +1217,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - **Kalite ayarı:** efekt sayısı cihaza göre başlar (telefon/zayıf cihaz %60) ve oyun sırasında FPS 38'in altına düşerse otomatik azalır (en az %40), toparlanınca artar. Savaş mekaniği ve karakter modelleri değişmedi.
 - Beceri renkleri: Kasırga turuncu, Yıldırım Atılışı kızıl, Tunç Deri altın, Gölge Darbesi ve Hançer Yağmuru mavi.
 - Önizleme bilgisayarda çizilen karelerle kontrol edildi; gerçek telefonda denenmedi.
+
+### 9.101 Madencilik tamamen kaldırıldı
+- Madencilik zaten kapalıydı; artık kalıntıları da silindi: Kaz düğmesi, kazı sunucu kodu, meslek penceresindeki madencilik sekmesi, Kazma eşyası ve ilgili yazılar. Oyunda sadece **Simya** ve **Zanaat** meslekleri kaldı.
+- Cevherler yaratıklardan ve boss'lardan düşmeye devam eder; zanaat ve ruh taşı yükseltmede kullanılır. Envanterinde eski Kazma olan oyuncuların Kazması giriş yapınca sessizce silinir.
+- Gerçek telefonda denenmedi.

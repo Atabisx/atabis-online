@@ -1,11 +1,10 @@
-// Meslekler: madencilik (cevher çıkar), simya (iksir), zanaat (cevherden değerli eşya).
+// Meslekler: simya (iksir), zanaat (cevherden değerli eşya). Cevherler yaratıklardan düşer.
 // Veri oyuncunun kayıtlı `quests.prof` alanında tutulur; veritabanı değişikliği gerekmez.
 const R = require('./rules');
 
 const MAX_LV = 10;
 const need = (lv) => 20 * lv * lv;               // bir sonraki seviye için gereken tecrübe
-const PROFS = { alch: 'Simya', craft: 'Zanaat' };   // madencilik kaldırıldı: cevherler yaratıklardan düşer
-const MINE_SEC = (lv) => Math.max(2, 4 - lv * 0.2);
+const PROFS = { alch: 'Simya', craft: 'Zanaat' };
 // cevher tablosu: [anahtar, gereken meslek sv., gereken harita sv., ağırlık, tecrübe]
 const ORES = [['cevher_bakir', 1, 0, 40, 2], ['cevher_demir', 1, 20, 30, 3], ['cevher_gumus', 3, 36, 18, 5], ['cevher_altin', 5, 50, 9, 8], ['cevher_mithril', 7, 64, 3, 14]];
 // tarifler: [anahtar] => { prof, lv, name, cost(yang), in:[[eşya,adet]], out:[eşya,adet], xp }
@@ -46,39 +45,10 @@ function createProfession(W) {
   const view = (p) => {
     const s = st(p);
     return { profs: Object.keys(PROFS).map((k) => ({ key: k, name: PROFS[k], lv: s[k].lv, xp: s[k].xp, need: s[k].lv >= MAX_LV ? 0 : need(s[k].lv), max: MAX_LV })),
-      recipes: Object.entries(RECIPES).map(([key, r]) => ({ key, prof: r.prof, lv: r.lv, name: r.name, cost: r.cost, in: r.in.map(([k, n]) => ({ key: k, name: R.ITEMS[k].name, n, have: countItem(p, k) })), out: [r.out, ...(r.also || [])].map(([k, n]) => ({ key: k, name: R.ITEMS[k].name, n })) })),
-      pick: countItem(p, 'kazma') > 0 };
+      recipes: Object.entries(RECIPES).map(([key, r]) => ({ key, prof: r.prof, lv: r.lv, name: r.name, cost: r.cost, in: r.in.map(([k, n]) => ({ key: k, name: R.ITEMS[k].name, n, have: countItem(p, k) })), out: [r.out, ...(r.also || [])].map(([k, n]) => ({ key: k, name: R.ITEMS[k].name, n })) })) };
   };
   const send = (p) => p.socket.emit('prof', view(p));
 
-  // ---- madencilik ----
-  function mineStart(p) {
-    notice(p, 'Madencilik kaldırıldı. Cevherler artık yaratıklardan düşer.'); return;
-    // eslint-disable-next-line no-unreachable
-    const z = p.zone;
-    if (!z || p.dead || !z.def.mining) { notice(p, 'Burada maden çıkarılmaz. Dağ, kanyon, mağara ve taş haritalarını dene.'); return; }
-    if (countItem(p, 'kazma') < 1) { notice(p, 'Kazman yok. 10. seviyede alırsın.'); return; }
-    if (p.mine) return;
-    const lv = st(p).mine.lv;
-    p.mine = { at: Date.now() + MINE_SEC(lv) * 1000 };
-    p.socket.emit('mineWait', Math.round(MINE_SEC(lv) * 1000));
-  }
-  function mineEnd(p) {
-    const m = p.mine; if (!m) return;
-    p.mine = null;
-    if (!p.zone || !p.zone.def.mining || p.dead) return;
-    if (Date.now() < m.at - 400) { p.socket.emit('mineEnd', { ok: false, msg: 'Erken bıraktın.' }); return; }
-    const s = st(p).mine, ml = p.zone.def.minLevel || 0;
-    const pool = ORES.filter(([, pl, mlv]) => s.lv >= pl && ml >= mlv);
-    let r = Math.random() * pool.reduce((a, o) => a + o[3], 0), ore = pool[0];
-    for (const o of pool) { r -= o[3]; if (r <= 0) { ore = o; break; } }
-    const n = Math.random() < s.lv * 0.05 ? 2 : 1;       // seviye arttıkça çifte cevher şansı
-    if (!addItem(p, ore[0], n)) { p.socket.emit('mineEnd', { ok: false, msg: 'Envanterin dolu!' }); return; }
-    gain(p, 'mine', ore[4]);
-    sendInv(p);
-    p.socket.emit('mineEnd', { ok: true, msg: `${R.ITEMS[ore[0]].name} x${n} çıkardın!` });
-    if (Math.random() < 0.05) { addItem(p, R.ITEMS.kanat_tuyu ? 'kanat_tuyu' : ore[0], 1); notice(p, 'Kayanın içinden bir Kanat Tüyü çıktı!'); }
-  }
   // ---- üretim ----
   function make(p, key) {
     const r = RECIPES[key]; if (!r) return;
@@ -112,16 +82,12 @@ function createProfession(W) {
     }
   }
   function onLevel(p) {
-    // kazma artık verilmez (madencilik kaldırıldı)
   }
   function onConnect(p, socket) {
     st(p); onLevel(p);
     socket.on('profGet', () => send(p));
-    socket.on('mineStart', () => mineStart(p));
-    socket.on('mineEnd', () => mineEnd(p));
     socket.on('craftMake', (k) => make(p, String(k)));
   }
-  const cancelMine = (p) => { if (p.mine) { p.mine = null; p.socket.emit('mineEnd', { ok: false, msg: 'Hareket ettin, kazı bıraktın.' }); } };
-  return { onConnect, onKill, onLevel, cancelMine };
+  return { onConnect, onKill, onLevel };
 }
 module.exports = { createProfession, RECIPES };

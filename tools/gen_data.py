@@ -208,11 +208,10 @@ def build_items():
     items['pet_persomen'] = {'name': 'Pet Geliştirme Perşömeni', 'slot': 'use', 'desc': 'Kuşandığın evcil hayvan 1 seviye atlar (en çok Sv. 30). Metin Avcısı görevinin ödülü.', 'lv': 1, 'price': 0, 'rarity': 2, 'color': '#7fe0b0', 'stack': 50}
     items['pet_yumurta'] = {'name': 'Pet Yumurtası', 'slot': 'use', 'desc': 'Aç: yumurtadan rastgele bir evcil hayvan çıkar; niteliği Sıradan, Güçlü ya da Mükemmel olabilir. Boss, metin taşı ve balık tutarken düşer.', 'lv': 1, 'price': 0, 'rarity': 1, 'color': '#f2e7c9', 'stack': 50, 'model': 'yumurta_pet'}
     items['kanat_tuyu'] = {'name': 'Kanat Tüyü', 'slot': 'material', 'desc': 'Kanatları evrimleştirmek için gerekir. Boss ve metin taşlarından düşer.', 'lv': 1, 'price': 0, 'rarity': 2, 'color': '#ffe9a8', 'stack': 200}
-    # ---------- meslekler: madencilik, simya, zanaat ----------
-    items['kazma'] = {'name': 'Kazma', 'slot': 'use', 'desc': '(Kaldırıldı, artık kullanılmıyor.) Madenci kazması. Taş, kanyon, dağ ve mağara haritalarında Kaz düğmesiyle cevher çıkarırsın.', 'lv': 10, 'price': 0, 'rarity': 1, 'color': '#b0b6bd'}
+    # ---------- meslekler: simya, zanaat ----------
     for key, name, color in [('cevher_bakir', 'Bakır Cevheri', '#c97b4a'), ('cevher_demir', 'Demir Cevheri', '#9aa3ab'), ('cevher_gumus', 'Gümüş Cevheri', '#e3e8ee'),
                              ('cevher_altin', 'Altın Cevheri', '#ffd23f'), ('cevher_mithril', 'Mithril Cevheri', '#7fe3ff')]:
-        items[key] = {'name': name, 'slot': 'material', 'desc': 'Madencilikle çıkar. Zanaat pencerelerinde kullanılır.', 'lv': 1, 'price': 0, 'rarity': 1, 'color': color, 'stack': 200}
+        items[key] = {'name': name, 'slot': 'material', 'desc': 'Yaratıklardan ve boss\'lardan düşer. Zanaat pencerelerinde ve ruh taşı yükseltmede kullanılır.', 'lv': 1, 'price': 0, 'rarity': 1, 'color': color, 'stack': 200}
     items['tas_cilasi'] = {'name': 'Taş Cilası', 'slot': 'material', 'desc': 'Ruh taşlarını bir üst dereceye çıkarırken demirci bunu kullanır. Metin taşlarından düşer, köy dükkânında da satılır.', 'lv': 1, 'price': 120000, 'rarity': 3, 'color': '#7fe3ff', 'stack': 200}
     for key, name, color in [('ot_sifa', 'Şifa Otu', '#6fe06f'), ('ot_guc', 'Güç Otu', '#ff7a5a'), ('ot_ruh', 'Ruh Çiçeği', '#b98aff')]:
         items[key] = {'name': name, 'slot': 'material', 'desc': 'Yaratıklardan düşer. Simya için kullanılır.', 'lv': 1, 'price': 0, 'rarity': 1, 'color': color, 'stack': 200}
