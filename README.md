@@ -1292,3 +1292,9 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Giriş görseli artık ekran yüksekliğine göre ölçeklenir (kapsayıcı birimleri); dikey ve dar ekranlarda orta kısım (alanlar, düğmeler) ekranı doldurur, geniş ekranlarda kenarlar bulanık arka planla dolar.
 - Telefonda giriş ekranına ilk dokunuşta tam ekrana geçilir.
 - Gerçek telefonda test edilmedi.
+
+### 9.114 Karakter ekranı eski haline döndü, giriş ekranı kenar boşluğu
+
+- Karakter seçim ekranı geri alındı (3B sahne, sol liste, bilgi paneli).
+- Giriş görseli artık ekranı tamamen kaplar (yan boşluk yok); çok geniş ekranlarda üstten biraz kırpılır, alt düğmeler görünür kalır.
+- Gerçek telefonda test edilmedi.
