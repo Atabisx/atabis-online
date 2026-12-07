@@ -23,7 +23,7 @@ ITEMS = {
     'zirh_altin_pul': {'bottom': 'thigh', 'wide': 1.25, 'deep': 1.3},
     'zirh_kizil_pul': {'bottom': 'thigh', 'wide': 1.2, 'deep': 1.3},
     'zirh_agir_plaka': {'suit': True},
-    'kostum_forma': {'forma': True},
+    'kostum_forma': {'forma': True}, 'kostum_forma_mavi': {'forma': True},
     'kostum_usak': {'bottom': 'knee', 'wide': 1.2, 'deep': 1.3, 'sleeves': True},
     'zirh_ejderderi': {'bottom': 'hips', 'wide': 1.2, 'deep': 1.3},
     # tam boy, miğferli takımlar (miğfer karakterin başına oturur)

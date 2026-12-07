@@ -8,7 +8,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import fbx
 
 FB, TX = sys.argv[1], sys.argv[2]
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'client', 'models', 'items', 'kostum_forma.glb')
+BLUE = os.environ.get('BLUE')   # BLUE=1: kırmızı→lacivert (Mavi Forma)
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'client', 'models', 'items', 'kostum_forma_mavi.glb' if BLUE else 'kostum_forma.glb')
 PIECES = [('Shirt', 'Shirt_FRONT_1913'), ('Short', 'Short_FRONT_1913'), ('Socks', 'Socks_FRONT_1913')]   # ana (logolu) malzemeler
 CELL = 1024
 atlas = Image.new('RGB', (2 * CELL, 2 * CELL), (180, 10, 15))
@@ -80,6 +81,11 @@ def decimate(P,N,U,ind):
     return P2,N2,U2,T.reshape(-1).astype(np.uint32)
 P,N,U,ind=decimate(P,N,U,ind)
 print('nokta', len(P), 'üçgen', len(ind) // 3, 'bbox', P.min(0).round(2), P.max(0).round(2))
+if BLUE:
+    a = np.asarray(atlas).astype(np.float32); r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    red = np.clip((r - np.maximum(g, b)) / 120.0, 0, 1)[..., None]      # kırmızılık oranı
+    swapped = np.stack([b * 0.8, g * 0.9 + r * 0.05, np.maximum(r * 0.75, b)], -1)
+    atlas = Image.fromarray(np.clip(a * (1 - red) + swapped * red, 0, 255).astype(np.uint8))
 import io
 buf = io.BytesIO(); atlas.save(buf, 'JPEG', quality=88); jpg = buf.getvalue()
 binb = bytearray(); bvs = []; accs = []

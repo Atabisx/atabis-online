@@ -966,7 +966,7 @@ function dressWorn(p, key) {
       if ((wornCnt.get(i) || 0) >= Math.max(6, 0.3 * (bodyCnt.get(i) || 0))) core.add(i);
     });
     // forma: karakterin kendi kıyafeti (pelerin, omuzluk, etek, bot...) tamamen gizlenir; yüz, boyun, ön kol ve eller kalır
-    if (key === 'kostum_forma') { core.clear(); names.forEach((n, i) => { if (!/Head|Neck|ForeArm|Hand/i.test(n)) core.add(i); }); }
+    if (/^kostum_forma/.test(key)) { core.clear(); names.forEach((n, i) => { if (!/Head|Neck|ForeArm|Hand/i.test(n)) core.add(i); }); }
     body.geometry = w.bodyFor(body.userData.baseGeo, core);
     cur.mesh = m;
   });

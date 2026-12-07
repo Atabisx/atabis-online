@@ -1241,3 +1241,9 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.105 Forma boşlukları
 - Forma kolları dirseğe kadar uzatıldı; çorap uzatılıp şortun altına bindirildi: kolda ve dizde boşluk kalmaz (`fit_forma`, `client/models/worn/kostum_forma_*`).
+
+### 9.106 Yeni taş modelleri ve Mavi Forma
+- Mücevher taşları `model.FBX`'ten: Elmas, Yakut, Safir, Zümrüt (Ametist yastık kesim kaldı) — `tools/gemglb.py <gems_all_cuts.fbx> <model.FBX>`.
+- **Mavi Forma** (`kostum_forma_mavi`, kostümcüde 500.000 Yang): kırmızı formanın lacivert hâli; aynı oturtma dosyalarını kullanır.
+- Forma giyilince üst kol/omuz zırhı gizli kalır, kollar dirseğe kadar forma ile örtülür.
+- Telefonda gerçek cihazda denenmedi.

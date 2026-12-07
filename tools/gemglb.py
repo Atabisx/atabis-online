@@ -6,11 +6,19 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import fbx
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'client', 'models', 'items')
 # anahtar: (kesim, renk)
-GEMS = {'mucevher': ('RoundDiamondGG', '#e8f6ff'), 'mucevher_yakut': ('GG_Heart', '#e0243c'), 'mucevher_safir': ('GG_Oval', '#2a6bff'),
-        'mucevher_zumrut': ('GG_Emerald', '#22c55e'), 'mucevher_ametist': ('GG_Cushion', '#a55bff')}
+# model.FBX (3ds Max): Diamond/Sapphire/Ruby/Emerland; ametist gems_all_cuts'tan
+GEMS = {'mucevher': ('Diamond MAT', '#e8f6ff'), 'mucevher_yakut': ('Ruby', '#e0243c'), 'mucevher_safir': ('Sapphire', '#2a6bff'),
+        'mucevher_zumrut': ('Emerland', '#22c55e'), 'mucevher_ametist': ('GG_Cushion', '#a55bff')}
 SIZE = 0.085   # en geniş ölçü (eski taşlarla aynı boy)
 ver, top = fbx.parse(sys.argv[1]); ob = fbx.find(top, 'Objects')[0]
 geos = {o['props'][1].split('\x00')[0]: o for o in ob['ch'] if o['name'] == 'Geometry'}
+if len(sys.argv) > 2:   # ek dosya: geometriyi bağlı malzeme adıyla bul
+    v2, t2 = fbx.parse(sys.argv[2]); o2 = fbx.find(t2, 'Objects')[0]; c2 = fbx.find(t2, 'Connections')[0]
+    by = {o['props'][0]: o for o in o2['ch']}
+    for m in [o for o in o2['ch'] if o['name'] == 'Model']:
+        ch = [by[c['props'][1]] for c in c2['ch'] if c['props'][0] == 'OO' and c['props'][2] == m['props'][0] and c['props'][1] in by]
+        g = [x for x in ch if x['name'] == 'Geometry']; mt = [x for x in ch if x['name'] == 'Material']
+        if g and mt: geos[mt[0]['props'][1].split('\x00')[0]] = g[0]
 
 def mesh(name):
     g = geos[name]
