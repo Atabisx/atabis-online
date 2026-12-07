@@ -35,7 +35,66 @@ function modelWings(w) {
   };
   return root;
 }
+// Işık Halkası: sırtın arkasında parlayan halka, iki yanda ışıklı yarım kanatlar ve dönen kıvılcımlar
+function haloWings(w) {
+  const root = new THREE.Group();
+  const col = new THREE.Color(w.glow || '#8fd0ff'), pale = new THREE.Color('#e8f6ff');
+  const add = (c, o = 0.9) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+  const body = new THREE.Group(); body.position.set(0, 0.28, -0.05); root.add(body);      // halka sırtın arkasında, omuz hizasında
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.016, 8, 96), add(col.clone().lerp(pale, 0.5), 0.8)); body.add(ring);
+  const ring2 = new THREE.Mesh(new THREE.TorusGeometry(0.76, 0.008, 6, 96), add(col, 0.5)); body.add(ring2);
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(0.85, 48), add(col, 0.07)); body.add(disc);
+  // yarım kanatlar: omuzlardan dışarı doğru kıvrılan ışık tüyleri
+  const wingsL = new THREE.Group(), wingsR = new THREE.Group();
+  const feather = (len, wid) => { const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.quadraticCurveTo(len * 0.5, wid, len, 0); sh.quadraticCurveTo(len * 0.5, -wid * 0.45, 0, 0); return new THREE.ShapeGeometry(sh); };
+  for (let i = 0; i < 6; i++) {
+    const len = 0.7 - i * 0.07, g = feather(len, 0.11);
+    for (const [grp, sgn] of [[wingsL, -1], [wingsR, 1]]) {
+      const f = new THREE.Mesh(g, add(i % 2 ? col : pale, 0.7)); f.rotation.z = sgn < 0 ? Math.PI - (0.15 + i * 0.2) : 0.15 + i * 0.2; grp.add(f);
+    }
+  }
+  wingsL.position.set(-0.3, 0.05, 0); wingsR.position.set(0.3, 0.05, 0); body.add(wingsL, wingsR);
+  // kıvılcımlar: halka çevresinde yavaşça dönen parlak noktalar
+  const N = 36, pos = new Float32Array(N * 3), ph = [];
+  for (let i = 0; i < N; i++) ph.push(Math.random() * 6.283);
+  const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const cv = document.createElement('canvas'); cv.width = cv.height = 32; const cx = cv.getContext('2d'), gr = cx.createRadialGradient(16, 16, 0, 16, 16, 16);
+  gr.addColorStop(0, '#fff'); gr.addColorStop(0.35, 'rgba(255,255,255,.7)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); cx.fillStyle = gr; cx.fillRect(0, 0, 32, 32);
+  const pts = new THREE.Points(pg, new THREE.PointsMaterial({ color: pale, map: new THREE.CanvasTexture(cv), size: 0.09, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false })); pts.frustumCulled = false; body.add(pts);
+  root.userData.flap = (t, moving) => {
+    ring.rotation.z = t * 0.25; ring2.rotation.z = -t * 0.4;
+    const br = 1 + Math.sin(t * 2) * 0.025; body.scale.set(br, br, 1);
+    const sw = Math.sin(t * (moving ? 5 : 1.6)) * (moving ? 0.12 : 0.05);
+    wingsL.rotation.z = -sw; wingsR.rotation.z = sw;
+    ring.material.opacity = 0.8 + Math.sin(t * 3) * 0.15;
+    for (let i = 0; i < N; i++) { const a = ph[i] + t * (0.5 + (i % 5) * 0.08), r = 0.7 + (i % 4) * 0.08 + Math.sin(t * 2 + i) * 0.03; pos[i * 3] = Math.cos(a) * r; pos[i * 3 + 1] = Math.sin(a) * r; pos[i * 3 + 2] = Math.sin(t * 1.3 + i) * 0.04; }
+    pg.attributes.position.needsUpdate = true;
+  };
+  return root;
+}
+
+// Bulut bineği: üstünde ayakta süzülülür; pofuduk beyaz-mavi kümeler ve hareket ederken arkada iz
+export function buildCloudMount() {
+  const root = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial({ color: '#f4f9ff', emissive: '#9ec8ff', emissiveIntensity: 0.35, roughness: 1, transparent: true, opacity: 0.96 });
+  const puffs = [[0, 0.2, 0, 0.55], [0.45, 0.14, 0.1, 0.4], [-0.45, 0.14, 0.05, 0.42], [0.15, 0.12, 0.45, 0.38], [-0.2, 0.12, -0.45, 0.4], [0.35, 0.1, -0.35, 0.34], [-0.4, 0.1, 0.4, 0.33], [0.7, 0.08, -0.05, 0.26], [-0.72, 0.08, 0, 0.27]];
+  const g = new THREE.Group(); g.scale.setScalar(0.78); root.add(g);
+  for (const [x, y, z, r] of puffs) { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), mat); m.position.set(x, y, z); m.scale.y = 0.62; g.add(m); }
+  const glow = new THREE.Mesh(new THREE.CircleGeometry(0.8, 32), new THREE.MeshBasicMaterial({ color: '#a8d4ff', transparent: true, opacity: 0.25, blending: THREE.AdditiveBlending, depthWrite: false }));
+  glow.rotation.x = -Math.PI / 2; glow.position.y = 0.02; root.add(glow);
+  root.userData.keep = false;
+  return {
+    root, mountKind: 'bulut', riderY: 0.34, modelLoaded: true,
+    update(t, moving) {
+      g.position.y = 0.12 + Math.sin(t * 1.7) * 0.05; g.rotation.y = Math.sin(t * 0.6) * 0.08;
+      g.children.forEach((m, i) => { const k = 1 + Math.sin(t * 1.4 + i * 1.3) * 0.05; m.scale.set(k, 0.62 * k, k); });
+      glow.material.opacity = 0.2 + Math.sin(t * 2) * 0.05;
+    },
+  };
+}
+
 export function buildWings(w) {
+  if (w.kind === 'halo') return haloWings(w);
   if (w.model) return modelWings(w);
   const root = new THREE.Group(); root.userData.flap = () => {};   // modelsiz eski kanat: görünmez
   return root;

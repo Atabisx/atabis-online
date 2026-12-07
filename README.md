@@ -1314,3 +1314,10 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Yönetim panelinde silah açıklamasında yeni alan: **Evrim sonrası eşya (anahtar)**. Buradan her silahın dönüşeceği eşya değiştirilir, boş bırakılırsa son kademe olur.
 - Evrim başarılı olunca ekranın ortasında dönen ışınlı, animasyonlu **BAŞARILI!** yazısı ve yeni eşyanın adı çıkar.
 - Gerçek telefonda test edilmedi.
+
+### 9.117 Yeni animasyonlar: bekleme duruşu, bulut, ışık halkası
+
+- **Bekleme duruşu (herkeste):** Karakter dururken gövdesi dik, çene yukarıda, bacaklar hafif açık, silah kolu önde rahat durur; nefes alır ve yavaşça etrafa bakınır. Yürüme, vuruş ve büyüde kapanır, geçişler yumuşaktır.
+- **Bulut Mührü (herkese bir kez hediye):** Kullanınca ayağının altında bulut belirir, karakter bulutun üstünde ayakta süzülür (hafif salınır, giderken arkada bulut izi). Bulutun üstünde saldırılır; at kadar hızlıdır. Depoya konmaz.
+- **Işık Halkası (herkese bir kez hediye):** Kanat yuvası boşsa otomatik takılır, doluysa çantaya girer. Sırtta dönen ışık halkası, iki yanda ışıklı yarım kanatlar ve dönen kıvılcımlar.
+- Gerçek telefonda test edilmedi.

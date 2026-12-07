@@ -205,6 +205,17 @@ function createWorld(io) {
   }
   let gmTarget = null;
   function p_nextUid() { return gmTarget.nextUid++; }
+  // herkese bir kez: Bulut Mührü ve Işık Halkası (halka, kanat yuvası boşsa takılır)
+  function giveSkyGifts(p) {
+    p.quests = p.quests || {};
+    if (p.quests.sky1) return;
+    if (R.ITEMS.kanat_hale) {
+      if (!p.equip.wings) p.equip.wings = { uid: p.nextUid++, key: 'kanat_hale' };
+      else if (p.equip.wings.key !== 'kanat_hale' && !p.inventory.some((i) => i.key === 'kanat_hale') && p.inventory.length < R.invSize(p)) p.inventory.push({ uid: p.nextUid++, key: 'kanat_hale', n: 1 });
+    }
+    if (R.ITEMS.bulut_muhru && !p.inventory.some((i) => i.key === 'bulut_muhru') && p.inventory.length < R.invSize(p)) p.inventory.push({ uid: p.nextUid++, key: 'bulut_muhru', n: 1 });
+    p.quests.sky1 = 1;
+  }
   function setupGm(p) {
     p.level = R.MAX_LEVEL; p.exp = 0;
     p.quests = p.quests || {};
@@ -663,6 +674,7 @@ function createWorld(io) {
     p.gm = config.gmNames.includes(String(p.name).toLocaleLowerCase('tr-TR'));
     if (p.gm) setupGm(p);
     else startKit(p);
+    giveSkyGifts(p);
     recalc(p);
     if (!p.hp || p.hp <= 0) p.hp = p.maxHp;
     if (p.mp == null) p.mp = p.maxMp;
@@ -726,7 +738,7 @@ function createWorld(io) {
       const cd = R.attackCooldown(p);
       if (now - p.lastAttack < cd) return;
       if (p.zone.def.safe) return;
-      if (p.quests.warhorse !== 'done' && p.mounted !== 'mamut') setMounted(p, false);   // savaş atıyla atın üstünde vurulabilir
+      if (p.quests.warhorse !== 'done' && p.mounted !== 'mamut' && p.mounted !== 'bulut') setMounted(p, false);   // savaş atıyla atın üstünde vurulabilir
       p.combo = now - p.lastAttack < 1200 ? (p.combo + 1) % 3 : 0;
       p.lastAttack = now;
       p.zone.attack(p, p.combo);
@@ -859,11 +871,11 @@ function createWorld(io) {
         sendInv(p);
         return;
       }
-      if (it.key === 'at_muhru' || it.key === 'savas_muhru' || it.key === 'mamut_muhru') {
+      if (it.key === 'at_muhru' || it.key === 'savas_muhru' || it.key === 'mamut_muhru' || it.key === 'bulut_muhru') {
         if (p.zone && p.zone.def.safe && !p.mounted) { notice(p, 'Burada ata binemezsin.'); return; }
-        const kind = it.key === 'savas_muhru' ? 'kaplan' : it.key === 'mamut_muhru' ? 'mamut' : 'at';
+        const kind = it.key === 'savas_muhru' ? 'kaplan' : it.key === 'mamut_muhru' ? 'mamut' : it.key === 'bulut_muhru' ? 'bulut' : 'at';
         setMounted(p, p.mounted ? false : kind);
-        notice(p, p.mounted ? (kind === 'kaplan' ? 'Savaş kaplanına bindin.' : kind === 'mamut' ? 'Mastodonta bindin. Üstünde saldırabilirsin.' : 'Atına bindin.') : 'Bineğinden indin.');
+        notice(p, p.mounted ? (kind === 'bulut' ? 'Bulutun üstünde süzülüyorsun. Üstünde saldırabilirsin.' : kind === 'kaplan' ? 'Savaş kaplanına bindin.' : kind === 'mamut' ? 'Mastodonta bindin. Üstünde saldırabilirsin.' : 'Atına bindin.') : 'Bineğinden indin.');
         return;
       }
       if (it.key === 'olta' || it.key === 'yem') { notice(p, 'Balık tutmak için Gümüş Göl kıyısına git.'); return; }

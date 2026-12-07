@@ -236,6 +236,8 @@ def build_items():
     items['at_muhru'] = {'name': 'At Mührü', 'slot': 'use', 'desc': 'Kullanınca atına biner ya da iner. Atlıyken %60 daha hızlısın.',
                          'lv': 25, 'price': 0, 'rarity': 2, 'color': '#c9a35a'}
     items['mamut_muhru'] = {'name': 'Mastodont Mührü', 'slot': 'use', 'desc': 'Kullanınca dev mastodonta biner ya da iner. Mastodontun üstünde saldırabilir ve beceri kullanabilirsin; at kadar hızlıdır. Mastodont ve Buz Mamutu boss\'larından düşer.', 'lv': 40, 'price': 0, 'rarity': 3, 'color': '#b8a58a'}
+    items['bulut_muhru'] = {'name': 'Bulut Mührü', 'slot': 'use', 'desc': 'Kullanınca ayağının altında bir bulut belirir; bulutun üstünde süzülürsün. Bulutun üstünde saldırabilir ve beceri kullanabilirsin; at kadar hızlısın.',
+                            'lv': 1, 'price': 0, 'rarity': 3, 'color': '#cfe6ff'}
     items['savas_muhru'] = {'name': 'Savaş Kaplanı Mührü', 'slot': 'use', 'desc': 'Kullanınca zırhlı savaş kaplanına biner ya da iner. Kaplanın üstünde saldırabilirsin; kaplan %76 daha hızlıdır.', 'lv': 50, 'price': 0, 'rarity': 2, 'color': '#e8b54a'}
 
     # ruh taşları (Metin2 gibi): metin taşlarından düşer, silah/zırh yuvalarına takılır, demircide +4'e kadar yükselir
@@ -256,6 +258,8 @@ def build_items():
              ('kanat_ibris', 'Yanardöner Kanat', 'model', '#e8f4ff', '#b8e6ff', 65, 0, 2, {'atk': 28, 'hp': 340, 'mp': 250, 'def': 10}),
              ('kanat_karanlik', 'Düşmüş Melek Kanadı', 'model', '#2a2a30', '#c0183e', 80, 0, 2, {'atk': 38, 'hp': 420, 'def': 16}),
              ('kanat_melek', 'Melek Kanadı', 'model', '#f4f1ea', '#fff4d8', 60, 0, 2, {'atk': 24, 'hp': 320, 'mp': 220, 'def': 10})]
+    items['kanat_hale'] = {'name': 'Işık Halkası', 'slot': 'wings', 'lv': 1, 'price': 0, 'rarity': 3, 'color': '#bfe3ff', 'hp': 120, 'mp': 80, 'def': 4,
+                            'wing': {'kind': 'halo', 'color': '#bfe3ff', 'glow': '#8fd0ff'}, 'desc': 'Sırtında parlayan ışık halkası ve yarım kanatlar. Herkese hediye.'}
     for key, name, kind, color, glow, lv, pr, rar, st in WINGS:
         items[key] = {'name': name, 'slot': 'wings', 'lv': lv, 'price': pr or 5000000, 'rarity': rar, 'color': color,
                       'wing': {'kind': kind, 'color': color, 'glow': glow, **({'model': key, 'scale': 1.15, **({'flap': 'up'} if key == 'kanat_melek' else {})} if kind == 'model' else {})}, 'desc': 'Sırtına takılan kanat. ' + ('Sadece boss\'lardan düşer.' if not pr else 'Kostümcüden alınır, boss\'lardan da düşebilir.'), **st}

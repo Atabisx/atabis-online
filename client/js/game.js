@@ -16,7 +16,7 @@ import * as icons from './icons.js';
 import { buildStage, updateStage } from './lobby.js';
 import * as social from './social.js';
 import * as settings from './settings.js';
-import { buildWings, buildPet } from './entities/cosmetics.js';
+import { buildWings, buildPet, buildCloudMount } from './entities/cosmetics.js';
 import { spawnChickens } from './entities/chickens.js';
 import { relicMesh, KIND_OF as RELIC_KIND, DEFAULT_TIER as RELIC_TIER } from './world/relics.js';
 
@@ -1299,7 +1299,10 @@ function setMount(p, on) {
   const kind = on === true ? 'at' : on || null;
   p.mounted = kind;
   if (kind && p.horse && p.horse.mountKind !== kind) { p.group.remove(p.horse.root); p.horse = null; }
-  if (kind && !p.horse) {
+  if (kind === 'bulut' && !p.horse) {
+    p.horse = buildCloudMount();
+    p.group.add(p.horse.root);
+  } else if (kind && !p.horse) {
     // önce kodla çizilmiş at görünür, binek modeli yüklenince onunla değişir
     p.horse = buildMob({ shape: 'horse', color: kind === 'kaplan' ? '#3a3632' : kind === 'mamut' ? '#8a7a6a' : '#6b4a2e', scale: 1 }, null);
     p.group.add(p.horse.root);
@@ -1321,7 +1324,7 @@ function hipHeight(p) {
 }
 function riderBaseY(p) {
   let lift = p.mounted ? (p.horse && p.horse.modelLoaded ? (p.horse.riderY || MOUNT.riderY) : 1.0) : 0;
-  if (p.mounted) { const h = hipHeight(p); if (h) lift += HIP_REF - h; }
+  if (p.mounted && p.mounted !== 'bulut') { const h = hipHeight(p); if (h) lift += HIP_REF - h; }
   const calib = p.calib || calibBase();
   return (calib ? -calib.minY / calib.k : 0) + lift;
 }
@@ -1709,7 +1712,7 @@ function applyBreath(p, t) {
 // ata binince otur: uyluklar öne ve yana açılır (atın gövdesini sarar), baldırlar aşağı sarkar,
 // kollar dizgin tutar gibi öne uzanır; gövde dik
 function applyRide(p) {
-  if (!p.bones || !p.mounted || !p.bones.upL) return;
+  if (!p.bones || !p.mounted || p.mounted === 'bulut' || !p.bones.upL) return;     // bulutun üstünde ayakta durulur
   const a = p.group.rotation.y - FACE_OFFSET;
   _f.set(Math.sin(a), 0, Math.cos(a));
   _r.crossVectors(_f, _u);
@@ -1722,6 +1725,25 @@ function applyRide(p) {
     rotWorld(p.bones.arm, _r, 0.55); rotWorld(p.bones.armL, _r, 0.55);
     rotWorld(p.bones.fore, _r, 0.6); rotWorld(p.bones.foreL, _r, 0.6);
   }
+}
+// bekleme duruşu: göğüs dik, çene yukarıda, bacaklar hafif açık, silah kolu rahat; nefes ve hafif bakınma
+function applyIdlePose(p, dt, t) {
+  if (!p.bones || !p.model || p.dead || (p.id === myId && amDead)) return;
+  const busy = p.moving || p.swingT > 0 || p.atkT > 0 || p.castT > 0 || p.move || (p.mounted && p.mounted !== 'bulut');
+  p.idleK = (p.idleK || 0) + ((busy ? 0 : 1) - (p.idleK || 0)) * Math.min(1, dt * 5);
+  const k = p.idleK; if (k < 0.02) return;
+  const ph = (p.id ? String(p.id).charCodeAt(0) : 0) * 0.37;
+  const a = p.group.rotation.y - FACE_OFFSET;
+  _f.set(Math.sin(a), 0, Math.cos(a));
+  _r.crossVectors(_f, _u);
+  p.model.updateMatrixWorld(true);
+  const b = p.bones;
+  rotWorld(b.spine, _r, (-0.05 + Math.sin(t * 1.7 + ph) * 0.012) * k);          // gövde dik, hafif geriye + nefes
+  rotWorld(b.spine, _u, Math.sin(t * 0.45 + ph) * 0.05 * k);                      // yavaşça yana bakınma
+  rotWorld(b.neck, _r, -0.05 * k); rotWorld(b.neck, _u, Math.sin(t * 0.45 + ph + 0.6) * 0.08 * k);
+  rotWorld(b.upL, _f, -0.06 * k); rotWorld(b.upR, _f, 0.06 * k);                  // bacaklar hafif açık
+  rotWorld(b.arm, _r, 0.16 * k); rotWorld(b.fore, _r, 0.3 * k);                   // silah kolu önde, rahat
+  rotWorld(b.armL, _f, 0.12 * k); rotWorld(b.armL, _r, -0.05 * k);
 }
 // pelerinler yürürken arkaya uçuşur
 function updateCapes(p, t) {
@@ -2068,6 +2090,7 @@ function iconBuilder(key, def) {
   if (def.timed && def.timed.kind === 'expring') return () => icons.ringMesh('#ffd23f');
   if (def.timed) return () => icons.potionMesh({ ...def, color: def.color });
   if (key === 'at_muhru' || key === 'savas_muhru' || key === 'mamut_muhru') return () => mountIcon(key === 'at_muhru' ? 'at' : key === 'mamut_muhru' ? 'mastodont' : 'kaplan_binek');
+  if (key === 'bulut_muhru') return () => buildCloudMount().root;
   if (key === 'isin_yuzugu') return () => icons.ringMesh();
   return null;
 }
@@ -4134,6 +4157,10 @@ function loop() {
     if (!updateAtkAnim(p, dt)) setAnim(p, p.moving && p.swingT <= 0 && !p.mounted ? 'Run' : idleName);
     if (p.mixer) p.mixer.update(dt);
     if (p.mounted && p.horse) p.horse.update(clock.elapsedTime, p.moving, 0, dt);
+    if (p.mounted === 'bulut' && p.horse && p.model) {       // bulutla birlikte hafifçe süzülür; giderken arkada bulut izi
+      p.model.parent.position.y = riderBaseY(p) + Math.sin(clock.elapsedTime * 1.7) * 0.05;
+      if (p.moving && Math.random() < dt * 14) { const gp = p.group.position; fx.emit(gp.x + (Math.random() - 0.5) * 0.8, gp.y + 0.15, gp.z + (Math.random() - 0.5) * 0.8, { vy: 0.2, color: '#e8f4ff', life: 0.9, size: 0.45 }); }
+    }
     skillPoseUpdate(p, dt);
     if (p.swingT > 0) p.swingT = Math.max(0, p.swingT - dt);
     applyBreath(p, clock.elapsedTime);
@@ -4141,6 +4168,7 @@ function loop() {
     applyRide(p);
     applySwing(p);
     applyCast(p, dt);
+    applyIdlePose(p, dt, clock.elapsedTime);
     updateCapes(p, clock.elapsedTime);
     updateAuras(p, dt, clock.elapsedTime);
     if (p.model) { if (p.id === myId ? amDead : p.dead) p.model.parent.rotation.x = -Math.PI / 2; else if (!p.move) p.model.parent.rotation.x = 0; }
