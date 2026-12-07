@@ -1319,11 +1319,18 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 - **Bekleme duruşu (herkeste):** Karakter dururken gövdesi dik, çene yukarıda, bacaklar hafif açık, silah kolu önde rahat durur; nefes alır ve yavaşça etrafa bakınır. Yürüme, vuruş ve büyüde kapanır, geçişler yumuşaktır.
 - **Bulut Mührü (herkese bir kez hediye):** Kullanınca ayağının altında bulut belirir, karakter bulutun üstünde ayakta süzülür (hafif salınır, giderken arkada bulut izi). Bulutun üstünde saldırılır; at kadar hızlıdır. Depoya konmaz.
-- **Işık Halkası (herkese bir kez hediye):** Kanat yuvası boşsa otomatik takılır, doluysa çantaya girer. Sırtta dönen ışık halkası, iki yanda ışıklı yarım kanatlar ve dönen kıvılcımlar.
+- **Işık Kanadı (herkese bir kez hediye):** Kanat yuvası boşsa otomatik takılır, doluysa çantaya girer. İki yanda ışıklı yarım kanatlar ve dönen kıvılcımlar (halka sonradan kaldırıldı).
 - Gerçek telefonda test edilmedi.
 
 ### 9.118 +9 silah şimşek efekti
 
 - +9 ve üstü silahlarda bıçak çevresinde çatırdayan mavi-beyaz şimşek ağları (Metin2 tarzı): her karede değişen kırık çizgiler ve parlak düğüm noktaları, mevcut parlama ve kıvılcımlara ek.
 - Hata düzeltmesi: evrim zincirindeki silahlarda (Kristal Kılıç, Ayaz Hançeri, Kor Pala vb.) eşya "tier" değeri olmadığı için +9'da hiçbir parlama çıkmıyordu; artık artıya göre parlıyor.
+- Gerçek telefonda test edilmedi.
+
+### 9.119 Vücut şimşeği ve Işık Kanadı
+
+- +9 ve üstü zırhta vücut çevresinde (kol, bacak, gövde) çatırdayan mavi-beyaz şimşekler.
+- Işık Halkası'ndaki yuvarlak halka kaldırıldı; eşya artık **Işık Kanadı** (ışıklı yarım kanatlar ve kıvılcımlar).
+- Işık Kanadı da diğer kanatlar gibi evrimleşir: Parlak (x1,3 güç, hafif büyür), Kadim (x1,7), Ölümsüz (x2,2); Kadim ve sonrasında etrafında kıvılcım yağar.
 - Gerçek telefonda test edilmedi.

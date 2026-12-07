@@ -779,10 +779,10 @@ function addLightning(wa, root) {
 function zapBolts(wa) {
   for (const b of wa.bolts) {
     const vis = Math.random() < 0.75; b.core.visible = b.halo.visible = b.dots.visible = vis; if (!vis) continue;
-    const a = Math.random() * Math.PI * 2, rad = 0.05 + Math.random() * 0.12, y0 = 0.05 + Math.random() * wa.len * 0.5, y1 = y0 + 0.25 + Math.random() * wa.len * 0.55;
+    const a = Math.random() * Math.PI * 2, rad = (wa.rad || 0.05) + Math.random() * (wa.radJ || 0.12), y0 = (wa.y0 || 0.05) + Math.random() * wa.len * 0.5, y1 = y0 + 0.25 + Math.random() * wa.len * 0.55;
     for (let i = 0; i < b.n; i++) {
       const k = i / (b.n - 1), j = (i === 0 || i === b.n - 1) ? 0 : 1;
-      const th = a + k * (1.5 + Math.random() * 0.8);
+      const th = a + k * (wa.rad ? 0.9 : 1.5 + Math.random() * 0.8);
       b.pos[i * 3] = Math.cos(th) * rad + (Math.random() - 0.5) * 0.09 * j;
       b.pos[i * 3 + 1] = y0 + (y1 - y0) * k;
       b.pos[i * 3 + 2] = Math.sin(th) * rad + (Math.random() - 0.5) * 0.09 * j;
@@ -805,7 +805,7 @@ function addGlowShell(root, color, list, p9) {
 }
 function setupAuras(p, wMesh, w, a) {
   p.auraMats = [];
-  p.weaponAura = null; p.armorAura = null;
+  p.weaponAura = null; p.armorAura = null; p.bodyBolt = null;
   const ups = (p.look && p.look.up) || {};
   const wcol = w && w.color && w.color !== '#ffffff' ? w.color : null;
   const wa = auraOf(w, ups.weapon || 0, wcol), aa = auraOf(a, ups.armor || 0, wcol);   // +9 ve üstü: silahın kendi rengiyle parlar
@@ -825,6 +825,10 @@ function setupAuras(p, wMesh, w, a) {
     p.group.add(ring); p.equipMeshes.push(ring);
     p.auraMats.push(ring.material);
     p.armorAura.ring = ring;
+    if (aa.plus9) {          // +9 zırh: vücut çevresinde (kol, bacak, gövde) çatırdayan şimşekler
+      const bb = { len: 1.45, rad: 0.34, radJ: 0.16, y0: 0.1, lightCol: '#7fc8ff' };
+      addLightning(bb, p.group); p.equipMeshes.push(bb.boltGrp); p.bodyBolt = bb;
+    }
   }
 }
 function updateAuras(p, dt, t) {
@@ -846,6 +850,8 @@ function updateAuras(p, dt, t) {
       fx.emit(_av.x, _av.y, _av.z, { vx: (Math.random() - 0.5) * 0.4, vy: 0.3 + Math.random() * 0.5, vz: (Math.random() - 0.5) * 0.4, color: wa.rainbow ? RAINBOW[Math.floor(t * 8) % 6] : wa.color, size: 0.13 * wa.k + 0.05, life: 0.5, drag: 1.5 });
     }
   }
+  const bb = p.bodyBolt;
+  if (bb) { bb.boltT -= dt; if (bb.boltT <= 0) { bb.boltT = 0.06 + Math.random() * 0.08; zapBolts(bb); } }
   const aa = p.armorAura;
   if (aa) {
     // gövdeyi saran yükselen ışık sarmalı

@@ -35,15 +35,12 @@ function modelWings(w) {
   };
   return root;
 }
-// Işık Halkası: sırtın arkasında parlayan halka, iki yanda ışıklı yarım kanatlar ve dönen kıvılcımlar
+// Işık Kanadı: omuzlardan açılan ışıklı yarım kanatlar ve çevrelerinde dönen kıvılcımlar
 function haloWings(w) {
   const root = new THREE.Group();
   const col = new THREE.Color(w.glow || '#8fd0ff'), pale = new THREE.Color('#e8f6ff');
   const add = (c, o = 0.9) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
   const body = new THREE.Group(); body.position.set(0, 0.28, -0.05); root.add(body);      // halka sırtın arkasında, omuz hizasında
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.016, 8, 96), add(col.clone().lerp(pale, 0.5), 0.8)); body.add(ring);
-  const ring2 = new THREE.Mesh(new THREE.TorusGeometry(0.76, 0.008, 6, 96), add(col, 0.5)); body.add(ring2);
-  const disc = new THREE.Mesh(new THREE.CircleGeometry(0.85, 48), add(col, 0.07)); body.add(disc);
   // yarım kanatlar: omuzlardan dışarı doğru kıvrılan ışık tüyleri
   const wingsL = new THREE.Group(), wingsR = new THREE.Group();
   const feather = (len, wid) => { const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.quadraticCurveTo(len * 0.5, wid, len, 0); sh.quadraticCurveTo(len * 0.5, -wid * 0.45, 0, 0); return new THREE.ShapeGeometry(sh); };
@@ -62,11 +59,9 @@ function haloWings(w) {
   gr.addColorStop(0, '#fff'); gr.addColorStop(0.35, 'rgba(255,255,255,.7)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); cx.fillStyle = gr; cx.fillRect(0, 0, 32, 32);
   const pts = new THREE.Points(pg, new THREE.PointsMaterial({ color: pale, map: new THREE.CanvasTexture(cv), size: 0.09, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false })); pts.frustumCulled = false; body.add(pts);
   root.userData.flap = (t, moving) => {
-    ring.rotation.z = t * 0.25; ring2.rotation.z = -t * 0.4;
     const br = 1 + Math.sin(t * 2) * 0.025; body.scale.set(br, br, 1);
     const sw = Math.sin(t * (moving ? 5 : 1.6)) * (moving ? 0.12 : 0.05);
     wingsL.rotation.z = -sw; wingsR.rotation.z = sw;
-    ring.material.opacity = 0.8 + Math.sin(t * 3) * 0.15;
     for (let i = 0; i < N; i++) { const a = ph[i] + t * (0.5 + (i % 5) * 0.08), r = 0.7 + (i % 4) * 0.08 + Math.sin(t * 2 + i) * 0.03; pos[i * 3] = Math.cos(a) * r; pos[i * 3 + 1] = Math.sin(a) * r; pos[i * 3 + 2] = Math.sin(t * 1.3 + i) * 0.04; }
     pg.attributes.position.needsUpdate = true;
   };
