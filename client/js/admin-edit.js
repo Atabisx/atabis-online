@@ -158,15 +158,27 @@ export function editorPage(ctx) {
       ${arr('upChance', 'Yükseltme başarı şansı (%)', (i) => '+' + (i + 1))}
       ${arr('stoneUpChance', 'Ruh taşı yükseltme şansı (%)', (i) => 'taş +' + (i + 1))}
       ${arr('stoneAddChance', 'Taş takma şansı (%)', (i) => 'taş +' + i)}</div>
+      <div class="card" style="margin-top:10px"><h3 style="margin-top:0">💎 Ruh taşı yükseltme: ekstra eşya${sv.stoneUpItems !== undefined ? ' ✎' : ''}</h3>
+      <div class="muted" style="margin-bottom:6px">Taşı bir üst dereceye çıkarmak için Yang'a ek olarak istenen eşyalar. Boş bırakırsan ekstra eşya istenmez. Başarısız olsa da eşyalar harcanır.</div>
+      ${[0, 1, 2, 3].map((g) => `<div data-stier="${g}" style="border-top:1px solid #333;padding-top:6px;margin-top:6px"><b>Taş +${g} → +${g + 1}</b><div data-sitems>${t.stoneUpItems[g].map((it) => wbRow([it[0], it[1], 100]).replace(/<input class="in" data-wc[^>]*>/, '')).join('')}</div><button class="btn sm" data-sadd>+ Eşya</button></div>`).join('')}</div>
       <div class="card" style="margin-top:10px"><h3 style="margin-top:0">🎁 Dünya boss'u ödülleri${sv.wbRewards !== undefined ? ' ✎' : ''}</h3>
       <div class="muted" style="margin-bottom:6px">Boss ölünce verilir. İlk 3 / ilk 10 grubu ve "herkes" ödülü birlikte alınır; Ejder Parası en yüksek gruptan gelir. Şans: 100 = kesin.</div>
       ${WB_TIERS.map(([k, l]) => `<div data-tier="${k}" style="border-top:1px solid #333;padding-top:6px;margin-top:6px"><b>${l}</b>
         <div class="row" style="margin:4px 0"><label class="f" style="flex:1">Yang<input class="in" data-w="yang" type="number" min="0" value="${t.wbRewards[k].yang}"></label><label class="f" style="flex:1">Ejder Parası<input class="in" data-w="ep" type="number" min="0" value="${t.wbRewards[k].ep}"></label></div>
         <div data-items>${t.wbRewards[k].items.map(wbRow).join('')}</div><button class="btn sm" data-wadd>+ Eşya</button></div>`).join('')}</div>
       <div class="row" style="margin-top:10px"><button class="btn gold" id="rSave">Kaydet</button><button class="btn red" id="rReset">Hepsini özgün değerlere döndür</button></div>`;
+    const wireS = () => {
+      document.querySelectorAll('[data-sadd]').forEach((b) => (b.onclick = () => { b.previousElementSibling.insertAdjacentHTML('beforeend', wbRow().replace(/<input class="in" data-wc[^>]*>/, '')); wireS(); }));
+      document.querySelectorAll('[data-stier] [data-wdel]').forEach((b) => (b.onclick = () => b.closest('[data-wrow]').remove()));
+    }; wireS();
+    const readS = () => [0, 1, 2, 3].map((g) => [...document.querySelectorAll(`[data-stier="${g}"] [data-wrow]`)].flatMap((r) => {
+      const raw = r.querySelector('[data-wk]').value.trim(); if (!raw) return [];
+      const key = resolveKey(raw, data().ITEMS); if (!key) throw new Error('Bulunamadı: ' + raw);
+      return [[key, Number(r.querySelector('[data-wn]').value)]];
+    }));
     const wireW = () => {
       document.querySelectorAll('[data-wadd]').forEach((b) => (b.onclick = () => { b.previousElementSibling.insertAdjacentHTML('beforeend', wbRow()); wireW(); }));
-      document.querySelectorAll('[data-wdel]').forEach((b) => (b.onclick = () => b.closest('[data-wrow]').remove()));
+      document.querySelectorAll('[data-tier] [data-wdel]').forEach((b) => (b.onclick = () => b.closest('[data-wrow]').remove()));
     }; wireW();
     const readW = () => {
       const out = {};
@@ -184,6 +196,7 @@ export function editorPage(ctx) {
     const read = () => {
       const out = {};
       const w = readW(); if (!sameJSON(w, t.wbRewards)) out.wbRewards = w;
+      const su = readS(); if (!sameJSON(su, t.stoneUpItems)) out.stoneUpItems = su;
       document.querySelectorAll('[data-t]').forEach((el) => { const v = Number(el.value); if (el.value !== '' && v !== t[el.dataset.t]) out[el.dataset.t] = v; });
       for (const id of ['upChance', 'stoneUpChance', 'stoneAddChance']) {
         const a = [...document.querySelectorAll(`[data-ta="${id}"]`)].map((el) => Number(el.value));

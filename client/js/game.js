@@ -2117,7 +2117,14 @@ function reqText(def) {
 // ---------- demirci artısı ve ruh taşları (sunucudaki rules.js ile aynı formüller) ----------
 const UP_CHANCE = [95, 90, 85, 75, 65, 55, 45, 35, 25, 20, 15, 12, 9, 6, 4], STONE_UP_CHANCE = [70, 60, 50, 40], STONE_ADD_CHANCE = [95, 85, 75, 65, 55];
 const SOCKETS = { weapon: 3, armor: 3 };
-const upgradeCost = (def, up) => Math.round((2000 + (def.lv || 1) * 300) * (up + 1) * (1 + up * 0.35));
+let COST_MUL = 1, STONE_UP_ITEMS = [[], [], [], []];
+// yönetim panelinden değişen şans/ücretleri sunucudan al
+const loadTune = () => fetch('/api/tune', { cache: 'no-store' }).then((r) => r.json()).then((t) => {
+  UP_CHANCE.splice(0, UP_CHANCE.length, ...t.upChance); STONE_UP_CHANCE.splice(0, STONE_UP_CHANCE.length, ...t.stoneUpChance); STONE_ADD_CHANCE.splice(0, STONE_ADD_CHANCE.length, ...t.stoneAddChance);
+  COST_MUL = t.upgradeCostMul; STONE_UP_ITEMS = t.stoneUpItems;
+}).catch(() => {});
+loadTune();
+const upgradeCost = (def, up) => Math.round((2000 + (def.lv || 1) * 300) * (up + 1) * (1 + up * 0.35) * COST_MUL);
 const stoneUpCost = (g) => 5000 * (g + 1) * (g + 1);
 const LEAVES = ['yaprak_mor', 'yaprak_mavi', 'yaprak_kirmizi'];
 const maxUpOf = (def) => (!def.evolve && (def.lv || 1) >= 70 ? 15 : 9);     // sunucudaki rules.js ile aynı
@@ -2391,7 +2398,7 @@ function renderSmith() {
     if (def.slot === 'stone') {
       const g = def.stone.grade;
       can = g < 4;
-      info = can ? `+${g} → +${g + 1} · Şans %${STONE_UP_CHANCE[g]} · ${stoneUpCost(g).toLocaleString('tr-TR')} Yang<br><small class="warn">Başarısız olursa taş kırılır.</small>` : 'En yüksek derece (+4)';
+      info = can ? `+${g} → +${g + 1} · Şans %${STONE_UP_CHANCE[g]} · ${stoneUpCost(g).toLocaleString('tr-TR')} Yang<br><small class="warn">Başarısız olursa taş kırılır.</small>${(STONE_UP_ITEMS[g] || []).length ? `<br><small>Gerekli: ${STONE_UP_ITEMS[g].map(([k, n]) => `${n}× ${esc(ITEMS[k] ? ITEMS[k].name : k)}`).join(', ')}</small>` : ''}` : 'En yüksek derece (+4)';
     } else {
       const up = it.up || 0;
       const mx = maxUpOf(def);

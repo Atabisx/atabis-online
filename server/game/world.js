@@ -1189,7 +1189,11 @@ function createWorld(io) {
         if (g >= 4) { notice(p, 'Bu taş zaten en yüksek derecede (+4).'); return; }
         const cost = R.stoneUpCost(g);
         if (p.yang < cost) { notice(p, `Yeterli Yang yok (${cost.toLocaleString('tr-TR')} gerekli).`); return; }
+        const need = R.TUNE.stoneUpItems[g] || [];
+        const lack = need.filter(([k, n]) => countItem(p, k) < n);
+        if (lack.length) { notice(p, `Taş yükseltmek için gerekli: ${need.map(([k, n]) => `${n}× ${R.ITEMS[k].name}`).join(', ')}. Eksik: ${lack.map(([k]) => R.ITEMS[k].name).join(', ')}.`); return; }
         p.yang -= cost;
+        for (const [k, n] of need) takeItem(p, k, n);
         const ok = Math.random() * 100 < R.STONE_UP_CHANCE[g];
         // yığından bir taş al
         if ((target.n || 1) > 1) target.n--; else p.inventory.splice(p.inventory.indexOf(target), 1);

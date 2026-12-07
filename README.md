@@ -1197,3 +1197,9 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.97 Yönetim paneli: dünya boss'u ödülleri
 - Kurallar sekmesinde **Dünya boss'u ödülleri** kartı: 1. sıra, 2-3., 4-10., katılan herkes ve son vuruş grupları için yang, Ejder Parası ve eşya (adet + şans %) listesi düzenlenir. Eşya adını yazman yeterli.
 - Özgün değerler eskisiyle aynıdır (pet sandığı, efsun değiştirme, ışık kanadı %25 vb.); tek tuşla geri dönülür. Gerçek telefonda denenmedi.
+
+### 9.98 Ruh taşı yükseltmede ekstra eşya
+- Taşı +0→+1 … +3→+4 yükseltmek için Yang'a ek olarak **ekstra eşya** istenebilir (örn. 3× Ejder Pulu). Her kademe için ayrı liste; boşsa eşya istenmez. Başarısız olsa da eşyalar harcanır; eksikse sunucu eksikleri söyler, Yang alınmaz.
+- Panelde: Oyun Ayarları → Kurallar → "Ruh taşı yükseltme: ekstra eşya". Demirci ekranı gereken eşyaları gösterir.
+- Düzeltme: demirci ekranındaki başarı şansları ve ücret artık sunucudan (`/api/tune`) gelir; panelde şans/ücret değişince oyuncuya da doğru görünür (önceden istemcide sabitti).
+- Gerçek telefonda denenmedi.

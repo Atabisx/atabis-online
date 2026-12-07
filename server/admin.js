@@ -12,6 +12,9 @@ async function isAdmin(accountId) {
 
 function routes(app, world) {
   const A = world.admin;
+  const R = require('./game/rules');
+  // demirci ekranı için herkese açık sayılar (şanslar, ücret çarpanı, taş yükseltme eşyaları)
+  app.get('/api/tune', (req, res) => res.json({ upChance: R.UP_CHANCE, stoneUpChance: R.STONE_UP_CHANCE, stoneAddChance: R.STONE_ADD_CHANCE, upgradeCostMul: R.TUNE.upgradeCostMul, stoneUpItems: R.TUNE.stoneUpItems }));
   const guard = [requireAuth, async (req, res, next) => {
     try {
       if (!(await isAdmin(req.account.id))) return res.status(403).json({ error: 'Bu hesap yönetici değil. GM karakteri olan hesapla giriş yap.' });
