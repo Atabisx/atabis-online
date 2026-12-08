@@ -1290,6 +1290,8 @@ export function updateXmas(t) {
   for (const o of XMAS.mats) o.m.color.copy(o.c).multiplyScalar(0.45 + 0.55 * (0.5 + 0.5 * Math.sin(t * 3 + o.ph)));
   if (XMAS.star) for (const s of XMAS.star) { s.rotation.y = t * 1.2; }
 }
+// kaldırılan süsler: duvar parçaları, otlar/eğrelti, ne olduğu belirsiz küçük cisimler
+const HIDE_PROPS = new Set(['wallseg', 'fern', 'deadbush', 'bones', 'reed', 'banner', 'spike', 'log', 'snowpile']);
 const PROP_BUILDERS = {
   ...Object.fromEntries(Object.keys(MODEL_PROPS).map((n) => ['m_' + n, (x, z, th, rnd) => modelProp(n, x, z, rnd)])),
   snowman: (x, z) => snowman(x, z),
@@ -1897,7 +1899,7 @@ export function loadMap(scene, def) {
   const propStart = group.children.length;
   for (const [kind, base] of Object.entries(th.props)) {
     const build = PROP_BUILDERS[kind];
-    if (!build) continue;
+    if (!build || HIDE_PROPS.has(kind)) continue;
     if (def.id === 0 && kind !== 'snowpine') continue;   // 1. köyün dışında sadece çamlar kalır
     const count = Math.round(base * density);
     let placed = 0, tries = 0;
@@ -1913,13 +1915,6 @@ export function loadMap(scene, def) {
   if (HM && !def.model) for (let i = propStart; i < group.children.length; i++) {
     const o = group.children[i];
     o.position.y += groundH(o.position.x, o.position.z) - 0.15;
-  }
-
-  // harita kenarını belli eden alçak duvar
-  const edge = '#' + new THREE.Color(th.ground).multiplyScalar(0.6).getHexString();
-  const a = bmin - 1, b = bmax + 1;
-  for (const [x0, z0, x1, z1] of [[a, a, b, bmin], [a, bmax, b, b], [a, bmin, bmin, 21.5], [a, 28.5, bmin, bmax], [bmax, bmin, b, 21.5], [bmax, 28.5, b, bmax]]) {
-    box(x1 - x0, 1.2, z1 - z0, edge, (x0 + x1) / 2, 0.6, (z0 + z1) / 2);
   }
 
   const portals = def.portals.map((p) => ({ ...p, ...portalMesh(p.x, p.z, '#7fb3ff') }));

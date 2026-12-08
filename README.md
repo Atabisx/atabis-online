@@ -1347,3 +1347,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Animasyon: ağaç/çam rüzgârda sallanır, kristal ve lav/havuz ışığı nabız gibi parlar.
 - sw.js VERSION orza2-v11.
 - Gerçek telefonda test edilmedi.
+
+### 9.122 Haritalarda sadeleştirme
+
+- Harita kenarındaki alçak duvar, duvar parçaları, çimen/eğrelti otları ve ne olduğu belirsiz küçük süsler (kuru çalı, kemik, kamış, sancak, diken, kütük, kar yığını) kaldırıldı.
+- sw.js VERSION orza2-v12. Gerçek telefonda test edilmedi.
