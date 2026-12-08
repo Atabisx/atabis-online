@@ -1352,3 +1352,10 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 - Harita kenarındaki alçak duvar, duvar parçaları, çimen/eğrelti otları ve ne olduğu belirsiz küçük süsler (kuru çalı, kemik, kamış, sancak, diken, kütük, kar yığını) kaldırıldı.
 - sw.js VERSION orza2-v12. Gerçek telefonda test edilmedi.
+
+### 9.123 Daha gerçekçi haritalar (köy hariç)
+
+- Ağaçlar: konik gövde, çok toplu taç, rastgele boy/eğim/renk tonu; çamlar 5 katlı ve değişken boyda.
+- Tepeli haritalarda araziler %25 daha yüksek; zemin yükseğe göre açılıp vadide koyulaşıyor, dik yamaçlar kaya rengine dönüyor, geniş renk lekeleri var.
+- Rock modeli: üstü/altı kapatıldı ve yuvarlak taş formuna yaklaştırıldı (önceden kemer gibi duruyordu); çift yüzlü çizim.
+- sw.js VERSION orza2-v13. Gerçek telefonda test edilmedi.

@@ -872,22 +872,35 @@ function buildRiver(rv, th, bmin, bmax) {
 }
 
 // ---------- doğa ----------
+const rh = (x, z, k) => { const v = Math.sin(x * 127.1 + z * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
 function tree(X, Z, c1 = '#2f5a2a', c2 = '#3f7535') {
-  box(0.5, 2.4, 0.5, '#5a3d24', X, 1.2, Z);
-  const k1 = add(new THREE.Mesh(new THREE.IcosahedronGeometry(1.9, 0), mat(c1)), X, 3.6, Z);
-  const k2 = add(new THREE.Mesh(new THREE.IcosahedronGeometry(1.2, 0), mat(c2)), X - 0.5, 4.4, Z + 0.4);
-  const ph = X * 0.37 + Z * 0.21;
-  sways.push({ m: k1, ph, sp: 0.9, a: 0.022, rz0: 0, rx0: 0 }, { m: k2, ph: ph + 0.8, sp: 1.15, a: 0.035, rz0: 0, rx0: 0 });
-  circles.push({ x: X, z: Z, r: 0.9 });
+  const sc = 0.8 + rh(X, Z, 1) * 0.7, lean = (rh(X, Z, 2) - 0.5) * 0.12;
+  const hue = 0.9 + rh(X, Z, 3) * 0.25;
+  const A = new THREE.Color(c1).multiplyScalar(hue), B = new THREE.Color(c2).multiplyScalar(hue * 1.05);
+  const g = new THREE.Group();
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.42, 3.0, 7), mat('#5a3d24')); trunk.position.y = 1.5; trunk.castShadow = true; g.add(trunk);
+  for (const [dx, dy, dz, r, c] of [[0, 3.6, 0, 1.9, A], [-0.9, 3.2, 0.5, 1.3, A], [0.9, 3.4, -0.4, 1.4, B], [0.1, 4.7, 0.2, 1.4, B], [-0.3, 4.1, -1.0, 1.1, A]]) {
+    const m = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), mat('#' + c.getHexString()));
+    m.position.set(dx, dy, dz); m.castShadow = true; g.add(m);
+    sways.push({ m, ph: X * 0.37 + Z * 0.21 + dy, sp: 0.9 + dy * 0.05, a: 0.02, rz0: 0, rx0: 0 });
+  }
+  g.scale.setScalar(sc); g.rotation.set(lean, rh(X, Z, 4) * 6.28, lean);
+  add(g, X, 0, Z, false);
+  circles.push({ x: X, z: Z, r: 0.9 * sc });
 }
 function pine(X, Z, color = '#264b2a', snow = false) {
-  box(0.4, 1.2, 0.4, '#5a3d24', X, 0.6, Z);
-  [[1.9, 1.0], [1.45, 2.4], [1.0, 3.7]].forEach(([r, y]) => {
-    const cone = add(new THREE.Mesh(new THREE.ConeGeometry(r, 2.4, 7), mat(color)), X, y + 1.2, Z);
-    sways.push({ m: cone, ph: X * 0.31 + Z * 0.17 + y * 0.4, sp: 0.8 + y * 0.1, a: 0.012 + y * 0.008, rz0: 0, rx0: 0 });
-    if (snow) add(new THREE.Mesh(new THREE.ConeGeometry(r * 0.55, 0.9, 7), mat('#f4f8fb')), X, y + 2.05, Z);
+  const sc = 0.75 + rh(X, Z, 5) * 0.9, hue = 0.88 + rh(X, Z, 6) * 0.3;
+  const C = new THREE.Color(color).multiplyScalar(hue), cc = '#' + C.getHexString();
+  const g = new THREE.Group();
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.34, 2.2, 6), mat('#4e3520')); trunk.position.y = 1.1; trunk.castShadow = true; g.add(trunk);
+  [[2.1, 1.2, 2.0], [1.8, 2.3, 1.9], [1.5, 3.4, 1.8], [1.15, 4.4, 1.7], [0.8, 5.3, 1.6]].forEach(([r, y, h], i) => {
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(r, h, 8), mat(cc)); cone.position.y = y + h / 2 - 0.2; cone.castShadow = true; g.add(cone);
+    sways.push({ m: cone, ph: X * 0.31 + Z * 0.17 + y * 0.4, sp: 0.8 + y * 0.1, a: 0.01 + y * 0.006, rz0: 0, rx0: 0 });
+    if (snow) { const sn = new THREE.Mesh(new THREE.ConeGeometry(r * 0.62, h * 0.5, 8), mat('#f4f8fb')); sn.position.y = y + h * 0.75 - 0.2; g.add(sn); }
   });
-  circles.push({ x: X, z: Z, r: 0.8 });
+  g.scale.setScalar(sc); g.rotation.y = rh(X, Z, 7) * 6.28;
+  add(g, X, 0, Z, false);
+  circles.push({ x: X, z: Z, r: 0.8 * sc });
 }
 function deadTree(X, Z, color = '#4a3a2a') {
   box(0.45, 3.4, 0.45, color, X, 1.7, Z);
@@ -909,7 +922,7 @@ function flushRocks() {
   if (!list.length) return;
   rockGeom().then((geo) => {
     if (!geo) return;
-    if (!rockMat) rockMat = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.95, metalness: 0 });
+    if (!rockMat) rockMat = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.95, metalness: 0, side: THREE.DoubleSide });
     const buckets = new Map();
     for (const r of list) { const k = r.g.id + r.color; if (!buckets.has(k)) buckets.set(k, []); buckets.get(k).push(r); }
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), sc = new THREE.Vector3(), ps = new THREE.Vector3(), col = new THREE.Color();
@@ -1570,7 +1583,7 @@ function mergeStatic(root) {
 const HILL_AMP = { rocky: 6, snow: 6.5, volcanic: 6, dragon_valley: 7, dark_throne: 5, demon: 5, castle: 4, ruins: 4, desert_dunes: 3.5, desert_realm: 4.6,
   desert_canyon: 5, pine_forest: 3.5, forest_mist: 3, swamp: 1.2, ice_cave: 2.5 };
 function makeHills(def, rnd, bmin, bmax) {
-  const amp = (HILL_AMP[def.theme] || 0) * 1.6; if (!amp) return null;
+  const amp = (HILL_AMP[def.theme] || 0) * 2.0; if (!amp) return null;
   const N = 48, lat = new Float32Array(N * N);
   for (let i = 0; i < lat.length; i++) lat[i] = rnd();
   const sm = (t) => t * t * (3 - 2 * t);
@@ -1807,8 +1820,22 @@ export function loadMap(scene, def) {
     for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * gsize, uv.getY(i) * gsize);
     for (let i = 0; i < P.count; i++) P.setZ(i, groundH(mid + P.getX(i), mid - P.getY(i)));
     groundGeo.computeVertexNormals();
+    // gerçekçi zemin: tepelerde açık, vadilerde koyu, dik yamaçlarda kaya rengi, geniş renk lekeleri
+    const N = groundGeo.attributes.normal, col = new Float32Array(P.count * 3), rock = new THREE.Color(th.snow ? '#b8c4cc' : '#7d7568');
+    let hmax = 0.5; for (let i = 0; i < P.count; i++) hmax = Math.max(hmax, P.getZ(i));
+    const base = new THREE.Color(1, 1, 1), tmp = new THREE.Color();
+    for (let i = 0; i < P.count; i++) {
+      const wx = mid + P.getX(i), wz = mid - P.getY(i), hh = P.getZ(i) / hmax;
+      const patch = Math.sin(wx * 0.11 + Math.sin(wz * 0.07) * 2) * Math.sin(wz * 0.13 + Math.sin(wx * 0.05) * 2);
+      let k = 0.86 + hh * 0.3 + patch * 0.07;
+      tmp.copy(base).multiplyScalar(k);
+      const steep = Math.min(1, Math.max(0, (0.9 - N.getZ(i)) / 0.18));
+      if (steep > 0) tmp.lerp(rock.clone().multiplyScalar(0.9 + patch * 0.1), steep * 0.75);
+      col[i * 3] = tmp.r; col[i * 3 + 1] = tmp.g; col[i * 3 + 2] = tmp.b;
+    }
+    groundGeo.setAttribute('color', new THREE.BufferAttribute(col, 3));
   }
-  const ground = new THREE.Mesh(groundGeo, new THREE.MeshLambertMaterial({ map: groundTex(th.ground, th.ground2, !!th.snow) }));
+  const ground = new THREE.Mesh(groundGeo, new THREE.MeshLambertMaterial({ map: groundTex(th.ground, th.ground2, !!th.snow), vertexColors: !!HM }));
   ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true;
   add(ground, mid, 0, mid, false);
   // geçitleri birbirine bağlayan ana yol: toprak doku

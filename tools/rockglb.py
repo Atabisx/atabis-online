@@ -29,6 +29,35 @@ T = inv[F]
 T = T[(T[:, 0] != T[:, 1]) & (T[:, 1] != T[:, 2]) & (T[:, 0] != T[:, 2])]
 # tekrar eden üçgenleri at
 key = np.sort(T, axis=1); _, u = np.unique(key, axis=0, return_index=True); T = T[np.sort(u)]
+# açık kenarları (tek üçgene ait kenarlar) bağlı halkalara ayır, her halkayı merkezden yelpaze üçgenle kapat
+from collections import defaultdict
+ec = defaultdict(int)
+for t in T:
+    for a, b in ((t[0], t[1]), (t[1], t[2]), (t[2], t[0])): ec[(min(a, b), max(a, b))] += 1
+adj = defaultdict(list)
+for (a, b), n in ec.items():
+    if n == 1: adj[a].append(b); adj[b].append(a)
+seen = set(); caps = []; newP = []
+for st in list(adj):
+    if st in seen: continue
+    stack = [st]; comp = []
+    while stack:
+        v = stack.pop()
+        if v in seen: continue
+        seen.add(v); comp.append(v); stack.extend(adj[v])
+    if len(comp) < 6: continue
+    cen = P[comp].mean(0); ci = len(P) + len(newP); newP.append(cen)
+    for a in comp:
+        for b in adj[a]:
+            if a < b: caps.append([a, b, ci])
+if newP:
+    P = np.vstack([P, np.array(newP, 'f4')]); T = np.vstack([T, np.array(caps, 'i4')])
+# kemerli/ince parçaları yuvarlak taş formuna yaklaştır: köşeleri elipsoid yüzeyine doğru çek (model detayı kalır)
+ctr = np.array([0, 0.42, 0], 'f4'); rad = np.array([1.0, 0.62, 1.0], 'f4')
+d = (P - ctr) / rad; ln = np.maximum(np.linalg.norm(d, axis=1, keepdims=True), 1e-6)
+tgt = ctr + d / ln * rad
+rr = np.minimum(ln, 1.0) ; P = (P * 0.35 + tgt * 0.65 * 0 + tgt * 0.65).astype('f4')
+P[:, 1] = np.maximum(P[:, 1], 0)
 # sargı yönünü dışarı bak
 c = P.mean(0)
 for i, t in enumerate(T):
