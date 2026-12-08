@@ -18,37 +18,37 @@ const THEMES = {
   // tek köy: karlı kış köyü, üzerine kar yağar
   village_winter: { ground: '#eef3f6', ground2: '#e6edf1', path: '#b9c3cc', plaza: '#cfd8df', sky: '#c9d6e2', fog: [40, 100], snow: true,
     village: { wall: '#f0e8d6', roofs: ['#8c3a2b', '#3b4650', '#6e3b2a'], snowRoof: true, asian: true }, props: { snowpine: 12, rock: 5, snowman: 3, snowpile: 8 } },
-  pine_forest: { ground: '#5e8a45', ground2: '#5a8642', path: '#8a7a55', sky: '#a8c8dc', fog: [35, 95], props: { pine: 70, tree: 12, rock: 14, mushroom: 14, log: 10, m_totem: 2, m_c_yesil: 3, m_s_sarmasik: 2 } },
+  pine_forest: { ground: '#5e8a45', ground2: '#5a8642', path: '#8a7a55', sky: '#a8c8dc', fog: [35, 95], props: { rockcl: 7, flowers: 10, fern: 16, stump: 7, glowshroom: 5, pine: 70, tree: 12, rock: 14, mushroom: 14, log: 10, m_totem: 2, m_c_yesil: 3, m_s_sarmasik: 2 } },
   // iki ayrı çöl: sarı kum tepeleri ve kızıl kanyon
-  desert_dunes: { ground: '#e6c27a', ground2: '#e0bc74', path: '#cfa860', sky: '#f6e3b4', fog: [50, 125], props: { dune: 26, cactus: 34, bones: 14, sandrock: 10, palm: 6, m_boynuz: 8, m_s_isik: 4, m_c_catlak: 3 } },
+  desert_dunes: { ground: '#e6c27a', ground2: '#e0bc74', path: '#cfa860', sky: '#f6e3b4', fog: [50, 125], props: { rockcl: 8, dune: 26, cactus: 34, bones: 14, sandrock: 10, palm: 6, m_boynuz: 8, m_s_isik: 4, m_c_catlak: 3 } },
   // Kum Denizi: geniş tepeler, kayalık dağlar, tapınaklar, köy, vaha (buildDesertRealm)
-  desert_realm: { ground: '#e3bd78', ground2: '#dcb46c', path: '#c9a05a', sky: '#f3dfb0', fog: [55, 135], props: { dune: 34, cactus: 20, bones: 10, sandrock: 14, palm: 3, deadbush: 16, m_boynuz: 5, m_c_catlak: 2 } },
-  desert_canyon: { ground: '#b5562f', ground2: '#ae512c', path: '#8f4426', sky: '#e8a070', fog: [35, 100], props: { mesa: 20, canyonrock: 32, deadbush: 22, bones: 8, m_tezgah: 4, m_totem: 4, m_pano: 3, m_boynuz: 5, m_s_isik: 3, m_c_catlak: 3, m_c_kor: 2 } },
-  castle: { ground: '#5a6a48', ground2: '#566645', path: '#8a877e', sky: '#9aa8b8', fog: [35, 100], props: { wallseg: 16, tower: 9, banner: 14, pine: 14, rock: 10, m_pano: 5, m_ejder_heykeli: 3, m_s_isik: 3, m_s_nobetci: 3, m_c_kizil: 2 } },
-  ada: { ground: '#6f9a4c', ground2: '#678f46', path: '#b8996a', sky: '#a9cfe8', fog: [70, 170], props: { tree: 26, pine: 18, rock: 8 } },
-  pagoda: { ground: '#5d7d4e', ground2: '#587849', path: '#a39a86', sky: '#8eaed6', fog: [80, 190], props: { tree: 18, pine: 16, rock: 6 } },
+  desert_realm: { ground: '#e3bd78', ground2: '#dcb46c', path: '#c9a05a', sky: '#f3dfb0', fog: [55, 135], props: { rockcl: 8, dune: 34, cactus: 20, bones: 10, sandrock: 14, palm: 3, deadbush: 16, m_boynuz: 5, m_c_catlak: 2 } },
+  desert_canyon: { ground: '#b5562f', ground2: '#ae512c', path: '#8f4426', sky: '#e8a070', fog: [35, 100], props: { rockcl: 10, mesa: 20, canyonrock: 32, deadbush: 22, bones: 8, m_tezgah: 4, m_totem: 4, m_pano: 3, m_boynuz: 5, m_s_isik: 3, m_c_catlak: 3, m_c_kor: 2 } },
+  castle: { ground: '#5a6a48', ground2: '#566645', path: '#8a877e', sky: '#9aa8b8', fog: [35, 100], props: { flowers: 8, rockcl: 5, stump: 3, wallseg: 16, tower: 9, banner: 14, pine: 14, rock: 10, m_pano: 5, m_ejder_heykeli: 3, m_s_isik: 3, m_s_nobetci: 3, m_c_kizil: 2 } },
+  ada: { ground: '#6f9a4c', ground2: '#678f46', path: '#b8996a', sky: '#a9cfe8', fog: [70, 170], props: { flowers: 18, rockcl: 5, fern: 8, stump: 4, tree: 26, pine: 18, rock: 8 } },
+  pagoda: { ground: '#5d7d4e', ground2: '#587849', path: '#a39a86', sky: '#8eaed6', fog: [80, 190], props: { flowers: 14, rockcl: 4, fern: 8, stump: 3, tree: 18, pine: 16, rock: 6 } },
   dungeon: { ground: '#25211d', ground2: '#221e1a', path: '#2a2622', sky: '#0a0810', fog: [30, 90], props: {} },
   crimson_arena: { ground: '#1a0d0d', ground2: '#160a0a', path: '#2a1210', sky: '#2a0a0c', fog: [70, 320], props: {} },
   arena: { ground: '#5f7a48', ground2: '#5a7444', path: '#9a978e', sky: '#9fb4c8', fog: [60, 140], props: {} },
-  village_green: { ground: '#6c9b4b', ground2: '#689748', path: '#b8996a', sky: '#9cc6e4', fog: [45, 95], village: { wall: '#e6d7b6', roofs: ['#3d5a80', '#a8452f'] }, props: { tree: 14, pine: 10, rock: 6 } },
-  village_pine: { ground: '#5e8a45', ground2: '#5a8642', path: '#a8895a', sky: '#a8c8dc', fog: [40, 90], village: { wall: '#d9c39a', roofs: ['#7d2f20', '#5a3d24'] }, props: { pine: 30, tree: 6, rock: 8 } },
-  forest_mist: { ground: '#4f7a40', ground2: '#4b763c', path: '#7a6a4a', sky: '#b8c4c8', fog: [18, 60], props: { tree: 45, pine: 25, rock: 10, mushroom: 15, m_kokler: 8, m_diken: 6, m_s_sarmasik: 5, m_c_yesil: 4 } },
-  rocky: { ground: '#8a8070', ground2: '#857b6b', path: '#a89a80', sky: '#b8c8d8', fog: [40, 100], props: { boulder: 40, rock: 30, dead: 8, m_totem: 3, m_pano: 3, m_tezgah: 2, m_s_isik: 3, m_c_element: 3 } },
-  desert: { ground: '#d9b56a', ground2: '#d4b065', path: '#c9a35a', sky: '#f0d9a8', fog: [45, 110], props: { cactus: 30, sandrock: 25, bones: 6 } },
+  village_green: { ground: '#6c9b4b', ground2: '#689748', path: '#b8996a', sky: '#9cc6e4', fog: [45, 95], village: { wall: '#e6d7b6', roofs: ['#3d5a80', '#a8452f'] }, props: { flowers: 14, rockcl: 4, fern: 8, stump: 3, tree: 14, pine: 10, rock: 6 } },
+  village_pine: { ground: '#5e8a45', ground2: '#5a8642', path: '#a8895a', sky: '#a8c8dc', fog: [40, 90], village: { wall: '#d9c39a', roofs: ['#7d2f20', '#5a3d24'] }, props: { flowers: 8, rockcl: 4, fern: 12, stump: 4, pine: 30, tree: 6, rock: 8 } },
+  forest_mist: { ground: '#4f7a40', ground2: '#4b763c', path: '#7a6a4a', sky: '#b8c4c8', fog: [18, 60], props: { rockcl: 6, glowshroom: 16, fern: 18, stump: 7, tree: 45, pine: 25, rock: 10, mushroom: 15, m_kokler: 8, m_diken: 6, m_s_sarmasik: 5, m_c_yesil: 4 } },
+  rocky: { ground: '#8a8070', ground2: '#857b6b', path: '#a89a80', sky: '#b8c8d8', fog: [40, 100], props: { rockcl: 14, boulder: 40, rock: 30, dead: 8, m_totem: 3, m_pano: 3, m_tezgah: 2, m_s_isik: 3, m_c_element: 3 } },
+  desert: { ground: '#d9b56a', ground2: '#d4b065', path: '#c9a35a', sky: '#f0d9a8', fog: [45, 110], props: { rockcl: 8, cactus: 30, sandrock: 25, bones: 6 } },
   col_ovasi: { ground: '#e8a550', ground2: '#e0a04a', path: '#c9954a', sky: '#f2c98f', fog: [45, 120], props: { m_col_agac1: 12, m_col_agac2: 10, m_col_agac3: 8, m_col_agac4: 10, bones: 4 } },
-  desert_village: { ground: '#d4b06a', ground2: '#cfab65', path: '#b8955a', sky: '#f0d9a8', fog: [45, 110], village: { wall: '#e0c89a', roofs: ['#8a6440', '#c9a35a'] }, props: { cactus: 18, sandrock: 15, palm: 10 } },
-  swamp: { ground: '#4a5a35', ground2: '#465631', path: '#5a4a35', sky: '#8a9a7a', fog: [15, 55], props: { dead: 30, pool: 14, reed: 30, mushroom: 10, m_balcik: 10, m_kokler: 10, m_diken: 6, m_totem: 3, m_s_sarmasik: 4, m_c_yesil: 4, m_c_nekro: 2 } },
-  kis_ovasi: { ground: '#eff4fb', ground2: '#e6edf6', path: '#c8d0d8', sky: '#cfdcea', fog: [40, 110], snow: true, props: { snowpine: 26, rock: 6, snowpile: 10 } },
-  snow: { ground: '#e8eef2', ground2: '#e2e9ee', path: '#c8d0d8', sky: '#d8e4ee', fog: [30, 85], snow: true, props: { snowpine: 55, rock: 20, snowpile: 16, m_boynuz: 4, m_s_isik: 3, m_c_element: 4 } },
-  ice_cave: { ground: '#c8dce8', ground2: '#c2d6e2', path: '#a8c0d0', sky: '#4a6a88', fog: [22, 70], snow: true, props: { crystal: 50, icerock: 30, m_s_isik: 3, m_c_element: 4 } },
-  volcanic: { ground: '#3a2a24', ground2: '#362620', path: '#4a3a30', sky: '#5a3a30', fog: [25, 75], props: { lava: 14, lavarock: 35, dead: 10, m_kokler: 5, m_s_taht: 3, m_c_kor: 4, m_s_nobetci: 2 } },
-  castle_town: { ground: '#6a8a50', ground2: '#66864c', path: '#9a978e', sky: '#a8b8c8', fog: [40, 95], village: { wall: '#b8b4aa', roofs: ['#2f4766', '#4a5060'] }, props: { tree: 10, tower: 6, pine: 8 } },
-  ruins: { ground: '#6a6a5a', ground2: '#666656', path: '#8a8a7a', sky: '#8a8a9a', fog: [25, 75], props: { pillar: 30, dead: 20, rock: 15, m_harabe_kapi: 5, m_ejder_heykeli: 3, m_diken: 6, m_kokler: 5, m_s_kafatasi: 4, m_c_catlak: 3, m_c_nekro: 4 } },
-  demon: { ground: '#3a1a1a', ground2: '#361818', path: '#4a2a2a', sky: '#2a0a0a', fog: [20, 65], props: { spike: 35, lava: 12, lavarock: 15, m_diken: 10, m_harabe_kapi: 3, m_kokler: 6, m_s_nobetci: 5, m_s_taht: 3, m_c_kizil: 5, m_c_kor: 3 } },
-  dragon_valley: { ground: '#7a8a5a', ground2: '#768656', path: '#9a8a6a', sky: '#c8b8a8', fog: [35, 95], props: { boulder: 30, bones: 15, tree: 10, m_ejder_heykeli: 6, m_boynuz: 8, m_totem: 3, m_s_taht: 4, m_s_isik: 3, m_c_kor: 3 } },
-  lake: { ground: '#6c9b4b', ground2: '#689748', path: '#b8996a', sky: '#a8d0e8', fog: [45, 110], props: { tree: 16, pine: 12, reed: 25, rock: 8, m_s_isik: 2 } },
-  kabak: { ground: '#1c0f0d', ground2: '#190d0b', path: '#2e1812', sky: '#1a0604', fog: [18, 62], props: { lava: 22, lavarock: 28, spike: 16, dead: 12, m_diken: 8, m_kokler: 7, m_s_nobetci: 3, m_c_kizil: 5, m_c_kor: 4 } },
-  dark_throne: { ground: '#15141a', ground2: '#131218', path: '#24222c', sky: '#08060e', fog: [16, 60], props: { pillar: 25, darkcrystal: 30, spike: 10, m_harabe_kapi: 4, m_diken: 8, m_kokler: 6, m_s_kafatasi: 5, m_s_nobetci: 4, m_c_nekro: 6 } },
+  desert_village: { ground: '#d4b06a', ground2: '#cfab65', path: '#b8955a', sky: '#f0d9a8', fog: [45, 110], village: { wall: '#e0c89a', roofs: ['#8a6440', '#c9a35a'] }, props: { rockcl: 5, cactus: 18, sandrock: 15, palm: 10 } },
+  swamp: { ground: '#4a5a35', ground2: '#465631', path: '#5a4a35', sky: '#8a9a7a', fog: [15, 55], props: { glowshroom: 14, fern: 14, stump: 7, rockcl: 3, dead: 30, pool: 14, reed: 30, mushroom: 10, m_balcik: 10, m_kokler: 10, m_diken: 6, m_totem: 3, m_s_sarmasik: 4, m_c_yesil: 4, m_c_nekro: 2 } },
+  kis_ovasi: { ground: '#eff4fb', ground2: '#e6edf6', path: '#c8d0d8', sky: '#cfdcea', fog: [40, 110], snow: true, props: { rockcl: 6, snowpine: 26, rock: 6, snowpile: 10 } },
+  snow: { ground: '#e8eef2', ground2: '#e2e9ee', path: '#c8d0d8', sky: '#d8e4ee', fog: [30, 85], snow: true, props: { rockcl: 8, snowpine: 55, rock: 20, snowpile: 16, m_boynuz: 4, m_s_isik: 3, m_c_element: 4 } },
+  ice_cave: { ground: '#c8dce8', ground2: '#c2d6e2', path: '#a8c0d0', sky: '#4a6a88', fog: [22, 70], snow: true, props: { glowshroom: 12, rockcl: 6, crystal: 50, icerock: 30, m_s_isik: 3, m_c_element: 4 } },
+  volcanic: { ground: '#3a2a24', ground2: '#362620', path: '#4a3a30', sky: '#5a3a30', fog: [25, 75], props: { rockcl: 10, lava: 14, lavarock: 35, dead: 10, m_kokler: 5, m_s_taht: 3, m_c_kor: 4, m_s_nobetci: 2 } },
+  castle_town: { ground: '#6a8a50', ground2: '#66864c', path: '#9a978e', sky: '#a8b8c8', fog: [40, 95], village: { wall: '#b8b4aa', roofs: ['#2f4766', '#4a5060'] }, props: { flowers: 8, rockcl: 4, stump: 3, tree: 10, tower: 6, pine: 8 } },
+  ruins: { ground: '#6a6a5a', ground2: '#666656', path: '#8a8a7a', sky: '#8a8a9a', fog: [25, 75], props: { rockcl: 8, glowshroom: 4, pillar: 30, dead: 20, rock: 15, m_harabe_kapi: 5, m_ejder_heykeli: 3, m_diken: 6, m_kokler: 5, m_s_kafatasi: 4, m_c_catlak: 3, m_c_nekro: 4 } },
+  demon: { ground: '#3a1a1a', ground2: '#361818', path: '#4a2a2a', sky: '#2a0a0a', fog: [20, 65], props: { rockcl: 8, spike: 35, lava: 12, lavarock: 15, m_diken: 10, m_harabe_kapi: 3, m_kokler: 6, m_s_nobetci: 5, m_s_taht: 3, m_c_kizil: 5, m_c_kor: 3 } },
+  dragon_valley: { ground: '#7a8a5a', ground2: '#768656', path: '#9a8a6a', sky: '#c8b8a8', fog: [35, 95], props: { rockcl: 10, glowshroom: 3, boulder: 30, bones: 15, tree: 10, m_ejder_heykeli: 6, m_boynuz: 8, m_totem: 3, m_s_taht: 4, m_s_isik: 3, m_c_kor: 3 } },
+  lake: { ground: '#6c9b4b', ground2: '#689748', path: '#b8996a', sky: '#a8d0e8', fog: [45, 110], props: { flowers: 14, rockcl: 5, fern: 8, stump: 3, tree: 16, pine: 12, reed: 25, rock: 8, m_s_isik: 2 } },
+  kabak: { ground: '#1c0f0d', ground2: '#190d0b', path: '#2e1812', sky: '#1a0604', fog: [18, 62], props: { rockcl: 8, lava: 22, lavarock: 28, spike: 16, dead: 12, m_diken: 8, m_kokler: 7, m_s_nobetci: 3, m_c_kizil: 5, m_c_kor: 4 } },
+  dark_throne: { ground: '#15141a', ground2: '#131218', path: '#24222c', sky: '#08060e', fog: [16, 60], props: { glowshroom: 10, rockcl: 5, pillar: 25, darkcrystal: 30, spike: 10, m_harabe_kapi: 4, m_diken: 8, m_kokler: 6, m_s_kafatasi: 5, m_s_nobetci: 4, m_c_nekro: 6 } },
 };
 
 let group = null;
@@ -368,6 +368,9 @@ function turkFlagTex() {
 }
 // dalgalanan bayraklar: harita her karede updateMap ile çağırır
 const wavers = [];
+const sways = [];    // rüzgârda sallanan ağaç tepeleri/çiçekler {m, ph, a, rz0}
+const pulses = [];   // parlayan kristal, lav, mantar: {m, base, amp, sp, ph}
+function pulse(m, base, amp, sp) { if (m.userData.pulsing) return; m.userData.pulsing = true; pulses.push({ m, base, amp, sp, ph: pulses.length * 1.7, emi: true }); }
 let dynamic = [];          // köy birleştirilmeden önce ayrı tutulan hareketli parçalar
 function wavingFlag(X, Y, Z, W, ry = 0) {
   const geo = new THREE.PlaneGeometry(W, W / 1.5, 28, 14);
@@ -380,6 +383,8 @@ function wavingFlag(X, Y, Z, W, ry = 0) {
 }
 export function updateMap(t) {
   if (XMAS.mats.length) updateXmas(t);
+  for (const w of sways) { const k = Math.sin(t * w.sp + w.ph); w.m.rotation.z = w.rz0 + k * w.a; w.m.rotation.x = w.rx0 + Math.cos(t * w.sp * 0.8 + w.ph) * w.a * 0.7; }
+  for (const p of pulses) { const v = p.base + Math.sin(t * p.sp + p.ph) * p.amp + Math.sin(t * p.sp * 2.7 + p.ph * 1.7) * p.amp * 0.35; if (p.m.emissiveIntensity !== undefined && p.emi) p.m.emissiveIntensity = v; else p.m.opacity = Math.min(1, v); }
   if (arenaTick) arenaTick(t);
   for (const f of wavers) {
     const pos = f.m.geometry.attributes.position, b = f.base, W = f.W;
@@ -869,14 +874,17 @@ function buildRiver(rv, th, bmin, bmax) {
 // ---------- doğa ----------
 function tree(X, Z, c1 = '#2f5a2a', c2 = '#3f7535') {
   box(0.5, 2.4, 0.5, '#5a3d24', X, 1.2, Z);
-  add(new THREE.Mesh(new THREE.IcosahedronGeometry(1.9, 0), mat(c1)), X, 3.6, Z);
-  add(new THREE.Mesh(new THREE.IcosahedronGeometry(1.2, 0), mat(c2)), X - 0.5, 4.4, Z + 0.4);
+  const k1 = add(new THREE.Mesh(new THREE.IcosahedronGeometry(1.9, 0), mat(c1)), X, 3.6, Z);
+  const k2 = add(new THREE.Mesh(new THREE.IcosahedronGeometry(1.2, 0), mat(c2)), X - 0.5, 4.4, Z + 0.4);
+  const ph = X * 0.37 + Z * 0.21;
+  sways.push({ m: k1, ph, sp: 0.9, a: 0.022, rz0: 0, rx0: 0 }, { m: k2, ph: ph + 0.8, sp: 1.15, a: 0.035, rz0: 0, rx0: 0 });
   circles.push({ x: X, z: Z, r: 0.9 });
 }
 function pine(X, Z, color = '#264b2a', snow = false) {
   box(0.4, 1.2, 0.4, '#5a3d24', X, 0.6, Z);
   [[1.9, 1.0], [1.45, 2.4], [1.0, 3.7]].forEach(([r, y]) => {
-    add(new THREE.Mesh(new THREE.ConeGeometry(r, 2.4, 7), mat(color)), X, y + 1.2, Z);
+    const cone = add(new THREE.Mesh(new THREE.ConeGeometry(r, 2.4, 7), mat(color)), X, y + 1.2, Z);
+    sways.push({ m: cone, ph: X * 0.31 + Z * 0.17 + y * 0.4, sp: 0.8 + y * 0.1, a: 0.012 + y * 0.008, rz0: 0, rx0: 0 });
     if (snow) add(new THREE.Mesh(new THREE.ConeGeometry(r * 0.55, 0.9, 7), mat('#f4f8fb')), X, y + 2.05, Z);
   });
   circles.push({ x: X, z: Z, r: 0.8 });
@@ -887,9 +895,41 @@ function deadTree(X, Z, color = '#4a3a2a') {
   const b2 = box(0.22, 1.3, 0.22, color, X - 0.45, 2.5, Z + 0.2); b2.rotation.z = 0.8;
   circles.push({ x: X, z: Z, r: 0.6 });
 }
+// taş: kullanıcının Rock modeli (rock1.glb, ~500 üçgen), renge göre gruplanıp tek çizimde basılır (InstancedMesh)
+let rockGeoP = null;
+const rockQ = [];
+function rockGeom() {
+  if (!rockGeoP) rockGeoP = loadModel('models/props/rock1.glb').then((src) => { let g = null; src.traverse((o) => { if (o.isMesh && !g) g = o.geometry; }); return g; }).catch(() => null);
+  return rockGeoP;
+}
+const hash2 = (x, z, k) => { const v = Math.sin(x * 12.9898 + z * 78.233 + k * 37.719) * 43758.5453; return v - Math.floor(v); };
+let rockMat = null;
+function flushRocks() {
+  const list = rockQ.splice(0);
+  if (!list.length) return;
+  rockGeom().then((geo) => {
+    if (!geo) return;
+    if (!rockMat) rockMat = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.95, metalness: 0 });
+    const buckets = new Map();
+    for (const r of list) { const k = r.g.id + r.color; if (!buckets.has(k)) buckets.set(k, []); buckets.get(k).push(r); }
+    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), sc = new THREE.Vector3(), ps = new THREE.Vector3(), col = new THREE.Color();
+    for (const arr of buckets.values()) {
+      const im = new THREE.InstancedMesh(geo, rockMat, arr.length);
+      arr.forEach((r, i) => {
+        const wide = 0.9 + hash2(r.X, r.Z, 1) * 0.5, tall = 0.75 + hash2(r.X, r.Z, 2) * 0.55;
+        e.set((hash2(r.X, r.Z, 3) - 0.5) * 0.25, hash2(r.X, r.Z, 4) * 6.283, (hash2(r.X, r.Z, 5) - 0.5) * 0.25);
+        q.setFromEuler(e); sc.set(r.s * wide, r.s * tall * 1.1, r.s * wide); ps.set(r.X, -0.12 * r.s, r.Z);
+        m4.compose(ps, q, sc); im.setMatrixAt(i, m4);
+        col.set(r.color).multiplyScalar(0.85 + hash2(r.X, r.Z, 6) * 0.3); im.setColorAt(i, col);
+      });
+      im.castShadow = true; im.receiveShadow = true; im.userData.shared = true; im.frustumCulled = false;
+      arr[0].g.add(im);
+    }
+  });
+}
 function rock(X, Z, s, color) {
-  const m = add(new THREE.Mesh(new THREE.DodecahedronGeometry(s, 0), mat(color)), X, s * 0.5, Z);
-  m.scale.y = 0.7; m.rotation.y = X * 0.37;
+  rockQ.push({ g: group, X, Z, s: s * 1.05, color });
+  if (rockQ.length === 1) queueMicrotask(flushRocks);
   if (s > 0.9) circles.push({ x: X, z: Z, r: s * 0.9 });
 }
 function cactus(X, Z) {
@@ -909,11 +949,13 @@ function crystal(X, Z, color, s = 1) {
   for (let i = 0; i < 3; i++) {
     const c = add(new THREE.Mesh(new THREE.OctahedronGeometry(0.5 * s, 0), glowMat(color, 0.5)), X + (i - 1) * 0.5 * s, 0.9 * s, Z + (i % 2) * 0.4 * s);
     c.scale.y = 2.2 - i * 0.4; c.rotation.z = (i - 1) * 0.3;
+    pulse(c.material, 0.55, 0.25, 1.7);
   }
   circles.push({ x: X, z: Z, r: 0.9 * s });
 }
 function pool(X, Z, r, color, glow) {
   const m = new THREE.Mesh(new THREE.CircleGeometry(r, 16), glow ? glowMat(color, 0.9) : mat(color));
+  if (glow) pulse(m.material, 0.95, 0.2, 1.2);
   m.rotation.x = -Math.PI / 2;
   add(m, X, 0.05, Z, false);
 }
@@ -942,6 +984,60 @@ function bones(X, Z) {
 function mushroom(X, Z) {
   add(new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.15, 0.6, 6), mat('#e8e2d0')), X, 0.3, Z);
   add(new THREE.Mesh(new THREE.SphereGeometry(0.4, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2), mat('#b0362b')), X, 0.55, Z);
+}
+// ---- yeni süsler: taş öbeği, çiçek tarlası, parlayan mantar, kütük, eğrelti ----
+function rockColorOf(th) {
+  if (th.snow) return '#aeb8c2';
+  if (th.ground === '#3a2a24' || th.ground === '#1c0f0d' || th.ground === '#3a1a1a') return '#3a2a24';
+  if (th.ground === '#c8dce8') return '#a8c8dc';
+  if (/^#(e|d)/.test(th.ground)) return '#c2a066';
+  return '#8d8a82';
+}
+function rockCluster(X, Z, th, rnd) {
+  const c = rockColorOf(th), n = 3 + Math.floor(rnd() * 4);
+  rock(X, Z, 1.0 + rnd() * 1.0, c);
+  for (let i = 0; i < n; i++) { const a = rnd() * 6.283, d = 1.1 + rnd() * 1.6; rock(X + Math.cos(a) * d, Z + Math.sin(a) * d, 0.35 + rnd() * 0.55, c); }
+}
+const FLOWER_COLS = ['#ff6a8a', '#ffd23f', '#ffffff', '#b06bff', '#ff9a3a', '#6ab8ff'];
+function flowers(X, Z, th, rnd) {
+  const n = MQ ? 16 : 8, pal = th.snow ? ['#cfe8ff', '#ffffff', '#b8d8ff'] : FLOWER_COLS;
+  const heads = new THREE.InstancedMesh(new THREE.SphereGeometry(0.11, 6, 5), new THREE.MeshLambertMaterial({ color: '#ffffff', emissive: '#ffffff', emissiveIntensity: 0.12 }), n);
+  const stems = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.012, 0.016, 0.5, 4), mat('#3f7a35'), n);
+  const m4 = new THREE.Matrix4(), c = new THREE.Color();
+  for (let i = 0; i < n; i++) {
+    const a = rnd() * 6.283, d = Math.sqrt(rnd()) * 1.7, x = Math.cos(a) * d, z = Math.sin(a) * d, h = 0.4 + rnd() * 0.3;
+    m4.makeTranslation(x, h, z); heads.setMatrixAt(i, m4);
+    m4.makeScale(1, h / 0.5, 1).setPosition(x, h / 2, z); stems.setMatrixAt(i, m4);
+    c.set(pal[Math.floor(rnd() * pal.length)]); heads.setColorAt(i, c);
+  }
+  const g = new THREE.Group(); g.add(heads, stems); g.position.set(X, 0, Z);
+  group.add(g);
+  sways.push({ m: g, ph: X * 0.5 + Z * 0.3, sp: 1.3, a: 0.035, rz0: 0, rx0: 0 });
+}
+function glowShroom(X, Z, th, rnd) {
+  const col = th.snow || th.ground === '#c8dce8' ? '#7fe0ff' : rnd() < 0.5 ? '#6affc8' : '#c08aff';
+  const n = 3 + Math.floor(rnd() * 3);
+  for (let i = 0; i < n; i++) {
+    const x = X + (rnd() - 0.5) * 1.4, z = Z + (rnd() - 0.5) * 1.4, s = 0.6 + rnd() * 0.9;
+    add(new THREE.Mesh(new THREE.CylinderGeometry(0.07 * s, 0.1 * s, 0.5 * s, 6), mat('#d8d4e8')), x, 0.25 * s, z, false);
+    add(new THREE.Mesh(new THREE.SphereGeometry(0.32 * s, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2), glowMat(col, 0.7)), x, 0.5 * s, z, false);
+  }
+  pulse(glowMat(col, 0.7), 0.75, 0.3, 1.4);
+}
+function stump(X, Z, th, rnd) {
+  const s = 0.7 + rnd() * 0.6;
+  add(new THREE.Mesh(new THREE.CylinderGeometry(0.45 * s, 0.6 * s, 0.7 * s, 8), mat('#5a3d24')), X, 0.35 * s, Z);
+  add(new THREE.Mesh(new THREE.CylinderGeometry(0.4 * s, 0.4 * s, 0.04, 8), mat('#b8935a')), X, 0.7 * s + 0.02, Z, false);
+  if (!th.snow) add(new THREE.Mesh(new THREE.SphereGeometry(0.3 * s, 6, 4, 0, Math.PI * 2, 0, Math.PI / 2), mat('#4f7a3a')), X + 0.2 * s, 0.68 * s, Z - 0.1 * s, false);
+  circles.push({ x: X, z: Z, r: 0.5 * s });
+}
+function fern(X, Z, th, rnd) {
+  const col = th.snow ? '#9ab8a8' : '#3f7a35';
+  for (let i = 0; i < 7; i++) {
+    const a = (i / 7) * 6.283, l = add(new THREE.Mesh(new THREE.ConeGeometry(0.11, 1.0, 4), mat(col)), X + Math.cos(a) * 0.25, 0.4, Z + Math.sin(a) * 0.25, false);
+    l.rotation.set(Math.sin(a) * 0.9, 0, -Math.cos(a) * 0.9);
+    sways.push({ m: l, ph: X + i, sp: 1.2, a: 0.05, rz0: l.rotation.z, rx0: l.rotation.x });
+  }
 }
 function reed(X, Z) {
   for (let i = 0; i < 4; i++) {
@@ -1226,6 +1322,11 @@ const PROP_BUILDERS = {
   bones: (x, z) => bones(x, z),
   mushroom: (x, z) => mushroom(x, z),
   reed: (x, z) => reed(x, z),
+  rockcl: (x, z, th, rnd) => rockCluster(x, z, th, rnd),
+  flowers: (x, z, th, rnd) => flowers(x, z, th, rnd),
+  glowshroom: (x, z, th, rnd) => glowShroom(x, z, th, rnd),
+  stump: (x, z, th, rnd) => stump(x, z, th, rnd),
+  fern: (x, z, th, rnd) => fern(x, z, th, rnd),
 };
 
 // ---------- geçitler ----------
@@ -1681,7 +1782,7 @@ export function loadMap(scene, def) {
     group.traverse((o) => { if (o.geometry && !o.userData.shared) o.geometry.dispose(); });
   }
   if (streamer) { streamer.dispose(); streamer = null; }
-  colliders.length = 0; circles.length = 0; wavers.length = 0; dynamic = []; HM = null; arenaTick = null;
+  colliders.length = 0; circles.length = 0; wavers.length = 0; sways.length = 0; pulses.length = 0; rockQ.length = 0; dynamic = []; HM = null; arenaTick = null;
   group = new THREE.Group();
   const [bmin, bmax] = def.bounds || [-15, 65];
   BOUNDS.min = bmin; BOUNDS.max = bmax;

@@ -1339,3 +1339,11 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 - Karakter penceresine eksik olan değerler eklendi: Ortalama hasar, Hasara dayanıklılık, Can yenileme, Eşya düşme şansı, Yang bonusu, Tecrübe bonusu (eşyalardaki efsunlardan gelen toplamlar).
 - Gerçek telefonda test edilmedi.
+
+### 9.121 Rock modeli taş olarak + haritalar güzelleştirildi
+
+- Yüklenen Rock modeli `tools/rockglb.py` ile hafifletilip `client/models/props/rock1.glb` (499 üçgen) yapıldı; haritalardaki tüm taşlar artık bu modelle, tek çizimde (InstancedMesh) çiziliyor. Her taşın boyu, dönüşü ve rengi farklı.
+- Yeni haritalık: taş öbekleri, çiçek tarlaları, parlayan mantarlar, kütükler, eğrelti otları (temalara göre dağıtıldı).
+- Animasyon: ağaç/çam rüzgârda sallanır, kristal ve lav/havuz ışığı nabız gibi parlar.
+- sw.js VERSION orza2-v11.
+- Gerçek telefonda test edilmedi.
