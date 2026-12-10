@@ -8,7 +8,7 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 
 // tema -> görünüm türü
 const KIND = {
-  green: ['pine_forest', 'ada', 'pagoda', 'village_green', 'village_pine', 'lake', 'castle_town', 'castle', 'dragon_valley', 'arena'],
+  green: ['pine_forest', 'ada', 'pagoda', 'village_green', 'village_pine', 'lake', 'castle_town', 'dragon_valley', 'arena'],
   mist: ['forest_mist', 'swamp'],
   desert: ['desert_dunes', 'desert_realm', 'col_ovasi', 'desert_canyon', 'desert', 'desert_village'],
   rock: ['rocky', 'ruins'],
@@ -16,6 +16,7 @@ const KIND = {
   ice: ['ice_cave'],
   snow: ['snow', 'village_winter', 'kis_ovasi'],
   dark: ['dark_throne'],
+  war: ['castle'],
 };
 const kindOf = (theme) => { for (const [k, l] of Object.entries(KIND)) if (l.includes(theme)) return k; return null; };
 // gökyüzü rengi: ufukta tema rengi (sis ile birleşir), yukarıda koyu ve doygun
@@ -27,6 +28,7 @@ const SKY = {
   fire: { top: '#1a0a0a', mid: '#6a2a1a', sun: '#ff8a4a', clouds: '#3a1a14', cloudN: 7 },
   ice: { top: '#102a48', mid: '#4a6a88', sun: '#bfe4ff', clouds: '#8fb0cc', cloudN: 4 },
   snow: { top: '#8aa6c4', mid: '#d4e0ea', sun: '#ffffff', clouds: '#f4f8fb', cloudN: 8 },
+  war: { top: '#14101c', mid: '#7a3a2c', sun: '#ff9a50', clouds: '#4a2a2c', cloudN: 8 },
   dark: { top: '#0a0612', mid: '#2a1a3a', sun: '#a070ff', clouds: '#2a1a3a', cloudN: 5 },
 };
 
@@ -119,6 +121,7 @@ export function buildAmbient(scene, def, th) {
     rock: { n: 70, color: '#cfc7b8', size: 0.2, mode: 'dust', add: false, h: [0.3, 5] },
     fire: { n: 90, color: '#ff7a2a', size: 0.32, mode: 'ember', add: true, h: [0, 8] },
     ice: { n: 80, color: '#bfe8ff', size: 0.24, mode: 'fly', add: true, h: [0.5, 5] },
+    war: { n: 110, color: '#ff8a3a', size: 0.26, mode: 'ember', add: true, h: [0, 10] },
     dark: { n: 70, color: '#b080ff', size: 0.3, mode: 'ember', add: true, h: [0, 8] },
     snow: null,
   }[kind];

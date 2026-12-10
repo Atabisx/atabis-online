@@ -1364,3 +1364,10 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 - Göl, nehir ve bataklık gölcükleri: koyu derin renk, yansıtıcı yüzey, akan dalga dokusu; göl ve gölcüklerde nilüfer yaprağı/çiçeği, çamurlu kıyı halkası.
 - Taş modeli çıkıntıları yumuşatıldı. sw.js VERSION orza2-v14. Gerçek telefonda test edilmedi.
+
+### 9.125 Savaş Meydanı (Kale Metin Meydanı) yeniden tasarlandı
+
+- Karanlık kızıl gün batımı gökyüzü, yanık zemin, havada kor/kıvılcım parçacıkları.
+- Yeni süsler: büyük taş ejder heykelleri (kanatlı, parlayan gözlü), savaşçı heykelleri, yıkık savaş arabaları (kırık tekerlek, oklar), alevli meşaleler ve kazanlar (titreyen alev), kral bayrakları (dalgalanan, altın ejder armalı), mistik enerji taşları (parlayan çekirdek + halka), mızrak/kalkan yığınları, yanık kraterler.
+- Performans: ortak geometri/malzeme, tek paylaşılan alev sprite'ı, en fazla 9 gerçek ışık, kare dışı nesneler otomatik kırpılır; mobilde parçacık sayısı yarıya iner.
+- sw.js VERSION orza2-v15. Gerçek telefonda test edilmedi.

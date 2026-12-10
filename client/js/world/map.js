@@ -24,7 +24,7 @@ const THEMES = {
   // Kum Denizi: geniş tepeler, kayalık dağlar, tapınaklar, köy, vaha (buildDesertRealm)
   desert_realm: { ground: '#e3bd78', ground2: '#dcb46c', path: '#c9a05a', sky: '#f3dfb0', fog: [55, 135], props: { rockcl: 8, dune: 34, cactus: 20, bones: 10, sandrock: 14, palm: 3, deadbush: 16, m_boynuz: 5, m_c_catlak: 2 } },
   desert_canyon: { ground: '#b5562f', ground2: '#ae512c', path: '#8f4426', sky: '#e8a070', fog: [35, 100], props: { rockcl: 10, mesa: 20, canyonrock: 32, deadbush: 22, bones: 8, m_tezgah: 4, m_totem: 4, m_pano: 3, m_boynuz: 5, m_s_isik: 3, m_c_catlak: 3, m_c_kor: 2 } },
-  castle: { ground: '#5a6a48', ground2: '#566645', path: '#8a877e', sky: '#9aa8b8', fog: [35, 100], props: { flowers: 8, rockcl: 5, stump: 3, wallseg: 16, tower: 9, banner: 14, pine: 14, rock: 10, m_pano: 5, m_ejder_heykeli: 3, m_s_isik: 3, m_s_nobetci: 3, m_c_kizil: 2 } },
+  castle: { ground: '#5a5044', ground2: '#52493e', path: '#7a7165', sky: '#4a3438', fog: [30, 105], props: { scorch: 16, rockcl: 8, rock: 12, spears: 14, torchpost: 38, brazier: 8, dragonstatue: 4, warriorstatue: 12, chariot: 8, kingbanner: 10, mystic: 6, dead: 10, wallseg: 6, m_s_isik: 2, m_s_nobetci: 3 } },
   ada: { ground: '#6f9a4c', ground2: '#678f46', path: '#b8996a', sky: '#a9cfe8', fog: [70, 170], props: { flowers: 18, rockcl: 5, fern: 8, stump: 4, tree: 26, pine: 18, rock: 8 } },
   pagoda: { ground: '#5d7d4e', ground2: '#587849', path: '#a39a86', sky: '#8eaed6', fog: [80, 190], props: { flowers: 14, rockcl: 4, fern: 8, stump: 3, tree: 18, pine: 16, rock: 6 } },
   dungeon: { ground: '#25211d', ground2: '#221e1a', path: '#2a2622', sky: '#0a0810', fog: [30, 90], props: {} },
@@ -383,6 +383,7 @@ function wavingFlag(X, Y, Z, W, ry = 0) {
 }
 export function updateMap(t) {
   if (XMAS.mats.length) updateXmas(t);
+  if (flames.length) updateWar(t);
   for (const w of waters) { w.t.offset.x = t * w.flow[0]; w.t.offset.y = t * w.flow[1]; }
   for (const w of sways) { const k = Math.sin(t * w.sp + w.ph); w.m.rotation.z = w.rz0 + k * w.a; w.m.rotation.x = w.rx0 + Math.cos(t * w.sp * 0.8 + w.ph) * w.a * 0.7; }
   for (const p of pulses) { const v = p.base + Math.sin(t * p.sp + p.ph) * p.amp + Math.sin(t * p.sp * 2.7 + p.ph * 1.7) * p.amp * 0.35; if (p.m.emissiveIntensity !== undefined && p.emi) p.m.emissiveIntensity = v; else p.m.opacity = Math.min(1, v); }
@@ -1338,7 +1339,141 @@ export function updateXmas(t) {
   if (XMAS.star) for (const s of XMAS.star) { s.rotation.y = t * 1.2; }
 }
 // kaldırılan süsler: duvar parçaları, otlar/eğrelti, ne olduğu belirsiz küçük cisimler
-const HIDE_PROPS = new Set(['wallseg', 'fern', 'deadbush', 'bones', 'reed', 'banner', 'spike', 'log', 'snowpile']);
+const HIDE_PROPS = new Set(['fern', 'deadbush', 'bones', 'reed', 'banner', 'spike', 'log', 'snowpile']);
+
+// ======================= SAVAŞ MEYDANI SÜSLERİ (kale metin meydanı) =======================
+// hafif: paylaşılan geometri/malzeme, birkaç gerçek ışık, alev = tek paylaşılan sprite malzemesi
+const flames = []; const WG = new Map(); let flameMat = null, bannerTexW = null;
+function wg(key, make) { let g = WG.get(key); if (!g) { g = make(); g.userData.shared = true; WG.set(key, g); } return g; }
+const STONE = '#6e6a63', STONE_D = '#4a4741';
+function sm(geo, color, x, y, z, parent, rx = 0, ry = 0, rz = 0) { const m = new THREE.Mesh(geo, mat(color)); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.castShadow = true; parent.add(m); return m; }
+function flameSprite() {
+  if (flameMat) return flameMat;
+  const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+  const g = x.createRadialGradient(32, 40, 2, 32, 36, 28); g.addColorStop(0, 'rgba(255,250,200,1)'); g.addColorStop(0.3, 'rgba(255,170,50,0.95)'); g.addColorStop(0.7, 'rgba(220,60,10,0.45)'); g.addColorStop(1, 'rgba(120,20,0,0)');
+  x.fillStyle = g; x.beginPath(); x.moveTo(32, 2); x.bezierCurveTo(56, 30, 60, 46, 32, 62); x.bezierCurveTo(4, 46, 8, 30, 32, 2); x.fill();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  flameMat = new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: true });
+  return flameMat;
+}
+function flame(parent, x, y, z, size) {
+  const sp = new THREE.Sprite(flameSprite()); sp.position.set(x, y + size * 0.5, z); sp.scale.set(size, size * 1.5, 1);
+  parent.add(sp); flames.push({ sp, size, ph: x * 3.1 + z * 1.7 + y, base: y + size * 0.5 });
+  return sp;
+}
+let warLights = 0;
+function warLight(x, y, z, color, I, d) { if (warLights >= 9) return; warLights++; const l = new THREE.PointLight(color, I, d, 1.8); l.position.set(x, y, z); group.add(l); }
+function warTorch(X, Z, rnd) {
+  const g = new THREE.Group();
+  sm(wg('tpole', () => new THREE.CylinderGeometry(0.1, 0.16, 3.4, 6)), '#3a2a1c', 0, 1.7, 0, g);
+  sm(wg('tbowl', () => new THREE.CylinderGeometry(0.42, 0.22, 0.4, 8)), '#2a2623', 0, 3.5, 0, g);
+  sm(wg('tbase', () => new THREE.CylinderGeometry(0.4, 0.5, 0.3, 8)), STONE_D, 0, 0.15, 0, g);
+  flame(g, 0, 3.6, 0, 1.3);
+  g.position.set(X, 0, Z); group.add(g);
+  if (rnd() < 0.3) warLight(X, 4.2, Z, '#ff8a3a', 9, 22);
+  circles.push({ x: X, z: Z, r: 0.5 });
+}
+function warBrazier(X, Z) {
+  const g = new THREE.Group();
+  for (let i = 0; i < 3; i++) { const a = i * 2.094; sm(wg('bleg', () => new THREE.CylinderGeometry(0.07, 0.07, 1.3, 5)), '#2a2623', Math.cos(a) * 0.5, 0.6, Math.sin(a) * 0.5, g, Math.sin(a) * 0.25, 0, -Math.cos(a) * 0.25); }
+  sm(wg('bbowl', () => new THREE.CylinderGeometry(1.0, 0.55, 0.6, 10)), '#2a2623', 0, 1.4, 0, g);
+  flame(g, 0, 1.6, 0, 2.0); flame(g, 0.35, 1.5, 0.2, 1.3);
+  g.position.set(X, 0, Z); group.add(g); warLight(X, 2.6, Z, '#ff7a2a', 14, 26);
+  circles.push({ x: X, z: Z, r: 1.0 });
+}
+function dragonStatue(X, Z, rnd) {
+  const g = new THREE.Group(), c = STONE;
+  sm(wg('dped', () => new THREE.BoxGeometry(5, 1.2, 3.6)), STONE_D, 0, 0.6, 0, g);
+  sm(wg('dped2', () => new THREE.BoxGeometry(4.2, 0.5, 3)), c, 0, 1.45, 0, g);
+  sm(wg('dbody', () => new THREE.SphereGeometry(1.5, 8, 6)), c, 0, 2.9, 0, g).scale.set(1.3, 0.9, 0.9);
+  sm(wg('dneck', () => new THREE.CylinderGeometry(0.45, 0.7, 2.6, 7)), c, 1.7, 4.2, 0, g, 0, 0, -0.5);
+  const head = sm(wg('dhead', () => new THREE.ConeGeometry(0.55, 1.5, 6)), c, 3.0, 5.6, 0, g, 0, 0, -1.9); head.scale.set(1, 1, 0.8);
+  sm(wg('djaw', () => new THREE.BoxGeometry(1.1, 0.18, 0.5)), c, 3.2, 5.2, 0, g, 0, 0, -0.1);
+  for (const sgn of [-1, 1]) {
+    sm(wg('dhorn', () => new THREE.ConeGeometry(0.12, 1.1, 5)), c, 2.6, 6.25, sgn * 0.3, g, sgn * 0.5, 0, 0.9);
+    const eye = new THREE.Mesh(wg('deye', () => new THREE.SphereGeometry(0.09, 5, 4)), glowMat('#ff3a1a', 1.5)); eye.position.set(3.05, 5.75, sgn * 0.26); g.add(eye); pulse(eye.material, 1.4, 0.4, 2);
+    const wing = new THREE.Mesh(wg('dwing', () => { const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(-1.2, 4.2); sh.lineTo(-2.2, 3.0); sh.lineTo(-2.6, 3.8); sh.lineTo(-3.4, 1.8); sh.lineTo(-3.8, 2.3); sh.lineTo(-3.8, 0); sh.lineTo(0, 0.3); return new THREE.ExtrudeGeometry(sh, { depth: 0.16, bevelEnabled: false }); }), mat('#58544e'));
+    wing.position.set(-0.4, 3.4, sgn * 0.9); wing.rotation.set(sgn * 0.35, 0, 0.2); wing.scale.z = sgn; wing.castShadow = true; g.add(wing);
+    sm(wg('dleg', () => new THREE.BoxGeometry(0.7, 1.6, 0.7)), c, 0.8, 2.0, sgn * 0.8, g);
+    sm(wg('dleg', () => new THREE.BoxGeometry(0.7, 1.6, 0.7)), c, -0.9, 2.0, sgn * 0.8, g);
+  }
+  for (let i = 0; i < 4; i++) sm(wg('dtail', () => new THREE.ConeGeometry(0.5 - 0.08, 1.4, 6)), c, -2.0 - i * 1.0, 2.6 - i * 0.28, Math.sin(i) * 0.3, g, 0, 0, Math.PI / 2 + 0.25).scale.setScalar(1 - i * 0.18);
+  for (let i = 0; i < 6; i++) sm(wg('dspine', () => new THREE.ConeGeometry(0.14, 0.5, 4)), STONE_D, -1.2 + i * 0.5, 4.0 - Math.abs(i - 2) * 0.1, 0, g);
+  g.scale.setScalar(1.15); g.rotation.y = rnd() * 6.283; g.position.set(X, 0, Z); group.add(g);
+  warLight(X, 2.5, Z, '#ff4a2a', 6, 16);
+  circles.push({ x: X, z: Z, r: 3.4 });
+}
+function warriorStatue(X, Z, rnd) {
+  const g = new THREE.Group(), c = STONE;
+  sm(wg('wped', () => new THREE.BoxGeometry(2.2, 1.0, 2.2)), STONE_D, 0, 0.5, 0, g);
+  sm(wg('wleg', () => new THREE.BoxGeometry(0.5, 1.9, 0.55)), c, -0.35, 1.95, 0, g); sm(wg('wleg', () => new THREE.BoxGeometry(0.5, 1.9, 0.55)), c, 0.35, 1.95, 0, g);
+  sm(wg('wtor', () => new THREE.BoxGeometry(1.3, 1.6, 0.8)), c, 0, 3.7, 0, g);
+  sm(wg('whead', () => new THREE.SphereGeometry(0.42, 7, 6)), c, 0, 4.8, 0, g);
+  sm(wg('whelm', () => new THREE.ConeGeometry(0.2, 0.6, 5)), STONE_D, 0, 5.4, 0, g);
+  sm(wg('warm', () => new THREE.BoxGeometry(0.38, 1.4, 0.38)), c, 0.85, 3.9, 0, g, 0, 0, -0.2);
+  sm(wg('wsword', () => new THREE.BoxGeometry(0.16, 3.6, 0.07)), '#8d9099', 1.15, 4.9, 0, g, 0, 0, -0.05);
+  sm(wg('wguard', () => new THREE.BoxGeometry(0.8, 0.14, 0.14)), '#8d9099', 1.2, 3.15, 0, g);
+  sm(wg('wshield', () => new THREE.BoxGeometry(0.2, 1.5, 1.0)), STONE_D, -0.95, 3.7, 0.1, g);
+  g.rotation.y = rnd() * 6.283; g.scale.setScalar(1.05); g.position.set(X, 0, Z); group.add(g);
+  circles.push({ x: X, z: Z, r: 1.3 });
+}
+function warChariot(X, Z, rnd) {
+  const g = new THREE.Group(), wood = '#4a3422', burnt = '#241a14';
+  sm(wg('cbed', () => new THREE.BoxGeometry(3.2, 0.25, 2.0)), wood, 0, 0.9, 0, g, 0.05, 0, 0.16);
+  sm(wg('cside', () => new THREE.BoxGeometry(3.2, 0.9, 0.18)), wood, 0.1, 1.4, 1.0, g, 0.05, 0, 0.16);
+  sm(wg('cside', () => new THREE.BoxGeometry(3.2, 0.9, 0.18)), burnt, 0.1, 1.2, -1.0, g, -0.2, 0, 0.16);
+  sm(wg('cpole', () => new THREE.CylinderGeometry(0.1, 0.12, 4.2, 6)), wood, 3.6, 0.7, 0.2, g, 0, 0.2, 1.42);
+  const wheel = (x, z, tilt) => {
+    const w = new THREE.Group(); sm(wg('wrim', () => new THREE.TorusGeometry(0.95, 0.12, 5, 12)), '#2a2018', 0, 0, 0, w);
+    sm(wg('whub', () => new THREE.CylinderGeometry(0.18, 0.18, 0.3, 6)), '#2a2018', 0, 0, 0, w, Math.PI / 2, 0, 0);
+    for (let i = 0; i < 4; i++) sm(wg('wspk', () => new THREE.BoxGeometry(1.8, 0.1, 0.1)), wood, 0, 0, 0, w, 0, 0, i * 0.785);
+    w.position.set(x, 0.95, z); w.rotation.set(tilt[0], tilt[1], tilt[2]); g.add(w);
+  };
+  wheel(-0.6, 1.2, [0, 0, 0.08]); wheel(2.6, -1.9, [1.35, 0.4, 0.2]);
+  for (let i = 0; i < 4; i++) sm(wg('arrow', () => new THREE.CylinderGeometry(0.025, 0.025, 1.3, 4)), '#6a5a40', -0.8 + i * 0.7, 1.9 + (i % 2) * 0.3, 0.5 - i * 0.3, g, 0.2 * i, 0, 0.6 + i * 0.15);
+  g.rotation.y = rnd() * 6.283; g.position.set(X, 0, Z); group.add(g);
+  colliders.push({ x0: X - 1.8, z0: Z - 1.8, x1: X + 1.8, z1: Z + 1.8 });
+}
+function kingBanner(X, Z, rnd) {
+  sm(wg('kpole', () => new THREE.CylinderGeometry(0.14, 0.2, 11, 6)), '#2e2018', X, 5.5, Z, group);
+  sm(wg('kcap', () => new THREE.ConeGeometry(0.28, 0.8, 5)), '#e8b54a', X, 11.3, Z, group);
+  sm(wg('kbar', () => new THREE.BoxGeometry(0.12, 0.12, 3.4)), '#2e2018', X, 10.3, Z, group);
+  if (!bannerTexW) { const c = document.createElement('canvas'); c.width = 128; c.height = 192; const x = c.getContext('2d');
+    x.fillStyle = '#7e1519'; x.fillRect(0, 0, 128, 192); x.strokeStyle = '#d9a437'; x.lineWidth = 6; x.strokeRect(8, 8, 112, 176);
+    x.fillStyle = '#d9a437'; x.beginPath(); x.moveTo(64, 40); x.lineTo(92, 90); x.lineTo(64, 78); x.lineTo(36, 90); x.fill();
+    x.beginPath(); x.arc(64, 118, 18, 0, 6.3); x.fill(); x.fillStyle = '#7e1519'; x.beginPath(); x.arc(64, 118, 9, 0, 6.3); x.fill();
+    x.fillStyle = '#d9a437'; x.fillRect(30, 150, 68, 8); bannerTexW = new THREE.CanvasTexture(c); bannerTexW.colorSpace = THREE.SRGBColorSpace; }
+  const W = 3.2, geo = new THREE.PlaneGeometry(W, 4.8, 12, 12); geo.translate(W / 2, -2.4, 0);
+  const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map: bannerTexW, side: THREE.DoubleSide }));
+  m.position.set(X, 10.2, Z + 0.1 + 0.0); m.rotation.y = Math.PI / 2; m.castShadow = true; group.add(m);
+  wavers.push({ m, base: Float32Array.from(geo.attributes.position.array), W, ph: rnd() * 6 });
+  circles.push({ x: X, z: Z, r: 0.5 });
+}
+function mysticStone(X, Z, rnd) {
+  const g = new THREE.Group(), col = rnd() < 0.5 ? '#6ab8ff' : '#b06aff';
+  const ring = new THREE.Mesh(wg('mring', () => new THREE.RingGeometry(1.6, 2.2, 24)), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }));
+  ring.rotation.x = -Math.PI / 2; ring.position.y = 0.08; g.add(ring);
+  for (let i = 0; i < 4; i++) { const a = i * 1.571 + 0.4; sm(wg('mmen', () => new THREE.BoxGeometry(0.9, 3.6, 0.7)), STONE_D, Math.cos(a) * 1.9, 1.7, Math.sin(a) * 1.9, g, (i % 2 ? 1 : -1) * 0.08, a, 0).scale.y = 0.8 + (i % 3) * 0.2; }
+  const core = new THREE.Mesh(wg('mcore', () => new THREE.OctahedronGeometry(0.7, 0)), glowMat(col, 1.6)); core.position.y = 2.6; core.scale.set(0.8, 1.5, 0.8); g.add(core); pulse(core.material, 1.4, 0.5, 1.6);
+  sways.push({ m: core, ph: X, sp: 1.2, a: 0.2, rz0: 0, rx0: 0 });
+  g.position.set(X, 0, Z); group.add(g); warLight(X, 2.8, Z, col, 8, 18);
+  circles.push({ x: X, z: Z, r: 2.4 });
+}
+function spearCluster(X, Z, rnd) {
+  const g = new THREE.Group();
+  for (let i = 0; i < 4; i++) { const a = rnd() * 6.283, d = rnd() * 1.2;
+    sm(wg('spear', () => new THREE.CylinderGeometry(0.04, 0.04, 3.2, 4)), '#5a4630', Math.cos(a) * d, 1.4, Math.sin(a) * d, g, (rnd() - 0.5) * 0.5, 0, (rnd() - 0.5) * 0.5);
+    sm(wg('spearhead', () => new THREE.ConeGeometry(0.1, 0.42, 4)), '#9aa0aa', Math.cos(a) * d, 3.1, Math.sin(a) * d, g); }
+  sm(wg('shieldb', () => new THREE.CylinderGeometry(0.7, 0.7, 0.1, 8)), '#6a2020', 0.8, 0.5, 0.6, g, 1.2, 0.3, 0.2);
+  g.position.set(X, 0, Z); group.add(g);
+}
+function scorch(X, Z, rnd) {
+  const r = 1.6 + rnd() * 2.2, m = new THREE.Mesh(wg('scorch' + Math.round(r), () => new THREE.CircleGeometry(r, 12)), new THREE.MeshBasicMaterial({ color: '#0c0a09', transparent: true, opacity: 0.55, depthWrite: false }));
+  m.rotation.x = -Math.PI / 2; add(m, X, 0.06, Z, false);
+}
+function updateWar(t) {
+  for (const f of flames) { const k = 1 + Math.sin(t * 11 + f.ph) * 0.12 + Math.sin(t * 17.3 + f.ph * 2) * 0.08; f.sp.scale.set(f.size * (0.92 + 0.08 * k), f.size * 1.5 * k, 1); f.sp.position.y = f.base + (k - 1) * f.size * 0.3; }
+}
 const PROP_BUILDERS = {
   ...Object.fromEntries(Object.keys(MODEL_PROPS).map((n) => ['m_' + n, (x, z, th, rnd) => modelProp(n, x, z, rnd)])),
   snowman: (x, z) => snowman(x, z),
@@ -1350,6 +1485,15 @@ const PROP_BUILDERS = {
   deadbush: (x, z) => deadBush(x, z),
   wallseg: (x, z, th, rnd) => wallSeg(x, z, rnd),
   banner: (x, z, th, rnd) => banner(x, z, rnd),
+  torchpost: (x, z, th, rnd) => warTorch(x, z, rnd),
+  brazier: (x, z) => warBrazier(x, z),
+  dragonstatue: (x, z, th, rnd) => dragonStatue(x, z, rnd),
+  warriorstatue: (x, z, th, rnd) => warriorStatue(x, z, rnd),
+  chariot: (x, z, th, rnd) => warChariot(x, z, rnd),
+  kingbanner: (x, z, th, rnd) => kingBanner(x, z, rnd),
+  mystic: (x, z, th, rnd) => mysticStone(x, z, rnd),
+  spears: (x, z, th, rnd) => spearCluster(x, z, rnd),
+  scorch: (x, z, th, rnd) => scorch(x, z, rnd),
   tree: (x, z) => tree(x, z),
   pine: (x, z) => pine(x, z),
   snowpine: (x, z) => pine(x, z, '#2f4a3a', true),
@@ -1831,7 +1975,7 @@ export function loadMap(scene, def) {
     group.traverse((o) => { if (o.geometry && !o.userData.shared) o.geometry.dispose(); });
   }
   if (streamer) { streamer.dispose(); streamer = null; }
-  colliders.length = 0; circles.length = 0; wavers.length = 0; waters.length = 0; sways.length = 0; pulses.length = 0; rockQ.length = 0; dynamic = []; HM = null; arenaTick = null;
+  colliders.length = 0; circles.length = 0; wavers.length = 0; flames.length = 0; warLights = 0; waters.length = 0; sways.length = 0; pulses.length = 0; rockQ.length = 0; dynamic = []; HM = null; arenaTick = null;
   group = new THREE.Group();
   const [bmin, bmax] = def.bounds || [-15, 65];
   BOUNDS.min = bmin; BOUNDS.max = bmax;
