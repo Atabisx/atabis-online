@@ -1359,3 +1359,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Tepeli haritalarda araziler %25 daha yüksek; zemin yükseğe göre açılıp vadide koyulaşıyor, dik yamaçlar kaya rengine dönüyor, geniş renk lekeleri var.
 - Rock modeli: üstü/altı kapatıldı ve yuvarlak taş formuna yaklaştırıldı (önceden kemer gibi duruyordu); çift yüzlü çizim.
 - sw.js VERSION orza2-v13. Gerçek telefonda test edilmedi.
+
+### 9.124 Gerçekçi su
+
+- Göl, nehir ve bataklık gölcükleri: koyu derin renk, yansıtıcı yüzey, akan dalga dokusu; göl ve gölcüklerde nilüfer yaprağı/çiçeği, çamurlu kıyı halkası.
+- Taş modeli çıkıntıları yumuşatıldı. sw.js VERSION orza2-v14. Gerçek telefonda test edilmedi.

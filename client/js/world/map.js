@@ -383,6 +383,7 @@ function wavingFlag(X, Y, Z, W, ry = 0) {
 }
 export function updateMap(t) {
   if (XMAS.mats.length) updateXmas(t);
+  for (const w of waters) { w.t.offset.x = t * w.flow[0]; w.t.offset.y = t * w.flow[1]; }
   for (const w of sways) { const k = Math.sin(t * w.sp + w.ph); w.m.rotation.z = w.rz0 + k * w.a; w.m.rotation.x = w.rx0 + Math.cos(t * w.sp * 0.8 + w.ph) * w.a * 0.7; }
   for (const p of pulses) { const v = p.base + Math.sin(t * p.sp + p.ph) * p.amp + Math.sin(t * p.sp * 2.7 + p.ph * 1.7) * p.amp * 0.35; if (p.m.emissiveIntensity !== undefined && p.emi) p.m.emissiveIntensity = v; else p.m.opacity = Math.min(1, v); }
   if (arenaTick) arenaTick(t);
@@ -847,7 +848,7 @@ function lampRoads(R, skip) {
 function buildRiver(rv, th, bmin, bmax) {
   const x0 = rv.x - rv.w / 2, x1 = rv.x + rv.w / 2, [b0, b1] = rv.bridge;
   const len = bmax - bmin + 40;
-  const water = new THREE.Mesh(new THREE.PlaneGeometry(rv.w, len), new THREE.MeshStandardMaterial({ color: th.snow ? '#4f7f9f' : '#3d7fa8', roughness: 0.15, metalness: 0.2 }));
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(rv.w, len), waterMat(th.snow ? '#3f6f8f' : '#1f5878', [rv.w / 4, len / 8], [0, 0.05]));
   water.rotation.x = -Math.PI / 2; water.position.set(rv.x, 0.04, (bmin + bmax) / 2); group.add(water);
   // kıyılar
   for (const x of [x0 - 0.6, x1 + 0.6]) box(1.4, 0.5, len, th.snow ? '#dfe8ee' : '#7a6a52', x, 0.22, (bmin + bmax) / 2, false);
@@ -966,7 +967,40 @@ function crystal(X, Z, color, s = 1) {
   }
   circles.push({ x: X, z: Z, r: 0.9 * s });
 }
+// gerçekçi su: koyu derin renk, yumuşak yansıma çizgileri, akan dalga dokusu
+const waters = []; let rippleTex = null;
+function ripples() {
+  if (rippleTex) return rippleTex;
+  const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
+  x.fillStyle = '#808080'; x.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 90; i++) {
+    const px = Math.random() * 256, py = Math.random() * 256, w = 20 + Math.random() * 50, l = Math.random() > 0.5;
+    for (const o of [-256, 0, 256]) { x.strokeStyle = l ? 'rgba(255,255,255,0.16)' : 'rgba(0,0,0,0.16)'; x.lineWidth = 1.5 + Math.random() * 2; x.beginPath(); x.moveTo(px + o, py); x.quadraticCurveTo(px + o + w / 2, py - 5, px + o + w, py); x.stroke(); }
+  }
+  rippleTex = new THREE.CanvasTexture(c); rippleTex.wrapS = rippleTex.wrapT = THREE.RepeatWrapping; rippleTex.colorSpace = THREE.NoColorSpace;
+  return rippleTex;
+}
+function waterMat(color, rep, flow = [0.02, 0.012]) {
+  const t = ripples().clone(); t.needsUpdate = true; t.repeat.set(rep[0], rep[1]);
+  const m = new THREE.MeshStandardMaterial({ color, roughness: 0.12, metalness: 0.35, transparent: true, opacity: 0.9, bumpMap: t, bumpScale: 0.6, emissive: color, emissiveIntensity: 0.12 });
+  waters.push({ t, flow });
+  return m;
+}
+function lilies(X, Z, r, n, rnd) {
+  for (let i = 0; i < n; i++) {
+    const a = rnd() * 6.283, d = r * (0.3 + rnd() * 0.6), s = 0.25 + rnd() * 0.3;
+    const pad = new THREE.Mesh(new THREE.CircleGeometry(s, 8, 0.4, 5.6), mat('#2f6b34')); pad.rotation.x = -Math.PI / 2;
+    add(pad, X + Math.cos(a) * d, 0.1, Z + Math.sin(a) * d, false);
+    if (rnd() > 0.7) { const f = new THREE.Mesh(new THREE.SphereGeometry(0.1, 6, 4), mat('#f6c6d8')); add(f, X + Math.cos(a) * d, 0.16, Z + Math.sin(a) * d, false); }
+  }
+}
 function pool(X, Z, r, color, glow) {
+  if (!glow) {
+    const rim = new THREE.Mesh(new THREE.CircleGeometry(r * 1.25, 20), mat('#3b2f20')); rim.rotation.x = -Math.PI / 2; add(rim, X, 0.04, Z, false);
+    const w = new THREE.Mesh(new THREE.CircleGeometry(r, 24), waterMat('#1c3a2c', [r / 3, r / 3], [0.006, 0.004])); w.rotation.x = -Math.PI / 2; add(w, X, 0.07, Z, false);
+    let sd = Math.floor(X * 31 + Z * 17); const rnd = () => ((sd = (sd * 16807) % 2147483647) / 2147483647); lilies(X, Z, r, Math.round(r * 2), rnd);
+    return;
+  }
   const m = new THREE.Mesh(new THREE.CircleGeometry(r, 16), glow ? glowMat(color, 0.9) : mat(color));
   if (glow) pulse(m.material, 0.95, 0.2, 1.2);
   m.rotation.x = -Math.PI / 2;
@@ -1797,7 +1831,7 @@ export function loadMap(scene, def) {
     group.traverse((o) => { if (o.geometry && !o.userData.shared) o.geometry.dispose(); });
   }
   if (streamer) { streamer.dispose(); streamer = null; }
-  colliders.length = 0; circles.length = 0; wavers.length = 0; sways.length = 0; pulses.length = 0; rockQ.length = 0; dynamic = []; HM = null; arenaTick = null;
+  colliders.length = 0; circles.length = 0; wavers.length = 0; waters.length = 0; sways.length = 0; pulses.length = 0; rockQ.length = 0; dynamic = []; HM = null; arenaTick = null;
   group = new THREE.Group();
   const [bmin, bmax] = def.bounds || [-15, 65];
   BOUNDS.min = bmin; BOUNDS.max = bmax;
@@ -1896,8 +1930,10 @@ export function loadMap(scene, def) {
     const L = def.lake;
     const sand = new THREE.Mesh(new THREE.CircleGeometry(L.r + 3, 40), mat('#d9c08a'));
     sand.rotation.x = -Math.PI / 2; add(sand, L.x, 0.03, L.z, false);
-    const water = new THREE.Mesh(new THREE.CircleGeometry(L.r, 40), new THREE.MeshLambertMaterial({ color: '#3f86a8', emissive: '#0d2a3a', emissiveIntensity: 0.3 }));
+    const water = new THREE.Mesh(new THREE.CircleGeometry(L.r, 40), waterMat('#1a5577', [L.r / 4, L.r / 4]));
     water.rotation.x = -Math.PI / 2; add(water, L.x, 0.06, L.z, false);
+    const shore = new THREE.Mesh(new THREE.RingGeometry(L.r - 0.1, L.r + 1.2, 40), mat('#6b5a3c')); shore.rotation.x = -Math.PI / 2; add(shore, L.x, 0.055, L.z, false);
+    lilies(L.x, L.z, L.r, 10, rnd);
     circles.push({ x: L.x, z: L.z, r: L.r - 1.2 });
     obelisk(LAKE_NPCS[0].x + 2.5, LAKE_NPCS[0].z - 2);
     stall(LAKE_NPCS[1].x - 3.5, LAKE_NPCS[1].z - 4.5, '#3d7fc4', '#f4efe4', ['#7fb3c4', '#7fb3c4', '#c8c0b0']);

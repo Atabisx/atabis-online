@@ -56,7 +56,8 @@ if newP:
 ctr = np.array([0, 0.42, 0], 'f4'); rad = np.array([1.0, 0.62, 1.0], 'f4')
 d = (P - ctr) / rad; ln = np.maximum(np.linalg.norm(d, axis=1, keepdims=True), 1e-6)
 tgt = ctr + d / ln * rad
-rr = np.minimum(ln, 1.0) ; P = (P * 0.35 + tgt * 0.65 * 0 + tgt * 0.65).astype('f4')
+w = np.where(ln > 1.0, 0.95, 0.7)  # dışa taşan çıkıntıları neredeyse tamamen içeri çek
+P = (P * (1 - w) + tgt * w).astype('f4')
 P[:, 1] = np.maximum(P[:, 1], 0)
 # sargı yönünü dışarı bak
 c = P.mean(0)
