@@ -100,7 +100,7 @@ function renderCharacters() {
   for (const c of characters) {
     const b = document.createElement('button');
     b.className = 'charcard' + (c.id === selectedChar ? ' sel' : '');
-    const cl = CLASSES[c.class] || {};
+    const cl = CLASSES[c.skin || c.class] || {};
     b.innerHTML = `<i class="cico" style="background:radial-gradient(circle at 40% 30%, #fff8, ${cl.color || '#888'} 60%)"></i><span class="ctext"><b></b><span></span></span>`;
     b.querySelector('.cico').textContent = String(c.level);
     b.querySelector('b').textContent = c.name;
@@ -120,7 +120,7 @@ function renderCharacters() {
   $('deleteBtn').disabled = !selectedChar;
   const c = characters.find((x) => x.id === selectedChar);
   $('selName').textContent = c ? c.name : '';
-  $('selSub').textContent = c ? `${(CLASSES[c.class] || {}).name || c.class} · Seviye ${c.level}` : '';
+  $('selSub').textContent = c ? `${(CLASSES[c.skin || c.class] || {}).name || c.class} · Seviye ${c.level}` : '';
   lobbyLineup(characters, selectedChar);
   renderInfo(c || null);
   $('newCharBtn').style.display = characters.length < 4 ? '' : 'none';
@@ -131,7 +131,7 @@ const STAT_MAX = { atk: 1.2, def: 7, spd: 1.2, hp: 230, mp: 150 };
 function renderInfo(c) {
   const box = $('charInfo'); box.classList.toggle('empty', !c);
   if (!c) { $('ciClass').textContent = 'KAHRAMAN SEÇ'; $('ciName').textContent = ''; $('ciLv').textContent = '-'; $('ciDesc').textContent = 'Yeni bir karakter oluştur ya da bir kahramanı seç.'; for (const k of ['Atk', 'Def', 'Spd', 'Hp', 'Mp']) { $('ci' + k).style.width = '0'; $('ci' + k + 'V').textContent = ''; } return; }
-  const cl = CLASSES[c.class] || {};
+  const cl = CLASSES[c.skin || c.class] || {};
   const v = { atk: cl.atk || 1, def: cl.def || 0, spd: cl.speed || 1, hp: cl.hp || 0, mp: cl.mp || 0 };
   $('ciClass').textContent = (cl.name || c.class).toUpperCase(); $('ciName').textContent = c.name; $('ciLv').textContent = c.level;
   $('ciDesc').textContent = cl.desc || '';
@@ -156,7 +156,7 @@ lobbyOnLayout((list) => {
       el._id = it.id; lineupEl.appendChild(el); plates.set(it.id, el);
     }
     const c = it.id === 'new' ? null : characters.find((x) => x.id === it.id);
-    if (c && el._k !== c.name + c.level + c.class) { el._k = c.name + c.level + c.class; el.querySelector('b').textContent = c.name; el.querySelector('small').textContent = `${(CLASSES[c.class] || {}).name || c.class} · Sv. ${c.level}`; }
+    if (c && el._k !== c.name + c.level + c.class) { el._k = c.name + c.level + c.class; el.querySelector('b').textContent = c.name; el.querySelector('small').textContent = `${(CLASSES[c.skin || c.class] || {}).name || c.class} · Sv. ${c.level}`; }
     if (!c && !el._k) { el._k = 'n'; el.querySelector('b').textContent = '+ Yeni karakter'; el.querySelector('small').textContent = 'Kahramanını oluştur'; }
     el.classList.toggle('sel', it.id === selectedChar);
     const h = Math.max(60, it.bottom - it.top);
@@ -220,7 +220,7 @@ function openCreate() {
   $('createMsg').textContent = '';
   show('createScreen');
   // seçilen sınıf sunakta başlangıç eşyalarıyla görünür
-  lobbyShowChar({ id: 'yeni', class: chosenClass, level: 70, equip: { weapon: { key: chosenClass === 'saman' ? 'staff9' : 'sword9' }, armor: { key: 'armor9' }, helmet: { key: 'helmet9' }, shield: { key: 'shield9' } } });
+  lobbyShowChar({ id: 'yeni', class: (CLASSES[chosenClass] || {}).base || chosenClass, skin: (CLASSES[chosenClass] || {}).base ? chosenClass : null, level: 70, equip: { weapon: { key: ((CLASSES[chosenClass] || {}).base || chosenClass) === 'saman' ? 'staff9' : 'sword9' }, armor: { key: 'armor9' }, helmet: { key: 'helmet9' }, shield: { key: 'shield9' } } });
 }
 $('createBack').addEventListener('click', () => { show('charScreen'); renderCharacters(); });
 $('createForm').addEventListener('submit', async (e) => {

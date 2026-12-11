@@ -47,6 +47,7 @@ function createWorld(io) {
     for (const s of ['weapon', 'armor', 'helmet', 'shield', 'costume', 'wings', 'pet']) l[s] = p.equip[s] ? p.equip[s].key : null;
     l.wingEvo = p.equip.wings ? R.wingEvo(p.equip.wings) : 0;
     l.tf = R.tfOn(p) ? 1 : 0;
+    l.skin = p.skin || null;
     // +9 parlaması için silah ve zırhın artısı
     l.petEvo = p.equip.pet ? R.petEvo(p.equip.pet) : 0;
     l.up = { weapon: (p.equip.weapon && p.equip.weapon.up) || 0, armor: (p.equip.armor && p.equip.armor.up) || 0 };
@@ -657,7 +658,7 @@ function createWorld(io) {
       o.socket.disconnect(true);
     }
     const p = {
-      id: socket.id, socket, charId: row.id, accountId: row.account_id, name: row.name, class: row.class,
+      id: socket.id, socket, charId: row.id, accountId: row.account_id, name: row.name, class: row.class, skin: row.skin || null,
       x: 0, z: 0, ry: 0, moving: false, lastAttack: 0, lastMove: Date.now(), combo: 0, lastPotion: 0,
       level: row.level, exp: row.exp, yang: Number(row.yang), kills: row.kills,
       inventory: R.fixItems(row.inventory), equip: R.fixEquip(row.equip), nextUid: row.next_uid,

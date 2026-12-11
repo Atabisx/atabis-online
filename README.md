@@ -1460,3 +1460,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Modellerin kendi iskeleti (3ds Max Biped) kullanıldı: `tools/fbxskin.py --meshworld --roty -90` ile derili GLB, kemikler mixamo adlarına çevrilir (`Bip01-L-Thigh` gibi tireli adlar eklendi), Soldier hareketleri `retarget.js` ile aktarılır. Üç kalite: chars_hq 2048, chars 1024, chars_lq 512 doku (1.2-3 MB; eskiler 7-14 MB'dı).
 - Yeni gövdelere göre zırh kalıbı üretilemedi (`wornglb.py` hata verdi): bu iki sınıfta zırh/kostüm eşyaları şimdilik görünmez, karakterin kendi zırhı görünür.
 - Bilinen: Ejder Fatihi'nin sol kolundaki ejder başı efekti eski modele göre ayarlıydı; konumu kayabilir. Gerçek telefonda denenmedi. sw.js orza2-v31.
+
+### 9.142 İmparatoriçe ve İblis ayrı karakter olarak
+- Karakter seçiminde iki yeni seçenek: **Uçurum İmparatoriçesi** (Büyücü oynanışı) ve **Cehennem Ejder İblisi** (Ejder Fatihi oynanışı). Orijinal Büyücü ve Ejder Fatihi modelleri geri getirildi, ikisi de seçilebilir.
+- Yeni sınıf değil, görünüm: `shared/classes.json` içinde `base` alanı (saman/okcu). DB'de `characters.skin` sütunu (`db/schema.sql`), `server/characters.js` oluştururken `class=base`, `skin=seçilen` yazar; `world.js` `look.skin` ile diğer oyunculara gönderir; `game.js` `CHAR_MODELS` içinde `imparatorice` / `iblis` modeli seçer.
+- Bu iki görünümde zırh/kostüm kalıbı yok (karakterin kendi zırhı görünür). Gerçek telefonda denenmedi. sw.js orza2-v32.

@@ -8,7 +8,7 @@ const R = require('./game/rules');
 const NAME_RE = /^[a-zA-Z0-9_çğıöşüÇĞİÖŞÜ]{3,14}$/;
 
 function publicChar(row) {
-  return { id: row.id, name: row.name, class: row.class, level: row.level, equip: R.fixEquip(row.equip), empire: row.empire || 0 };
+  return { id: row.id, name: row.name, class: row.class, level: row.level, equip: R.fixEquip(row.equip), empire: row.empire || 0, skin: row.skin || null };
 }
 
 function routes(app) {
@@ -35,8 +35,8 @@ function routes(app) {
       // Sv. 70-99 sunucusu: karakter 70. seviyede başlar; başlangıç seti (at, ışınlanma yüzüğü, kılıç, zırh…)
       // ilk girişte oyun sunucusunda verilir (world.js startKit)
       const r = await db.query(
-        'INSERT INTO characters (account_id, name, class, equip, inventory, empire, level) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *',
-        [req.account.id, name, cls, JSON.stringify({}), JSON.stringify([]), empire, R.START_LEVEL]);
+        'INSERT INTO characters (account_id, name, class, equip, inventory, empire, level, skin) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *',
+        [req.account.id, name, CLASSES[cls].base || cls, JSON.stringify({}), JSON.stringify([]), empire, R.START_LEVEL, CLASSES[cls].base ? cls : null]);
       res.json({ character: publicChar(r.rows[0]) });
     } catch (e) {
       if (e.code === '23505') return res.status(409).json({ error: 'Bu karakter adı alınmış.' });

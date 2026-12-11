@@ -66,6 +66,7 @@ CREATE TABLE IF NOT EXISTS guilds (
 CREATE UNIQUE INDEX IF NOT EXISTS guilds_name_lower_idx ON guilds (lower(name));
 ALTER TABLE characters ADD COLUMN IF NOT EXISTS guild_id INTEGER;
 ALTER TABLE characters ADD COLUMN IF NOT EXISTS guild_rank SMALLINT NOT NULL DEFAULT 0;   -- 0 üye, 1 subay, 2 lider
+ALTER TABLE characters ADD COLUMN IF NOT EXISTS skin TEXT;                                  -- görünüm sınıfı: imparatorice / iblis (oynanış sınıfı class sütununda)
 ALTER TABLE characters ADD COLUMN IF NOT EXISTS empire SMALLINT;                         -- 1 Shinsoo (kırmızı), 2 Chunjo (sarı), 3 Jinno (mavi)
 CREATE TABLE IF NOT EXISTS stalls (
   char_id    INTEGER     PRIMARY KEY REFERENCES characters(id) ON DELETE CASCADE,

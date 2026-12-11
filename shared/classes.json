@@ -1,67 +1,90 @@
 {
- "savasci": {
-  "name": "Şövalye",
-  "desc": "Bozkırın kılıç ustası. Ön safta dövüşür; yüksek can ve savunma, ağır kılıç darbeleri.",
-  "hp": 220,
-  "mp": 40,
-  "atk": 1.0,
-  "def": 6,
-  "color": "#c0392b",
-  "startWeapon": "sword0"
- },
- "ninja": {
-  "name": "Suikastçı",
-  "desc": "Hızlı ve çevik baskıncı. Hafif kılıçla seri, kritik vuruşlar.",
-  "hp": 160,
-  "mp": 60,
-  "atk": 0.9,
-  "def": 3,
-  "crit": 0.25,
-  "speed": 1.12,
-  "color": "#2c3e50",
-  "startWeapon": "sword0"
- },
- "sura": {
-  "name": "Lanetli",
-  "desc": "Kara alevi kılıçla birleştirir. Güçlü ama kırılgan.",
-  "hp": 180,
-  "mp": 90,
-  "atk": 1.15,
-  "def": 4,
-  "color": "#6c3483",
-  "startWeapon": "sword0"
- },
- "saman": {
-  "name": "Büyücü",
-  "desc": "Ataların ruhlarıyla konuşan büyücü. İyileştirir ve büyü yapar; grubun can damarı.",
-  "hp": 150,
-  "mp": 140,
-  "atk": 0.85,
-  "def": 3,
-  "color": "#d4a514",
-  "startWeapon": "staff0"
- },
- "okcu": {
-  "name": "Ejder Fatihi",
-  "desc": "Kızıl Ejder Savaş Lordu. Kolundaki ejder başıyla uzaktan kılıç dalgaları ve alevler fırlatır.",
-  "hp": 150,
-  "mp": 70,
-  "atk": 0.95,
-  "def": 3,
-  "range": 12,
-  "color": "#c0183e",
-  "startWeapon": "sword0"
- },
- "elf": {
-  "name": "Solgun Elf Suikastçısı",
-  "desc": "Karanlık elf suikastçısı. Gölgelerde ışınlanır, mor alevli kılıç ve hançerle seri vurur; çevik ve ölümcül.",
-  "hp": 165,
-  "mp": 85,
-  "atk": 0.95,
-  "def": 3,
-  "crit": 0.25,
-  "speed": 1.14,
-  "color": "#7a2cff",
-  "startWeapon": "sword0"
- }
+  "savasci": {
+    "name": "Şövalye",
+    "desc": "Bozkırın kılıç ustası. Ön safta dövüşür; yüksek can ve savunma, ağır kılıç darbeleri.",
+    "hp": 220,
+    "mp": 40,
+    "atk": 1.0,
+    "def": 6,
+    "color": "#c0392b",
+    "startWeapon": "sword0"
+  },
+  "ninja": {
+    "name": "Suikastçı",
+    "desc": "Hızlı ve çevik baskıncı. Hafif kılıçla seri, kritik vuruşlar.",
+    "hp": 160,
+    "mp": 60,
+    "atk": 0.9,
+    "def": 3,
+    "crit": 0.25,
+    "speed": 1.12,
+    "color": "#2c3e50",
+    "startWeapon": "sword0"
+  },
+  "sura": {
+    "name": "Lanetli",
+    "desc": "Kara alevi kılıçla birleştirir. Güçlü ama kırılgan.",
+    "hp": 180,
+    "mp": 90,
+    "atk": 1.15,
+    "def": 4,
+    "color": "#6c3483",
+    "startWeapon": "sword0"
+  },
+  "saman": {
+    "name": "Büyücü",
+    "desc": "Ataların ruhlarıyla konuşan büyücü. İyileştirir ve büyü yapar; grubun can damarı.",
+    "hp": 150,
+    "mp": 140,
+    "atk": 0.85,
+    "def": 3,
+    "color": "#d4a514",
+    "startWeapon": "staff0"
+  },
+  "okcu": {
+    "name": "Ejder Fatihi",
+    "desc": "Kızıl Ejder Savaş Lordu. Kolundaki ejder başıyla uzaktan kılıç dalgaları ve alevler fırlatır.",
+    "hp": 150,
+    "mp": 70,
+    "atk": 0.95,
+    "def": 3,
+    "range": 12,
+    "color": "#c0183e",
+    "startWeapon": "sword0"
+  },
+  "elf": {
+    "name": "Solgun Elf Suikastçısı",
+    "desc": "Karanlık elf suikastçısı. Gölgelerde ışınlanır, mor alevli kılıç ve hançerle seri vurur; çevik ve ölümcül.",
+    "hp": 165,
+    "mp": 85,
+    "atk": 0.95,
+    "def": 3,
+    "crit": 0.25,
+    "speed": 1.14,
+    "color": "#7a2cff",
+    "startWeapon": "sword0"
+  },
+  "imparatorice": {
+    "name": "Uçurum İmparatoriçesi",
+    "desc": "Büyücü sınıfının İmparatoriçe görünümü: aynı büyüler, aynı iyileştirme, uçurumun zırhlı hükümdarı olarak.",
+    "hp": 150,
+    "mp": 140,
+    "atk": 0.85,
+    "def": 3,
+    "color": "#2fb89a",
+    "startWeapon": "staff0",
+    "base": "saman"
+  },
+  "iblis": {
+    "name": "Cehennem Ejder İblisi",
+    "desc": "Ejder Fatihi sınıfının İblis görünümü: kanatlı cehennem ejder iblisi; aynı uzak kılıç dalgaları ve alevler.",
+    "hp": 150,
+    "mp": 70,
+    "atk": 0.95,
+    "def": 3,
+    "range": 12,
+    "color": "#ff5a1a",
+    "startWeapon": "sword0",
+    "base": "okcu"
+  }
 }

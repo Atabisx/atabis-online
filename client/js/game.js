@@ -432,9 +432,11 @@ const CHAR_MODELS = {
   savasci: { url: 'models/chars/savasci.glb' },                // Kızıl Gölge Kılıcı (kızıl pelerinli, maskeli erkek)
   ninja: { url: 'models/chars/ninja.glb', k: 1.0 },            // Gölge Kılıcı (kızıl atkılı kadın ninja; at kuyruğu boyu etkilemesin)
   sura: { url: 'models/chars/sura.glb', k: 1.03 },             // Altın Fırtına İmparatoru (siyah-altın zırhlı erkek)
-  saman: { url: 'models/chars/saman.glb', k: 0.235 },                    // Boşluk Hükümdarı (mor portal halkalı, dikenli siyah zırhlı kral; kılıcı kesildi)
+  saman: { url: 'models/chars/saman.glb' },
+  imparatorice: { url: 'models/chars/imparatorice.glb', k: 0.235 },   // Uçurum İmparatoriçesi: Büyücü sınıfının görünümü                    // Boşluk Hükümdarı (mor portal halkalı, dikenli siyah zırhlı kral; kılıcı kesildi)
   elf: { url: 'models/chars/elf.glb', k: 1.0 },                // Solgun Elf Suikastçısı: boss/yaratık modeli (mobs/solgun_elf.glb) tools/glbrig.py ile iskeletlendi (tools/rig/elf_suikastci.json)
-  okcu: { url: 'models/chars/okcu.glb', k: 0.4 },                      // Kızıl Ejder Savaş Lordu (beyaz-kızıl zırhlı, kolunda ejder başı; kılıcı kesildi)
+  okcu: { url: 'models/chars/okcu.glb' },
+  iblis: { url: 'models/chars/iblis.glb', k: 0.4 },   // Cehennem Ejder İblisi: Ejder Fatihi sınıfının görünümü                      // Kızıl Ejder Savaş Lordu (beyaz-kızıl zırhlı, kolunda ejder başı; kılıcı kesildi)
 };
 const charModels = {};   // cls -> { scene, calib, clips }
 // karakter kalitesi: bilgisayarda (fare, büyük ekran) 4096 piksel dokulu sürüm (models/chars_hq),
@@ -1036,7 +1038,7 @@ function dressWorn(p, key) {
   }
   if (!key || !body) return;
   const cur = p.worn = { key, mesh: null };
-  loadWorn(key, p.cls).then((w) => {
+  loadWorn(key, p.skin ? null : p.cls).then((w) => {
     if (!w || p.worn !== cur || !body.parent) return;
     const names = body.skeleton.bones.map((x) => x.name);
     // zırhın hangi bölgeleri örttüğü: zırh üçgenlerinin baskın kemiğinden bulunur
@@ -1106,10 +1108,10 @@ function createPlayer(p) {
     target: new V3(p.x, 0, p.z), ry: p.ry || 0, moving: false, model: null, boneMap: {}, bones: null,
     materials: [], equipMeshes: [], look: {}, swingT: 0, combo: 0 };
   if (gltf) {
-    const cm = !p.npc && charModels[p.cls];
+    const cm = !p.npc && (charModels[p.look && p.look.skin] || charModels[p.cls]);   // skin: imparatorice / iblis görünümü
     const model = SkeletonUtils.clone(cm ? cm.scene : gltf.scene);
     obj.calib = cm ? cm.calib : calib;
-    obj.custom = !!cm; obj.charCfg = cm ? cm.cfg : null;
+    obj.custom = !!cm; obj.charCfg = cm ? cm.cfg : null; obj.skin = (p.look && p.look.skin) || null;
     model.traverse((o) => {
       if (o.isBone) obj.boneMap[o.name] = o;
       if (o.isMesh) {
@@ -4032,7 +4034,7 @@ export async function lobbyShowChar(c) {
   if (!c) return;
   await modelReady;
   if (lobby.charKey !== key || lobby.mode === 'off') return;
-  const o = createPlayer({ id: 'lobby:' + (c.id || c.class), name: c.name || '', cls: c.class, x: 0, z: 0, ry: FACE_OFFSET, level: c.level || 1, look: lookFromEquip(c.equip) });
+  const o = createPlayer({ id: 'lobby:' + (c.id || c.class), name: c.name || '', cls: c.class, x: 0, z: 0, ry: FACE_OFFSET, level: c.level || 1, look: { ...lookFromEquip(c.equip), skin: c.skin || null } });
   o.target.set(0, 0.9, 0); o.group.position.set(0, 0.9, 0);
   o.ry = FACE_OFFSET; o.group.rotation.y = FACE_OFFSET;
   for (const ch of o.group.children) if (ch.geometry && ch.geometry.type === 'RingGeometry') ch.visible = false;
@@ -4121,7 +4123,7 @@ export async function lobbyLineup(list, selId) {
     await modelReady;
     if (lobby.lineKey !== key || lobby.mode === 'off') return;
     lobby.line.forEach((e) => {
-      const c = e.c, o = createPlayer({ id: 'lobby:' + c.id, name: '', cls: c.class, x: e.x, z: e.z, ry: FACE_OFFSET, level: c.level || 1, look: lookFromEquip(c.equip) });
+      const c = e.c, o = createPlayer({ id: 'lobby:' + c.id, name: '', cls: c.class, x: e.x, z: e.z, ry: FACE_OFFSET, level: c.level || 1, look: { ...lookFromEquip(c.equip), skin: c.skin || null } });
       o.target.set(e.x, 0.9, e.z); o.group.position.set(e.x, 0.9, e.z);
       for (const ch of o.group.children) if (ch.geometry && ch.geometry.type === 'RingGeometry') ch.visible = false;
       e.o = o; e.ph = Math.random() * 6; e.flares = [];
