@@ -1429,3 +1429,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Binici artık ata oturur gibi oturuyor: uyluklar öne-aşağı inip dikey eksende dışa açılıyor (önceden ön eksende dönüyordu, uyluk öne baktığı için sadece kıvrılıyordu, bacaklar iki yana inmiyordu). Baldırlar aşağı sarkıyor.
 - Açıklık her bineğe göre ayarlı (`spread`, models.js): at 0.45, savaş kaplanı 0.5, raptor 0.4, mamut 0.8 radyan. Bulutta ayakta durma aynen kaldı.
 - Bilgisayarda oyuncu modeliyle görsel doğrulama yapılamadı (karakter modeli girişten önce yüklenmiyor); açılar elle hesaplandı. Telefonda kontrol edilmeli.
+
+### 9.136 Binek bacakları kesin ayrıldı + kostümde yüz düzeltmesi
+- Binekte uyluk ve baldır yönleri her karede mutlak hesaplanır (aimBone): iki bacak eyerin iki yanına açık iner, animasyon pozuna bağlı değildir. Başsız test: kalça-diz-ayak noktaları sol/sağda ayrık.
+- Kostüm/zırh giyilirken baş/boyun kemiğine bağlı yaka ve kapüşon üçgenleri de atılır; yüzün önüne siyah yaka girmez.
+- Gerçek telefonda denenmedi. sw.js orza2-v26.

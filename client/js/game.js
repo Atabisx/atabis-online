@@ -1046,7 +1046,10 @@ function dressWorn(p, key) {
     const headTri = new Uint8Array(ix.length / 3);
     for (let t = 0; t < headTri.length; t++) {
       const bi = domOf(wi, ww, ix[t * 3]);
-      if (/Head|Neck/i.test(names[bi] || '')) headTri[t] = 1; else wornCnt.set(bi, (wornCnt.get(bi) || 0) + 1);
+      // üçgenin herhangi bir köşesi baş/boyun kemiğine belirgin bağlıysa (yaka, kapüşon kenarı) yüzü örtmesin diye atılır
+      let hw = 0;
+      for (let c = 0; c < 3 && !hw; c++) { const v = ix[t * 3 + c]; let sum = 0; for (let k = 0; k < 4; k++) if (/Head|Neck/i.test(names[wi.getComponent(v, k)] || '')) sum += ww.getComponent(v, k); if (sum > 0.3) hw = 1; }
+      if (hw || /Head|Neck/i.test(names[bi] || '')) headTri[t] = 1; else wornCnt.set(bi, (wornCnt.get(bi) || 0) + 1);
     }
     const bg = body.userData.baseGeo, bix = bg.index.array;
     for (let t = 0; t < bix.length / 3; t++) { const bi = domOf(bg.attributes.skinIndex, bg.attributes.skinWeight, bix[t * 3]); bodyCnt.set(bi, (bodyCnt.get(bi) || 0) + 1); }
@@ -1805,6 +1808,17 @@ function swingPose(combo, t, cls) {
   return o;
 }
 const _pq = new THREE.Quaternion(), _rq = new THREE.Quaternion();
+const _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3(), _v3 = new THREE.Vector3(), _v4 = new THREE.Vector3(), _v5 = new THREE.Vector3();
+// kemiği, çocuk kemiğine giden doğru dünyada verilen yöne bakacak şekilde döndürür
+function aimBone(bone, child, dir) {
+  bone.updateWorldMatrix(true, true);
+  bone.getWorldPosition(_v4); child.getWorldPosition(_v5);
+  const cur = _v5.sub(_v4); if (cur.lengthSq() < 1e-8) return; cur.normalize();
+  _rq.setFromUnitVectors(cur, dir);
+  bone.parent.getWorldQuaternion(_pq);
+  bone.quaternion.premultiply(_pq.clone().invert().multiply(_rq).multiply(_pq));
+  bone.updateMatrixWorld(true);
+}
 function rotWorld(bone, axis, angle) {
   if (!bone || !angle) return;
   bone.parent.getWorldQuaternion(_pq);
@@ -1838,11 +1852,17 @@ function applyRide(p) {
   _f.set(Math.sin(a), 0, Math.cos(a));
   _r.crossVectors(_f, _u);
   p.model.updateMatrixWorld(true);
-  rotWorld(p.bones.upL, _r, 1.0); rotWorld(p.bones.upR, _r, 1.0);          // uylukler öne-aşağı (atın sırtını sarar)
-  // uyluklar eyerin iki yanına açılır (dikey eksende dışa): gövdenin her iki yanında birer bacak; geniş binekte daha açık
+  // uyluk ve baldır yönleri mutlak verilir (animasyon pozundan bağımsız): iki bacak aynı açıyla eyerin iki yanına iner
   const sp = (MOUNTS[p.mounted] && MOUNTS[p.mounted].spread) || 0.5;
-  rotWorld(p.bones.upL, _u, sp); rotWorld(p.bones.upR, _u, -sp);
-  rotWorld(p.bones.legL, _r, -1.3); rotWorld(p.bones.legR, _r, -1.3);        // baldırlar aşağı sarkar, topuklar hafif geride
+  const foot = (side) => p.footBones && p.footBones[side] || (p.footBones = p.footBones || {}, p.footBones[side] = Object.values(p.boneMap).find((x) => x.name.endsWith(side + 'Foot')));
+  for (const [up, kn, side, sg] of [[p.bones.upL, p.bones.legL, 'Left', 1], [p.bones.upR, p.bones.legR, 'Right', -1]]) {
+    if (!up || !kn) continue;
+    const th = _v1.set(0, -Math.cos(1.0), 0).addScaledVector(_f, Math.sin(1.0)).applyAxisAngle(_u, sp * sg).normalize();   // uyluk: öne-aşağı, dışa açık
+    aimBone(up, kn, th);
+    const ft = foot(side); if (!ft) continue;
+    const sh = _v2.set(0, -1, 0).addScaledVector(_f, -0.22).addScaledVector(_v3.copy(th).setY(0), 0.35).normalize();       // baldır: aşağı, hafif geriye, dizin açıklığını izler
+    aimBone(kn, ft, sh);
+  }
   if (p.bones.spine) rotWorld(p.bones.spine, _r, 0.12);                       // gövde hafif öne eğik
   if (p.swingT <= 0) {
     rotWorld(p.bones.arm, _r, 0.55); rotWorld(p.bones.armL, _r, 0.55);
