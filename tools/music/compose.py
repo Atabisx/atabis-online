@@ -84,71 +84,71 @@ def koy():
     seq(mx, bpm, 32, 'G4:4 E4:4 E4:4 F#4:4 G4:4 B4:4 C5:4 B4:4', flute, vol=0.14, pan=-0.2, rev=0.5)
     save('koy', mx.render(2.2, loud=1.8))
 
-# ---------- 3. Orman ve ovalar: maceracı (La minör, 100 BPM) ----------
+# ---------- Epik savaş/macera parçaları (köy ve giriş hariç tüm haritalar) ----------
+def beats_of(notes): return sum(d for _, d in parse(notes))
+def epic(name, bpm, roots, chords, melA, melB, oud=False, taiko_big=1.2, brass_vol=0.26):
+    bars = 24; b = 60 / bpm; mx = Mix(bars * 4 * b)
+    for i in range(bars):
+        r = roots[i % 8]; ch = chords[i % 8]; root = midi(r); build = i >= 4; full = i >= 8
+        # tempo veren sekizlik bas ve vurmalı yaylılar
+        for k in range(8):
+            mx.add(strings_stacc(root + (12 if k % 4 == 3 else 0) + (7 if k == 6 else 0), 0.5 * b * 0.5), (i * 4 + k * 0.5) * b, 0.26 if build else 0.18, (-0.2 if k % 2 else 0.2), 0.2)
+        if full:
+            for k in range(16): mx.add(strings_stacc(root + 24 + (7 if k % 4 == 2 else 0), 0.25 * b * 0.5), (i * 4 + k * 0.25) * b, 0.10, (0.35 if k % 2 else -0.35), 0.25)
+        mx.add(bass(root, 4 * b), i * 4 * b, 0.34, 0, 0.1)
+        mx.add(choir([midi(n) for n in ch.split()], 4 * b), i * 4 * b, 0.16 if build else 0.09, 0, 0.5)
+        mx.add(pad(ch.split(), 4 * b, cut=1500), i * 4 * b, 0.12, 0, 0.4)
+        if i % 8 == 0: mx.add(gong(5), i * 4 * b, 0.45, 0, 0.5)
+        if oud and full:
+            for k in range(8): mx.add(pluck(root + 24 + [0, 1, 4, 5, 7, 5, 4, 1][k], 0.5 * b * 1.4, bright=0.8, decay=0.992, body=0.5), (i * 4 + k * 0.5) * b, 0.16, -0.3, 0.2)
+    drums(mx, bpm, bars, [1, 0, 0.6, 0.6, 1, 0, 0.6, 0.85], lambda: taiko(taiko_big), vol=0.55, start=2)
+    drums(mx, bpm, bars, [0, 0, 0, 0.7, 0, 0.5, 0, 0.7], lambda: taiko(0.6), vol=0.4, pan=0.3, start=6)
+    drums(mx, bpm, bars, [0.5, 0.3, 0.4, 0.3, 0.5, 0.3, 0.4, 0.3], shaker, vol=0.55, pan=-0.35, start=4)
+    def fit(m):
+        out, t = [], 0.0
+        for n, d in parse(m):
+            if t + d > 32 + 1e-6: break
+            out.append((n, d)); t += d
+        if t < 32: out.append((None, 32 - t))
+        return out
+    melA, melB = fit(melA), fit(melB)
+    seq(mx, bpm, 32, melA, brass, vol=brass_vol, pan=-0.05, rev=0.4)
+    seq(mx, bpm, 64, melB, brass, vol=brass_vol, pan=-0.05, rev=0.4)
+    seq(mx, bpm, 64, melA, erhu, vol=0.26, pan=0.2, rev=0.4)
+    seq(mx, bpm, 32, melB, erhu, vol=0.2, pan=0.2, rev=0.4)
+    save(name, mx.render(2.3, loud=1.7))
+
+# 3. Orman ve ovalar: yiğit macera (La minör, 132 BPM)
 def orman():
-    bpm = 100; bars = 16; mx = Mix(bars * 4 * 60 / bpm)
-    ch = ['A2 E3 A3 C4', 'F2 C3 F3 A3', 'G2 D3 G3 B3', 'E2 B2 E3 G#3'] * 2 + ['A2 E3 A3 C4', 'F2 C3 F3 A3', 'C3 G3 C4 E4', 'G2 D3 G3 B3', 'A2 E3 A3 C4', 'F2 C3 F3 A3', 'G2 D3 G3 B3', 'E2 B2 E3 G#3']
-    chords_pad(mx, bpm, [' '.join(c.split()[1:]) for c in ch], vol=0.14, cut=1300)
-    b = 60 / bpm
-    for i, c in enumerate(ch):
-        r = c.split()[0]
-        for k in range(8): mx.add(strings_stacc(midi(r) + (12 if k % 2 else 0), 0.5 * b * 0.6), (i * 4 + k * 0.5) * b, 0.16, -0.2, 0.25)
-    arp(mx, bpm, ch, [1, 2, 3, 2, 1, 3, 2, 3], vol=0.17, pan=0.35, bright=0.6, oct_up=1)
-    drums(mx, bpm, bars, [1, 0, 0, 0.6, 0.8, 0, 0, 0.4], lambda: taiko(0.7), vol=0.42)
-    drums(mx, bpm, bars, [0, 0.5, 0.3, 0.5, 0, 0.5, 0.3, 0.6], shaker, vol=0.7, pan=-0.4)
-    mel = ('E5:1 A5:1 G5:0.5 E5:0.5 D5:1 C5:1.5 D5:0.5 E5:2 F5:1 E5:1 D5:1 B4:1 E5:4 '
-           'A5:1 C6:1 B5:0.5 A5:0.5 G5:1 F5:1.5 G5:0.5 A5:2 G5:1 E5:1 D5:1 E5:1 A4:4')
-    seq(mx, bpm, 16, mel, erhu, vol=0.27, pan=0.05, rev=0.38)
-    seq(mx, bpm, 48, 'A5:2 G5:2 F5:2 E5:2 E5:1 G5:1 B5:1 G#5:1 A5:4', flute, vol=0.24, pan=0.2, rev=0.45)
-    save('orman', mx.render(2.0))
+    r = ['A2', 'F2', 'G2', 'E2', 'A2', 'F2', 'C3', 'G2']
+    c = ['A3 C4 E4', 'F3 A3 C4', 'G3 B3 D4', 'E3 G#3 B3', 'A3 C4 E4', 'F3 A3 C4', 'C4 E4 G4', 'G3 B3 D4']
+    A = 'A4:1 C5:0.5 E5:0.5 A5:1.5 G5:0.5 E5:1 D5:1 C5:1 D5:1 E5:2 F5:1 A5:1 G5:1.5 F5:0.5 E5:1 D5:1 E5:2 A4:1 C5:1 E5:1 A5:1 B5:1 C6:1 B5:1 A5:1 G5:2 E5:2 E5:2 r:2'
+    B = 'E5:1 A5:1 C6:2 B5:1 A5:1 G5:2 A5:1 B5:1 C6:1 D6:1 E6:2 D6:1 C6:1 B5:2 A5:1 G5:1 E5:2 F5:1 A5:1 C6:2 B5:1 G#5:1 E5:2 A5:4 r:2'
+    epic('orman', 132, r, c, A, B)
 
-# ---------- 4. Çöl ve kanyon: Hicaz havası (Mi, 96 BPM) ----------
+# 4. Çöl ve kanyon: hicaz havası, davullu (Mi, 124 BPM)
 def col():
-    bpm = 96; bars = 16; mx = Mix(bars * 4 * 60 / bpm); b = 60 / bpm
-    for i in range(bars): mx.add(pad(['E2', 'B2', 'E3'], 4 * b, cut=700), i * 4 * b, 0.2, 0, 0.4)
-    drums(mx, bpm, bars, [1, 0, 0, 1, 0, 0, 1, 0], lambda: frame_drum('dum'), vol=0.5)
-    drums(mx, bpm, bars, [0, 0, 1, 0, 0, 1, 0, 1], lambda: frame_drum('tek'), vol=0.42, pan=0.3)
-    drums(mx, bpm, bars, [0, 0.4, 0, 0.4, 0, 0.4, 0, 0.4], shaker, vol=0.5, pan=-0.4, start=4)
-    oud = lambda n, d: pluck(midi(n), d * 1.2, bright=0.75, decay=0.993, body=0.6)
-    riff = 'E3:0.5 F3:0.5 G#3:0.5 A3:0.5 G#3:0.5 F3:0.5 E3:1 '
-    seq(mx, bpm, 0, riff * 16, oud, vol=0.22, pan=-0.3, rev=0.25)
-    mel = ('B4:1 C5:0.5 B4:0.5 A4:1 G#4:1 A4:0.5 B4:0.5 C5:1 B4:2 E5:1 D5:0.5 C5:0.5 B4:1 A4:1 G#4:1 F4:1 E4:2 '
-           'G#4:0.5 A4:0.5 B4:1 C5:1 D5:1 E5:2 F5:1 E5:1 D5:1 C5:0.5 B4:0.5 C5:1 B4:1 A4:1 G#4:1 E4:2')
-    seq(mx, bpm, 16, mel, erhu, vol=0.27, pan=0.1, rev=0.4)
-    seq(mx, bpm, 48, 'E5:1 F5:1 G#5:1 A5:1 B5:2 A5:1 G#5:1 F5:1 E5:1 F5:1 G#5:1 E5:4', flute, vol=0.22, pan=0.25, rev=0.45)
-    save('col', mx.render(2.0))
+    r = ['E2', 'E2', 'F2', 'E2', 'E2', 'F2', 'D2', 'E2']
+    c = ['E3 G#3 B3', 'E3 G#3 B3', 'F3 A3 C4', 'E3 G#3 B3', 'E3 G#3 B3', 'F3 A3 C4', 'D3 F3 A3', 'E3 G#3 B3']
+    A = 'E5:1 F5:0.5 G#5:0.5 A5:1.5 G#5:0.5 F5:1 E5:1 F5:1 G#5:1 B5:2 A5:1 G#5:1 F5:1.5 E5:0.5 D5:1 E5:1 F5:2 E5:1 F5:1 G#5:1 A5:1 B5:1 C6:1 B5:1 A5:1 G#5:2 E5:2 E5:2 r:2'
+    B = 'B5:1 A5:0.5 G#5:0.5 F5:1.5 G#5:0.5 A5:1 B5:1 C6:2 B5:1 A5:1 G#5:2 F5:1 E5:1 F5:2 G#5:1 A5:1 B5:1 C6:1 D6:1 C6:1 B5:2 A5:1 G#5:1 F5:2 E5:1 F5:1 E5:4 r:2'
+    epic('col', 124, r, c, A, B, oud=True)
 
-# ---------- 5. Kar ve buz: dingin, buz gibi (Mi minör, 66 BPM) ----------
+# 5. Kar ve buz: görkemli koro (Mi minör, 104 BPM)
 def kar():
-    bpm = 66; bars = 12; mx = Mix(bars * 4 * 60 / bpm); b = 60 / bpm
-    ch = ['E3 B3 G4', 'C3 G3 E4', 'G3 D4 B4', 'D3 A3 F#4'] * 3
-    chords_pad(mx, bpm, ch, vol=0.2, cut=1600)
-    chords_pad(mx, bpm, ch, vol=0.1, fn=lambda ns, d: choir(ns, d))
-    seq(mx, bpm, 0, ' '.join(f'{c.split()[0][:-1]}2:4' for c in ch), bass, vol=0.24, rev=0.4)
-    for i, c in enumerate(ch):
-        for k, idx in enumerate([2, 1, 2, 0]):
-            mx.add(bell(midi(c.split()[idx]) + 12, 3.2, 0.22), (i * 4 + k) * b, 1, (-0.4 if k % 2 else 0.4), 0.7)
-    mel = 'B4:2 D5:1 E5:1 G5:3 F#5:1 E5:2 D5:2 B4:4 r:4 G5:2 A5:1 B5:1 D6:3 B5:1 A5:2 F#5:2 E5:4'
-    seq(mx, bpm, 8, mel, flute, vol=0.27, pan=0.1, rev=0.6, vib=0.008)
-    save('kar', mx.render(3.5, loud=1.6))
+    r = ['E2', 'C2', 'G2', 'D2', 'E2', 'C2', 'G2', 'B1']
+    c = ['E3 G3 B3', 'C3 E3 G3', 'G3 B3 D4', 'D3 F#3 A3', 'E3 G3 B3', 'C3 E3 G3', 'G3 B3 D4', 'B2 D#3 F#3']
+    A = 'B4:2 E5:1 G5:1 B5:2 A5:1 G5:1 E5:2 G5:2 D5:2 F#5:2 G5:1 B5:1 D6:2 C6:1 B5:1 G5:2 E5:2 B4:2 E5:1 G5:1 B5:2 D6:2 C6:1 B5:1 A5:2 B5:4 r:2'
+    B = 'E6:2 D6:1 B5:1 G5:2 B5:2 C6:2 B5:1 A5:1 G5:2 F#5:2 B5:1 D6:1 E6:2 F#6:2 E6:1 D6:1 B5:2 G5:2 A5:1 B5:1 C6:2 B5:2 G5:2 E5:2 E5:4 r:2'
+    epic('kar', 104, r, c, A, B, taiko_big=1.0, brass_vol=0.22)
 
-# ---------- 6. Volkan, kale, harabe, iblis kulesi, ejder: karanlık savaş (Re minör, 108 BPM) ----------
+# 6. Volkan, kale, harabe, iblis kulesi, ejder: kıyasıya savaş (Re minör, 150 BPM)
 def karanlik():
-    bpm = 108; bars = 16; mx = Mix(bars * 4 * 60 / bpm); b = 60 / bpm
-    ch = ['D2', 'D2', 'Bb1', 'C2', 'D2', 'D2', 'G1', 'A1'] * 2
-    for i, r in enumerate(ch):
-        root = midi(r)
-        for k, iv in enumerate([0, 0, 12, 0, 7, 0, 12, 10]):
-            mx.add(strings_stacc(root + 12 + iv, 0.5 * b * 0.55), (i * 4 + k * 0.5) * b, 0.22, (-0.25 if k % 2 else 0.25), 0.25)
-        mx.add(bass(root + 12, 4 * b), i * 4 * b, 0.3, 0, 0.1)
-        mx.add(choir([root + 24, root + 31, root + 36], 4 * b), i * 4 * b, 0.13 if i >= 4 else 0.07, 0, 0.5)
-    drums(mx, bpm, bars, [1, 0, 0.6, 0, 1, 0, 0.6, 0.6], lambda: taiko(1.1), vol=0.5)
-    drums(mx, bpm, bars, [0, 0, 0, 0.7, 0, 0.5, 0, 0], lambda: taiko(0.6), vol=0.4, pan=0.3, start=4)
-    seq(mx, bpm, 0, 'D4:3 F4:1 A4:4 Bb4:3 A4:1 G4:2 E4:2 D4:3 F4:1 A4:2 D5:2 C#5:8', brass, vol=0.22, pan=-0.05, rev=0.4)
-    seq(mx, bpm, 32, 'A4:1 Bb4:1 A4:1 G4:1 F4:2 E4:2 D4:1 E4:1 F4:1 G4:1 A4:4 '
-                     'D5:1 C5:1 Bb4:1 A4:1 G4:2 F4:2 E4:2 F4:1 E4:1 D4:4', erhu, vol=0.3, pan=0.1, rev=0.4)
-    for k in range(0, bars, 8): mx.add(gong(5), k * 4 * b, 0.4, 0, 0.5)
-    save('karanlik', mx.render(2.4))
+    r = ['D2', 'D2', 'Bb1', 'C2', 'D2', 'D2', 'G1', 'A1']
+    c = ['D3 F3 A3', 'D3 F3 A3', 'Bb2 D3 F3', 'C3 E3 G3', 'D3 F3 A3', 'D3 F3 A3', 'G2 Bb2 D3', 'A2 C#3 E3']
+    A = 'D5:1 D5:0.5 E5:0.5 F5:1 A5:1 G5:1 F5:1 E5:1 D5:1 F5:1.5 E5:0.5 D5:1 C5:1 D5:2 A4:2 Bb4:1 D5:1 F5:1 G5:1 A5:2 G5:1 F5:1 E5:1 F5:1 G5:1 A5:1 C#6:2 D6:2 A5:2 r:2'
+    B = 'A5:1 D6:1 C6:1 Bb5:1 A5:2 F5:2 G5:1 A5:1 Bb5:1 C6:1 D6:2 A5:2 F5:1 G5:1 A5:1 Bb5:1 A5:2 G5:2 E5:1 F5:1 G5:1 A5:1 C#6:1 E6:1 D6:2 D6:4 r:2'
+    epic('karanlik', 150, r, c, A, B, taiko_big=1.5, brass_vol=0.3)
 
 if __name__ == '__main__':
     which = sys.argv[1:] or ['giris', 'koy', 'orman', 'col', 'kar', 'karanlik']

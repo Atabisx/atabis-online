@@ -308,6 +308,66 @@ function createStone(s) {
   label.hp.style.width = (100 * s.hp / s.max) + '%';
   stones[s.id] = { ...s, group: g, rock: inner, label, shake: 0, mat: stoneMat, glow, shards, glowColor: color, flash: 0, wisp: 0, phase: rr() * 6 };
 }
+// taşın içinden çıkan ruh ejderi: ışıyan gövde halkaları, boynuzlu baş ve çırpan kanatlar; taşın etrafında spiral çizip göğe yükselir ve silinir
+const DR_N = 30, DR_DUR = 5.0;
+let drGlow = null, drHeadGeo = null, drHornGeo = null, drWingGeo = null;
+function drSprite() {
+  if (drGlow) return drGlow;
+  const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+  const g = x.createRadialGradient(32, 32, 1, 32, 32, 30); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.35, 'rgba(255,255,255,0.7)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = g; x.fillRect(0, 0, 64, 64); drGlow = new THREE.CanvasTexture(c); drGlow.colorSpace = THREE.SRGBColorSpace;
+  drHeadGeo = new THREE.ConeGeometry(0.26, 0.9, 5); drHeadGeo.rotateX(Math.PI / 2);
+  drHornGeo = new THREE.ConeGeometry(0.05, 0.4, 4);
+  drWingGeo = new THREE.BufferGeometry();
+  drWingGeo.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 1.5, 0.3, -0.2, 1.1, -0.1, -0.7, 1.6, -0.25, -1.0, 0.5, -0.1, -0.9, 0, 0, -0.6], 3));
+  drWingGeo.setIndex([0, 1, 2, 0, 2, 3, 0, 3, 4, 0, 4, 5]);
+  return drGlow;
+}
+function createSpiritDragon(color) {
+  const tex = drSprite(), g = new THREE.Group(), col = new THREE.Color(color), hot = col.clone().lerp(new THREE.Color('#ffffff'), 0.55);
+  const segs = [];
+  for (let i = 0; i < DR_N; i++) {
+    const m = new THREE.SpriteMaterial({ map: tex, color: i < 3 ? hot : col, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+    const sp = new THREE.Sprite(m); const k = 0.5 + 0.55 * Math.sin(Math.PI * (0.12 + 0.88 * (1 - i / DR_N))) ; sp.userData.k = k; g.add(sp); segs.push(sp);
+  }
+  const bm = new THREE.MeshBasicMaterial({ color: hot, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+  const head = new THREE.Group(); head.add(new THREE.Mesh(drHeadGeo, bm));
+  for (const sg of [-1, 1]) { const h = new THREE.Mesh(drHornGeo, bm); h.position.set(sg * 0.12, 0.14, -0.2); h.rotation.set(-1.0, 0, sg * 0.5); head.add(h); }
+  const eye = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: '#ffffff', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); eye.scale.setScalar(0.28); eye.position.set(0, 0.1, 0.1); head.add(eye);
+  g.add(head);
+  const wings = [];
+  for (const sg of [-1, 1]) { const w = new THREE.Mesh(drWingGeo, new THREE.MeshBasicMaterial({ color: col, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, opacity: 0.55 })); w.scale.set(sg * 0.75, 0.75, 0.75); g.add(w); wings.push(w); }
+  g.visible = false;
+  return { g, segs, head, wings, mats: [bm, eye.material, ...wings.map((w) => w.material), ...segs.map((x) => x.material)], bm };
+}
+function dragonPath(tau, ph, out) {          // taşın etrafında yükselen spiral (yerel koordinat)
+  const a = tau * 3.0 + ph, r = 1.0 + 0.45 * Math.sin(tau * 1.6) + Math.min(1.6, tau * 0.25);
+  return out.set(Math.cos(a) * r, 1.4 + tau * 1.15 + Math.sin(tau * 2.4) * 0.35, Math.sin(a) * r);
+}
+const _dp = new THREE.Vector3(), _dq = new THREE.Vector3();
+function updateSpiritDragon(s, dt, t, near) {
+  if (s.kind === 'kabak') return;
+  if (s.drT === undefined) s.drT = 2 + Math.random() * 8;
+  if (!s.dr) {
+    if (!near) return;
+    s.drT -= dt; if (s.drT > 0) return;
+    s.dr = createSpiritDragon(s.glowColor); scene.add(s.dr.g); s.drA = 0; s.flash = 1; s.drPh = Math.random() * 6.283;
+  }
+  const d = s.dr; s.drA += dt;
+  const A = s.drA, fade = Math.min(1, A / 0.6) * Math.min(1, (DR_DUR - A) / 1.0);
+  if (A >= DR_DUR) { scene.remove(d.g); d.mats.forEach((m) => m.dispose()); s.dr = null; s.drT = 8 + Math.random() * 9; return; }
+  d.g.visible = true; d.g.position.set(s.x, s.group.position.y, s.z);
+  const tauH = A * 0.85;
+  for (let i = 0; i < DR_N; i++) {
+    const tau = Math.max(0, tauH - i * 0.05); dragonPath(tau, s.drPh, _dp);
+    const sp = d.segs[i]; sp.position.copy(_dp); const k = sp.userData.k * 1.0 * (0.7 + 0.3 * Math.min(1, A * 2)); sp.scale.setScalar(k); sp.material.opacity = fade * (i < 2 ? 1 : 0.9 - i * 0.022);
+  }
+  dragonPath(tauH, s.drPh, _dp); dragonPath(tauH + 0.05, s.drPh, _dq);
+  d.head.position.copy(_dp); d.head.lookAt(_dp.x + (_dq.x - _dp.x), _dp.y + (_dq.y - _dp.y), _dp.z + (_dq.z - _dp.z));
+  const flap = Math.sin(t * 11) * 0.7;
+  d.wings.forEach((w, i) => { dragonPath(Math.max(0, tauH - 0.35), s.drPh, w.position); w.rotation.set(0, 0, (i ? -1 : 1) * (0.4 + flap)); });
+  d.bm.opacity = fade; d.mats.forEach((m, i) => { if (i === 0 || i === 1) m.opacity = fade; else if (i < 4) m.opacity = fade * 0.55; });
+}
 // her karede: rün nabzı, vurulunca parlama, dönen kırıklar, ışık zerreleri
 const FIRE = ['#ff4a10', '#ff9a20', '#ffd860'];
 function updateStones(dt, t) {
@@ -328,6 +388,7 @@ function updateStones(dt, t) {
     }
     if (s.faceMat) s.faceMat.color.setRGB(1, 0.85 + Math.sin(t * 9 + s.phase) * 0.08 + Math.random() * 0.07, 0.35);
     if (!s.mat) continue;
+    { const me2 = players[myId]; updateSpiritDragon(s, dt, t, !me2 || Math.hypot(me2.group.position.x - s.x, me2.group.position.z - s.z) < 55); }
     s.flash = Math.max(0, s.flash - dt * 3);
     // ışık çıkan yerler (rün çizgileri) güçlü parlar: emissive haritası zaten sadece onları aydınlatır
     const pulse = 2.6 + Math.sin(t * 1.8 + s.phase) * 0.9;
@@ -340,7 +401,7 @@ function updateStones(dt, t) {
 }
 function removeStone(id) {
   const s = stones[id]; if (!s) return;
-  scene.remove(s.group); s.label.el.remove(); delete stones[id];
+  scene.remove(s.group); s.label.el.remove(); if (s.dr) { scene.remove(s.dr.g); s.dr.mats.forEach((m) => m.dispose()); } delete stones[id];
 }
 
 

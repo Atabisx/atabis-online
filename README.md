@@ -1378,3 +1378,10 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Köy meydanındaki anıt panosu (portre ve levha) kaldırıldı; meydanda tek kardan adam kaldı.
 - Evlere Japon dokunuşları: ahşap veranda (engawa) ve korkuluk, kapı perdesi (noren), saçak altında kâğıt fenerler (chochin).
 - sw.js VERSION orza2-v16. Gerçek telefonda test edilmedi.
+
+### 9.127 Yeni logo, epik müzikler, metin taşından çıkan ejder
+
+- Giriş ekranına yeni ORZA II logosu (şeffaf, kırpılmış webp) kondu; telefon (dikey/yatay) ve bilgisayarda ölçeklenir, hafif kızıl parıltı animasyonu vardır. Paylaşım görseli (og:image) de yenilendi.
+- Köy ve giriş müziği hariç tüm harita müzikleri yeniden bestelendi (tools/music/compose.py, tamamen özgün/telifsiz): orman (132 BPM), çöl (124, hicaz+ud), kar (104, koro), karanlık/ateş/kale (150, kıyasıya savaş): tempolu taiko, vurmalı yaylılar, bakır üflemeler, koro.
+- Metin taşları: arada bir taşın içinden ışıyan ruh ejderi (boynuzlu baş, çırpan kanat, ışıklı gövde) çıkıp taşın etrafında spiral çizerek göğe yükselir. Sadece yakındaki taşlarda ve aynı anda taş başına bir ejder çalışır (hafif).
+- sw.js VERSION orza2-v17. Gerçek telefonda test edilmedi.

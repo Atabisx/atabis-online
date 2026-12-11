@@ -987,9 +987,11 @@ body.desk #mineBtn { bottom: 100px; }
 
 /* Orza 2 logosu (giriş ve harita indirme ekranı): kenarları arka plana eriyen yumuşak çerçeve */
 .lg-crest { display: none; }
-.lg-img { display: block; width: min(760px, 90vw); max-height: 34vh; object-fit: contain;
-  filter: drop-shadow(0 6px 18px rgba(0,0,0,.85)); }
-@media (max-height: 520px) { .lg-img { max-height: 30vh; } }
+.lg-img { display: block; width: min(880px, 92vw); max-height: 38vh; object-fit: contain;
+  filter: drop-shadow(0 6px 18px rgba(0,0,0,.85)) drop-shadow(0 0 26px rgba(220,40,20,.35)); animation: lgPulse 4.5s ease-in-out infinite; }
+@keyframes lgPulse { 0%, 100% { filter: drop-shadow(0 6px 18px rgba(0,0,0,.85)) drop-shadow(0 0 18px rgba(220,40,20,.25)); } 50% { filter: drop-shadow(0 6px 18px rgba(0,0,0,.85)) drop-shadow(0 0 34px rgba(255,90,30,.5)); } }
+@media (max-height: 520px) { .lg-img { max-height: 32vh; width: min(560px, 70vw); } }
+@media (max-width: 480px) and (orientation: portrait) { .lg-img { width: 96vw; max-height: 28vh; } }
 
 /* ===== Orza 2 giriş ekranı: tam sanat arka planı + üstüne gerçek alanlar ===== */
 #authScreen { --sw: max(100cqw, 177.78cqh); --u: calc(var(--sw) / 100); container-type: size; background: #0b0605; }
