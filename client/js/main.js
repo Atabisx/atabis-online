@@ -83,7 +83,7 @@ $('authForm').addEventListener('submit', async (e) => {
 let CLASSES = {};
 let characters = [];
 let selectedChar = null;
-const classesReady = fetch('/shared/classes.json').then((r) => r.json()).then((j) => { CLASSES = j; });
+const classesReady = fetch('/shared/classes.json', { cache: 'no-cache' }).then((r) => r.json()).then((j) => { CLASSES = j; });
 
 async function openCharacters() {
   await classesReady;

@@ -1464,4 +1464,4 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.142 İmparatoriçe ve İblis ayrı karakter olarak
 - Karakter seçiminde iki yeni seçenek: **Uçurum İmparatoriçesi** (Büyücü oynanışı) ve **Cehennem Ejder İblisi** (Ejder Fatihi oynanışı). Orijinal Büyücü ve Ejder Fatihi modelleri geri getirildi, ikisi de seçilebilir.
 - Yeni sınıf değil, görünüm: `shared/classes.json` içinde `base` alanı (saman/okcu). DB'de `characters.skin` sütunu (`db/schema.sql`), `server/characters.js` oluştururken `class=base`, `skin=seçilen` yazar; `world.js` `look.skin` ile diğer oyunculara gönderir; `game.js` `CHAR_MODELS` içinde `imparatorice` / `iblis` modeli seçer.
-- Bu iki görünümde zırh/kostüm kalıbı yok (karakterin kendi zırhı görünür). Gerçek telefonda denenmedi. sw.js orza2-v32.
+- Bu iki görünümde zırh/kostüm kalıbı yok (karakterin kendi zırhı görünür). Gerçek telefonda denenmedi. sw.js orza2-v33. Sınıf listesi (classes.json) artık önbellekten değil her açılışta taze çekilir.

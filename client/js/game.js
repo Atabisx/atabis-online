@@ -410,7 +410,7 @@ let ITEMS = {};
 let CLASSES = {};
 const itemsReady = Promise.all([
   fetch('/shared/items.json').then((r) => r.json()).then((j) => { ITEMS = j; }),
-  fetch('/shared/classes.json').then((r) => r.json()).then((j) => { CLASSES = j; }),
+  fetch('/shared/classes.json', { cache: 'no-cache' }).then((r) => r.json()).then((j) => { CLASSES = j; }),
   fetch('/shared/maps.json').then((r) => r.json()).then((j) => { MAPS = j; }),
   fetch('/shared/mobs.json').then((r) => r.json()).then((j) => { MOBS = j; }),
   fetch('/shared/skills.json').then((r) => r.json()).then((j) => { SKILLS = j; }),
