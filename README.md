@@ -1403,3 +1403,10 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Yeni binek türü `raptor`: **Avcı Raptor Mührü** (`raptor_muhru`, nadirlik 4). Binince at hızında; üstünde saldırı ve beceri çalışır. Mührü Kadim Boss Vadisi bosslarından (Uzaylı Avcı, Sırtlan Reisi, Taş Golem) %5 düşer; GM'e bir kez verilir; depoya konmaz.
 - Çok sayıda mührü varsa bineme düğmesi önce raptoru seçer.
 - Gelen `.iMotion` animasyonlar (iClone) kullanılamadı ve gelen doku paketi antilop dokusuydu; yürüyüş `quad` türüyle kodla canlandırılıyor. Gerçek telefonda test edilmedi.
+
+### 9.131 Yünlü Mamut, Albino Raptor, Büyücü Kulesi, Orman Hanı
+- **Dev Yünlü Mamut** (boss, lv 39, Kış Ovası, 2 kopya): 1,2 milyon üçgenlik model `tools/glbstatic.py --cell` ile ~63 bin üçgene sadeleştirildi ve tek parçaya birleştirildi (`yunlu_mamut.glb`, 2,8 MB; parçalı modelde yürüyüş animasyonu yırtılıyordu). %8 Mastodont Mührü düşürür.
+- **Albino Avcı Raptor** (boss, lv 86, Kadim Boss Vadisi, 3 kopya): raptor modelinin Albino dokulu hâli (`raptor_albino.glb`). %8 Avcı Raptor Mührü düşürür. Diğer 7 raptor dokusu henüz kullanılmıyor.
+- **Büyücü Kulesi** (`buyucu_kulesi`, 11 m): Lanetli Harabeler, Kara Taht ve Şeytan temalarına 2-3 adet dikildi.
+- **Orman Hanı** (`orman_hani`, 6,5 m, 1 adet): Çam Ormanı, Sisli Orman ve Kale Kasabası temalarında. Modelin dokuları FBX'in içinden çıkarıldı.
+- Gelen `.blend` dosyası, `.rar` dokuları ve `.iMotion` animasyonlar kullanılmadı. Gerçek telefonda test edilmedi.

@@ -545,6 +545,7 @@ LEVEL_MAPS = {
         ('lb_cehennem', 'Cehennem Şövalyesi', 77, 'humanoid', '#2a2522', 1.8, {'model': 'cehennem_sovalyesi', 'aura': '#ff6a3d', 'n': 3})]),
     13: ('Kadim Boss Vadisi', 85, 'dragon_valley', 13, [
         ('lb_sirtlan', 'Sırtlan Reisi Kahkaha', 87, 'wolf', '#c9a36a', 2.6, {'model': 'sirtlan', 'aura': '#ffb347', 'hitR': 2.6, 'n': 3}),
+        ('lb_albino', 'Albino Avcı Raptor', 86, 'wolf', '#f2efe6', 1.0, {'model': 'raptor_albino', 'aura': '#fff4d0', 'hitR': 2.4, 'n': 3}),
         ('lb_golem', 'Kadim Taş Golem', 90, 'golem', '#8d8a82', 2.4, {'model': 'golem', 'aura': '#9fff7f', 'hitR': 3.0, 'n': 3}),
         ('lb_uzayli', 'Uzaylı Avcı', 88, 'humanoid', '#7fd1a8', 1.0, {'model': 'uzayli', 'aura': '#7fffd4', 'hitR': 2.4, 'n': 3})]),
 }
@@ -746,6 +747,7 @@ def build(items):
     KIS_BOSSES = [
         ('kb_buz', 'Buz Devi', 34, 'golem', '#9fd8ff', 2.8, {'model': 'su_elementi', 'aura': '#9fd8ff', 'tint': '#bfe6ff', 'hitR': 2.8, 'n': 3}),
         ('kb_leopar', 'Kar Leoparı Melezi', 37, 'wolf', '#cfd8e6', 1.5, {'model': 'kar_leopari', 'aura': '#bfe6ff', 'hitR': 2.8, 'n': 3}),
+        ('kb_mamut', 'Dev Yünlü Mamut', 39, 'golem', '#8a5a3a', 1.0, {'model': 'yunlu_mamut', 'aura': '#ffd9a0', 'hitR': 3.6, 'n': 2}),
         ('kb_golem', 'Kış Golemi', 40, 'golem', '#8fb6d4', 2.4, {'model': 'golem', 'aura': '#9fd8ff', 'tint': '#a9c8e0', 'hitR': 3.0, 'n': 3}),
     ]
     kis_boss_keys = []
@@ -881,6 +883,10 @@ if __name__ == '__main__':
     for k, d in mobs.items():
         if (d.get('style') or {}).get('model') == 'mastodont':
             d.setdefault('drops', []).append(['mamut_muhru', 0.06 if d.get('boss') else 0.004])
+    for k in ('kb_mamut',):
+        if k in mobs: mobs[k].setdefault('drops', []).append(['mamut_muhru', 0.08])
+    for k in ('lb_albino',):
+        if k in mobs: mobs[k].setdefault('drops', []).append(['raptor_muhru', 0.08])
     for k in ('lb_uzayli', 'lb_sirtlan', 'lb_golem'):
         if k in mobs: mobs[k].setdefault('drops', []).append(['raptor_muhru', 0.05])
     for d in mobs.values():
