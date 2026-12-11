@@ -465,6 +465,7 @@ export const MOUNTS = {
   at: { file: 'at', spec: MOB_MODELS.at, riderY: 0.3, riderZ: -0.07 },
   // kullanıcının getirdiği Demir Kaplan Şövalyesi modelinden binicisi kesilerek çıkarıldı
   kaplan: { file: 'kaplan_binek', spec: { kind: 'quad', size: 1.35, legTop: 0.43, head: 0.21, tail: 0.1, freq: 7, amp: 0.42 }, riderY: 0.25, riderZ: -0.23 },   // eyer (sırt) yerden 1.2 m; kalça ~0.95 m
+  raptor: { file: 'raptor_binek', spec: { kind: 'quad', size: 1.5, legTop: 0.55, head: 0.2, tail: 0.12, freq: 9, amp: 0.22 }, riderY: 0.05, riderZ: 0.5 },   // Avcı Raptor: iki ayaklı, kalçası yerden ~1 m
   mamut: { file: 'mastodont', spec: MOB_MODELS.mastodont, riderY: 1.35, riderZ: -0.2 },   // dev mastodont: sırtı yerden ~2,4 m
 };
 export const MOUNT = MOUNTS.at;

@@ -1397,3 +1397,9 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - `.rar` paketleri sistemdeki libarchive ile açıldı (Mesh.fbx + 8 animasyon + 4K dokular). `tools/fbxskin.py` + `tools/fbxanim.py` ile derili GLB'ye çevrildi: `client/models/mobs/uzayli.glb` (1.3 MB, 1024 doku), gerçek klipler: Idle, Walk, Run, Atk, Beaten.
 - **Boss:** `Uzaylı Avcı` (lv 88) Kadim Boss Vadisi'nde, 3 kopya (`lb_uzayli`).
 - İkinci doku (Skin2) ve ölüm/geri yürüme klipleri henüz kullanılmıyor. Gerçek telefonda test edilmedi.
+
+### 9.130 Avcı Raptor (binek)
+- `Austroraptor_FBX.Fbx1.fbx` (dokuları içinde gömülü) GLB'ye çevrildi, Z-yukarı eksenden Y-yukarıya döndürülüp ortalandı: `client/models/mobs/raptor_binek.glb` (0.95 MB, 1024 doku).
+- Yeni binek türü `raptor`: **Avcı Raptor Mührü** (`raptor_muhru`, nadirlik 4). Binince at hızında; üstünde saldırı ve beceri çalışır. Mührü Kadim Boss Vadisi bosslarından (Uzaylı Avcı, Sırtlan Reisi, Taş Golem) %5 düşer; GM'e bir kez verilir; depoya konmaz.
+- Çok sayıda mührü varsa bineme düğmesi önce raptoru seçer.
+- Gelen `.iMotion` animasyonlar (iClone) kullanılamadı ve gelen doku paketi antilop dokusuydu; yürüyüş `quad` türüyle kodla canlandırılıyor. Gerçek telefonda test edilmedi.

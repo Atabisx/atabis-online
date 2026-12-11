@@ -236,6 +236,7 @@ def build_items():
     items['at_muhru'] = {'name': 'At Mührü', 'slot': 'use', 'desc': 'Kullanınca atına biner ya da iner. Atlıyken %60 daha hızlısın.',
                          'lv': 25, 'price': 0, 'rarity': 2, 'color': '#c9a35a'}
     items['mamut_muhru'] = {'name': 'Mastodont Mührü', 'slot': 'use', 'desc': 'Kullanınca dev mastodonta biner ya da iner. Mastodontun üstünde saldırabilir ve beceri kullanabilirsin; at kadar hızlıdır. Mastodont ve Buz Mamutu boss\'larından düşer.', 'lv': 40, 'price': 0, 'rarity': 3, 'color': '#b8a58a'}
+    items['raptor_muhru'] = {'name': 'Avcı Raptor Mührü', 'slot': 'use', 'desc': 'Kullanınca çevik Avcı Raptora biner ya da iner. Üstünde saldırabilir ve beceri kullanabilirsin; at kadar hızlıdır. Kadim Boss Vadisi bosslarından düşer.', 'lv': 40, 'price': 0, 'rarity': 4, 'color': '#e0802f'}
     items['bulut_muhru'] = {'name': 'Bulut Mührü', 'slot': 'use', 'desc': 'Kullanınca ayağının altında bir bulut belirir; bulutun üstünde süzülürsün. Bulutun üstünde saldırabilir ve beceri kullanabilirsin; at kadar hızlısın.',
                             'lv': 1, 'price': 0, 'rarity': 3, 'color': '#cfe6ff'}
     items['savas_muhru'] = {'name': 'Savaş Kaplanı Mührü', 'slot': 'use', 'desc': 'Kullanınca zırhlı savaş kaplanına biner ya da iner. Kaplanın üstünde saldırabilirsin; kaplan %76 daha hızlıdır.', 'lv': 50, 'price': 0, 'rarity': 2, 'color': '#e8b54a'}
@@ -880,6 +881,8 @@ if __name__ == '__main__':
     for k, d in mobs.items():
         if (d.get('style') or {}).get('model') == 'mastodont':
             d.setdefault('drops', []).append(['mamut_muhru', 0.06 if d.get('boss') else 0.004])
+    for k in ('lb_uzayli', 'lb_sirtlan', 'lb_golem'):
+        if k in mobs: mobs[k].setdefault('drops', []).append(['raptor_muhru', 0.05])
     for d in mobs.values():
         if d.get('drops'):
             d['drops'] = [x for x in d['drops'] if (items.get(x[0]) or {}).get('slot') != 'weapon']
