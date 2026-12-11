@@ -2210,7 +2210,7 @@ function iconBuilder(key, def) {
   if (key === 'pet_sandik') return () => icons.chestBoxMesh('#5a3a6a', '#ffd36b');
   if (def.timed && def.timed.kind === 'expring') return () => icons.ringMesh('#ffd23f');
   if (def.timed) return () => icons.potionMesh({ ...def, color: def.color });
-  if (key === 'at_muhru' || key === 'savas_muhru' || key === 'mamut_muhru' || key === 'raptor_muhru') return () => mountIcon(key === 'at_muhru' ? 'at' : key === 'mamut_muhru' ? 'mastodont' : key === 'raptor_muhru' ? 'raptor_binek' : 'kaplan_binek');
+  if (key === 'at_muhru' || key === 'savas_muhru' || key === 'mamut_muhru' || key === 'raptor_muhru') return () => mountIcon(key === 'at_muhru' ? 'at' : key === 'mamut_muhru' ? 'yunlu_mamut' : key === 'raptor_muhru' ? 'raptor_binek' : 'kaplan_binek');
   if (key === 'bulut_muhru') return () => buildCloudMount().root;
   if (key === 'isin_yuzugu') return () => icons.ringMesh();
   return null;

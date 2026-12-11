@@ -1410,3 +1410,7 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - **Büyücü Kulesi** (`buyucu_kulesi`, 11 m): Lanetli Harabeler, Kara Taht ve Şeytan temalarına 2-3 adet dikildi.
 - **Orman Hanı** (`orman_hani`, 6,5 m, 1 adet): Çam Ormanı, Sisli Orman ve Kale Kasabası temalarında. Modelin dokuları FBX'in içinden çıkarıldı.
 - Gelen `.blend` dosyası, `.rar` dokuları ve `.iMotion` animasyonlar kullanılmadı. Gerçek telefonda test edilmedi.
+
+### 9.132 Yünlü Mamut bineği ve köydeki han
+- Mamut Mührü artık **Dev Yünlü Mamut** modeline biniyor (mühür adı: Yünlü Mamut Mührü; simgesi de yeni model). Binici sırtın üstüne oturuyor; eyer yeri bilgisayarda kutuyla ayarlandı, telefonda kontrol edilmedi.
+- **Orman Hanı** köye (doğu tarafı, depo ile doğu torii kapısı arasına) kondu.

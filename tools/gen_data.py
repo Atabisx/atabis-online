@@ -235,7 +235,7 @@ def build_items():
                             'lv': 1, 'price': 2500000, 'rarity': 3, 'color': '#4fd1c5'}
     items['at_muhru'] = {'name': 'At Mührü', 'slot': 'use', 'desc': 'Kullanınca atına biner ya da iner. Atlıyken %60 daha hızlısın.',
                          'lv': 25, 'price': 0, 'rarity': 2, 'color': '#c9a35a'}
-    items['mamut_muhru'] = {'name': 'Mastodont Mührü', 'slot': 'use', 'desc': 'Kullanınca dev mastodonta biner ya da iner. Mastodontun üstünde saldırabilir ve beceri kullanabilirsin; at kadar hızlıdır. Mastodont ve Buz Mamutu boss\'larından düşer.', 'lv': 40, 'price': 0, 'rarity': 3, 'color': '#b8a58a'}
+    items['mamut_muhru'] = {'name': 'Yünlü Mamut Mührü', 'slot': 'use', 'desc': 'Kullanınca dev yünlü mamuta biner ya da iner. Mamutun üstünde saldırabilir ve beceri kullanabilirsin; at kadar hızlıdır. Mastodont ve Dev Yünlü Mamut boss\'larından düşer.', 'lv': 40, 'price': 0, 'rarity': 3, 'color': '#b8a58a'}
     items['raptor_muhru'] = {'name': 'Avcı Raptor Mührü', 'slot': 'use', 'desc': 'Kullanınca çevik Avcı Raptora biner ya da iner. Üstünde saldırabilir ve beceri kullanabilirsin; at kadar hızlıdır. Kadim Boss Vadisi bosslarından düşer.', 'lv': 40, 'price': 0, 'rarity': 4, 'color': '#e0802f'}
     items['bulut_muhru'] = {'name': 'Bulut Mührü', 'slot': 'use', 'desc': 'Kullanınca ayağının altında bir bulut belirir; bulutun üstünde süzülürsün. Bulutun üstünde saldırabilir ve beceri kullanabilirsin; at kadar hızlısın.',
                             'lv': 1, 'price': 0, 'rarity': 3, 'color': '#cfe6ff'}

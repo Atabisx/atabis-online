@@ -875,7 +875,7 @@ function createWorld(io) {
         if (p.zone && p.zone.def.safe && !p.mounted) { notice(p, 'Burada ata binemezsin.'); return; }
         const kind = it.key === 'raptor_muhru' ? 'raptor' : it.key === 'savas_muhru' ? 'kaplan' : it.key === 'mamut_muhru' ? 'mamut' : it.key === 'bulut_muhru' ? 'bulut' : 'at';
         setMounted(p, p.mounted ? false : kind);
-        notice(p, p.mounted ? (kind === 'bulut' ? 'Bulutun üstünde süzülüyorsun. Üstünde saldırabilirsin.' : kind === 'kaplan' ? 'Savaş kaplanına bindin.' : kind === 'mamut' ? 'Mastodonta bindin. Üstünde saldırabilirsin.' : kind === 'raptor' ? 'Avcı Raptora bindin. Üstünde saldırabilirsin.' : 'Atına bindin.') : 'Bineğinden indin.');
+        notice(p, p.mounted ? (kind === 'bulut' ? 'Bulutun üstünde süzülüyorsun. Üstünde saldırabilirsin.' : kind === 'kaplan' ? 'Savaş kaplanına bindin.' : kind === 'mamut' ? 'Yünlü Mamuta bindin. Üstünde saldırabilirsin.' : kind === 'raptor' ? 'Avcı Raptora bindin. Üstünde saldırabilirsin.' : 'Atına bindin.') : 'Bineğinden indin.');
         return;
       }
       if (it.key === 'olta' || it.key === 'yem') { notice(p, 'Balık tutmak için Gümüş Göl kıyısına git.'); return; }

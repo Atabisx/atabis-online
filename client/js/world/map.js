@@ -1263,13 +1263,14 @@ function buildJapanese(rnd, def = {}) {
   P('j_lamp_1', tx - 3, tz - 8, 0); P('j_lamp_1', tx + 2, tz - 9, 0);
   // iki geleneksel ev: batı ve kuzey-doğu
   P('j_home_1', -23.9, 42.8, 0.5); P('j_straw_1_basket', -17, 36, 0); P('j_straw_1_basket', -16, 37.2, 0);
+  P('orman_hani', 62, 8, 1.2);   // büyük ahşap han (doğu)
   P('j_home_1', 37.9, -23.3, -0.4); P('j_shed', 52, -22, -0.4); P('j_straw_1_basket', 44, -14, 0);
   // her yana akçaağaç ve çiçek: yol, meydan, NPC ve kapı çevresi boş bırakılır
   const VR = 58, free = (x, z, m) => {
     if (Math.hypot(x - VC, z - VC) > VR - m || Math.hypot(x - VC, z - VC) < 19 + m) return false;
     if (Math.abs(x - VC) < 4 + m || Math.abs(z - VC) < 4 + m) return false;
     for (const n of Object.values(NPC_SPOTS)) if (Math.hypot(x - n.x, z - n.z) < 5 + m) return false;
-    for (const [px, pz, r] of [[16.3, 74.2, 12], [-23.9, 42.8, 11], [37.9, -23.3, 11], [52, -22, 6], [-2, 34, 12], [4, 10, 8]]) if (Math.hypot(x - px, z - pz) < r + m) return false;
+    for (const [px, pz, r] of [[16.3, 74.2, 12], [-23.9, 42.8, 11], [37.9, -23.3, 11], [52, -22, 6], [62, 8, 12], [-2, 34, 12], [4, 10, 8]]) if (Math.hypot(x - px, z - pz) < r + m) return false;
     for (let d = 0; d < 10; d++) { const a = [28, 52, 75, 118, 145, 205, 232, 256, 300, 328][d] * Math.PI / 180; if (Math.hypot(x - (VC + Math.cos(a) * 40), z - (VC + Math.sin(a) * 40)) < 7 + m) return false; }
     return true;
   };
