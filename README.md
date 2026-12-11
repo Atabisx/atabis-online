@@ -1419,3 +1419,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - `site.html` dönüşüm bölümü verideki (`shared/items.json`, `evolve`) gerçek zincirlerden yeniden kuruldu: 7 silah zinciri ve 7 eşya türünün (zırh, başlık, çizme, bilezik, küpe, kalkan, kolye) normal ve Efsanevi zincirleri, toplam 21 zincir, 125 eşya. Önceden eski ve eksik 9 zincir vardı.
 - Resimler oyundaki gerçek 3D simgelerden çıkarıldı: `window.__itemIcon('anahtar')` (game.js) bir eşyanın simgesini dataURL verir; `window.__ICON_SIZE` ile boyut büyütülebilir (icons.js). Çıktılar `client/site/d_<anahtar>.webp`. Yeni zincir eklenince aynı yolla yeniden çıkarılır.
 - Gerçek telefonda test edilmedi.
+
+### 9.134 Köyde iki han, satıcılar hanların avlusunda
+- Küçük evlerin çoğu kaldırıldı: dış halkada 10 yerine 2 ev, meydan çevresinde 5 yerine 2 ev, batıdaki Japon evi ve sepetleri.
+- İki **Orman Hanı** doğu yolunun iki yanında karşılıklı duruyor (kuzeydeki kapısı güneye, güneydeki kuzeye bakar). Satıcılar hanların fenceli avlularında: kuzey handa İksirci, Silahçı, Zırhçı, Kostümcü; güney handa Seyis, Demirci, Depo, Kâhin. Işınlayıcı meydanda kaldı.
+- Hanın içine girilmiyor (çatı oyuncunun görüşünü kapatacağı için); satıcılar avluda, çatının hemen önünde. Gerçek telefonda test edilmedi.
