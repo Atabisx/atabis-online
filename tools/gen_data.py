@@ -876,6 +876,13 @@ SKILLS = {
         sk('w_meteor', 'Ejder Meteoru', 'Gök kararır; alev alev kızıl-altın ejder meteorları yağar, düşenler patlar ve yakar.', 'aoe', 40, 5, 16, '#ffb02e', radius=9, mult=2.3, multLv=0.17, dot={'mult': 0.25, 'multLv': 0.02, 'sec': 4}),
         sk('w_nefes', 'Cehennem Ejder Nefesi', 'Önüne dev kızıl ejder ateşi püskürtür; düşmanları geri savurur.', 'front', 34, 4, 13, '#ff7a1a', radius=10, mult=2.2, multLv=0.16, knock=4.5, combo=1),
     ],
+    # Uçurum İmparatoriçesi (Kam görünümü): Metin2 eski Suikastçı havasında kırmızı-siyah-mor-gümüş bıçak becerileri
+    'imparatorice': [
+        sk('i_darbe', 'Suikastçı Darbe', 'Hedefin yanına gölge izi bırakarak ışınlanır; çift bıçakla çapraz keser, düşmanın üzerinde X izi kalır. Her zaman kritik vurur.', 'single', 20, 3, 7, '#d81e2e', range=7.5, blink=True, crit=True, mult=2.2, multLv=0.16, stun=0.6, combo=2),
+        sk('i_klon', 'Gölge Klonu', 'Arkanda iki karanlık kopya belirir; üçünüz farklı açılardan aynı anda saldırır, son vuruşta kopyalar dağılır.', 'single', 32, 4, 11, '#8a3cff', range=7.5, splash=3.2, mult=2.0, multLv=0.15, combo=2),
+        sk('i_hilal', 'Kanlı Hilal', 'Çift bıçağını çapraz savurur; önüne büyük kızıl bir hilal enerji dalgası gönderir.', 'front', 26, 3, 8, '#ff2a3a', radius=9, mult=1.9, multLv=0.15, knock=2.5, combo=2),
+        sk('i_kesis', 'Sonsuz Kesiş', 'İnanılmaz hızla hedefin çevresinde döner, art arda keser; son darbede büyük kızıl enerji patlaması koparır.', 'single', 55, 5, 22, '#ff1a2a', range=7.5, blink=True, splash=4.0, mult=3.4, multLv=0.22, stun=1.4, dot={'mult': 0.3, 'multLv': 0.03, 'sec': 5}, combo=2),
+    ],
     'elf': [
         sk('e_golge', 'Gölge Atılışı', 'Hedefin arkasına ışınlanır ve karanlık bir kesikle vurur; sersemletir.', 'single', 18, 3, 7, '#ff3b2f', range=7.5, blink=True, mult=2.0, multLv=0.15, stun=0.8, combo=2),
         sk('e_kilic', 'Şeytan Kılıcı', 'Kılıcını kızıl alevlere boğar; 60 saniye saldırı gücünü artırır.', 'self', 30, 3, 60, '#ff4a3a', buff={'stat': 'atk', 'base': 10, 'perLv': 5, 'dur': 60}),

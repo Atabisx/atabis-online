@@ -29,7 +29,8 @@
     "atk": 1.15,
     "def": 4,
     "color": "#6c3483",
-    "startWeapon": "sword0"
+    "startWeapon": "sword0",
+    "retired": true
   },
   "saman": {
     "name": "Büyücü",
@@ -39,7 +40,8 @@
     "atk": 0.85,
     "def": 3,
     "color": "#d4a514",
-    "startWeapon": "staff0"
+    "startWeapon": "staff0",
+    "retired": true
   },
   "okcu": {
     "name": "Ejder Fatihi",
@@ -50,7 +52,8 @@
     "def": 3,
     "range": 12,
     "color": "#c0183e",
-    "startWeapon": "sword0"
+    "startWeapon": "sword0",
+    "retired": true
   },
   "elf": {
     "name": "Solgun Elf Suikastçısı",

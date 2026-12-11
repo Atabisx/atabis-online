@@ -687,7 +687,7 @@ function createWorld(io) {
     const zd = zones[p.mapId] && zones[p.mapId].def;
     if (!prev && zd && zd.village && zd.model) startPos = null;
     socket.emit('welcome', { gm: !!p.gm, guide: !(p.quests && p.quests.guideSeen),
-      id: socket.id, cls: p.class, name: p.name, empire: p.empire || 0,
+      id: socket.id, cls: p.class, skin: p.skin || null, name: p.name, empire: p.empire || 0,
       stats: { level: p.level, exp: p.exp, need: R.expForLevel(p.level) },
       villages: VILLAGES,
     });

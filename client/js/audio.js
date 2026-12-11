@@ -362,9 +362,19 @@ function shamanSound(key, v) {
     default: return false;
   }
 }
+// Uçurum İmparatoriçesi: bıçak sesleri (her beceri ayrı)
+function bladeSound(key, v) {
+  const sh = (t, f1 = 7000, f2 = 1500) => noise({ t, dur: 0.14, vol: 0.3 * v, type: 'highpass', f0: f1, f1: f2, q: 1 });
+  if (key === 'i_darbe') { noise({ dur: 0.18, vol: 0.3 * v, f0: 6000, f1: 300, q: 1 }); sh(0.18); sh(0.3, 8000, 2500); tone({ type: 'sawtooth', f0: 300, f1: 70, t: 0.18, dur: 0.3, vol: 0.18 * v, filter: 1500 }); return true; }
+  if (key === 'i_klon') { for (let i = 0; i < 3; i++) { tone({ type: 'sine', f0: 200 - i * 40, f1: 60, t: i * 0.22, dur: 0.25, vol: 0.2 * v }); sh(0.12 + i * 0.22); } noise({ t: 0.7, dur: 0.4, vol: 0.2 * v, f0: 3000, f1: 300, q: 2 }); return true; }
+  if (key === 'i_hilal') { sh(0); sh(0.1, 8000, 3000); noise({ t: 0.15, dur: 0.5, vol: 0.28 * v, f0: 900, f1: 5000, q: 3 }); tone({ type: 'sawtooth', f0: 180, f1: 700, t: 0.15, dur: 0.4, vol: 0.14 * v, filter: 2500 }); return true; }
+  if (key === 'i_kesis') { for (let i = 0; i < 7; i++) sh(0.08 + i * 0.17, 9000 - i * 500, 2000); tone({ type: 'sawtooth', f0: 90, f1: 60, dur: 1.2, vol: 0.12 * v, filter: 600 }); tone({ type: 'sine', f0: 140, f1: 35, t: 1.25, dur: 0.6, vol: 0.5 * v }); noise({ t: 1.25, dur: 0.6, vol: 0.4 * v, f0: 3000, f1: 200, q: 1.5 }); return true; }
+  return false;
+}
 export function skill(sk, pos) {
   if (!ready() || !sk) return;
   const v = near(pos); if (v <= 0) return;
+  if (sk.key[0] === 'i' && bladeSound(sk.key, v)) return;
   if (shamanSound(sk.key, v)) return;
   if (sk.target === 'heal') { [0, 4, 7, 12].forEach((n, i) => tone({ type: 'sine', f0: NOTE(72 + n), t: i * 0.07, dur: 0.35, vol: 0.12 * v })); return; }
   if (sk.target === 'self') { tone({ type: 'triangle', f0: 220, f1: 660, dur: 0.45, vol: 0.14 * v }); noise({ dur: 0.45, vol: 0.12 * v, f0: 800, f1: 4000, q: 4 }); return; }

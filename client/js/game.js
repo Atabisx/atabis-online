@@ -1481,6 +1481,10 @@ const MOVES = {
   u_kara: { dur: 0.85, jump: 0.9, jumpAt: [0.15, 0.75], lunge: 0.6, combos: [[0.1, 0], [0.68, 2]] },
   u_emme: { dur: 0.8, lean: -0.25, cast: 'push' },
   e_golge: { dur: 0.6, jump: 1.1, jumpAt: [0, 0.6], flip: 1, lunge: 1.4, combos: [[0.6, 2]] },
+  i_darbe: { dur: 0.65, jump: 0.9, jumpAt: [0, 0.55], flip: 1, lunge: 1.5, combos: [[0.18, 1], [0.38, 2]] },
+  i_klon: { dur: 1.0, jump: 0.5, jumpAt: [0.1, 0.7], spin: 1.5, lunge: 0.5, combos: [[0.2, 0], [0.45, 1], [0.7, 2]] },
+  i_hilal: { dur: 0.7, lean: 0.35, lunge: 0.7, combos: [[0.12, 1], [0.3, 2]] },
+  i_kesis: { dur: 1.6, jump: 1.0, jumpAt: [0.05, 1.3], spin: 5, lunge: 0.4, combos: [[0.15, 0], [0.3, 1], [0.45, 2], [0.6, 0], [0.75, 1], [0.9, 2], [1.15, 2]] },
   e_kilic: { dur: 0.85, jump: 0.7, jumpAt: [0.1, 0.75], cast: 'raise', combos: [[0.7, 2]] },
   e_ruh: { dur: 0.8, lean: -0.25, cast: 'push', combos: [[0.3, 1]] },
   e_kure: { dur: 0.75, lean: 0.3, cast: 'push', lunge: 0.4 },
@@ -2811,7 +2815,7 @@ const skillbarEl = document.getElementById('skillbar'), skillwinEl = document.ge
 let skillState = { levels: {}, points: 0, unlock: 5 };
 const skillCdUntil = {};
 const skLabel = (lv) => (lv > 17 ? 'M' + (lv - 17) : String(lv));
-function mySkills() { return SKILLS[myClass] || []; }
+function mySkills() { return SKILLS[mySkin] || SKILLS[myClass] || []; }
 // beceri simgeleri (24x24, beyaz çizgi)
 const SKILL_ICONS = {
   s_ucluk: '<path d="M4 20 14 4"/><path d="M8 21 18 6"/><path d="M12 22 21 9"/>',
@@ -2823,6 +2827,10 @@ const SKILL_ICONS = {
   n_yagmur: '<path d="M6 3v9"/><path d="m4 10 2 3 2-3"/><path d="M12 5v11"/><path d="m10 14 2 3 2-3"/><path d="M18 3v9"/><path d="m16 10 2 3 2-3"/><path d="M4 21h16"/>',
   n_adim: '<path d="M3 8h10a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M3 16h7"/>',
   u_kara: '<path d="M14 3 5 12l2 2 9-9V3z"/><path d="m4 20 3-3"/><path d="M15 21c3 0 5-2 5-5-1 1-2 1-3 0 0-2 1-3 0-5-1 2-3 3-3 5-1-1-1-2-1-3-1 2-2 3-2 5 0 2 2 3 4 3z"/>',
+  i_darbe: '<path d="m4 4 16 16"/><path d="M20 4 4 20"/><path d="M12 2v3M12 19v3"/>',
+  i_klon: '<circle cx="12" cy="8" r="3"/><path d="M6 21v-5a6 6 0 0 1 12 0v5"/><path d="M3 12v6M21 12v6"/>',
+  i_hilal: '<path d="M5 4a10 10 0 0 0 0 16 7 7 0 0 1 0-16z"/><path d="m12 8 8 4-8 4"/>',
+  i_kesis: '<circle cx="12" cy="12" r="8"/><path d="m5 5 14 14"/><path d="m19 5-14 14"/><path d="M12 4v16"/>',
   e_golge: '<path d="M3 12h9"/><path d="m9 7 5 5-5 5"/><path d="M15 4l6 16"/><path d="M19 4l-3 8"/>',
   e_kilic: '<path d="M14 3 5 12l2 2 9-9V3z"/><path d="M15 21c3 0 5-2 5-5-1 1-2 1-3 0 0-2 1-3 0-5-1 2-3 3-3 5-1-1-1-2-1-3-1 2-2 3-2 5 0 2 2 3 4 3z"/>',
   e_ruh: '<path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-3 4.5 4.5 0 0 1 8 3c0 6-8 11-8 11z"/><path d="m9 10 3 3 3-3"/>',
@@ -3159,7 +3167,7 @@ function updateCamVectors() {
 // ---------- ağ ----------
 let socket = null;
 let lastSent = 0, lastMoving = false, lastAttackSent = 0;
-let myClass = 'savasci', amDead = false;
+let myClass = 'savasci', mySkin = null, amDead = false;
 const CLASS_RANGE = () => (CLASSES[myClass] && CLASSES[myClass].range) || ATTACK_RANGE;
 const CLASS_SPEED = () => inv.speed || (CLASSES[myClass] && CLASSES[myClass].speed) || 1;
 
@@ -3355,9 +3363,9 @@ export function startGame(sock, opts = {}) {
 
   socket.on('welcome', (data) => {
     lobbyMode('off');
-    myId = data.id; myClass = data.cls; myName = data.name; myGm = !!data.gm;
+    myId = data.id; myClass = data.cls; mySkin = data.skin || null; myName = data.name; myGm = !!data.gm;
     document.getElementById('myname').textContent = data.name;
-    document.getElementById('myclass').textContent = (CLASSES[myClass] || {}).name || '';
+    document.getElementById('myclass').textContent = (CLASSES[mySkin || myClass] || {}).name || '';
     setStats(data.stats.level, data.stats.exp, data.stats.need);
     myEmpire = data.empire || 0;
     if (!myEmpire && !myGm) setTimeout(() => social.askEmpire(), 1500);
@@ -4042,10 +4050,10 @@ export async function lobbyShowChar(c) {
   lobbyFlourish(true);
 }
 // seçilen karakter gösteri yapar (Metin2 gibi): ışık sütununda belirir, selam, vuruşlar, sınıfına özel beceriler; durunca kendi kendine devam eder
-const LOBBY_SKILLS = { savasci: [1, 0, 3], ninja: [2, 0, 1], sura: [2, 0, 3], saman: [2, 1, 3], okcu: [2, 0, 3], elf: [0, 1, 2, 3] };
+const LOBBY_SKILLS = { savasci: [1, 0, 3], ninja: [2, 0, 1], sura: [2, 0, 3], saman: [2, 1, 3], okcu: [2, 0, 3], elf: [0, 1, 2, 3], imparatorice: [0, 2, 1, 3] };
 function lobbyFlourish(appear) {
   const o = lobby.char; if (!o) return;
-  const list = SKILLS[o.cls] || [], order = LOBBY_SKILLS[o.cls] || [1, 0];
+  const lk = (o.look && o.look.skin) || o.cls, list = SKILLS[lk] || SKILLS[o.cls] || [], order = LOBBY_SKILLS[lk] || LOBBY_SKILLS[o.cls] || [1, 0];
   const sk = lobby.lineOn ? (list[0] || list[1]) : (list[order[(lobby.skIdx = ((lobby.skIdx || 0) + (appear ? 0 : 1))) % order.length]] || list[1] || list[0]);
   const now = lobby.t;
   lobby.show = [];

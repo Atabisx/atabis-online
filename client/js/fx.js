@@ -1016,7 +1016,7 @@ function arcWeb(cx, cz, r, color, n) {
 }
 // ---------- her becerinin kendi imzası: 1) hazırlık (0-250 ms) 2) vuruş (250-600 ms) 3) dağılma (600 ms+) ----------
 function signature(sk, ctx, K, tier) {
-  const cls = { s: 'savasci', n: 'ninja', u: 'sura', m: 'saman', w: 'okcu', e: 'elf', o: 'ninja' }[sk.key[0]];
+  const cls = { s: 'savasci', n: 'ninja', u: 'sura', m: 'saman', w: 'okcu', e: 'elf', o: 'ninja', i: 'elf' }[sk.key[0]];
   const C = CLS_FX[cls]; if (!C) return;
   const cols = C.cols, f = ctx.from, face = ctx.facing || 0, T = ctx.targets || [], caster = ctx.caster;
   const follow = caster ? caster.group.position : null;
@@ -1393,6 +1393,9 @@ function swordFire(caster, dur, c, k = 1) {
   });
 }
 const HOLY = new Set(['m_ejdatis', 'm_kukreme', 'm_cagir', 'm_pence']);
+// İmparatoriçe becerileri: hedeflerde vuruş tepkisi ve dağılma
+function iHits(T, f, cb, ms = 280) { later(() => { for (const t of T) { hitFeel(t, f, ['#d81e2e', '#8a3cff', '#e8ecf5'], 1); cb && cb(t); } }, ms); }
+function iEnd(ms, x, z, o = {}) { later(() => dissipate(x, z, ['#d81e2e', '#8a3cff', '#e8ecf5'], o), ms); }
 function skillBody(sk0, ctx, tier) {
   const K = tier ? MASTERY[tier].k : 1;
   const sk = { ...sk0, radius: (sk0.radius || 3) * K };
@@ -1870,6 +1873,94 @@ function skillBody(sk0, ctx, tier) {
         shakeCam(1.1, 0.9, f.x, f.z);
         for (const t of T) impact(t, c, 1.8);
       }, 1650);
+      break;
+    }
+    // ----- Uçurum İmparatoriçesi: karanlık, keskin çift bıçak; kızıl-siyah-mor-gümüş -----
+    case 'i_darbe': {   // suikastçı darbe: kızıl-siyah gölge izi, hedefte çift çapraz kesik (X)
+      const t0 = T[0] || fwd(5);
+      const RED = '#d81e2e', DK = '#14060a', PU = '#8a3cff', SI = '#e8ecf5';
+      swordFire(ctx.caster, 0.9, RED, 1.0);
+      later(() => { trail(f, t0, RED, 26); trail({ x: f.x, z: f.z }, { x: t0.x + 0.3, z: t0.z }, PU, 12); for (let i = 0; i < 4; i++) emit(f.x + rnd(-0.3, 0.3), 0.6 + i * 0.35, f.z + rnd(-0.3, 0.3), { color: DK, size: 1.0, life: 0.6, alpha: 0.5, grow: 1.2 }); burst(f.x, 1, f.z, [RED, DK], 22, 5, { size: 0.3, life: 0.55 }); }, 30);
+      later(() => {
+        const a = face;
+        slashArc(t0.x, 1.15, t0.z, a + 0.9, 2.1, tc(SI), 0.22, { tilt: 0.85, sweep: 2.5, len: 2.8 });
+        later(() => { slashArc(t0.x, 1.15, t0.z, a - 0.9, 2.1, tc(RED), 0.3, { tilt: -0.85, sweep: 2.5, len: 2.8 }); flash(t0.x, 1.2, t0.z, RED, 70, 0.5); }, 90);
+        later(() => {   // X enerji izi: iki çapraz çizgi yerde ve havada
+          for (const s of [1, -1]) for (let j = -6; j <= 6; j++) emit(t0.x + j * 0.2 * Math.cos(a) * s, 1.15 + j * 0.2 * s, t0.z - j * 0.2 * Math.sin(a), { color: j % 2 ? RED : SI, size: 0.34, life: 0.7, drag: 2 });
+          shockwave(t0.x, t0.z, 2.2, RED, 0.5); burst(t0.x, 1.1, t0.z, [RED, SI, DK, PU], 36, 8, { size: 0.28, life: 0.55 }); shakeCam(0.3, 0.3, t0.x, t0.z);
+        }, 150);
+      }, 190);
+      iHits(T, f, (t) => critBlast(t, [RED, PU, SI], 0.8), 330); iEnd(850, t0.x, t0.z, { r: 1.5, smoke: '#14060a' });
+      break;
+    }
+    case 'i_klon': {    // gölge klonu: iki karanlık kopya, üç açıdan aynı anda saldırı, sonda dağılma
+      const RED = '#d81e2e', DK = '#14060a', PU = '#8a3cff', SI = '#e8ecf5';
+      swordFire(ctx.caster, 1.1, PU, 1.1); charge(follow, null, PU, 0.25, 20);
+      const base = T[0] || { x: f.x + Math.sin(face) * 3, z: f.z + Math.cos(face) * 3 };
+      const clones = [-1, 1].map((s) => ({ x: f.x - Math.sin(face) * 1.0 + Math.cos(face) * 1.3 * s, z: f.z - Math.cos(face) * 1.0 - Math.sin(face) * 1.3 * s }));
+      clones.forEach((q) => {   // kopya belirir: karanlık siluet sütunu
+        smokePuff(q.x, q.z, DK, 18); flash(q.x, 1.2, q.z, PU, 40, 0.5);
+        for (let j = 0; j < 14; j++) later(() => emit(q.x + rnd(-0.25, 0.25), 0.1 + j * 0.14, q.z + rnd(-0.25, 0.25), { vy: 0.3, color: j % 3 ? DK : PU, size: 0.42, life: 0.7, drag: 2 }), j * 12);
+        magicCircle(q.x, q.z, 1.1, PU, 0.9, { spin: 4, alpha: 0.7 });
+      });
+      const att = [{ x: f.x, z: f.z }, clones[0], clones[1]];
+      att.forEach((q, i) => later(() => {
+        const dir = Math.atan2(base.x - q.x, base.z - q.z);
+        trail({ x: q.x, z: q.z }, { x: base.x, z: base.z }, i ? PU : RED, 14);
+        slashArc(base.x, 1.1, base.z, dir + 0.7, 1.9, tc(i ? PU : SI), 0.24, { tilt: 0.8 - i * 0.8, sweep: 2.4, len: 2.5 });
+        slashArc(base.x, 1.1, base.z, dir - 0.7, 1.9, tc(RED), 0.28, { tilt: -0.6 + i * 0.6, sweep: 2.4, len: 2.5 });
+        burst(base.x, 1.1, base.z, [RED, PU, SI], 20, 7, { size: 0.26, life: 0.5 }); flash(base.x, 1.2, base.z, RED, 40, 0.4);
+        for (const t of T) if (t !== base) { slashArc(t.x, 1.1, t.z, dir, 1.7, tc(RED), 0.26, { tilt: 0.5 * (i - 1), sweep: 2.4, len: 2.2 }); burst(t.x, 1.1, t.z, [RED, SI], 12, 5, { size: 0.22, life: 0.4 }); }
+        shakeCam(0.15, 0.2, base.x, base.z);
+      }, 350 + i * 170));
+      later(() => {   // son vuruş: kopyalar kül olup kaybolur
+        clones.forEach((q) => { smokePuff(q.x, q.z, DK, 24); burst(q.x, 1.1, q.z, [PU, DK, RED], 40, 6, { size: 0.32, life: 0.8, up: 2 }); flash(q.x, 1.2, q.z, PU, 50, 0.6); });
+        shockwave(base.x, base.z, 3.2, PU, 0.6); critBlast(base, [RED, PU, SI], 1.0); shakeCam(0.35, 0.35, base.x, base.z);
+      }, 950);
+      iHits(T, f, null, 400); iEnd(1500, base.x, base.z, { r: 2, smoke: '#14060a', n: 24 });
+      break;
+    }
+    case 'i_hilal': {   // kanlı hilal: çapraz savuruş, büyük kızıl hilal dalgası ileri uçar
+      const RED = '#ff2a3a', DK = '#14060a', SI = '#e8ecf5';
+      swordFire(ctx.caster, 0.8, RED, 1.2);
+      slashArc(f.x, 1.2, f.z, face + 0.8, 2.3, tc(SI), 0.22, { tilt: 0.9, sweep: 2.6, len: 3.0 });
+      later(() => slashArc(f.x, 1.2, f.z, face - 0.8, 2.3, tc(RED), 0.3, { tilt: -0.9, sweep: 2.6, len: 3.0 }), 90);
+      later(() => {
+        const d = sk.radius * 1.3;
+        crescentWave(f.x, f.z, face, RED, { r: 2.3, dist: d, speed: 20, tilt: 0.5 });
+        crescentWave(f.x, f.z, face + 0.12, '#14060a', { r: 2.0, dist: d * 0.9, speed: 18, tilt: -0.5 });
+        crescentWave(f.x, f.z, face - 0.12, SI, { r: 1.4, dist: d * 0.8, speed: 22, tilt: 0.2 });
+        for (let i = 1; i <= 6; i++) { const p = fwd(i * d / 6.5); later(() => { burst(p.x, 0.4, p.z, [RED, DK], 10, 5, { size: 0.28, life: 0.5, flat: true }); shockwave(p.x, p.z, 1.3, RED, 0.3); }, i * 40); }
+        flash(f.x, 1.3, f.z, RED, 60, 0.5); shakeCam(0.3, 0.3, f.x, f.z);
+      }, 170);
+      iHits(T, f, (t) => { burst(t.x, 1.1, t.z, [RED, SI, DK], 28, 8, { size: 0.28, life: 0.55 }); critBlast(t, [RED, SI], 0.6); }, 420);
+      iEnd(900, fwd(sk.radius * 0.6).x, fwd(sk.radius * 0.6).z, { r: 2, smoke: '#14060a' });
+      break;
+    }
+    case 'i_kesis': {   // sonsuz kesiş: hedefin çevresinde hızla dönüp art arda kesme, sonda büyük kızıl patlama
+      const RED = '#ff1a2a', DK = '#14060a', PU = '#8a3cff', SI = '#e8ecf5';
+      swordFire(ctx.caster, 1.6, RED, 1.5);
+      const t = T[0] || { x: f.x + Math.sin(face) * 3, z: f.z + Math.cos(face) * 3 };
+      magicCircle(t.x, t.z, 3.2, RED, 1.5, { spin: 6, alpha: 0.7 }); magicCircle(t.x, t.z, 2.0, DK, 1.5, { spin: -8, alpha: 0.9 });
+      const N = qn(12);
+      for (let i = 0; i < N; i++) later(() => {
+        const a = i * 2.4, r = 2.4, x = t.x + Math.sin(a) * r, z = t.z + Math.cos(a) * r;
+        trail({ x: t.x + Math.sin(a - 2.4) * r, z: t.z + Math.cos(a - 2.4) * r }, { x, z }, i % 2 ? PU : RED, 10);
+        emit(x, 1.0, z, { color: DK, size: 0.9, life: 0.45, alpha: 0.45, grow: 1 });
+        const dir = Math.atan2(t.x - x, t.z - z);
+        slashArc(t.x, 1.1 + (i % 3) * 0.12, t.z, dir + (i % 2 ? 0.8 : -0.8), 2.0, tc(i % 3 ? RED : SI), 0.2, { tilt: (i % 2 ? 1 : -1) * 0.9, sweep: 2.4, len: 2.6 });
+        burst(t.x, 1.1, t.z, [RED, SI], 8, 6, { size: 0.2, life: 0.35 });
+        if (i % 3 === 0) shakeCam(0.12, 0.15, t.x, t.z);
+      }, 120 + i * 90);
+      later(() => {   // son darbe: büyük kızıl enerji patlaması
+        for (let i = 0; i < 4; i++) later(() => shockwave(t.x, t.z, sk.radius * (0.4 + i * 0.28), i % 2 ? SI : RED, 0.65), i * 100);
+        flash(t.x, 1.6, t.z, RED, 110, 0.9); groundSlam(t.x, t.z, RED, sk.radius * 0.7, 1.1);
+        burst(t.x, 1.2, t.z, [RED, SI, DK, PU], 80, 11, { size: 0.36, life: 0.85, up: 3, gravity: 5 });
+        pillar(t.x, t.z, RED, 9, 0.9, { r: 0.9 }); spikes(t.x, t.z, RED, 12, sk.radius * 0.6, { rock: '#14060a', glow: 0.9, h: 1.4, dur: 1.0 });
+        shakeCam(0.7, 0.6, t.x, t.z);
+        for (const q of T) impact(q, RED, 1.6);
+      }, 120 + N * 90 + 80);
+      iHits(T, f, null, 600); iEnd(120 + N * 90 + 800, t.x, t.z, { r: sk.radius * 0.6, smoke: '#14060a', n: 36 });
       break;
     }
     // ----- solgun elf (mor-siyah gölge büyüsü) -----

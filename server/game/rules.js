@@ -29,7 +29,7 @@ function expForLevel(lv) {
   return Math.round((lv > 25 ? base * (1 + (lv - 25) * 0.05) : base) * TUNE.expNeedMul);
 }
 const classOf = (p) => CLASSES[p.class] || CLASSES.savasci;
-const skillsOf = (p) => SKILLS[p.class] || [];
+const skillsOf = (p) => SKILLS[p.skin] || SKILLS[p.class] || [];   // görünüm sınıfının (İmparatoriçe) kendi becerileri varsa onlar
 const skillPoints = (p) => Math.max(0, p.level - (SKILL_UNLOCK - 1)) - Object.values(p.skills || {}).reduce((a, b) => a + b, 0);
 
 // ---------- efsunlar ----------

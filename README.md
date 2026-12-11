@@ -1465,3 +1465,9 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Karakter seçiminde iki yeni seçenek: **Uçurum İmparatoriçesi** (Büyücü oynanışı) ve **Cehennem Ejder İblisi** (Ejder Fatihi oynanışı). Orijinal Büyücü ve Ejder Fatihi modelleri geri getirildi, ikisi de seçilebilir.
 - Yeni sınıf değil, görünüm: `shared/classes.json` içinde `base` alanı (saman/okcu). DB'de `characters.skin` sütunu (`db/schema.sql`), `server/characters.js` oluştururken `class=base`, `skin=seçilen` yazar; `world.js` `look.skin` ile diğer oyunculara gönderir; `game.js` `CHAR_MODELS` içinde `imparatorice` / `iblis` modeli seçer.
 - Bu iki görünümde zırh/kostüm kalıbı yok (karakterin kendi zırhı görünür). Gerçek telefonda denenmedi. sw.js orza2-v33. Sınıf listesi (classes.json) artık önbellekten değil her açılışta taze çekilir.
+
+### 9.143 Uçurum İmparatoriçesi becerileri, eski sınıflar kapandı
+- **Lanetli, Büyücü ve (orijinal) Ejder Fatihi** yeni karakter oluşturmada artık seçilemez (`retired`); mevcut karakterler çalışmaya devam eder. İblis görünümü Ejder Fatihi oynanışıyla devam eder.
+- **Uçurum İmparatoriçesi** kendi 4 becerisini kullanır (Metin2 eski Suikastçı havası; kızıl-siyah-mor-gümüş): **Suikastçı Darbe** (hedefe ışınlanıp çift bıçakla X kesik, her zaman kritik), **Gölge Klonu** (iki karanlık kopya, üç açıdan saldırı, sonda dağılır), **Kanlı Hilal** (önüne büyük kızıl hilal dalgası), **Sonsuz Kesiş** (hedefin etrafında dönerek art arda kesiş, sonda büyük kızıl patlama).
+- Sunucu: `rules.skillsOf` önce `p.skin` becerilerine bakar; hasar, menzil, bekleme ve hedef mevcut `zone.useSkill` (`blink`/`single`/`front`) üzerinden çalışır; `welcome` olayı `skin` gönderir. Efektler `skillFx` ile herkese gider. Her beceriye ayrı ses (`audio.js bladeSound`), hareket (`MOVES`), simge ve efekt (`fx.js i_*`).
+- Efektler masaüstü tarayıcıda yüklenerek denendi, hata yok. Gerçek telefonda ve sunucuyla denenmedi. sw.js orza2-v34.
