@@ -1440,3 +1440,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Binekte uyluk açıklığı 1.5 kat artırıldı (bir ayak sağda, biri solda).
 - Taş/efsun/kutsama sürükle-bırak zaten var (9.1xx): envanterde parlayan eşyayı kuşandığın silah/zırh yuvasına sürükle.
 - Gerçek telefonda denenmedi. sw.js orza2-v27.
+
+### 9.138 Site dönüşümler: tekrarlı "Efsanevi" zincirler kaldırıldı
+- Zırh, başlık, çizme, bilezik, küpe, kalkan ve kolye için ikinci (Efsanevi) zincir siteden çıkarıldı; her eşya türü tek zincir. sw.js orza2-v28.
