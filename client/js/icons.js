@@ -2,7 +2,7 @@
 // çizilip resme dönüştürülür (bir kez; sonra önbellekten gelir). Çizilene kadar eski SVG simge görünür.
 import * as THREE from 'three';
 
-const SIZE = 112;
+const SIZE = (typeof window !== 'undefined' && window.__ICON_SIZE) || 112;
 let renderer = null, scene = null, camera = null, failed = false;
 const cache = {};        // anahtar -> dataURL
 const pending = new Set();

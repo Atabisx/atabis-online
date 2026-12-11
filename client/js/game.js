@@ -2236,6 +2236,8 @@ function itemIcon(key, def, size = 26, slot) {
   }
   return iconSvg(def, size, slot);
 }
+// site resimleri için: tarayıcıda window.__itemIcon('anahtar') çağrılırsa eşyanın 3D simgesi (dataURL) döner, çizilene kadar null
+window.__itemIcon = (key) => { const def = ITEMS[key]; if (!def) return null; const b = iconBuilder(key, def); return b ? icons.iconURL(key, b, ICON_POSE[def.slot]) : null; };
 icons.onIconsReady(() => {
   if (inv && inv.inventory && !mountBtn.querySelector('img')) updateToolButtons();
   if (invEl.classList.contains('open')) renderInv();
