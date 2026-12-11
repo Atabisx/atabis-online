@@ -507,15 +507,15 @@ function obelisk(X, Z) {
 // NPC'ler dış halkadaki boş evlerin önüne, birbirinden ≥ 19 birim uzağa dağıtıldı (ışınlayıcı meydanda kalır)
 export const NPC_SPOTS = {
   // iki han karşılıklı durur (kuzey: kapısı güneye, güney: kapısı kuzeye bakar); satıcılar hanların avlusunda
-  market: { x: 46.8, z: 16.8, name: 'Market (İksir)', kind: 'potions' },
-  weapons: { x: 50.2, z: 16.8, name: 'Silahçı', kind: 'weapons' },
-  armor: { x: 53.8, z: 16.8, name: 'Zırhçı', kind: 'armor' },
-  cosmetic: { x: 57.2, z: 16.8, name: 'Kostümcü', kind: 'cosmetics' },
+  market: { x: 39.8, z: 16.8, name: 'Market (İksir)', kind: 'potions' },
+  weapons: { x: 43.2, z: 16.8, name: 'Silahçı', kind: 'weapons' },
+  armor: { x: 46.8, z: 16.8, name: 'Zırhçı', kind: 'armor' },
+  cosmetic: { x: 50.2, z: 16.8, name: 'Kostümcü', kind: 'cosmetics' },
   teleport: { x: 28.5, z: 33.8, name: 'Işınlayıcı', kind: 'teleport' },
-  stable: { x: 57.2, z: 33.2, name: 'Seyis', kind: 'stable' },
-  blacksmith: { x: 53.8, z: 33.2, name: 'Demirci', kind: 'blacksmith' },
-  depot: { x: 50.2, z: 33.2, name: 'Depo', kind: 'depot' },
-  oracle: { x: 46.8, z: 33.2, name: 'Kâhin', kind: 'oracle' },
+  stable: { x: 50.2, z: 33.2, name: 'Seyis', kind: 'stable' },
+  blacksmith: { x: 46.8, z: 33.2, name: 'Demirci', kind: 'blacksmith' },
+  depot: { x: 43.2, z: 33.2, name: 'Depo', kind: 'depot' },
+  oracle: { x: 39.8, z: 33.2, name: 'Kâhin', kind: 'oracle' },
 };
 const LAKE_NPCS = [
   { x: 31, z: 21, name: 'Işınlayıcı', kind: 'teleport' },
@@ -546,12 +546,11 @@ function buildVillage(th, rnd) {
   area(-6, 9.2, 6.5, 10.8, th.path, 0.02, cob); area(13.5, 9.2, 26, 10.8, th.path, 0.02, cob);
   const r = (i) => v.roofs[i % v.roofs.length];
   const SH = ['#3d6a4a', '#7a2f2a', '#2f4f7a'], o = (i) => ({ rnd, snow, shutter: SH[i % SH.length] });
-  house(7, 2.8, 3.2, 2.2, 1.4, 1.1, r(0), v.wall, o(0));
-  house(11.8, 3.2, 2.6, 2.0, 1.2, 1.0, r(1), v.wall, o(1));
+  void r; void o;   // meydandaki küçük evler kaldırıldı; yerine iki han var
   // meydanın tam ortasında Türk bayrağı; meydan ve sokaklar süs ipleriyle süslü
   const top = flagMonument(u(10), u(10), snow);
   modelProp('xmas_tree', u(13.6), u(12.4), rnd, 0.6);   // meydandaki tek yılbaşı ağacı
-  modelProp('kar_kizi', u(15.4), u(13.6), rnd, 3.9);   // ağacın yanında eşarplı kar kızı
+  modelProp('kar_kizi', u(14.2), u(11.4), rnd, 3.9);   // ağacın yanında eşarplı kar kızı
   // meydan kalabalık olmasın: tek yılbaşı ağacı merkezde; kızak ve öbür çamlar köyün dış kısmında
   for (const [n, deg, rad, rot] of [['kizak', 215, 50, -0.5], ['xmas_tree_dec', 100, 52, 0.3], ['xmas_tree_small', 305, 55, 1.2]]) { const a = deg * Math.PI / 180; modelProp(n, 25 + Math.cos(a) * rad, 25 + Math.sin(a) * rad, rnd, rot); }
   // meydanın dört köşesinde altın parıltılı çağırıcı dikilitaşları
@@ -1261,14 +1260,14 @@ function buildJapanese(rnd, def = {}) {
   P('j_ema_1_stand', tx + 6, tz - 1.5, -0.35); P('j_lighting', tx - 4.5, tz - 4, 0); P('j_lighting', tx + 3.5, tz - 5.5, 0);
   P('j_lamp_1', tx - 3, tz - 8, 0); P('j_lamp_1', tx + 2, tz - 9, 0);
   // iki geleneksel ev: batı ve kuzey-doğu
-  P('orman_hani', 52, 13.3, Math.PI / 2); P('orman_hani', 52, 36.7, -Math.PI / 2);   // iki büyük ahşap han karşılıklı; avluları doğu yoluna bakar, satıcılar avlularda
+  P('orman_hani', 45, 13.3, Math.PI / 2); P('orman_hani', 45, 36.7, -Math.PI / 2);   // iki büyük ahşap han karşılıklı; avluları doğu yoluna bakar, satıcılar avlularda
   P('j_home_1', 37.9, -23.3, -0.4); P('j_shed', 52, -22, -0.4); P('j_straw_1_basket', 44, -14, 0);
   // her yana akçaağaç ve çiçek: yol, meydan, NPC ve kapı çevresi boş bırakılır
   const VR = 58, free = (x, z, m) => {
     if (Math.hypot(x - VC, z - VC) > VR - m || Math.hypot(x - VC, z - VC) < 19 + m) return false;
     if (Math.abs(x - VC) < 4 + m || Math.abs(z - VC) < 4 + m) return false;
     for (const n of Object.values(NPC_SPOTS)) if (Math.hypot(x - n.x, z - n.z) < 5 + m) return false;
-    for (const [px, pz, r] of [[16.3, 74.2, 12], [37.9, -23.3, 11], [52, -22, 6], [52, 13.3, 15], [52, 36.7, 15], [-2, 34, 12], [4, 10, 8]]) if (Math.hypot(x - px, z - pz) < r + m) return false;
+    for (const [px, pz, r] of [[16.3, 74.2, 12], [37.9, -23.3, 11], [52, -22, 6], [45, 13.3, 15], [45, 36.7, 15], [-2, 34, 12], [4, 10, 8]]) if (Math.hypot(x - px, z - pz) < r + m) return false;
     for (let d = 0; d < 10; d++) { const a = [28, 52, 75, 118, 145, 205, 232, 256, 300, 328][d] * Math.PI / 180; if (Math.hypot(x - (VC + Math.cos(a) * 40), z - (VC + Math.sin(a) * 40)) < 7 + m) return false; }
     return true;
   };

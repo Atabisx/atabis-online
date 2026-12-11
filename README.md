@@ -1434,3 +1434,9 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Binekte uyluk ve baldır yönleri her karede mutlak hesaplanır (aimBone): iki bacak eyerin iki yanına açık iner, animasyon pozuna bağlı değildir. Başsız test: kalça-diz-ayak noktaları sol/sağda ayrık.
 - Kostüm/zırh giyilirken baş/boyun kemiğine bağlı yaka ve kapüşon üçgenleri de atılır; yüzün önüne siyah yaka girmez.
 - Gerçek telefonda denenmedi. sw.js orza2-v26.
+
+### 9.137 Merkezdeki evler kalktı, hanlar meydana yaklaştı, binekte bacaklar daha açık
+- Meydandaki iki küçük ev kaldırıldı; iki han (x=45) meydanın doğusunda karşılıklı durur, satıcılar avlularına taşındı. Kar kızı hanın yolundan çekildi.
+- Binekte uyluk açıklığı 1.5 kat artırıldı (bir ayak sağda, biri solda).
+- Taş/efsun/kutsama sürükle-bırak zaten var (9.1xx): envanterde parlayan eşyayı kuşandığın silah/zırh yuvasına sürükle.
+- Gerçek telefonda denenmedi. sw.js orza2-v27.

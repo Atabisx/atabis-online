@@ -1857,7 +1857,7 @@ function applyRide(p) {
   const foot = (side) => p.footBones && p.footBones[side] || (p.footBones = p.footBones || {}, p.footBones[side] = Object.values(p.boneMap).find((x) => x.name.endsWith(side + 'Foot')));
   for (const [up, kn, side, sg] of [[p.bones.upL, p.bones.legL, 'Left', 1], [p.bones.upR, p.bones.legR, 'Right', -1]]) {
     if (!up || !kn) continue;
-    const th = _v1.set(0, -Math.cos(1.0), 0).addScaledVector(_f, Math.sin(1.0)).applyAxisAngle(_u, sp * sg).normalize();   // uyluk: öne-aşağı, dışa açık
+    const th = _v1.set(0, -Math.cos(1.0), 0).addScaledVector(_f, Math.sin(1.0)).applyAxisAngle(_u, sp * 1.5 * sg).normalize();   // uyluk: öne-aşağı, dışa açık
     aimBone(up, kn, th);
     const ft = foot(side); if (!ft) continue;
     const sh = _v2.set(0, -1, 0).addScaledVector(_f, -0.22).addScaledVector(_v3.copy(th).setY(0), 0.35).normalize();       // baldır: aşağı, hafif geriye, dizin açıklığını izler
