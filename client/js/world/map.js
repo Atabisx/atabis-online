@@ -17,7 +17,7 @@ export const circles = [];     // {x,z,r}
 const THEMES = {
   // tek köy: karlı kış köyü, üzerine kar yağar
   village_winter: { ground: '#eef3f6', ground2: '#e6edf1', path: '#b9c3cc', plaza: '#cfd8df', sky: '#c9d6e2', fog: [40, 100], snow: true,
-    village: { wall: '#f0e8d6', roofs: ['#8c3a2b', '#3b4650', '#6e3b2a'], snowRoof: true, asian: true }, props: { snowpine: 12, rock: 5, snowman: 3, snowpile: 8 } },
+    village: { wall: '#f0e8d6', roofs: ['#8c3a2b', '#3b4650', '#6e3b2a'], snowRoof: true, asian: true }, props: { snowpine: 12, rock: 5, snowman: 1, snowpile: 8 } },
   pine_forest: { ground: '#5e8a45', ground2: '#5a8642', path: '#8a7a55', sky: '#a8c8dc', fog: [35, 95], props: { rockcl: 7, flowers: 10, fern: 16, stump: 7, glowshroom: 5, pine: 70, tree: 12, rock: 14, mushroom: 14, log: 10, m_totem: 2, m_c_yesil: 3, m_s_sarmasik: 2 } },
   // iki ayrı çöl: sarı kum tepeleri ve kızıl kanyon
   desert_dunes: { ground: '#e6c27a', ground2: '#e0bc74', path: '#cfa860', sky: '#f6e3b4', fog: [50, 125], props: { rockcl: 8, dune: 26, cactus: 34, bones: 14, sandrock: 10, palm: 6, m_boynuz: 8, m_s_isik: 4, m_c_catlak: 3 } },
@@ -250,6 +250,17 @@ function asianHouse(x, z, w, d, h, rh, roof, wall, opts = {}) {
   tbox(rl + 0.8, 0.34, 0.42, texMat(woodTex(RED2, 2)), X + W / 2, ridgeY + 0.1, Z + D / 2, false);
   for (const sg of [-1, 1]) { const c = add(new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.7, 6), mat(GOLD)), X + W / 2 + sg * (rl / 2 + 0.55), ridgeY + 0.5, Z + D / 2, false); c.rotation.z = -sg * 0.35; }
   if (snow) tbox(rl + 0.7, 0.14, 0.56, mat('#f4f8fb'), X + W / 2, ridgeY + 0.34, Z + D / 2, false);
+  // Japon dokunuşları: ahşap veranda (engawa) + korkuluk, kapı perdesi (noren), saçak altında kâğıt fenerler (chochin)
+  const deck = texMat(woodTex('#6b4a2c', 2));
+  tbox(W + 0.6, 0.14, 1.5, deck, X + W / 2, F + 0.05, Z + D + 0.95, false);
+  for (let i = 0; i <= posts; i++) tbox(0.1, 0.55, 0.1, deck, X + (W * i) / posts, F + 0.42, Z + D + 1.62, false);
+  tbox(W + 0.5, 0.08, 0.1, deck, X + W / 2, F + 0.72, Z + D + 1.62, false);
+  tbox(1.5, 0.9, 0.05, mat('#1f3558'), dx, F + 2.0, Z + D + 0.28, false);
+  tbox(1.6, 0.1, 0.1, mat('#1a1a1a'), dx, F + 2.5, Z + D + 0.28, false);
+  for (let i = 0; i < Math.max(2, posts); i++) {
+    const lx = X + W * (i + 0.5) / Math.max(2, posts), c = add(new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 6), glowMat(i % 2 ? '#ff5a3a' : '#ffd9a0', 0.95)), lx, top - 0.55, Z + D + 0.5, false);
+    c.scale.y = 1.25; add(new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.07, 6), mat('#1a1a1a')), lx, top - 0.3, Z + D + 0.5, false);
+  }
   colliders.push({ x0: X - 0.9, z0: Z - 0.9, x1: X + W + 0.9, z1: Z + D + 0.9 });
 }
 function stoneLantern(X, Z, snow) {
@@ -541,7 +552,6 @@ function buildVillage(th, rnd) {
   house(4.0, 15.4, 2.4, 1.9, 1.1, 0.9, r(1), v.wall, o(0));
   // meydanın tam ortasında Türk bayrağı; meydan ve sokaklar süs ipleriyle süslü
   const top = flagMonument(u(10), u(10), snow);
-  portraitBoard(u(10) + 5.2, u(7.3), 0);
   modelProp('xmas_tree', u(13.6), u(12.4), rnd, 0.6);   // meydandaki tek yılbaşı ağacı
   modelProp('kar_kizi', u(15.4), u(13.6), rnd, 3.9);   // ağacın yanında eşarplı kar kızı
   // meydan kalabalık olmasın: tek yılbaşı ağacı merkezde; kızak ve öbür çamlar köyün dış kısmında
@@ -569,7 +579,7 @@ function buildVillage(th, rnd) {
   for (const [x, z] of [[6.7, 6.7], [13.3, 6.7], [6.7, 13.3], [13.3, 13.3]]) lantern(u(x), u(z));
   if (v.snowRoof) {
     // köy meydanında kardan adamlar ve kar yığınları, evlerin önünde odun yığını
-    snowman(u(8.2), u(9.0)); snowman(u(12.2), u(10.6));
+    snowman(u(8.2), u(9.0));
     for (const [x, z] of [[7.6, 5.4], [12.8, 5.8], [3.6, 14.5], [14.6, 16.2]]) logPile(u(x), u(z));
   }
 }
@@ -2028,7 +2038,6 @@ export function loadMap(scene, def) {
       const main = group; group = new THREE.Group();
       const [fx, fz] = def.flag;
       flagMonument(fx, fz, !!th.snow);
-      portraitBoard(fx + 4.5, fz - 1.2, 0);
       const fg = group; group = main; group.add(fg);
       lift = () => { fg.position.y = groundH(fx, fz); };
     }

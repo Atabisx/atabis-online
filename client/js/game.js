@@ -969,6 +969,7 @@ function dressWorn(p, key) {
   const body = p.bodyMesh;
   if (p.worn) {
     if (p.worn.mesh) p.worn.mesh.removeFromParent();
+    if (p.worn.tubes) p.worn.tubes.forEach((t) => t.removeFromParent());
     if (body) body.geometry = body.userData.baseGeo;
     p.worn = null;
   }
@@ -1005,8 +1006,27 @@ function dressWorn(p, key) {
       if (/Head|Neck/i.test(n)) return;
       if ((wornCnt.get(i) || 0) >= Math.max(6, 0.3 * (bodyCnt.get(i) || 0))) core.add(i);
     });
-    // forma: karakterin kendi kıyafeti (pelerin, omuzluk, etek, bot...) tamamen gizlenir; yüz, boyun, ön kol ve eller kalır
-    if (/^kostum_(forma|suikast)/.test(key)) { core.clear(); const keep = key === 'kostum_suikast' ? /Head|Neck|Hand/i : /Head|Neck|ForeArm|Hand/i; names.forEach((n, i) => { if (!keep.test(n)) core.add(i); }); }
+    // suikast takımı: giysi yetmeyen bölgelerde karakterin kendi gövdesi kalır (eksik/yırtık görünmesin)
+    if (key === 'kostum_suikast') {
+      core.clear();
+      names.forEach((n, i) => { if (/Head|Neck|Hand/i.test(n)) return; if ((wornCnt.get(i) || 0) >= Math.max(6, 0.5 * (bodyCnt.get(i) || 1))) core.add(i); });
+    }
+    // forma: karakterin kendi kıyafeti gizlenir; kollar çıplak (deri tonlu) tüplerle çizilir, yüz, boyun ve eller kalır
+    if (/^kostum_forma/.test(key)) {
+      core.clear(); names.forEach((n, i) => { if (!/Head|Neck|Hand/i.test(n)) core.add(i); });
+      const skin = new THREE.MeshLambertMaterial({ color: '#d9b08c' }), tubes = [];
+      for (const side of ['Left', 'Right']) {
+        const up = body.skeleton.bones.find((b) => b.name.endsWith(side + 'Arm')), fo = body.skeleton.bones.find((b) => b.name.endsWith(side + 'ForeArm')), hd = body.skeleton.bones.find((b) => b.name.endsWith(side + 'Hand'));
+        for (const [a, b, rk] of [[up, fo, 0.17], [fo, hd, 0.14]]) {
+          if (!a || !b) continue;
+          const pv = b.position.clone(), len = pv.length(); if (len < 1e-6) continue;
+          const t = new THREE.Mesh(new THREE.CylinderGeometry(len * rk * 0.85, len * rk, len, 8), skin);
+          t.position.copy(pv).multiplyScalar(0.5); t.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), pv.clone().normalize());
+          t.castShadow = true; t.frustumCulled = false; a.add(t); tubes.push(t);
+        }
+      }
+      cur.tubes = tubes;
+    }
     body.geometry = w.bodyFor(body.userData.baseGeo, core);
     cur.mesh = m;
   });
