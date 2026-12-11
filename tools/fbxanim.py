@@ -5,6 +5,9 @@
 #   --zup: 3ds Max (Z yukarı) dosyası; iskeletin köküne -90° X dönmesi eklenir
 import sys, os, json, struct, math, argparse
 import numpy as np
+def _inv(m):
+    try: return np.linalg.inv(m)
+    except np.linalg.LinAlgError: return np.linalg.pinv(m)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fbx import parse, find, child
 from fbxskin import mixname, name_of, p70, local_matrix, decompose
@@ -126,7 +129,7 @@ def main():
                 if mi is None: continue
                 pk = par_of.get(k)
                 if pk in jname and jname[pk] in byname:
-                    Ml = np.linalg.inv(W[byname[jname[pk]]]) @ W[mi]
+                    Ml = _inv(W[byname[jname[pk]]]) @ W[mi]
                 else:
                     Ml = conv @ W[mi]
                 tt, q, s = decompose(Ml)

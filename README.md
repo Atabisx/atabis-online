@@ -1385,3 +1385,10 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Köy ve giriş müziği hariç tüm harita müzikleri yeniden bestelendi (tools/music/compose.py, tamamen özgün/telifsiz): orman (132 BPM), çöl (124, hicaz+ud), kar (104, koro), karanlık/ateş/kale (150, kıyasıya savaş): tempolu taiko, vurmalı yaylılar, bakır üflemeler, koro.
 - Metin taşları: arada bir taşın içinden ışıyan ruh ejderi (boynuzlu baş, çırpan kanat, ışıklı gövde) çıkıp taşın etrafında spiral çizerek göğe yükselir. Sadece yakındaki taşlarda ve aynı anda taş başına bir ejder çalışır (hafif).
 - sw.js VERSION orza2-v17. Gerçek telefonda test edilmedi.
+
+### 9.128 Kar Leoparı Melezi (boss ve evcil hayvan)
+- Verilen `Leopard_Hybrid_A2.Fbx` + doku zip'i GLB'ye çevrildi (`client/models/mobs/kar_leopari.glb`, 1.6 MB, tek parça, 1024 doku). FBX'in içinde gerçek animasyon yoktu (tek karelik poz); yürüyüş `quad` türüyle kodla canlandırılıyor.
+- **Boss:** `Kar Leoparı Melezi` (lv 37) Kış Ovası boss listesine eklendi (3 kopya, `kb_leopar`).
+- **Evcil hayvan:** `Kar Leoparı Yavrusu` (`pet_leopar`): saldırı +38, kritik +%4, kaçınma +%4, can +300; pet becerisi "Kar Çevikliği"; pet kutusundan düşer, premium mağazada 400.
+- İki `.rar` dosyası açılamadığı için kullanılmadı.
+- Gerçek telefonda test edilmedi.

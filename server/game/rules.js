@@ -151,7 +151,7 @@ const PET_SKILLS = {
   pet_kabak: ['exp', 'Hasat Bereketi', 3, 6, 10],
   pet_limon_civciv: ['hpregen', 'Limon Ferahlığı', 3, 6, 10], pet_emberkit: ['drop', 'Köz Kokusu', 3, 6, 10],
   pet_mavi_ejder: ['avgdef', 'Mavi Pullar', 2, 4, 7], pet_efsane_ejder: ['skill', 'Efsane Nefesi', 3, 6, 10],
-  pet_yumurta_ejder: ['exp', 'Yumurta Bereketi', 3, 6, 10], pet_kristal_ejder: ['avgdmg', 'Kristal Yankısı', 2, 4, 7], pet_koloss: ['avgdmg', 'Karanlık Hışım', 2, 4, 7],
+  pet_yumurta_ejder: ['exp', 'Yumurta Bereketi', 3, 6, 10], pet_kristal_ejder: ['avgdmg', 'Kristal Yankısı', 2, 4, 7], pet_koloss: ['avgdmg', 'Karanlık Hışım', 2, 4, 7], pet_leopar: ['atkspeed', 'Kar Çevikliği', 3, 6, 10],
 };
 const PET_SKILL_TEXT = { monster: 'Canavarlara karşı güç %', drop: 'Eşya düşme şansı %', dodge: 'Kaçınma %', avgdef: 'Ort. savunma %', skill: 'Beceri hasarı %', avgdmg: 'Ort. hasar %', atkspeed: 'Saldırı hızı %', hpregen: 'Can yenileme %', exp: 'Tecrübe %', yang: 'Yang bonusu %' };
 const petExpFor = (lv) => 100 + lv * lv * 40;

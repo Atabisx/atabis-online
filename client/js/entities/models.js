@@ -11,6 +11,7 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 // legTop: bacakların bittiği yükseklik (boyun oranı); armX: bu yatay uzaklıktan sonrası kol (boyun oranı)
 export const MOB_MODELS = {
   kurt:        { kind: 'quad', size: 0.8, legTop: 0.42, head: 0.3, tail: 0.14, freq: 11, amp: 0.55 },
+  kar_leopari: { kind: 'quad', size: 1.6, legTop: 0.42, head: 0.22, tail: 0.3, tailFirst: true, freq: 8, amp: 0.45 },   // Kar Leoparı Melezi (boss ve evcil hayvan)
   kaplan:      { kind: 'quad', size: 0.9, legTop: 0.4, head: 0.25, tail: 0.14, freq: 9, amp: 0.5 },
   kopek:       { kind: 'sit', size: 0.9, legTop: 0.45, head: 0.32, tail: 0.0, freq: 10, amp: 0.4 },
   at:          { kind: 'quad', size: 1.65, legTop: 0.42, head: 0.3, tail: 0.1, freq: 8, amp: 0.45 },
