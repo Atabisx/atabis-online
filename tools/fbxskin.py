@@ -33,7 +33,18 @@ MIXAMO = {
 # parmaklar: Biped "Bip001 L Finger1" -> LeftHandIndex1 vb.
 FING_B = {'0': 'Thumb', '1': 'Index', '2': 'Middle', '3': 'Ring', '4': 'Pinky'}
 FING_U = {'thumb': 'Thumb', 'index': 'Index', 'middle': 'Middle', 'ring': 'Ring', 'pinky': 'Pinky'}
+def re_bip(n):
+    import re
+    m = re.match(r'Bip01-([LR])-Finger(\d)(\d?)(Nub)?$', n)
+    return ('Bip001 %s Finger%s%s%s' % (m.group(1), m.group(2), m.group(3), m.group(4) or '')) if m else n
+
+
+for _k, _v in list(MIXAMO.items()):   # 3ds Max Biped'in tireli yazımı (Bip01-L-Thigh)
+    if _k.startswith('Bip001 '): MIXAMO[_k.replace('Bip001 ', 'Bip01-').replace(' ', '-')] = _v
+
+
 def mixname(n):
+    n = re_bip(n)
     if n in MIXAMO: return 'mixamorig' + MIXAMO[n]
     # HumanIK (Maya) adları: Character1_RightHand -> mixamorigRightHand
     if n.startswith('Character1_'): return 'mixamorig' + n[len('Character1_'):]
@@ -105,6 +116,7 @@ def main():
     ap.add_argument('--texmap', default='')   # malzeme=dosya,malzeme=dosya (eksik doku için)
     ap.add_argument('--fitbody', default='Man'); ap.add_argument('--sx', type=float, default=0.9); ap.add_argument('--srctop', type=float, default=None)
     ap.add_argument('--nulls', action='store_true')   # Null düğümlerini de kemik say (3ds Max Biped: Footsteps)
+    ap.add_argument('--roty', type=float, default=0)   # modeli dikey eksende döndürür (yüzü +z'ye çevirmek için)
     ap.add_argument('--meshworld', action='store_true')   # deri Transform yerine örgünün dünya matrisini kullan (3ds Max çıkışları)
     a = ap.parse_args()
     global MESHWORLD; MESHWORLD = a.meshworld
@@ -138,6 +150,9 @@ def main():
             if models[q]['props'][2] == 'Mesh': break
             boneset.add(q)
     conv = np.diag([unit / 100.0] * 3 + [1.0])  # cm/inç -> metre, eksen zaten Y-yukarı
+    if a.roty:
+        _t = math.radians(a.roty); _c, _s = math.cos(_t), math.sin(_t)
+        conv = np.array([[_c, 0, _s, 0], [0, 1, 0, 0], [-_s, 0, _c, 0], [0, 0, 0, 1]]) @ conv
     skip = [s.strip().lower() for s in a.skip.split(',') if s.strip()]
     meshes = [i for i, o in models.items() if o['props'][2] == 'Mesh' and not any(s in name_of(o).lower() for s in skip)]
     images, materials, mat_index = [], [], {}
@@ -242,7 +257,7 @@ def main():
                     ids.append(key2[key])
                 for t in range(1, len(ids) - 1): I.append((ids[0], ids[t], ids[t + 1]))
             P = (np.c_[np.array(P), np.ones(len(P))] @ conv.T)[:, :3]
-            NN = np.array(NN); NN /= np.maximum(1e-9, np.linalg.norm(NN, axis=1, keepdims=True))
+            NN = np.array(NN) @ (conv[:3, :3] / max(1e-9, np.linalg.norm(conv[:3, 0]))).T; NN /= np.maximum(1e-9, np.linalg.norm(NN, axis=1, keepdims=True))
             UU = np.array(UU, dtype=float); UU[:, 1] = 1 - UU[:, 1]
             JJ = np.array(JJ, dtype=np.uint16); WW = np.array(WW, dtype=np.float32)
             prims_all.append({'name': name_of(mo), 'P': P.astype(np.float32), 'N': NN.astype(np.float32), 'UV': UU.astype(np.float32), 'J': JJ, 'W': WW, 'I': np.array(I, dtype=np.uint32),

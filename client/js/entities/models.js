@@ -641,6 +641,8 @@ function bodyWithout(base, hide, core) {
   return g;
 }
 export function loadWorn(key, cls) {
+  // yeni Kam (İmparatoriçe) ve Ejder Fatihi (İblis) gövdeleri için zırh kalıpları henüz üretilmedi: karakterin kendi zırhı görünür
+  if (cls === 'saman' || cls === 'okcu') return Promise.resolve(null);
   const id = key + '_' + cls;
   if (!wornCache[id]) {
     wornCache[id] = Promise.all([fetchGz(`models/worn/${id}.bin.gz`), loadModel(`models/items/${key}.glb`)]).then(([buf, scene]) => {

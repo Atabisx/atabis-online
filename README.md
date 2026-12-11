@@ -1454,3 +1454,9 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Uçurum İmparatoriçesi (`slv_imparatorice`) ve Cehennem Ejder İblisi (`slv_iblis`, kanatlı) 1024 dokuyla çevrilip Slavica Köyü meydanına konuldu.
 - Idle animasyonu iskelet bağlama uyuşmazlığı yüzünden bozuk çıktığı için ikisi de duruş pozunda hareketsiz (derisiz GLB). Hareket için ayrı yürüyüş/idle dosyaları gerekir.
 - Gerçek telefonda denenmedi. sw.js orza2-v30.
+
+### 9.141 Yeni Kam ve Ejder Fatihi modelleri
+- **Kam (Büyücü / saman):** Uçurum İmparatoriçesi. **Ejder Fatihi (okcu):** Cehennem Ejder İblisi (kanatları yarı boyuta küçültüldü, kendi silahı çıkarıldı).
+- Modellerin kendi iskeleti (3ds Max Biped) kullanıldı: `tools/fbxskin.py --meshworld --roty -90` ile derili GLB, kemikler mixamo adlarına çevrilir (`Bip01-L-Thigh` gibi tireli adlar eklendi), Soldier hareketleri `retarget.js` ile aktarılır. Üç kalite: chars_hq 2048, chars 1024, chars_lq 512 doku (1.2-3 MB; eskiler 7-14 MB'dı).
+- Yeni gövdelere göre zırh kalıbı üretilemedi (`wornglb.py` hata verdi): bu iki sınıfta zırh/kostüm eşyaları şimdilik görünmez, karakterin kendi zırhı görünür.
+- Bilinen: Ejder Fatihi'nin sol kolundaki ejder başı efekti eski modele göre ayarlıydı; konumu kayabilir. Gerçek telefonda denenmedi. sw.js orza2-v31.

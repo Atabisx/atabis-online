@@ -432,9 +432,9 @@ const CHAR_MODELS = {
   savasci: { url: 'models/chars/savasci.glb' },                // Kızıl Gölge Kılıcı (kızıl pelerinli, maskeli erkek)
   ninja: { url: 'models/chars/ninja.glb', k: 1.0 },            // Gölge Kılıcı (kızıl atkılı kadın ninja; at kuyruğu boyu etkilemesin)
   sura: { url: 'models/chars/sura.glb', k: 1.03 },             // Altın Fırtına İmparatoru (siyah-altın zırhlı erkek)
-  saman: { url: 'models/chars/saman.glb' },                    // Boşluk Hükümdarı (mor portal halkalı, dikenli siyah zırhlı kral; kılıcı kesildi)
+  saman: { url: 'models/chars/saman.glb', k: 0.235 },                    // Boşluk Hükümdarı (mor portal halkalı, dikenli siyah zırhlı kral; kılıcı kesildi)
   elf: { url: 'models/chars/elf.glb', k: 1.0 },                // Solgun Elf Suikastçısı: boss/yaratık modeli (mobs/solgun_elf.glb) tools/glbrig.py ile iskeletlendi (tools/rig/elf_suikastci.json)
-  okcu: { url: 'models/chars/okcu.glb' },                      // Kızıl Ejder Savaş Lordu (beyaz-kızıl zırhlı, kolunda ejder başı; kılıcı kesildi)
+  okcu: { url: 'models/chars/okcu.glb', k: 0.4 },                      // Kızıl Ejder Savaş Lordu (beyaz-kızıl zırhlı, kolunda ejder başı; kılıcı kesildi)
 };
 const charModels = {};   // cls -> { scene, calib, clips }
 // karakter kalitesi: bilgisayarda (fare, büyük ekran) 4096 piksel dokulu sürüm (models/chars_hq),
