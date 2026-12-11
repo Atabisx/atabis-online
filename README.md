@@ -1471,3 +1471,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - **Uçurum İmparatoriçesi** kendi 4 becerisini kullanır (Metin2 eski Suikastçı havası; kızıl-siyah-mor-gümüş): **Suikastçı Darbe** (hedefe ışınlanıp çift bıçakla X kesik, her zaman kritik), **Gölge Klonu** (iki karanlık kopya, üç açıdan saldırı, sonda dağılır), **Kanlı Hilal** (önüne büyük kızıl hilal dalgası), **Sonsuz Kesiş** (hedefin etrafında dönerek art arda kesiş, sonda büyük kızıl patlama).
 - Sunucu: `rules.skillsOf` önce `p.skin` becerilerine bakar; hasar, menzil, bekleme ve hedef mevcut `zone.useSkill` (`blink`/`single`/`front`) üzerinden çalışır; `welcome` olayı `skin` gönderir. Efektler `skillFx` ile herkese gider. Her beceriye ayrı ses (`audio.js bladeSound`), hareket (`MOVES`), simge ve efekt (`fx.js i_*`).
 - Efektler masaüstü tarayıcıda yüklenerek denendi, hata yok. Gerçek telefonda ve sunucuyla denenmedi. sw.js orza2-v34.
+
+### 9.144 Köye iki katlı ev
+- Yeni model `models/props/koy_evi.glb` (taş duvarlı, balkonlu, kiremit çatılı iki katlı ev; 4 doku 512px, ~0.8 MB). Büyük köylerde dış halkadaki iki küçük kutu ev bunun yerine geçti (`buildOuterVillage`, `def.noHouse` ile eski evler geri alınabilir). Kapı yönü meydana bakacak şekilde ayarlıdır; hangi yüzün ön olduğu görselden tahmin edildi.
+- `tools/fbx2glb.py`: malzemeye bağlı Texture düğümünün dosya adını da okur (Blender "base_color_texture" dışa aktarımı).
+- Çarpışma yarıçapı 0.5×yükseklik. Gerçek telefonda denenmedi. sw.js orza2-v35.

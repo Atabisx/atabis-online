@@ -11,7 +11,15 @@ byid = {o['props'][0]: o for o in ob['ch']}
 def nm(o): return o['props'][1].split('\x00')[0]
 conn = [c['props'] for c in cn['ch']]
 files = {f.lower(): f for f in os.listdir(texdir)}
-def texfor(mname):
+def texfor(mname, mobj=None):
+    # malzemeye bağlı Texture düğümünün dosya adı (Blender 'base_color_texture' dışa aktarımı)
+    if mobj is not None:
+        for c in conn:
+            if c[0] == 'OP' and c[2] == mobj['props'][0] and c[1] in byid and byid[c[1]]['name'] == 'Texture':
+                fn = fbx.child(byid[c[1]], 'FileName')
+                if fn:
+                    b = re.split(r'[\\/]', fn['props'][0])[-1].lower()
+                    if b in files: return os.path.join(texdir, files[b])
     base = re.sub(r'\.\d+$', '', mname)
     for suf in ('_Diffuse.png', '_Diffuse.jpg', '_BaseColor.jpg'):
         k = (base + suf).lower()
@@ -68,7 +76,7 @@ for mo in [o for o in ob['ch'] if o['name'] == 'Model']:
     for pi, pl in enumerate(polys):
         mi = int(MI[pi]) if len(MI) > 1 else int(MI[0])
         mname = nm(mats[mi]) if mi < len(mats) else 'x'
-        tp = texfor(mname)
+        tp = texfor(mname, mats[mi] if mi < len(mats) else None)
         key = tp or ('#' + mname)
         if not tp and mi < len(mats): COL[key] = matcolor(mats[mi])
         P = prims.setdefault(key, [[], [], []])

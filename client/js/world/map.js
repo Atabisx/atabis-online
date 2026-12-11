@@ -592,6 +592,7 @@ function buildOuterVillage(th, rnd, R, def = {}) {
   ring.forEach(([deg, rad], i) => {
     if (i !== 1 && i !== 6) return;   // küçük evlerin çoğu kaldırıldı; yalnız iki tane kalır
     const a = deg * Math.PI / 180, cx = VC + Math.cos(a) * rad, cz = VC + Math.sin(a) * rad;
+    if (!def.noHouse) { modelProp('koy_evi', cx, cz, rnd, Math.atan2(VC - cx, VC - cz)); return; }   // iki katlı taş-ahşap ev (balkonlu), kapısı meydana bakar
     const w = 2.6 + rnd() * 0.8, d = 2.0 + rnd() * 0.4;
     house(cx / S - w / 2, cz / S - d / 2, w, d, 1.2 + rnd() * 0.3, 1.0, roof(i), v.wall, { rnd, snow: !!v.snowRoof, shutter: ['#3d6a4a', '#7a2f2a', '#2f4f7a'][i % 3] });
     if (i % 2 === 0) barrel(cx + w * S * 0.5 + 1.2, cz + d * S * 0.5 + 1.5, !!v.snowRoof);
@@ -1174,6 +1175,7 @@ function banner(X, Z, rnd) {
 // kullanıcının getirdiği dokulu süs modelleri: boy (m), çarpışma yarıçapı oranı (0: içinden geçilir), boy oynaması
 const MODEL_PROPS = {
   col_agac1: { h: 3.2, r: 0.05, v: 0.3 }, col_agac2: { h: 3.8, r: 0.05, v: 0.3 }, col_agac3: { h: 4.0, r: 0.05, v: 0.3 }, col_agac4: { h: 2.7, r: 0.06, v: 0.3 },   // Kum Denizi: kuru çöl ağaçları
+  koy_evi: { h: 7.5, r: 0.5, v: 0 },   // iki katlı taş-ahşap köy evi (Blender, 4 doku)
   xmas_tree: { h: 5.4, r: 0.09, v: 0 }, kar_kizi: { h: 2.1, r: 0.25, v: 0 },
   xmas_tree_dec: { h: 6.2, r: 0.07, v: 0 }, xmas_tree_small: { h: 3.0, r: 0.1, v: 0 }, kizak: { h: 1.7, r: 0.35, v: 0 },   // yılbaşı süsleri: süslü ağaç, küçük ağaç, hediyeli kızak   // yılbaşı ağacı (hediye kutuları dahil), köy meydanında
   diken: { h: 1.3, r: 0.35, v: 0.3 }, balcik: { h: 1.0, r: 0, v: 0.3 }, harabe_kapi: { h: 4.6, r: 0.4, v: 0.15 },
