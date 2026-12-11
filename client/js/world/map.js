@@ -1205,6 +1205,7 @@ const MODEL_PROPS = {
   slv_fence: { h: 2.2, r: 0, v: 0 }, slv_gate: { h: 4, r: 0, v: 0 }, slv_tree1: { h: 10, r: 0.04, v: 0.3 }, slv_tree2: { h: 11, r: 0.04, v: 0.3 }, slv_tree5: { h: 11, r: 0.05, v: 0.3 }, slv_tree6: { h: 14, r: 0.04, v: 0.25 },
   slv_bush1: { h: 2.6, r: 0.2, v: 0.4 }, slv_bush2: { h: 2.6, r: 0.2, v: 0.4 }, slv_rock: { h: 3, r: 1.4, v: 0.3 },
   slv_barrel: { h: 1.0, r: 0.4, v: 0 }, slv_crate1: { h: 0.8, r: 0.5, v: 0.1 }, slv_crate2: { h: 1.1, r: 0.5, v: 0.1 }, slv_basket: { h: 0.8, r: 0.4, v: 0.1 }, slv_bale: { h: 0.7, r: 0.5, v: 0.1 },
+  slv_imparatorice: { h: 2.1, r: 0.15, v: 0 }, slv_iblis: { h: 2.6, r: 0.25, v: 0 },   // kullanıcının iki yeni karakteri (duruş pozunda, hareketsiz)
   slv_chest: { h: 0.9, r: 0.8, v: 0 }, slv_table: { h: 1.1, r: 0.9, v: 0 }, slv_bench: { h: 0.8, r: 0.9, v: 0 }, slv_wheel: { h: 4.2, r: 0.5, v: 0 }, slv_sign: { h: 3.2, r: 0.2, v: 0 }, slv_platform: { h: 0.5, r: 0, v: 0 }, slv_vfence: { h: 1.6, r: 0, v: 0 }, slv_forester: { h: 0.9, r: 0.6, v: 0 },
   j_fence_1: { h: 1.2, r: 0, v: 0 }, j_fence_1_column: { h: 1.4, r: 0.2, v: 0 },
   c_kizil: { f: 's_crimson-runed-circle', w: 7, r: 0, v: 0.2, tint: ['#352a2c', '#ff3a3a'] },
@@ -1314,10 +1315,12 @@ function buildSlavica(rnd) {
   // kulübeler: kapı uzun cephede; kuzey sıra güneye (+z), güney sıra kuzeye bakar
   P('slv_hut_b', 8, 8, 0); P('slv_hut_a', 42, 8, 0); P('slv_hut_a', 8, 42, PI); P('slv_hut_b', 42, 42, PI);
   P('slv_cubby', 58, 10, -H); P('slv_penthouse', 58, 40, -H); P('slv_shed', -8, 10, H); P('slv_woodroof', -8, 40, H);
-  P('slv_tower', 25, -4, 0); P('slv_tower', 25, 54, PI); P('slv_hovel', 19, 17, 0.4); P('slv_privy', 31, 33, PI + 0.3);
+  P('slv_tower', 25, -4, 0); P('slv_tower', 25, 54, PI); P('slv_hovel', 13, 17, 0.4); P('slv_privy', 31, 33, PI + 0.3);
   // meydan: sahne, bankalar, masa, fıçılar
   P('slv_platform', 25, 25, H); P('slv_bench', 19, 22, 0); P('slv_bench', 31, 28, PI); P('slv_bench', 22, 31, H); P('slv_bench', 28, 19, -H);
   P('slv_sign', 33, 21, -0.5); P('slv_wheel', 38, 28, 0.4); P('slv_table', 15, 29, 0.2);
+  // iki yeni karakter: Uçurum İmparatoriçesi ve Cehennem Ejder İblisi sahnenin önünde
+  P('slv_imparatorice', 31, 19, 0); P('slv_iblis', 19, 19, PI);
   // evlerin önü: fıçı, sandık, sepet, saman
   for (const [n, x, z, r] of [['slv_barrel', 3, 14, 0], ['slv_barrel', 4.2, 14.4, 0], ['slv_crate1', 12, 14, 0.3], ['slv_crate2', 13.2, 14.6, 0.1], ['slv_basket', 36, 14, 0], ['slv_bale', 47, 14.5, 0.5], ['slv_barrel', 48, 14, 0],
     ['slv_chest', 45, 36, PI], ['slv_barrel', 5, 36, 0], ['slv_crate1', 11, 36, 0.4], ['slv_basket', 38, 36, 0], ['slv_bale', 52, 33, 1.2], ['slv_forester', 52, 20, 0.7], ['slv_barrel', 52, 31, 0]]) P(n, x, z, r);

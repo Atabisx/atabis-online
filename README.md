@@ -1449,3 +1449,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Meydan: sahne, bankalar, masa, tabela, NPC'ler; çevrede 4 kulübe, kule, ağıl, hela, ağaç, çalı, kaya. Güvenli, yaratık doğmaz; batı kapısı 1. köye döner.
 - tools/fbxskin.py: --texmap "*=dosya" ile tüm malzemelere aynı doku verilebilir.
 - Gerçek telefonda denenmedi. sw.js orza2-v29.
+
+### 9.140 Slavica Köyü'ne iki yeni karakter
+- Uçurum İmparatoriçesi (`slv_imparatorice`) ve Cehennem Ejder İblisi (`slv_iblis`, kanatlı) 1024 dokuyla çevrilip Slavica Köyü meydanına konuldu.
+- Idle animasyonu iskelet bağlama uyuşmazlığı yüzünden bozuk çıktığı için ikisi de duruş pozunda hareketsiz (derisiz GLB). Hareket için ayrı yürüyüş/idle dosyaları gerekir.
+- Gerçek telefonda denenmedi. sw.js orza2-v30.
