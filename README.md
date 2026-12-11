@@ -1392,3 +1392,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - **Evcil hayvan:** `Kar Leoparı Yavrusu` (`pet_leopar`): saldırı +38, kritik +%4, kaçınma +%4, can +300; pet becerisi "Kar Çevikliği"; pet kutusundan düşer, premium mağazada 400.
 - İki `.rar` dosyası açılamadığı için kullanılmadı.
 - Gerçek telefonda test edilmedi.
+
+### 9.129 Uzaylı Avcı (Alien4 boss)
+- `.rar` paketleri sistemdeki libarchive ile açıldı (Mesh.fbx + 8 animasyon + 4K dokular). `tools/fbxskin.py` + `tools/fbxanim.py` ile derili GLB'ye çevrildi: `client/models/mobs/uzayli.glb` (1.3 MB, 1024 doku), gerçek klipler: Idle, Walk, Run, Atk, Beaten.
+- **Boss:** `Uzaylı Avcı` (lv 88) Kadim Boss Vadisi'nde, 3 kopya (`lb_uzayli`).
+- İkinci doku (Skin2) ve ölüm/geri yürüme klipleri henüz kullanılmıyor. Gerçek telefonda test edilmedi.

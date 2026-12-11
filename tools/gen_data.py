@@ -544,7 +544,8 @@ LEVEL_MAPS = {
         ('lb_cehennem', 'Cehennem Şövalyesi', 77, 'humanoid', '#2a2522', 1.8, {'model': 'cehennem_sovalyesi', 'aura': '#ff6a3d', 'n': 3})]),
     13: ('Kadim Boss Vadisi', 85, 'dragon_valley', 13, [
         ('lb_sirtlan', 'Sırtlan Reisi Kahkaha', 87, 'wolf', '#c9a36a', 2.6, {'model': 'sirtlan', 'aura': '#ffb347', 'hitR': 2.6, 'n': 3}),
-        ('lb_golem', 'Kadim Taş Golem', 90, 'golem', '#8d8a82', 2.4, {'model': 'golem', 'aura': '#9fff7f', 'hitR': 3.0, 'n': 3})]),
+        ('lb_golem', 'Kadim Taş Golem', 90, 'golem', '#8d8a82', 2.4, {'model': 'golem', 'aura': '#9fff7f', 'hitR': 3.0, 'n': 3}),
+        ('lb_uzayli', 'Uzaylı Avcı', 88, 'humanoid', '#7fd1a8', 1.0, {'model': 'uzayli', 'aura': '#7fffd4', 'hitR': 2.4, 'n': 3})]),
 }
 KEEP_BOSSES = {'zkralice', 'dunyaboss'}   # olay sistemleri buna bağlı: zindan ve dünya boss'u
 # metin haritalarının dev boss'ları: para ve level kasılır (her harita farklı, 3'er tane, çok büyük)

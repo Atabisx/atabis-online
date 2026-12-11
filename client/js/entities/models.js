@@ -31,6 +31,7 @@ export const MOB_MODELS = {
   lav_canavari: { kind: 'quad', size: 1.3, legTop: 0.32, head: 0.26, tail: 0.25, freq: 8, amp: 0.45 },
   kertenkele:  { kind: 'quad', size: 1.0, legTop: 0.26, head: 0.28, tail: 0.3, tailFirst: true, freq: 10, amp: 0.5 },
   // iskeletli ve kendi animasyonları olan modeller (kind: skel): klip adları dosyadakilerle aynı
+  uzayli:      { kind: 'skel', size: 3.2, clips: { idle: 'Idle', walk: 'Walk', run: 'Run', atk: 'Atk', hit: 'Beaten' }, walkRate: 1.1 },   // Uzaylı Avcı (Alien4)
   kurbaga:     { kind: 'skel', size: 1.05, clips: { idle: ['Idle', 'Idle2'], walk: 'Walk', run: 'Run', atk: ['Atk', 'Atk2'], hit: 'Beaten', die: 'Death', roar: 'Roar' }, walkRate: 1.3 },
   boynuzlu_seytan: { kind: 'skel', size: 2.3, clips: { idle: 'Idle', walk: 'Walk', run: 'Run', atk: 'Atk', die: 'Die', roar: 'Roar' }, walkRate: 1.1 },
   kurt_adam:   { kind: 'skel', size: 2.4, clips: { idle: 'Idle', walk: 'Idle', run: 'Idle', atk: 'Idle' }, walkRate: 1.0 },
