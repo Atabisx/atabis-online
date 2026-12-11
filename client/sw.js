@@ -3,7 +3,7 @@
 // ağ yoksa son kopya kullanılır. 3D modeller ve resimler saklanır ama arka planda sunucuyla karşılaştırılır:
 // dosya güncellendiyse (yeni karakter dokusu, yeni zırh) bir sonraki açılışta yenisi gelir.
 // VERSION değişince eski önbellek tamamen silinir (büyük model güncellemelerinde artır).
-const VERSION = 'orza2-v24';
+const VERSION = 'orza2-v25';
 const ASSETS = /\.(glb|gz|png|jpg|jpeg|webp|woff2?|wav)$/i;
 
 self.addEventListener('install', (e) => { self.skipWaiting(); });

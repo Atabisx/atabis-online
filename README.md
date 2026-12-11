@@ -1424,3 +1424,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Küçük evlerin çoğu kaldırıldı: dış halkada 10 yerine 2 ev, meydan çevresinde 5 yerine 2 ev, batıdaki Japon evi ve sepetleri.
 - İki **Orman Hanı** doğu yolunun iki yanında karşılıklı duruyor (kuzeydeki kapısı güneye, güneydeki kuzeye bakar). Satıcılar hanların fenceli avlularında: kuzey handa İksirci, Silahçı, Zırhçı, Kostümcü; güney handa Seyis, Demirci, Depo, Kâhin. Işınlayıcı meydanda kaldı.
 - Hanın içine girilmiyor (çatı oyuncunun görüşünü kapatacağı için); satıcılar avluda, çatının hemen önünde. Gerçek telefonda test edilmedi.
+
+### 9.135 Binekte bacaklar eyerin iki yanında
+- Binici artık ata oturur gibi oturuyor: uyluklar öne-aşağı inip dikey eksende dışa açılıyor (önceden ön eksende dönüyordu, uyluk öne baktığı için sadece kıvrılıyordu, bacaklar iki yana inmiyordu). Baldırlar aşağı sarkıyor.
+- Açıklık her bineğe göre ayarlı (`spread`, models.js): at 0.45, savaş kaplanı 0.5, raptor 0.4, mamut 0.8 radyan. Bulutta ayakta durma aynen kaldı.
+- Bilgisayarda oyuncu modeliyle görsel doğrulama yapılamadı (karakter modeli girişten önce yüklenmiyor); açılar elle hesaplandı. Telefonda kontrol edilmeli.

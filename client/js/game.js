@@ -7,7 +7,7 @@ import { buildAmbient } from './world/ambient.js';
 import { ensureMapAssets } from './mapdl.js';
 import { streamFocus, themeOf, loadMap, updateMap, setMapQuality, colliders, circles, BOUNDS, groundH, blockedAt, hasGround, setGroundEnabled } from './world/map.js';
 import { buildMob } from './entities/mobs.js';
-import { itemModel, ITEM_MODELS, attachMountModel, MOUNT, WORN, loadWorn, loadModel } from './entities/models.js';
+import { itemModel, ITEM_MODELS, attachMountModel, MOUNT, MOUNTS, WORN, loadWorn, loadModel } from './entities/models.js';
 import { buildOutfit, undersuitColor } from './entities/outfits.js';
 import { retargetClips, correctFrame } from './entities/retarget.js';
 import * as sfx from './audio.js';
@@ -1839,7 +1839,9 @@ function applyRide(p) {
   _r.crossVectors(_f, _u);
   p.model.updateMatrixWorld(true);
   rotWorld(p.bones.upL, _r, 1.0); rotWorld(p.bones.upR, _r, 1.0);          // uylukler öne-aşağı (atın sırtını sarar)
-  rotWorld(p.bones.upL, _f, -0.3); rotWorld(p.bones.upR, _f, 0.3);          // hafif yana açık
+  // uyluklar eyerin iki yanına açılır (dikey eksende dışa): gövdenin her iki yanında birer bacak; geniş binekte daha açık
+  const sp = (MOUNTS[p.mounted] && MOUNTS[p.mounted].spread) || 0.5;
+  rotWorld(p.bones.upL, _u, sp); rotWorld(p.bones.upR, _u, -sp);
   rotWorld(p.bones.legL, _r, -1.3); rotWorld(p.bones.legR, _r, -1.3);        // baldırlar aşağı sarkar, topuklar hafif geride
   if (p.bones.spine) rotWorld(p.bones.spine, _r, 0.12);                       // gövde hafif öne eğik
   if (p.swingT <= 0) {
