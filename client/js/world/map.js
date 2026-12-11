@@ -47,6 +47,7 @@ const THEMES = {
   demon: { ground: '#3a1a1a', ground2: '#361818', path: '#4a2a2a', sky: '#2a0a0a', fog: [20, 65], props: { m_buyucu_kulesi: 2, rockcl: 8, spike: 35, lava: 12, lavarock: 15, m_diken: 10, m_harabe_kapi: 3, m_kokler: 6, m_s_nobetci: 5, m_s_taht: 3, m_c_kizil: 5, m_c_kor: 3 } },
   dragon_valley: { ground: '#7a8a5a', ground2: '#768656', path: '#9a8a6a', sky: '#c8b8a8', fog: [35, 95], props: { rockcl: 10, glowshroom: 3, boulder: 30, bones: 15, tree: 10, m_ejder_heykeli: 6, m_boynuz: 8, m_totem: 3, m_s_taht: 4, m_s_isik: 3, m_c_kor: 3 } },
   lake: { ground: '#6c9b4b', ground2: '#689748', path: '#b8996a', sky: '#a8d0e8', fog: [45, 110], props: { flowers: 14, rockcl: 5, fern: 8, stump: 3, tree: 16, pine: 12, reed: 25, rock: 8, m_s_isik: 2 } },
+  slavica: { ground: '#6f9a4a', ground2: '#6a9546', path: '#a08a62', sky: '#a9c9e0', fog: [45, 120], props: {} },
   kabak: { ground: '#1c0f0d', ground2: '#190d0b', path: '#2e1812', sky: '#1a0604', fog: [18, 62], props: { rockcl: 8, lava: 22, lavarock: 28, spike: 16, dead: 12, m_diken: 8, m_kokler: 7, m_s_nobetci: 3, m_c_kizil: 5, m_c_kor: 4 } },
   dark_throne: { ground: '#15141a', ground2: '#131218', path: '#24222c', sky: '#08060e', fog: [16, 60], props: { m_buyucu_kulesi: 3, glowshroom: 10, rockcl: 5, pillar: 25, darkcrystal: 30, spike: 10, m_harabe_kapi: 4, m_diken: 8, m_kokler: 6, m_s_kafatasi: 5, m_s_nobetci: 4, m_c_nekro: 6 } },
 };
@@ -1198,6 +1199,13 @@ const MODEL_PROPS = {
   j_bamboo_1: { h: 7, r: 0, v: 0.35 }, j_bamboo_3: { h: 6, r: 0, v: 0.3 }, j_ema_1_stand: { h: 2.8, r: 0.3, v: 0.05 },
   j_straw_1_basket: { h: 0.9, r: 0.3, v: 0.2 }, j_shed: { h: 3.4, r: 0.6, v: 0.05 }, j_entrance_wall: { h: 4.2, r: 0.25, v: 0 },
   j_maple: { h: 7, r: 0.05, v: 0.45 },
+  // Slavica köy seti (kullanıcının modelleri; palet dokulu, yarı yarıya gerçek boyutta)
+  slv_hut_a: { h: 5.2, r: 0.85, v: 0 }, slv_hut_b: { h: 5.5, r: 0.85, v: 0 }, slv_tower: { h: 9, r: 0.4, v: 0.05 }, slv_cubby: { h: 5, r: 0.45, v: 0 },
+  slv_penthouse: { h: 5.4, r: 0.45, v: 0 }, slv_shed: { h: 4.8, r: 0.5, v: 0 }, slv_woodroof: { h: 3.4, r: 0.45, v: 0 }, slv_hovel: { h: 2.2, r: 0.5, v: 0 }, slv_privy: { h: 3, r: 0.4, v: 0 },
+  slv_fence: { h: 2.2, r: 0, v: 0 }, slv_gate: { h: 4, r: 0, v: 0 }, slv_tree1: { h: 10, r: 0.04, v: 0.3 }, slv_tree2: { h: 11, r: 0.04, v: 0.3 }, slv_tree5: { h: 11, r: 0.05, v: 0.3 }, slv_tree6: { h: 14, r: 0.04, v: 0.25 },
+  slv_bush1: { h: 2.6, r: 0.2, v: 0.4 }, slv_bush2: { h: 2.6, r: 0.2, v: 0.4 }, slv_rock: { h: 3, r: 1.4, v: 0.3 },
+  slv_barrel: { h: 1.0, r: 0.4, v: 0 }, slv_crate1: { h: 0.8, r: 0.5, v: 0.1 }, slv_crate2: { h: 1.1, r: 0.5, v: 0.1 }, slv_basket: { h: 0.8, r: 0.4, v: 0.1 }, slv_bale: { h: 0.7, r: 0.5, v: 0.1 },
+  slv_chest: { h: 0.9, r: 0.8, v: 0 }, slv_table: { h: 1.1, r: 0.9, v: 0 }, slv_bench: { h: 0.8, r: 0.9, v: 0 }, slv_wheel: { h: 4.2, r: 0.5, v: 0 }, slv_sign: { h: 3.2, r: 0.2, v: 0 }, slv_platform: { h: 0.5, r: 0, v: 0 }, slv_vfence: { h: 1.6, r: 0, v: 0 }, slv_forester: { h: 0.9, r: 0.6, v: 0 },
   j_fence_1: { h: 1.2, r: 0, v: 0 }, j_fence_1_column: { h: 1.4, r: 0.2, v: 0 },
   c_kizil: { f: 's_crimson-runed-circle', w: 7, r: 0, v: 0.2, tint: ['#352a2c', '#ff3a3a'] },
 };
@@ -1297,6 +1305,37 @@ function buildJapanese(rnd, def = {}) {
     stem.receiveShadow = false; group.add(stem); group.add(head);
     flowerCount = fl.length;
   }
+}
+
+// Slavica köyü (test haritası): palet dokulu ahşap kütük kulübeler, ağıl, kule ve bol doğa
+function buildSlavica(rnd) {
+  const P = (n, x, z, rot) => modelProp(n, x, z, rnd, rot);
+  const H = Math.PI / 2, PI = Math.PI;
+  // kulübeler: kapı uzun cephede; kuzey sıra güneye (+z), güney sıra kuzeye bakar
+  P('slv_hut_b', 8, 8, 0); P('slv_hut_a', 42, 8, 0); P('slv_hut_a', 8, 42, PI); P('slv_hut_b', 42, 42, PI);
+  P('slv_cubby', 58, 10, -H); P('slv_penthouse', 58, 40, -H); P('slv_shed', -8, 10, H); P('slv_woodroof', -8, 40, H);
+  P('slv_tower', 25, -4, 0); P('slv_tower', 25, 54, PI); P('slv_hovel', 19, 17, 0.4); P('slv_privy', 31, 33, PI + 0.3);
+  // meydan: sahne, bankalar, masa, fıçılar
+  P('slv_platform', 25, 25, H); P('slv_bench', 19, 22, 0); P('slv_bench', 31, 28, PI); P('slv_bench', 22, 31, H); P('slv_bench', 28, 19, -H);
+  P('slv_sign', 33, 21, -0.5); P('slv_wheel', 38, 28, 0.4); P('slv_table', 15, 29, 0.2);
+  // evlerin önü: fıçı, sandık, sepet, saman
+  for (const [n, x, z, r] of [['slv_barrel', 3, 14, 0], ['slv_barrel', 4.2, 14.4, 0], ['slv_crate1', 12, 14, 0.3], ['slv_crate2', 13.2, 14.6, 0.1], ['slv_basket', 36, 14, 0], ['slv_bale', 47, 14.5, 0.5], ['slv_barrel', 48, 14, 0],
+    ['slv_chest', 45, 36, PI], ['slv_barrel', 5, 36, 0], ['slv_crate1', 11, 36, 0.4], ['slv_basket', 38, 36, 0], ['slv_bale', 52, 33, 1.2], ['slv_forester', 52, 20, 0.7], ['slv_barrel', 52, 31, 0]]) P(n, x, z, r);
+  // doğa: köy alanının dışına ve evlerden uzağa ağaç, çalı, kaya
+  const spots = [[8, 8], [42, 8], [8, 42], [42, 42], [58, 10], [58, 40], [-8, 10], [-8, 40], [25, -4], [25, 54], [25, 25]];
+  const near = (x, z, m) => spots.some(([sx, sz]) => Math.hypot(x - sx, z - sz) < m) || (Math.abs(z - 25) < 6) || (Math.abs(x - 25) < 5 && z > -10 && z < 60);
+  const trees = ['slv_tree1', 'slv_tree2', 'slv_tree5', 'slv_tree6'];
+  for (let t = 0, n = 0; t < 600 && n < 70; t++) {
+    const x = -14 + rnd() * 78, z = -14 + rnd() * 78;
+    if (near(x, z, 11) || Math.hypot(x - 25, z - 25) < 17) continue;
+    P(trees[(rnd() * trees.length) | 0], x, z); n++;
+  }
+  for (let t = 0, n = 0; t < 400 && n < 40; t++) {
+    const x = -14 + rnd() * 78, z = -14 + rnd() * 78;
+    if (near(x, z, 8) || Math.hypot(x - 25, z - 25) < 11) continue;
+    P(rnd() < 0.5 ? 'slv_bush1' : 'slv_bush2', x, z); n++;
+  }
+  for (const [x, z] of [[-4, 52], [62, -2], [60, 54], [-6, -2]]) P('slv_rock', x, z);
 }
 
 // ---------- yılbaşı süsü (kış köyü) ----------
@@ -2095,6 +2134,7 @@ export function loadMap(scene, def) {
   if (def.dungeon) buildDungeon(th, rnd, def);
   if (def.desert) buildDesertRealm(def, rnd);
   if (def.npcList) for (const n of def.npcList) npcs.push({ ...n });
+  if (def.slavica) buildSlavica(rnd);
   if (def.decor && !def.model) for (const [n, x, z, rot] of def.decor) { modelProp(n, x, z, rnd, rot); group.children[group.children.length - 1].position.y = groundH(x, z); }   // modelsiz haritalarda özel süsler
 
   // doğa: köy merkezinden, yoldan ve geçitlerden uzak

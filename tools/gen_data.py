@@ -827,6 +827,14 @@ def build(items):
                  'bounds': [-15, 85], 'spawns': [], 'bosses': ['zej_golge'], 'bossSpots': [[55, 25]], 'stoneDrops': [], 'stones': 0,
                  'spawn': [-5, 25], 'portals': [{'to': 11, 'x': -12, 'z': 25}]})
     maps[11]['portals'].append({'to': zid, 'x': WILD_BOUNDS[1] - 3, 'z': 25, 'label': 'Gölge Ejder Mağarası'})
+    # Slavica Köyü: kullanıcının Slavica FBX/doku setiyle kurulan test köyü (yaratıksız, güvenli; NPC'ler meydanda)
+    maps.append({'id': len(maps), 'name': 'Slavica Köyü (Test)', 'minLevel': 1, 'theme': 'slavica', 'village': False, 'slavica': True, 'tier': 0, 'seed': 5151,
+                 'bounds': [-15, 65], 'spawns': [], 'bosses': [], 'stoneDrops': [], 'stones': 0, 'noSpawn': [[25, 25, 60]], 'spawn': [25, 29],
+                 'portals': [{'to': 0, 'x': -12, 'z': 25}],
+                 'npcList': [{'kind': 'potions', 'name': 'Market (İksir)', 'x': 21, 'z': 27}, {'kind': 'weapons', 'name': 'Silahçı', 'x': 24, 'z': 27},
+                             {'kind': 'armor', 'name': 'Zırhçı', 'x': 27, 'z': 27}, {'kind': 'blacksmith', 'name': 'Demirci', 'x': 30, 'z': 27},
+                             {'kind': 'depot', 'name': 'Depo', 'x': 21, 'z': 23}, {'kind': 'stable', 'name': 'Seyis', 'x': 24, 'z': 23},
+                             {'kind': 'teleport', 'name': 'Işınlayıcı', 'x': 27, 'z': 23}, {'kind': 'cosmetics', 'name': 'Kostümcü', 'x': 30, 'z': 23}]})
     return mobs, maps
 
 

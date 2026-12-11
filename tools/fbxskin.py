@@ -153,7 +153,7 @@ def main():
     def material(mat_id):
         if mat_id in mat_index: return mat_index[mat_id]
         m = objs[mat_id]; nm = name_of(m); P = p70(m)
-        fn = texmap.get(nm) or texture_for(mat_id)
+        fn = texmap.get(nm) or texmap.get('*') or texture_for(mat_id)
         path = find_file(a.texdir, fn) if fn else None
         uniq = nm if all(m['name'] != nm for m in materials) else f'{nm}_{len(materials)}'
         entry = {'name': uniq, 'pbrMetallicRoughness': {'metallicFactor': 0.0, 'roughnessFactor': 0.8}}

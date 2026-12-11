@@ -1443,3 +1443,9 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.138 Site dönüşümler: tekrarlı "Efsanevi" zincirler kaldırıldı
 - Zırh, başlık, çizme, bilezik, küpe, kalkan ve kolye için ikinci (Efsanevi) zincir siteden çıkarıldı; her eşya türü tek zincir. sw.js orza2-v28.
+
+### 9.139 Slavica Köyü (test haritası)
+- Yeni harita "Slavica Köyü (Test)" (id 25, Sv.1, yaratıksız): kullanıcının Slavica FBX seti, 32x32 palet dokusuyla. Modüller (temel, yan duvar, ön duvar, tavan, çatı) birleştirilip tek parça kütük kulübe yapıldı (tools/ dışında /tmp/asm.py ile; çıktılar client/models/props/slv_*.glb).
+- Meydan: sahne, bankalar, masa, tabela, NPC'ler; çevrede 4 kulübe, kule, ağıl, hela, ağaç, çalı, kaya. Güvenli, yaratık doğmaz; batı kapısı 1. köye döner.
+- tools/fbxskin.py: --texmap "*=dosya" ile tüm malzemelere aynı doku verilebilir.
+- Gerçek telefonda denenmedi. sw.js orza2-v29.
