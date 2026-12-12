@@ -1626,3 +1626,7 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Adında "Hançer" geçen tüm silahlar çift elde görünür.
 - Ayakkabılarda evrim/dönüşüm yok.
 - İstemci önbelleği `orza2-v59`.
+
+### 9.176 Zincir kademelerine farklı model
+- Kalkan (kalkan1-9 hepsi), küpe (boho_kupe dahil), bilezik ve kolye zincirlerinde (Sv.64-99) komşu kademeler artık mümkün olduğunca farklı model kullanır. Elde yalnızca 3 bilezik ve 4 kolye modeli olduğu için bunlarda ikişer kademe aynı kalır.
+- İstemci önbelleği `orza2-v60`.

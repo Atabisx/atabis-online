@@ -53,21 +53,24 @@ def helmet_model(i):
 
 def shield_model(i):
     # kullanıcının getirdiği 9 runik kalkan (tahta -> demir -> gümüş -> altın -> kara)
-    return 'kalkan' + str({0: 1, 1: 1, 2: 2, 3: 2, 4: 3, 5: 3, 6: 3, 7: 3, 8: 5, 9: 5, 10: 5}.get(i, 7))
+    # kalkan1-9 hepsi kullanılır: zincir kademeleri (9-14) birbirinden farklı görünür
+    return 'kalkan' + str({0: 1, 1: 1, 2: 2, 3: 2, 4: 3, 5: 3, 6: 5, 7: 7, 8: 9, 9: 1, 10: 2, 11: 3, 12: 4, 13: 6, 14: 8}.get(i, 7))
 
 
 def bracelet_model(i):
     # kullanıcının getirdiği bilezikler: kırmızı boncuklu -> boho zincir -> altın yılan
-    return 'kirmizi_bilezik' if i <= 4 else 'boho_bilezik' if i <= 9 else 'yilan_bilezik'
+    return 'kirmizi_bilezik' if i <= 4 or i in (9, 10) else 'boho_bilezik' if i <= 8 or i in (11, 12) else 'yilan_bilezik'
 
 
 def earring_model(i):
     # küpe dönüşümü: Demir -> Buz -> Zehir -> Gümüş
+    if i >= 9: return {9: 'kupe_halka', 10: 'damla_kupe', 11: 'gunes_kupe', 12: 'boho_kupe', 13: 'kupe_mavi', 14: 'kupe_mavi'}[min(i, 14)]
     return ['damla_kupe', 'kupe_halka', 'gunes_kupe', 'kupe_mavi'][min(i // 4, 3)]
 
 
 def necklace_model(i):
     # kolye dönüşümü: İblis -> Demir -> Akrep -> Buz
+    if i >= 9: return {9: 'kolye_inci', 10: 'kolye_kurt', 11: 'kolye_kum', 12: 'kolye_damla', 13: 'kolye_damla', 14: 'kolye_damla'}[min(i, 14)]
     return ['kolye_kurt', 'kolye_inci', 'kolye_kum', 'kolye_damla'][min(i // 4, 3)]
 
 
