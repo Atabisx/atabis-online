@@ -35,6 +35,7 @@ async function main() {
       res.end(sharedCache[n].body);
     });
   }
+  require('./assets').routes(app);   // /assets.json: ilk açılışta indirilecek dosya listesi
   // modeller, kod ve veriler sıkıştırılmış gönderilir (yaklaşık yarı boyut)
   app.use(gzipStatic(path.join(__dirname, '..', 'client')));
   app.use('/shared', gzipStatic(path.join(__dirname, '..', 'shared')));

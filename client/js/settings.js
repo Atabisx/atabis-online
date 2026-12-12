@@ -46,6 +46,7 @@ export function setup(ctx) {
     try { localStorage.removeItem('atabis_token'); } catch (e) { /* yok */ }
     location.reload();
   }, 'Çıkış yap', 'Vazgeç', true));
+  $('setDl').addEventListener('click', () => { import('./predl.js').then((m) => m.openPredl(true)); });
   // uygulamanın içindeyken indirme düğmesi gerekmez
   if (/AtabisApp/i.test(navigator.userAgent) || window.Capacitor || document.body.classList.contains('standalone')) $('setApk').style.display = 'none';
 }

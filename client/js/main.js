@@ -3,10 +3,12 @@ import { ready, startGame, modelLoaded, lobbyMode, lobbyShowChar, lobbyLineup, l
 import './install.js';
 import { initLogin } from './loginfx.js';
 import { loadingShow, loadingHide } from './loading.js';
+import { initPredl } from './predl.js';
 
 const $ = (id) => document.getElementById(id);
 const screens = ['authScreen', 'charScreen', 'createScreen'];
 const login = initLogin();
+initPredl();   // ilk açılışta oyun dosyalarını indirme ekranı (bir kez; Sonra denirse 3 gün sormaz)
 let heroAsked = false;
 function show(id) {
   for (const s of screens) $(s).classList.toggle('show', s === id);
