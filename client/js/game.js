@@ -635,6 +635,7 @@ function calibrate(root, kOver) {
   const height = box.max.y - box.min.y;
   const k = kOver || height / 1.8;               // modelin 1 metresi
   const L = boneByName(root, 'LeftArm'), R = boneByName(root, 'RightArm');
+  const handL = boneByName(root, 'LeftHand');
   const hand = boneByName(root, 'RightHand'), finger = boneByName(root, 'RightHandMiddle1') || boneByName(root, 'RightHandIndex1');
   const spine = boneByName(root, 'Spine2') || boneByName(root, 'Spine1') || boneByName(root, 'Spine');
   const head = boneByName(root, 'Head');
@@ -655,6 +656,7 @@ function calibrate(root, kOver) {
   return {
     k, height, minY: box.min.y, faceOffset,
     sword: { bone: hand.name, ...localTransform(hand, grip, qSword, k) },
+    swordL: handL ? { bone: handL.name, ...localTransform(handL, handL.getWorldPosition(new V3()).lerp((boneByName(root, 'LeftHandMiddle1') || handL).getWorldPosition(new V3()), 0.6), qSword, k) } : null,   // sol el (çift silah)
     chest: { bone: spine.name, ...localTransform(spine, ps.clone().addScaledVector(fwd, 0.02 * k).addScaledVector(up, -0.02 * k), qBody, k) },
     helmet: { bone: head.name, ...localTransform(head, pHead.clone().addScaledVector(up, 0.1 * k).addScaledVector(fwd, 0.01 * k), qBody, k) },
     padL: { bone: L.name, ...localTransform(L, pl.clone().addScaledVector(up, 0.05 * k), qBody, k) },
@@ -1024,7 +1026,8 @@ function applyLook(p, look) {
   const w = ITEMS[p.look.weapon], a = ITEMS[p.look.armor], h = ITEMS[p.look.helmet];
   let wMesh = null;
   if (w) { wMesh = weaponMesh(w); attach(p, calib.sword, wMesh); wMesh.visible = !p.rod; }
-  p.wMesh = wMesh;
+  p.wMesh = wMesh; p.wMeshL = null;
+  if (w && w.model === 'fantezi_hancer' && calib.swordL) { const l = weaponMesh(w); attach(p, calib.swordL, l); l.visible = !p.rod; p.wMeshL = l; }   // Kızıl Çift Uçlu Hançer iki elde
   const cos = ITEMS[p.look.costume];
   if (p.custom) {
     // giyilebilir kostüm/zırh karakterin üstünde görünür (kostüm zırhı örter); öbür kostümler kıyafeti boyar
@@ -1653,6 +1656,7 @@ function setRod(p, on) {
   if (p.rod) { p.rod.parent && p.rod.parent.remove(p.rod); p.rod = null; }
   if (p.fishing) { p.lastBobber = p.fishing.bobber.position.clone(); scene.remove(p.fishing.bobber, p.fishing.line); p.fishing = null; }
   if (p.wMesh) p.wMesh.visible = !on;
+  if (p.wMeshL) p.wMeshL.visible = !on;
   const calib = p.calib || calibBase();
   if (!on || !calib || !p.boneMap) return;
   const bone = p.boneMap[calib.sword.bone]; if (!bone) return;
