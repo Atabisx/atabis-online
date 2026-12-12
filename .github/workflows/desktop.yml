@@ -1,0 +1,38 @@
+# Masaüstü uygulaması (Windows .exe, Mac, Linux). GitHub > Actions > "Masaustu" > Run workflow > sunucu adresini yaz.
+# Bitince dosyalar Releases sayfasında (desktop-N) durur.
+name: Masaustu
+on:
+  workflow_dispatch:
+    inputs:
+      server_url:
+        description: "Oyun sunucusunun adresi"
+        required: true
+        default: "http://156.233.34.211:3100/"
+permissions:
+  contents: write
+jobs:
+  build:
+    strategy:
+      matrix: { os: [windows-latest, ubuntu-latest, macos-latest] }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run: { working-directory: desktop }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Adresi yaz
+        shell: bash
+        env: { SERVER_URL: '${{ inputs.server_url }}' }
+        run: node -e "require('fs').writeFileSync('server.json',JSON.stringify({url:process.env.SERVER_URL.trim()}))"
+      - run: npm install --no-audit --no-fund
+      - run: npx electron-builder --publish never
+        env: { CSC_IDENTITY_AUTO_DISCOVERY: 'false' }
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: desktop-${{ github.run_number }}
+          name: Orza 2 Masaüstü ${{ github.run_number }}
+          files: |
+            desktop/dist/Orza2-*.exe
+            desktop/dist/Orza2-*.dmg
+            desktop/dist/Orza2-*.AppImage

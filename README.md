@@ -1521,3 +1521,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.154 Kostümler görünmez, zırh parlamaz
 - Takılı kostüm artık karakterde görünmez (taban "Kırmızı Forma" kalır), kostüm dükkândan da kalktı; envanterdeki eşyalar silinmedi. Zırh aurası/+9 şimşeği kapatıldı: yalnız silahlar parlar. Denenmedi. sw.js orza2-v42.
+
+### 9.155 Masaüstü uygulaması (Windows/Mac/Linux)
+- `desktop/` Electron kabuğu (oyun sunucudan yüklenir, tam ekran, F11) + `.github/workflows/desktop.yml`: GitHub > Actions > Masaustu > Run workflow; Windows `.exe` (kurulumsuz), Mac `.dmg`, Linux `.AppImage` Releases'a (desktop-N) konur. Workflow denenmedi (bu ortamda GitHub Actions yok); Mac sürümü imzasız, açarken izin ister. Android için mevcut `mobile/` akışı kullanılır.

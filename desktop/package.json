@@ -1,0 +1,18 @@
+{
+  "name": "orza2-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ORZA 2 Windows/Mac/Linux uygulaması (Electron kabuğu). Oyun sunucudan yüklenir.",
+  "main": "main.js",
+  "scripts": { "start": "electron .", "dist": "electron-builder" },
+  "devDependencies": { "electron": "^31.0.0", "electron-builder": "^24.13.3" },
+  "build": {
+    "appId": "com.atabisx.orza2",
+    "productName": "Orza 2",
+    "files": ["main.js", "package.json", "icon.png", "server.json"],
+    "win": { "target": "portable", "icon": "icon.png" },
+    "mac": { "target": "dmg", "icon": "icon.png" },
+    "linux": { "target": "AppImage", "icon": "icon.png" },
+    "artifactName": "Orza2-${os}.${ext}"
+  }
+}
