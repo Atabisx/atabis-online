@@ -74,9 +74,11 @@ jobs:
         working-directory: mobile/android
         run: |
           test -n "$KS_B64" || { echo "KEYSTORE_BASE64 gizli anahtarı yok"; exit 1; }
+          # yapıştırmadan gelen boşluk, satır sonu ve sondaki fazlalık (terminal yazısı) temizlenir: ilk "=" dizisinden sonrası atılır
+          printf '%s' "$KS_B64" | tr -d ' \r\n\t' | sed -E 's/(=+).*/\1/' | base64 -d > ../release.keystore || { echo "KEYSTORE_BASE64 geçersiz: base64 çıktısını baştan sona, sonunda terminal yazısı olmadan yapıştır"; exit 1; }
+          keytool -list -keystore ../release.keystore -storepass "$KS_PASS" -alias "$KS_ALIAS" >/dev/null || { echo "Keystore açılmadı: KEYSTORE_PASSWORD veya KEY_ALIAS (orza2) yanlış, ya da base64 eksik"; exit 1; }
           chmod +x gradlew
           ./gradlew bundleRelease --no-daemon
-          echo "$KS_B64" | base64 -d > ../release.keystore
           cp app/build/outputs/bundle/release/app-release.aab ../Orza2.aab
           jarsigner -keystore ../release.keystore -storepass "$KS_PASS" ../Orza2.aab "$KS_ALIAS"
           jarsigner -verify ../Orza2.aab | head -3
