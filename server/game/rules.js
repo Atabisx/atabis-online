@@ -287,7 +287,7 @@ function expGain(mobLv, playerLv, base) {
   return base;
 }
 // Kaldırılan eşyalar (hançer, yay) eski kayıtlarda kılıca çevrilir; bilinmeyen anahtarlar atılır
-const OLD_KEYS = { d_wood: 'w_wood', d_iron: 'w_iron', d_venom: 'w_shadow', b_wood: 'w_wood', b_horn: 'w_iron', b_storm: 'w_steel',
+const OLD_KEYS = { magma_kilic: 'ayaz_buyukkilic', ayaz_gurz: 'ayaz_balta', buz_balta: 'ayaz_balta', magma_gurz: 'kor_pala_agir', magma_buyukkilic: 'orman_kilic_b', celik_kilic: 'stilize_mizrak', ayaz_hancer: 'katana', maymun_asa: 'buz_mizrak', d_wood: 'w_wood', d_iron: 'w_iron', d_venom: 'w_shadow', b_wood: 'w_wood', b_horn: 'w_iron', b_storm: 'w_steel',
   // kaldırılan kodla yapılmış kanatlar: elindekiler benzer modelli kanada çevrilir
   kanat_melek: 'kanat_kugu', kanat_buz: 'kanat_peri', kanat_ates: 'kanat_yarasa', kanat_golge: 'kanat_yarasa', kanat_ejder: 'kanat_isik' };
 function fixKey(k) {
@@ -318,7 +318,7 @@ function evolveCost(def) { return Math.round((def.lv || 1) * 12000); }
 // başlangıç seti: Sv. 70 karakterin kuşandığı ve çantasındakiler
 function startKit(cls) {
   // her sınıf farklı bir silahla başlar (+9)
-  const START_WEAPON = { savasci: 'kristal_kilic', ninja: 'ayaz_hancer', sura: 'ayaz_gurz', saman: 'kok_asa', okcu: 'kor_pala', elf: 'kok_ruh_kilic' };
+  const START_WEAPON = { savasci: 'kristal_kilic', ninja: 'katana', sura: 'ayaz_balta', saman: 'kok_asa', okcu: 'kor_pala', elf: 'kok_ruh_kilic' };
   const w = (ITEMS[START_WEAPON[cls]] && START_WEAPON[cls]) || (cls === 'saman' ? 'staff9' : 'sword9');
   return {
     // +9 zırh, kolye, küpe, ayakkabı ve silah (görünüşleri uyumlu: Kristal takım); miğfer ve kalkan +0

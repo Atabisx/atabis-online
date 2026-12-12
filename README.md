@@ -1618,3 +1618,11 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Şaman asa zincirinin sonuna (Ayaz Üçlü Mızrak Asası'ndan sonra) `mistik_asa` eklendi (Sv.100, saldırı 480). Model: kullanıcının rod.fbx dosyası, `tools/dragon2glb.py` + `tools/glbslim.py` ile ~31 bin üçgene indirildi.
 - Wand.fbx (ince, turkuaz kristalli asa) dönüştürüldü ama henüz oyuna eklenmedi.
 - İstemci önbelleği `orza2-v58`.
+
+### 9.175 Asa zinciri, silinen silahlar, çift elde hançer
+- Asalar yalnızca Uçurum İmparatoriçesi görünümünde (`skin: imparatorice`) kuşanılır; başlangıç seti diğer Büyücülere kılıç verir.
+- Asa zinciri: Kök → Ayaz Üçlü Mızrak → Ejder Buz → Zümrüt Küre → Magma → Buzlu Kristal Asa (yeni, Wand.fbx) → Mistik Kristal Asa. Efsane Maymun Asası silindi.
+- Silindi: Magma Kılıcı, Ayaz Gürzü, Buz Baltası, Magma Gürzü, Magma Büyük Kılıcı, Çelik Kılıç, Ayaz Hançeri. Oyuncuların eskileri `OLD_KEYS` ile zincirdeki komşusuna çevrilir.
+- Adında "Hançer" geçen tüm silahlar çift elde görünür.
+- Ayakkabılarda evrim/dönüşüm yok.
+- İstemci önbelleği `orza2-v59`.

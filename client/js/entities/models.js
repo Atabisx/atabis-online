@@ -574,7 +574,7 @@ export const ITEM_MODELS = {
   gece_tasi_kilic: { grip: 0.1, len: 1.15, center: true },
   altin_sarmasik_kilic: { grip: 0.1, len: 1.15, center: true },
   ametist_kilic: { grip: 0.1, len: 1.1, center: true },
-  buz_mizrak: { grip: 0.3, len: 1.7, center: true }, mistik_asa: { grip: 0.3, len: 1.6, center: true },
+  buz_mizrak: { grip: 0.3, len: 1.7, center: true }, mistik_asa: { grip: 0.3, len: 1.6, center: true }, buzlu_asa: { grip: 0.3, len: 1.6, center: true },
   kok_asa: { grip: 0.3, len: 1.5, center: true }, ejderbuz_asa: { grip: 0.3, len: 1.6, center: true },
   alev_kilic: { grip: 0.1, len: 1.2, center: true }, kizil_kilic: { grip: 0.1, len: 1.15, center: true },
   ayaz_asa: { grip: 0.3, len: 1.45, center: true }, magma_asa: { grip: 0.3, len: 1.45, center: true },

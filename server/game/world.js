@@ -187,6 +187,7 @@ function createWorld(io) {
     if (p.quests.kit70 >= 2) return;
     if (p.level < R.START_LEVEL) { p.level = R.START_LEVEL; p.exp = 0; }
     const kit = R.startKit(p.class);
+    { const w = kit.equip.weapon, wd = w && R.ITEMS[w[0]]; if (wd && wd.skin && p.skin !== wd.skin && p.class !== wd.skin) w[0] = 'kristal_kilic'; }   // asa yalnız İmparatoriçe'ye; diğerleri kılıçla başlar
     const room = () => p.inventory.length < R.invSize(p);
     const again = p.quests.kit70 === 1;    // ilk setini almış: aynı eşyalar +9'a çıkar, eksikler (ayakkabı) eklenir
     for (const [slot, [key, up]] of Object.entries(kit.equip)) {
@@ -777,6 +778,7 @@ function createWorld(io) {
       const def = R.ITEMS[item.key];
       if (!def || !R.EQUIP_SLOTS.includes(def.slot)) return;
       if (!p.gm && def.classes && !def.classes.includes(p.class)) { notice(p, `${def.name} senin sınıfına uygun değil.`); return; }
+      if (!p.gm && def.skin && p.skin !== def.skin && p.class !== def.skin) { notice(p, `${def.name} yalnızca Uçurum İmparatoriçesi içindir.`); return; }
       if (!p.gm && p.level < (def.lv || 1)) { notice(p, `${def.name} için en az ${def.lv}. seviye olmalısın.`); return; }
       const old = p.equip[def.slot];
       p.inventory.splice(idx, 1);
