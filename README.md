@@ -1512,3 +1512,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.151 Metin taşına vurunca ejder kükremesi
 - Metin taşına vurunca (taş başına 3 sn'de bir) içinden parçacıktan bir ejder kafası yükselir, oyuncuya doğru alev püskürtür, yer sarsılır ve sentezlenmiş derin kükreme sesi çalar (`audio.dragonRoar`, `fx.stoneDragon`). Ek model/ses dosyası yok. Denenmedi (telefonda ve tarayıcıda görülmedi). sw.js orza2-v40.
+
+### 9.152 Kızıl Çift Uçlu Hançer hançer zincirine taşındı
+- Kılıç zincirinden çıkarıldı; Suikastçı/Elf hançer zincirinde Yılan Hançeri'nden sonra (Sv. 100, 445) ve Buz Katana'dan önce. Sitedeki zincir de güncellendi. Metin taşındaki ejder kafası/ateş zaten yalnız vurunca çıkar (9.151).
