@@ -1607,3 +1607,9 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Kazma takılıyken vuruş klibi yerine baş üstünden gövdeyle indirilen vuruş oynar (`applySwing`).
 - Çöl köyündeki kerpiç evler (prosedürel) kaldırıldı; yerine kullanıcının `koy_evi` modeli konuldu.
 - İstemci önbelleği `orza2-v56`.
+
+### 9.173 Renksiz heykeller, beyaz ruh ejderi, pagoda
+- Dokusuz/renksiz çağırıcı heykelleri ve dikilitaşları (`s_*`) ile Slavica'nın iki heykeli tüm haritalardan kaldırıldı (`modelProp`).
+- Metin taşlarının üstünde belirip kaybolan beyaz ruh ejderi kaldırıldı.
+- Köydeki benim yaptığım kırmızı pagoda (`buildShrine`) yerine kullanıcının büyücü kulesi (`buyucu_kulesi`) konuldu.
+- İstemci önbelleği `orza2-v57`.

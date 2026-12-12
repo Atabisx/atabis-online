@@ -352,6 +352,7 @@ function dragonPath(tau, ph, out) {          // taşın etrafında yükselen spi
 }
 const _dp = new THREE.Vector3(), _dq = new THREE.Vector3();
 function updateSpiritDragon(s, dt, t, near) {
+  return;   // taşın üstünde belirip kaybolan beyaz ruh ejderi kaldırıldı (yalnız taş yok olurken ejderha çıkar)
   if (s.kind === 'kabak') return;
   if (s.drT === undefined) s.drT = 2 + Math.random() * 8;
   if (!s.dr) {

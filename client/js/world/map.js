@@ -1239,6 +1239,7 @@ function paintSummon(m, cfg, key) {
   });
 }
 function modelProp(name, x, z, rnd, rot) {
+  if (/^s_/.test(name) || name === 'slv_imparatorice' || name === 'slv_iblis') return;   // dokusuz, renksiz çağırıcı heykelleri/dikilitaşları tüm haritalardan kaldırıldı
   const cfg = MODEL_PROPS[name], holder = new THREE.Group();
   holder.userData.prop = name;
   holder.rotation.y = rot !== undefined ? rot : rnd() * Math.PI * 2;
@@ -2104,7 +2105,7 @@ export function loadMap(scene, def) {
     buildVillage(th, rnd);
     if (def.villageR) buildOuterVillage(th, rnd, def.villageR, def);
     if (def.market) buildMarket(th, rnd, def.market, def.id === 0);
-    if (def.shrine) buildShrine(th, rnd, def.shrine[0], def.shrine[1]);
+    if (def.shrine) modelProp('buyucu_kulesi', def.shrine[0], def.shrine[1], rnd, 0);   // benim yaptığım kırmızı pagoda yerine kullanıcının uzun büyücü kulesi
     if (def.villageR) lampRoads(def.villageR, (x, z) => !!(def.market && Math.hypot(x - def.market.x, z - def.market.z) < def.market.r + 3));
     const vg = group; group = main;
     if (globalThis.__keepRaw) globalThis.__keepRaw.raw = vg;   // araç: birleştirilmemiş (düzenlenebilir) köyü dışa aktarmak için
