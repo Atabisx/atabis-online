@@ -1532,3 +1532,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Giriş ekranı tek bir 1672x941 resimdi; 1080p'de 1.15, 4K'da 2.3 kat büyütülüp bulanıyordu. 1200 px ve üzeri geniş ekranlarda artık 2 kat büyük `orza2_login_2x.webp` (3344x1882, 1.5 MB) kullanılır: Lanczos büyütme + yalnız parlaklıkta keskinleştirme + ince tane. Telefonda eski küçük resim kalır (veri tasarrufu).
 - Masaüstünde ekranın sağında ve altında beliren kaydırma çubukları kaldırıldı (`#authScreen { overflow: hidden }`); sürüm yazısı okunur yapıldı.
 - Sınır: resim gerçekte 4K çözünürlükte çizilmediği için yeni ayrıntı eklenmez, yalnızca keskin ve temiz görünür. Gerçek 4K için 3840x2160 bir sanat dosyası verilirse yerine konur. Masaüstü Chrome'da denendi, gerçek telefonda ve 4K monitörde denenmedi. sw.js orza2-v43.
+
+### 9.158 Karakterler kendi normal kıyafetinde
+- 9.154'te herkese sabit giydirilen "Kırmızı Forma" kaldırıldı (`cosWorn = null` in `applyLook`): zırh ve kostüm görünmez, her karakter kendi modelinin kıyafetiyle görünür. Giriş ve karakter seçim ekranı da aynı `applyLook`'u kullanır. Kod kontrolünden geçti (`node --check`); karakterlerin görünüşü gerçek telefonda denenmedi. sw.js orza2-v44.
