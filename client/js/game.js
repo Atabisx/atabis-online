@@ -1506,9 +1506,9 @@ const MOVES = {
   m_hiz: { dur: 0.6, lean: 0.2, cast: 'push', spin: 1, jump: 0.4, jumpAt: [0, 0.6] },
   m_sifa: { dur: 0.8, cast: 'raise' },
   m_guc: { dur: 0.85, jump: 0.5, jumpAt: [0.05, 0.5], cast: 'raise', lean: -0.1 },
-  w_kesik: { dur: 0.7, jump: 0.5, jumpAt: [0.05, 0.5], lunge: 0.8, lean: 0.5, cast: 'raise', combos: [[0.45, 0]] },
+  w_kesik: { dur: 0.8, jump: 0.35, jumpAt: [0.05, 0.4], lunge: 1.3, combos: [[0.1, 0], [0.28, 1], [0.46, 2]] },   // yakından üç kılıç darbesi (büyü pozu yok: baş düz bakar)
   w_patlama: { dur: 1.0, jump: 1.1, jumpAt: [0.1, 0.55], lunge: 0.2, lean: 0.7, cast: 'raise', combos: [[0.6, 1]] },
-  w_meteor: { dur: 1.3, jump: 0.6, jumpAt: [0.1, 0.85], cast: 'raise' },
+  w_meteor: { dur: 1.4, jump: 1.6, jumpAt: [0.1, 0.75], lunge: 0.4, spin: 1, combos: [[0.2, 0], [0.4, 1], [0.8, 2]] },   // havaya sıçrayıp kılıçla yere iner
   w_nefes: { dur: 1.0, lunge: -0.4, lean: -0.3, cast: 'push' },
   w_hayalet: { dur: 0.8, lean: 0.6, lunge: 1.0, jump: 0.4, jumpAt: [0.05, 0.6], cast: 'push', combos: [[0.5, 2]] },
   w_kiyamet: { dur: 2.0, jump: 1.8, jumpAt: [0.15, 0.85], lunge: 0.5, cast: 'raise', combos: [[0.8, 1]] },

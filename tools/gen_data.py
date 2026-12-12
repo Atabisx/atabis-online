@@ -871,9 +871,9 @@ SKILLS = {
         sk('m_pence', 'Zincir Şimşek', 'Mavi şimşek düşmandan düşmana sıçrar (3 hedef, 10. seviyede 4, M1\'de 5); her hedefe yıldırım çarpar.', 'chain', 28, 3, 9, '#7fd0ff', range=6.5, mult=1.6, multLv=0.13, combo=1),
     ],
     'okcu': [
-        sk('w_kesik', 'Ejder Kesiği', 'Silahını kaldırıp yere indirir; arkasında kızıl-altın ejder alevi bırakır, geniş alanda hasar verir.', 'front', 16, 3, 5, '#ff5a3c', radius=6.5, mult=1.7, multLv=0.13, combo=1),
+        sk('w_kesik', 'Ejder Kesiği', 'Yakından üç hızlı kılıç darbesi savurur; son darbede önüne kızıl-altın alevli ejder hilali gönderir.', 'front', 16, 3, 5, '#ff5a3c', radius=6.5, mult=1.7, multLv=0.13, combo=1),
         sk('w_patlama', 'Kızıl Ejder Patlaması', 'Silahını yere saplar; kızıl-siyah enerji sütunları ve dev alev ejder başı çevredekileri yakıp sersemletir.', 'aoe', 28, 4, 11, '#ff3b2f', radius=5.5, mult=2.0, multLv=0.15, stun=1.2, combo=1),
-        sk('w_meteor', 'Ejder Meteoru', 'Gök kararır; alev alev kızıl-altın ejder meteorları yağar, düşenler patlar ve yakar.', 'aoe', 40, 5, 16, '#ffb02e', radius=9, mult=2.3, multLv=0.17, dot={'mult': 0.25, 'multLv': 0.02, 'sec': 4}),
+        sk('w_meteor', 'Ejder Meteoru', 'Havaya sıçrayıp kılıcıyla yere iner; çevresine alev alev ejder meteorları yağar, düşenler patlar ve yakar.', 'aoe', 40, 5, 16, '#ffb02e', radius=9, mult=2.3, multLv=0.17, dot={'mult': 0.25, 'multLv': 0.02, 'sec': 4}),
         sk('w_nefes', 'Cehennem Ejder Nefesi', 'Önüne dev kızıl ejder ateşi püskürtür; düşmanları geri savurur.', 'front', 34, 4, 13, '#ff7a1a', radius=10, mult=2.2, multLv=0.16, knock=4.5, combo=1),
     ],
     # Uçurum İmparatoriçesi (Kam görünümü): Metin2 eski Suikastçı havasında kırmızı-siyah-mor-gümüş bıçak becerileri

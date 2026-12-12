@@ -1777,20 +1777,20 @@ function skillBody(sk0, ctx, tier) {
       } }); }, 220);
       break;
     // ----- Kızıl Ejder Savaş Lordu (Ejder Fatihi) -----
-    case 'w_kesik': {  // silah kalkar, yere iner: kızıl-altın ejder alev izi, yerde kızıl enerji dalgası
-      charge(follow, hand, c, 0.22, 18);
+    case 'w_kesik': {  // Ejder Kesiği: yakından üç hızlı kılıç darbesi, son darbede alevli ejder hilali
+      swordFire(ctx.caster, 0.8, c, 1.3);
+      const sw = [[0.8, 1.2, '#ffd23f', 0.9], [-0.8, 1.2, c, -0.9], [0.0, 1.7, '#ff3b2f', 0.2]];
+      sw.forEach(([da, y, col, tl], i) => later(() => {
+        slashArc(f.x, y, f.z, face + da, 2.1 + i * 0.3, col, 0.26, { tilt: tl, sweep: 2.5, len: 2.9 });
+        const p = fwd(1.6 + i * 0.4); burst(p.x, 1.2, p.z, [c, '#ffb02e', '#ffffff'], 14, 7, { size: 0.28, life: 0.45 });
+        flash(p.x, 1.3, p.z, c, 40, 0.3); shakeCam(0.15 + i * 0.1, 0.18, f.x, f.z);
+      }, 80 + i * 150));
       later(() => {
-        for (let i = 0; i < 3; i++) {
-          const p = fwd(1.0 + i * 0.5);
-          slashArc(f.x, 1.7 - i * 0.45, f.z, face, sk.radius * (0.7 + i * 0.12), i === 1 ? '#ffd23f' : c, 0.4, { tilt: 0.7 - i * 0.6, sweep: 2.4, len: 2.6 });
-          burst(p.x, 1.4, p.z, [c, '#ffb02e', '#ffffff'], 16, 7, { size: 0.3, life: 0.45 });
-        }
         for (let i = 1; i <= 6; i++) later(() => { const p = fwd(i * sk.radius / 6); flames(p.x, p.z, [c, '#ffd23f'], 8, { r: 0.7 }); shockwave(p.x, p.z, 1.4, c, 0.35); }, i * 45);
-        crescentWave(f.x, f.z, face, '#ff3b2f', { r: 2.2, y: 0.5, tilt: 1.35, dist: sk.radius * 1.8, speed: 20 });
-        flash(f.x, 1.5, f.z, c, 50, 0.35);
-        shakeCam(0.3, 0.3, f.x, f.z);
-      }, 200);
-      later(() => { for (const t of T) { impact(t, c, 1.3); burst(t.x, 1.0, t.z, [c, '#ffd23f'], 14, 6, { size: 0.3, life: 0.5 }); } }, 380);
+        crescentWave(f.x, f.z, face, '#ff3b2f', { r: 2.4, y: 1.0, tilt: 0.6, dist: sk.radius * 1.6, speed: 22 });
+        flash(f.x, 1.5, f.z, c, 50, 0.4); shakeCam(0.35, 0.3, f.x, f.z);
+      }, 480);
+      later(() => { for (const t of T) { impact(t, c, 1.4); burst(t.x, 1.0, t.z, [c, '#ffd23f'], 16, 6, { size: 0.3, life: 0.5 }); } }, 420);
       break;
     }
     case 'w_patlama': {  // silah yere saplanır: kızıl-siyah sütunlar, yükselen dev alev ejder başı
@@ -1812,22 +1812,28 @@ function skillBody(sk0, ctx, tier) {
       }, 450);
       break;
     }
-    case 'w_meteor': {  // gök kararır, alev alev ejder meteorları yağar
-      screenDim(0.55, 2400);
-      charge(follow, hand, c, 0.3, 22);
-      magicCircle(f.x, f.z, sk.radius * 0.8, c, 2.4, { follow, spin: -2 });
-      for (let i = 0; i < 12; i++) {
+    case 'w_meteor': {  // Ejder Meteoru: yükselip yere inen kılıç darbesi; çevreye yakın alev meteorları yağar
+      screenDim(0.4, 1800);
+      swordFire(ctx.caster, 1.2, c, 1.5);
+      magicCircle(f.x, f.z, sk.radius * 0.7, c, 1.6, { follow, spin: -3 });
+      for (let i = 0; i < 4; i++) later(() => slashArc(f.x, 1.1 + i * 0.3, f.z, face + i * 1.57, 2.0, i % 2 ? '#ffd23f' : c, 0.3, { tilt: 0.6 - i * 0.4, sweep: 2.6, len: 2.8 }), 120 + i * 130);
+      for (let i = 0; i < 10; i++) {
         later(() => {
-          const a = Math.random() * Math.PI * 2, r = sk.radius * Math.sqrt(Math.random());
+          const a = Math.random() * Math.PI * 2, r = 2 + (sk.radius - 2) * Math.sqrt(Math.random());
           const tx = f.x + Math.cos(a) * r, tz = f.z + Math.sin(a) * r;
-          projectile({ x: tx - 5, y: 22, z: tz - 3 }, { x: tx, y: 0.3, z: tz }, i % 2 ? '#ffb02e' : c, { speed: 26, r: 0.38, trail: 9, trailLife: 0.5, onHit: (p) => {
-            shockwave(p.x, p.z, 2.8, c, 0.45); burst(p.x, 0.5, p.z, [c, '#ffd23f', '#3a1008'], 22, 8, { up: 4, size: 0.4, life: 0.6, gravity: 8 });
-            flames(p.x, p.z, [c, '#ffd23f'], 10, { r: 0.9 });
-            if (i % 3 === 0) shakeCam(0.35, 0.25, p.x, p.z);
+          projectile({ x: tx - 3, y: 16, z: tz - 2 }, { x: tx, y: 0.3, z: tz }, i % 2 ? '#ffb02e' : c, { speed: 26, r: 0.38, trail: 9, trailLife: 0.5, onHit: (p) => {
+            shockwave(p.x, p.z, 2.6, c, 0.45); burst(p.x, 0.5, p.z, [c, '#ffd23f', '#3a1008'], 20, 8, { up: 4, size: 0.4, life: 0.6, gravity: 8 });
+            flames(p.x, p.z, [c, '#ffd23f'], 8, { r: 0.9 });
+            if (i % 3 === 0) shakeCam(0.3, 0.25, p.x, p.z);
           } });
-        }, 350 + i * 130);
+        }, 500 + i * 90);
       }
-      later(() => { for (const t of T) impact(t, c, 1.2); }, 1000);
+      later(() => {   // inişte kılıç yere iner: büyük patlama
+        for (let i = 0; i < 3; i++) later(() => shockwave(f.x, f.z, sk.radius * (0.4 + i * 0.3), i % 2 ? '#ffd23f' : c, 0.6), i * 90);
+        flash(f.x, 1.6, f.z, c, 100, 0.8); flames(f.x, f.z, [c, '#ffd23f', '#ff7a1a'], 36, { r: sk.radius * 0.5 });
+        burst(f.x, 1.0, f.z, [c, '#ffd23f', '#3a1008'], 50, 10, { size: 0.36, life: 0.8, up: 3, gravity: 5 }); shakeCam(0.6, 0.5, f.x, f.z);
+      }, 1050);
+      later(() => { for (const t of T) impact(t, c, 1.3); }, 1100);
       break;
     }
     case 'w_nefes': {  // elle öne: dev kızıl ejder ateş konisi

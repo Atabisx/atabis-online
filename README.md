@@ -1476,3 +1476,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Yeni model `models/props/koy_evi.glb` (taş duvarlı, balkonlu, kiremit çatılı iki katlı ev; 4 doku 512px, ~0.8 MB). Büyük köylerde dış halkadaki iki küçük kutu ev bunun yerine geçti (`buildOuterVillage`, `def.noHouse` ile eski evler geri alınabilir). Kapı yönü meydana bakacak şekilde ayarlıdır; hangi yüzün ön olduğu görselden tahmin edildi.
 - `tools/fbx2glb.py`: malzemeye bağlı Texture düğümünün dosya adını da okur (Blender "base_color_texture" dışa aktarımı).
 - Çarpışma yarıçapı 0.5×yükseklik. Gerçek telefonda denenmedi. sw.js orza2-v35.
+
+### 9.145 Ejder Kesiği ve Ejder Meteoru yakın kılıç darbesi
+- Ejder Fatihi/Cehennem Ejder İblisi'nin **Ejder Kesiği** ve **Ejder Meteoru** becerileri artık okçu/büyü pozu (`cast: 'raise'`, öne eğilme) kullanmaz; karakter başı düz bakarak yakından kılıç savurur (`MOVES` içinde `combos`).
+- Kesik: üç hızlı çapraz kılıç darbesi + son darbede alevli ejder hilali. Meteor: havaya sıçrayıp kılıçla yere iner, çevreye yakın meteorlar yağar, inişte büyük patlama.
+- Efektler masaüstü tarayıcıda hata vermeden çalıştı; gerçek telefonda denenmedi. sw.js orza2-v36.
