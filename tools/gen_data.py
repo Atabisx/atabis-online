@@ -430,6 +430,16 @@ def build_items():
         items.pop(k, None); items.pop(k + '_L', None)
     for k, v in items.items():
         if v.get('slot') == 'shoes': v.pop('evolve', None); v.pop('evolved', None)
+    # zincirde aynı görünen kademeler tek kademeye indirildi (bilezik 10/12/14, kolye 13/14, küpe 14 kaldırıldı)
+    for suf in ('', '_L'):
+        for slot, drop in (('bracelet', (10, 12, 14)), ('necklace', (13, 14)), ('earring', (14,))):
+            for i in range(9, 15):
+                k = f'{slot}{i}{suf}'
+                if i in drop:
+                    items.pop(k, None)
+            kept = [f'{slot}{i}{suf}' for i in range(9, 15) if i not in drop]
+            for a, b in zip(kept, kept[1:]): items[a]['evolve'] = b
+            items[kept[-1]].pop('evolve', None)
     # eski sürümden kalan eşyalar (var olan karakterler bozulmasın)
     legacy = json.load(open(os.path.join(ROOT, 'items.json'), encoding='utf8')) if os.path.exists(
         os.path.join(ROOT, 'items.json')) else {}

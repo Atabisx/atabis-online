@@ -1630,3 +1630,7 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.176 Zincir kademelerine farklı model
 - Kalkan (kalkan1-9 hepsi), küpe (boho_kupe dahil), bilezik ve kolye zincirlerinde (Sv.64-99) komşu kademeler artık mümkün olduğunca farklı model kullanır. Elde yalnızca 3 bilezik ve 4 kolye modeli olduğu için bunlarda ikişer kademe aynı kalır.
 - İstemci önbelleği `orza2-v60`.
+
+### 9.177 Aynı görünen takı kademeleri tek yapıldı
+- Bilezik zinciri 3 kademe (Kristal → Kara → İblis), kolye 4 (Kristal → Ayaz → Kara → Magma), küpe 5 (Kristal → … → İblis). Kaldırılan kademelerin eşyaları oyuncularda bir alttaki kademeye dönüşür (`OLD_KEYS`).
+- İstemci önbelleği `orza2-v61`.
