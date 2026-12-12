@@ -480,7 +480,7 @@ function updateAuras(dt, alive) {
 export function initFx(sc, cam, rend, faceOffset) {
   scene = sc; camera = cam; renderer = rend; FACE.value = faceOffset || 0;
   vfxGeo('SlashArc');   // combat VFX mesh setini arka planda yükle
-  fxTex('qi'); fxTex('flash'); fxTex('streak');
+  fxTex('qi'); fxTex('flash'); fxTex('streak'); ['explosionsim','shockrings','sparkles','halos'].forEach(sheetTex);
   scene.add(makePoints());
   // beceri parlamaları için iki nokta ışık (sayı sabit kalsın diye baştan eklenir; sönükken ışık vermez)
   for (let i = 0; i < 2; i++) { const L = new THREE.PointLight('#ffffff', 0, 18, 1.4); L.userData.fxLight = true; scene.add(L); lights.push(L); }
@@ -1389,6 +1389,88 @@ function packLayer(sk, c, f, face, follow, T, K) {
     if (T[0] && (sk.mult || 0) >= 2.2) later(() => meshFx('SpikeBurst', T[0].x, 0.05, T[0].z, c, 1.7 * K, 0.5), 220);
   }
 }
+
+// =====================================================================================
+// 9.179 · CobaltVFX sprite sayfaları: her beceriye animasyonlu (kare kare) patlama, alev, halka, kıvılcım katmanı
+// Sayfalar gri tonlu; alfa olarak kullanılır, renk beceri renginden gelir (kar haritasında da görünür).
+// =====================================================================================
+const CVSHEETS = { explosionsim: 8, flames: 4, burst: 2, shockwave: 2, shockrings: 2, starburst: 2, sunburst: 2, sparkles: 4, arcs: 4, healglyphs: 4, levelburst: 2, firewisps: 4, halos: 2, smoke: 4 };
+const cvTexs = {}, cvCells = {};
+function sheetTex(name) {
+  if (cvTexs[name]) return cvTexs[name].t;
+  const e = cvTexs[name] = { ok: false };
+  e.t = new THREE.TextureLoader().load(`fx/cv_${name}${name === 'explosionsim' ? '_8x8' : name === 'flames' || name === 'sparkles' || name === 'arcs' || name === 'healglyphs' || name === 'firewisps' || name === 'smoke' ? '_4x4' : '_2x2'}.webp`, () => { e.ok = true; });
+  return e.t;
+}
+function cellTex(name, i) {
+  const n = CVSHEETS[name], k = name + i;
+  if (cvCells[k]) return cvCells[k];
+  const t = sheetTex(name).clone(); t.repeat.set(1 / n, 1 / n);
+  t.offset.set((i % n) / n, 1 - (Math.floor(i / n) + 1) / n); t.needsUpdate = true;
+  return (cvCells[k] = t);
+}
+export const sheetReady = (name) => { sheetTex(name); return cvTexs[name].ok; };
+// tek bir sprite: cell verilirse o kare, anim:true ise sayfa baştan sona oynar
+export function sheetFx(name, x, y, z, color, size, dur, o = {}) {
+  if (!scene || !camera || !sheetReady(name)) return;
+  const n = CVSHEETS[name], cells = n * n;
+  const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(BRIGHT ? 1 : 1.7), alphaMap: cellTex(name, o.anim ? 0 : (o.cell != null ? o.cell : Math.floor(Math.random() * cells))), ...add() });
+  const m = new THREE.Mesh(qiGeo, mat), roll = o.roll != null ? o.roll : rnd(0, 6.28);
+  m.position.set(x, y, z);
+  addFx(m, dur, (k) => {
+    if (o.flat) { m.rotation.set(-Math.PI / 2, 0, 0); m.rotateZ(roll + (o.spin || 0) * k); }
+    else { m.quaternion.copy(camera.quaternion); m.rotateZ(roll + (o.spin || 0) * k); }
+    if (o.anim) mat.alphaMap = cellTex(name, Math.min(cells - 1, Math.floor(k * cells)));
+    const g = o.grow == null ? 0.6 : o.grow;
+    m.scale.setScalar(size * (1 - g + g * Math.sqrt(k)) );
+    if (o.rise) m.position.y = y + o.rise * k;
+    mat.opacity = o.anim ? (k > 0.8 ? (1 - k) / 0.2 : 1) : (k < 0.15 ? k / 0.15 : (1 - k) * 1.15 > 1 ? 1 : Math.max(0, (1 - k) * 1.15)) * (o.alpha || 1);
+  }, { follow: o.follow });
+}
+// beceri rengine göre sayfa seçimi: kızıl/turuncu = alev, mavi/camgöbeği = yıldırım yayları, yeşil/altın = ışık
+function sheetFlavor(color) {
+  const h = new THREE.Color(color).getHSL({}).h * 360;
+  if (h < 45 || h > 330) return 'fire';
+  if (h > 170 && h < 270) return 'bolt';
+  if (h >= 270) return 'arcane';
+  return 'holy';
+}
+export function sheetLayer(sk, c, f, face, follow, T, K) {
+  if (FXQ < 0.45) return;
+  const fl = sheetFlavor(c), tg = sk.target, col = new THREE.Color(c), hot = col.clone().lerp(new THREE.Color('#ffffff'), 0.1);
+  const r = (sk.radius || 3) * K * 1.7;
+  const hit = (t, big = 1) => {
+    sheetFx('explosionsim', t.x, 1.1, t.z, hot, 5.6 * K * big, 0.75, { anim: true, grow: 0.4 });
+    if (fl === 'fire') sheetFx('flames', t.x, 0.9, t.z, col, 3.6 * K * big, 0.7, { rise: 0.9 });
+    else if (fl === 'bolt') sheetFx('arcs', t.x, 1.2, t.z, hot, 4.4 * K * big, 0.45, { grow: 0.3 });
+    else if (fl === 'arcane') sheetFx('starburst', t.x, 1.2, t.z, hot, 4.6 * K * big, 0.55, { spin: 1.2 });
+    else sheetFx('sunburst', t.x, 1.2, t.z, hot, 4.6 * K * big, 0.55, { spin: -1.0 });
+    sheetFx('sparkles', t.x, 1.0, t.z, '#ffffff', 3.6 * K * big, 0.6, { rise: 0.8 });
+  };
+  // karakterin ayağında: halka + parıltı (her beceride)
+  sheetFx('shockrings', f.x, 0.1, f.z, col, 4.6 * K, 0.7, { flat: true, spin: 1.5, follow });
+  sheetFx('halos', f.x, 1.1, f.z, hot, 3.6 * K, 0.55, { follow });
+  if (tg === 'heal' || (tg === 'self' && !sk.mult)) {
+    sheetFx('healglyphs', f.x, 0.4, f.z, hot, 3.8 * K, 1.0, { rise: 1.4, follow });
+    sheetFx('levelburst', f.x, 1.0, f.z, hot, 5.4 * K, 0.8, { follow, spin: 0.8 });
+    return;
+  }
+  if (tg === 'aoe') {
+    later(() => {
+      sheetFx('shockwave', f.x, 0.12, f.z, col, r * 1.9, 0.7, { flat: true, spin: 1.0 });
+      sheetFx('explosionsim', f.x, 1.2, f.z, hot, r * 1.5, 0.9, { anim: true, grow: 0.5 });
+      if (fl === 'fire') sheetFx('firewisps', f.x, 1.0, f.z, col, r * 1.3, 0.8, { rise: 1.2 });
+      else sheetFx('burst', f.x, 1.0, f.z, hot, r * 1.4, 0.7, { spin: 0.8 });
+    }, 90);
+    for (const t of T.slice(0, 6)) later(() => hit(t, 0.8), 220);
+    return;
+  }
+  if (tg === 'front') {
+    const p = { x: f.x + Math.sin(face) * r * 0.5, z: f.z + Math.cos(face) * r * 0.5 };
+    later(() => sheetFx('burst', p.x, 1.1, p.z, hot, r * 1.1, 0.55, { spin: 0.6 }), 60);
+  }
+  for (const t of T.slice(0, 5)) later(() => hit(t), 190);
+}
 export function playSkill(sk, ctx) {
   const tier = masteryOf(ctx.lv || 0);
   setTint(tier ? MASTERY[tier].color : null);
@@ -1591,6 +1673,7 @@ function skillBody(sk0, ctx, tier) {
   try { bladeAnim(sk, c, f, face, follow, T, K, ctx.caster); } catch (e) { /* animasyon hata verirse beceri yine de çalışır */ }
   try { styleLayer(sk, c, f, follow, T, K); } catch (e) { /* süs katmanı hata verirse beceri yine de çalışır */ }
   try { packLayer(sk, c, f, face, follow, T, K); } catch (e) { console.warn('paket efekti', sk.key, e); }
+  try { sheetLayer(sk, c, f, face, follow, T, K); } catch (e) { console.warn('sprite efekti', sk.key, e); }
   try { signature(sk, ctx, K, tier); } catch (e) { console.warn('imza efekti', sk.key, e); }
   switch (HOLY.has(sk.key) ? '_holy' : sk.key) {
     case '_holy': break;      // Büyücü: eski kara büyü yerine signature() altın-mavi-beyaz yıldırım çizer

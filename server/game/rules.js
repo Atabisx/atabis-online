@@ -287,7 +287,7 @@ function expGain(mobLv, playerLv, base) {
   return base;
 }
 // Kaldırılan eşyalar (hançer, yay) eski kayıtlarda kılıca çevrilir; bilinmeyen anahtarlar atılır
-const OLD_KEYS = { bracelet10: 'bracelet9', bracelet10_L: 'bracelet9_L', bracelet12: 'bracelet11', bracelet12_L: 'bracelet11_L', bracelet14: 'bracelet13', bracelet14_L: 'bracelet13_L', necklace13: 'necklace12', necklace13_L: 'necklace12_L', necklace14: 'necklace12', necklace14_L: 'necklace12_L', earring14: 'earring13', earring14_L: 'earring13_L',  magma_kilic: 'ayaz_buyukkilic', ayaz_gurz: 'ayaz_balta', buz_balta: 'ayaz_balta', magma_gurz: 'kor_pala_agir', magma_buyukkilic: 'orman_kilic_b', celik_kilic: 'stilize_mizrak', ayaz_hancer: 'katana', maymun_asa: 'buz_mizrak', d_wood: 'w_wood', d_iron: 'w_iron', d_venom: 'w_shadow', b_wood: 'w_wood', b_horn: 'w_iron', b_storm: 'w_steel',
+const OLD_KEYS = { bracelet10: 'bracelet9', bracelet10_L: 'bracelet9_L', bracelet12: 'bracelet11', bracelet12_L: 'bracelet11_L', bracelet14: 'bracelet13', bracelet14_L: 'bracelet13_L',  earring14: 'earring13', earring14_L: 'earring13_L',  magma_kilic: 'ayaz_buyukkilic', ayaz_gurz: 'ayaz_balta', buz_balta: 'ayaz_balta', magma_gurz: 'kor_pala_agir', magma_buyukkilic: 'orman_kilic_b', celik_kilic: 'stilize_mizrak', ayaz_hancer: 'katana', maymun_asa: 'buz_mizrak', d_wood: 'w_wood', d_iron: 'w_iron', d_venom: 'w_shadow', b_wood: 'w_wood', b_horn: 'w_iron', b_storm: 'w_steel',
   // kaldırılan kodla yapılmış kanatlar: elindekiler benzer modelli kanada çevrilir
   kanat_melek: 'kanat_kugu', kanat_buz: 'kanat_peri', kanat_ates: 'kanat_yarasa', kanat_golge: 'kanat_yarasa', kanat_ejder: 'kanat_isik' };
 function fixKey(k) {

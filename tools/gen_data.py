@@ -70,7 +70,7 @@ def earring_model(i):
 
 def necklace_model(i):
     # kolye dönüşümü: İblis -> Demir -> Akrep -> Buz
-    if i >= 9: return {9: 'kolye_inci', 10: 'kolye_kurt', 11: 'kolye_kum', 12: 'kolye_damla', 13: 'kolye_damla', 14: 'kolye_damla'}[min(i, 14)]
+    if i >= 9: return {9: 'kolye_inci', 10: 'kolye_kurt', 11: 'kolye_kum', 12: 'kolye_damla', 13: 'kolye_yakut', 14: 'kolye_safir'}[min(i, 14)]
     return ['kolye_kurt', 'kolye_inci', 'kolye_kum', 'kolye_damla'][min(i // 4, 3)]
 
 
@@ -379,10 +379,10 @@ def build_items():
         ('sword', SW5, '#c9d1d9', [('gumus_kilic', 'Gümüş Kılıç', 40, 140), ('kivrik_kilic', 'Kıvrık Kılıç', 55, 195), ('alev_kilic', 'Alev Kılıcı', 70, 260), ('kanatli_kilic', 'Kanatlı Kılıç', 85, 335), ('zumrut_dalga_b', 'Zümrüt Dalga Kılıcı', 95, 385), ('isik_kilic', 'Işık Kılıcı', 99, 440), ('yesim_pala', 'Yeşim Pala', 100, 475)]),
         ('sword', ['ninja', 'elf'], '#8a7dff', [('katana', 'Katana', 55, 205), ('magma_hancer', 'Magma Hançeri', 70, 270), ('lav_kilic', 'Lav Kılıcı', 85, 345), ('gece_tasi_b', 'Gece Taşı Kılıcı', 95, 390), ('yilan_hancer', 'Yılan Hançeri', 99, 430), ('fantezi_hancer', 'Kızıl Çift Uçlu Hançer', 100, 445), ('buz_katana', 'Buz Katana', 100, 460), ('dikenli_hancer', 'Dikenli Gölge Hançeri', 100, 485), ('orkide_hancer', 'Mor Orkide Hançeri', 100, 505)]),
         ('staff', ['saman'], '#5fd35a', [('kok_asa', 'Kök Asa', 35, 135), ('buz_mizrak', 'Ayaz Üçlü Mızrak Asası', 50, 185), ('ejderbuz_asa', 'Ejder Buz Asası', 65, 245), ('zumrut_asa', 'Zümrüt Küre Asası', 80, 310), ('magma_asa', 'Magma Asası', 95, 380), ('buzlu_asa', 'Buzlu Kristal Asa', 100, 440), ('mistik_asa', 'Mistik Kristal Asa', 100, 480)]),
-        ('sword', ['savasci', 'sura', 'elf'], '#e8b54a', [('ayaz_balta', 'Ayaz Baltası', 50, 195), ('kor_pala_agir', 'Kor Pala', 88, 350), ('ejder_cekic', 'Ejderarması Savaş Çekici', 95, 385), ('magma_balta', 'Magma Baltası', 100, 420), ('kan_kilic', 'Kan Büyük Kılıcı', 100, 470)]),
+        ('sword', ['savasci', 'sura', 'elf'], '#e8b54a', [('ayaz_balta', 'Ayaz Baltası', 50, 195), ('kor_pala_agir', 'Kor Pala', 88, 350), ('ejder_cekic', 'Ejderarması Savaş Çekici', 95, 385), ('magma_balta', 'Magma Baltası', 100, 420), ('kan_kilic', 'Kan Büyük Kılıcı', 100, 470), ('obsidyen_kilic', 'Obsidyen Diş Kılıcı', 100, 500)]),
         ('sword', SW5, '#ff8fc0', [('kristal_kilic', 'Kristal Kılıç', 30, 130), ('ayaz_buyukkilic', 'Ayaz Büyük Kılıcı', 60, 230), ('kizil_kilic', 'Kızıl Kılıç', 75, 290), ('mor_kilic', 'Mor Kılıç', 90, 360), ('orman_kilic_b', 'Orman Kılıcı', 100, 440), ('mavi_kristal_b', 'Mavi Kristal Kılıç', 100, 465)]),
         ('sword', SW5, '#7fd6a8', [('kok_ruh_kilic', 'Kök Ruh Kılıcı', 30, 130), ('mavi_kristal_kilic', 'Mavi Kristal Kılıç', 45, 175), ('zumrut_dalga_kilic', 'Zümrüt Dalga Kılıcı', 60, 230), ('mor_gul_kilic', 'Mor Gül Kılıcı', 75, 290), ('yosun_kadim_kilic', 'Yosunlu Kadim Kılıç', 90, 360)]),
-        ('sword', SW5, '#b48aff', [('kor_pala', 'Kor Pala', 32, 135), ('orman_hanceri', 'Orman Kılıcı', 47, 180), ('gece_tasi_kilic', 'Gece Taşı Kılıcı', 62, 235), ('altin_sarmasik_kilic', 'Altın Sarmaşık Kılıcı', 77, 295), ('ametist_kilic', 'Ametist Kılıç', 92, 365), ('stilize_mizrak', 'Kanatlı Mızrak', 97, 415), ]),
+        ('sword', SW5, '#b48aff', [('kor_pala', 'Kor Pala', 32, 135), ('orman_hanceri', 'Orman Kılıcı', 47, 180), ('gece_tasi_kilic', 'Gece Taşı Kılıcı', 62, 235), ('altin_sarmasik_kilic', 'Altın Sarmaşık Kılıcı', 77, 295), ('ametist_kilic', 'Ametist Kılıç', 92, 365), ('stilize_mizrak', 'Kanatlı Mızrak', 97, 415), ('kryven_kilic', 'Kryven Kılıcı', 100, 445)]),
     ]
     for wtype, classes, color, steps in EVO_WEAPON_CHAINS:
         for n, (key, name, lv, atk) in enumerate(steps):
@@ -432,7 +432,7 @@ def build_items():
         if v.get('slot') == 'shoes': v.pop('evolve', None); v.pop('evolved', None)
     # zincirde aynı görünen kademeler tek kademeye indirildi (bilezik 10/12/14, kolye 13/14, küpe 14 kaldırıldı)
     for suf in ('', '_L'):
-        for slot, drop in (('bracelet', (10, 12, 14)), ('necklace', (13, 14)), ('earring', (14,))):
+        for slot, drop in (('bracelet', (10, 12, 14)), ('necklace', ()), ('earring', (14,))):
             for i in range(9, 15):
                 k = f'{slot}{i}{suf}'
                 if i in drop:

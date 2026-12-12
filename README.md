@@ -1639,3 +1639,10 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Dönüşümler bölümü yeni zincirlere göre yenilendi: silinen silahlar çıkarıldı, asa zinciri (Buzlu/Mistik Kristal Asa, yalnızca Uçurum İmparatoriçesi), kısalan bilezik/kolye/küpe zincirleri, kalkan zincirine Ahtapot Kalkanı.
 - Yeni/değişen eşya resimleri yeniden çizildi.
 - İstemci önbelleği `orza2-v62`.
+
+### 9.179 Animasyonlu beceri efektleri ve yeni eşyalar
+- **CobaltVFX sprite sayfaları** (patlama simülasyonu 64 kare, alev, yıldırım yayı, güneş/yıldız patlaması, halka, kıvılcım, şifa rünleri) her sınıfın her becerisine eklendi (`sheetLayer`, fx.js). Renk becerinin renginden gelir; ateş/yıldırım/büyü/ışık rengine göre farklı sayfa seçilir. Zayıf telefonlarda kalite düşünce kapanır.
+- Yeni kolyeler: Yakut Kolye (İblis, kademe 5) ve Safir Kolye (Ejder, kademe 6) kolye zincirine eklendi.
+- Yeni silahlar: Obsidyen Diş Kılıcı (Kan Büyük Kılıcı'ndan sonra) ve Kryven Kılıcı (Kanatlı Mızrak'tan sonra).
+- Site dönüşüm zincirleri güncellendi.
+- İstemci önbelleği `orza2-v63`.
