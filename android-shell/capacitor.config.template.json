@@ -1,0 +1,7 @@
+{
+  "appId": "com.orza2.game",
+  "appName": "Orza 2",
+  "webDir": "www",
+  "server": { "url": "__GAME_URL__", "cleartext": false },
+  "android": { "allowMixedContent": false }
+}

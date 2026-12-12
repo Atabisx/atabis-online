@@ -1521,3 +1521,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.154 Kostümler görünmez, zırh parlamaz
 - Takılı kostüm artık karakterde görünmez (taban "Kırmızı Forma" kalır), kostüm dükkândan da kalktı; envanterdeki eşyalar silinmedi. Zırh aurası/+9 şimşeği kapatıldı: yalnız silahlar parlar. Denenmedi. sw.js orza2-v42.
+
+### 9.155 Android APK (bulutta derleme)
+- `.github/workflows/android.yml` + `android-shell/`: GitHub Actions oyunun HTTPS adresini saran bir Capacitor Android uygulaması derler (yatay, tam ekran), APK "Artifacts"tan inip telefona kurulur. Telefondan: GitHub > Actions > Android APK > Run workflow > adresi yaz. PWA (manifest, sw, ikonlar) zaten hazırdı. Alan adı/HTTPS şart. Workflow denenmedi (bu ortamda ağ ve GitHub Actions yok). iOS için Mac gerekir (PWA kullanılabilir).
