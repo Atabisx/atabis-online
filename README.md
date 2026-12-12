@@ -1506,3 +1506,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Düşük kalitede (FPS düşünce) bu ek efektler otomatik kapanır. `tools/fbx2glb.py` normal/UV indeksi hatası düzeltildi; `tools/glbmerge.py` ve `tools/glbdrop.py` eklendi.
 - Hata düzeltmesi: +4..+9 silah parlamasındaki "kabuk" (`shellMats`) kopya nesneye yazılmadığı için hiç eklenmiyordu; düzeltildi.
 - Masaüstü tarayıcıda denendi, hata yok. Gerçek telefonda ve sunucuyla denenmedi. sw.js orza2-v38.
+
+### 9.150 Zırh karakterde görünmez
+- Zırh takılınca karakterin üstünde artık görünmez (yalnız güç verir, miğfer ve kalkan gibi). Kostüm giyilirse o görünür, yoksa karakterin kendi kıyafeti kalır. `applyLook` içinde `wornOf(a)` kaldırıldı. Telefonda denenmedi. sw.js orza2-v39.

@@ -1029,7 +1029,7 @@ function applyLook(p, look) {
   if (p.custom) {
     // giyilebilir kostüm/zırh karakterin üstünde görünür (kostüm zırhı örter); öbür kostümler kıyafeti boyar
     const wornOf = (d) => (d && d.model && WORN.has(d.model) ? d.model : null);
-    const cosWorn = wornOf(cos) || wornOf(a) || 'kostum_forma';   // kostüm zırhın önüne geçer; kostüm yoksa zırh görünür
+    const cosWorn = wornOf(cos) || 'kostum_forma';   // zırh karakterde görünmez (sadece güç verir); yalnız kostüm görünür   // kostüm zırhın önüne geçer; kostüm yoksa zırh görünür
     dressWorn(p, cosWorn);   // giyilen zırh/kostüm karakterin kendi kıyafetinin yerine geçer (alttaki gövde gizlenir)
     p.model.traverse((o) => {
       if (!o.isMesh || o.userData.outline) return;
