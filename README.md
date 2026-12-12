@@ -1527,3 +1527,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.156 Google Play için imzalı AAB akışı
 - `.github/workflows/play.yml` ("Play AAB"): `bundleRelease` ile `.aab` üretir, `versionCode` her derlemede `run_number` olur, keystore ile `jarsigner` imzalar. Gerekli gizli anahtarlar: `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`. Keystore üretimi: `keytool -genkeypair -v -keystore release.keystore -alias orza2 -keyalg RSA -keysize 2048 -validity 10000` sonra `base64 -w0 release.keystore` çıktısı KEYSTORE_BASE64'e. Keystore'u yedekle (kaybedilirse güncelleme yüklenemez). Alan adı + HTTPS gerekir. Denenmedi.
+
+### 9.157 Giriş ekranı masaüstünde keskin
+- Giriş ekranı tek bir 1672x941 resimdi; 1080p'de 1.15, 4K'da 2.3 kat büyütülüp bulanıyordu. 1200 px ve üzeri geniş ekranlarda artık 2 kat büyük `orza2_login_2x.webp` (3344x1882, 1.5 MB) kullanılır: Lanczos büyütme + yalnız parlaklıkta keskinleştirme + ince tane. Telefonda eski küçük resim kalır (veri tasarrufu).
+- Masaüstünde ekranın sağında ve altında beliren kaydırma çubukları kaldırıldı (`#authScreen { overflow: hidden }`); sürüm yazısı okunur yapıldı.
+- Sınır: resim gerçekte 4K çözünürlükte çizilmediği için yeni ayrıntı eklenmez, yalnızca keskin ve temiz görünür. Gerçek 4K için 3840x2160 bir sanat dosyası verilirse yerine konur. Masaüstü Chrome'da denendi, gerçek telefonda ve 4K monitörde denenmedi. sw.js orza2-v43.

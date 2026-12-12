@@ -1033,3 +1033,8 @@ body.desk #mineBtn { bottom: 100px; }
 @keyframes evoGlow { to { filter: brightness(1.35) drop-shadow(0 0 14px #ffb347); } }
 @keyframes evoSpin { to { transform: translate(-50%, -50%) rotate(90deg); } }
 @keyframes evoBan { 0%, 78% { opacity: 1; } 100% { opacity: 0; transform: translateY(-20px); } }
+
+/* ===== 9.157 giriş ekranı: büyük ekranda keskin 2x sanat, kaydırma çubuğu yok ===== */
+#authScreen { overflow: hidden; }
+@media (min-width: 1200px) { #authScreen .lg-wrap { background-image: url(../img/orza2_login_2x.webp); } }
+#authScreen .lg-foot { opacity: .9; color: #ead9b0; letter-spacing: .12em; text-shadow: 0 1px 3px #000, 0 0 10px #000, 0 0 18px rgba(0,0,0,.8); }
