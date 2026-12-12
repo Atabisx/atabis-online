@@ -1613,3 +1613,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Metin taşlarının üstünde belirip kaybolan beyaz ruh ejderi kaldırıldı.
 - Köydeki benim yaptığım kırmızı pagoda (`buildShrine`) yerine kullanıcının büyücü kulesi (`buyucu_kulesi`) konuldu.
 - İstemci önbelleği `orza2-v57`.
+
+### 9.174 Mistik Kristal Asa
+- Şaman asa zincirinin sonuna (Ayaz Üçlü Mızrak Asası'ndan sonra) `mistik_asa` eklendi (Sv.100, saldırı 480). Model: kullanıcının rod.fbx dosyası, `tools/dragon2glb.py` + `tools/glbslim.py` ile ~31 bin üçgene indirildi.
+- Wand.fbx (ince, turkuaz kristalli asa) dönüştürüldü ama henüz oyuna eklenmedi.
+- İstemci önbelleği `orza2-v58`.
