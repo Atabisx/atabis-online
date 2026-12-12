@@ -46,6 +46,7 @@ async function main() {
   auth.routes(app);
   characters.routes(app);
   app.get('/api/status', (req, res) => res.json({ ok: true, online: world.online() }));
+  app.get('/indir', (req, res) => res.sendFile(path.join(__dirname, '..', 'client', 'indir.html')));
   app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, '..', 'client', 'admin.html')));
 
   const server = http.createServer(app);

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ORZA 2 İndir</title>
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 30%,#3a1210,#0a0508 70%);color:#f1e6d0;font-family:system-ui,Segoe UI,Roboto,sans-serif}
+main{width:min(460px,92vw);text-align:center;padding:24px}
+h1{margin:0 0 6px;font-size:34px;letter-spacing:.08em;color:#ffd977;text-shadow:0 0 18px #e8541a}
+p{color:#c9bca0;margin:6px 0 18px;line-height:1.5}
+a.b{display:block;margin:10px 0;padding:16px;border-radius:8px;border:2px solid #e8b54a;background:linear-gradient(#a52a22,#5a0f0c);color:#ffe9b8;font-weight:800;font-size:18px;text-decoration:none}
+a.b small{display:block;font-weight:400;font-size:12px;color:#e6cf9c;margin-top:3px}
+a.b.alt{background:#1c1210;font-size:15px;padding:12px}
+.n{font-size:12px;color:#9a8c70;margin-top:16px}
+</style></head><body><main>
+<h1>ORZA 2</h1>
+<p>Oyunu bilgisayarına indir. GitHub hesabı gerekmez.</p>
+<div id="l"><p>Sürüm aranıyor…</p></div>
+<a class="b alt" href="/">Tarayıcıda oyna</a>
+<p class="n">Windows "bilinmeyen yayıncı" derse: Daha fazla bilgi → Yine de çalıştır. Kurulum gerektirmez, tam ekran açılır, çıkış F11.</p>
+</main>
+<script>
+const R='https://api.github.com/repos/Atabisx/atabis-online/releases?per_page=30', box=document.getElementById('l');
+const mb=(n)=>(n/1048576).toFixed(0)+' MB';
+function btn(a,t){return `<a class="b" href="${a.browser_download_url}">${t}<small>${a.name} · ${mb(a.size)}</small></a>`;}
+fetch(R).then(r=>r.json()).then(rs=>{
+  const d=rs.find(r=>/^desktop-/.test(r.tag_name)&&r.assets.length), a=rs.find(r=>/^android-/.test(r.tag_name)&&r.assets.length);
+  let h='';
+  if(d){const f=(re)=>d.assets.find(x=>re.test(x.name));
+    const w=f(/\.exe$/i),m=f(/\.dmg$/i),l=f(/\.AppImage$/i);
+    if(w)h+=btn(w,'Windows için indir');if(m)h+=btn(m,'Mac için indir');if(l)h+=btn(l,'Linux için indir');}
+  if(a)h+=btn(a.assets[0],'Android (APK) indir');
+  box.innerHTML=h||'<p>Henüz yayınlanmış sürüm yok.</p>';
+}).catch(()=>{box.innerHTML='<a class="b" href="https://github.com/Atabisx/atabis-online/releases">İndirme sayfasına git</a>';});
+</script></body></html>

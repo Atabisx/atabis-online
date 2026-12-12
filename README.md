@@ -1539,3 +1539,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.159 Giriş ekranı bilgisayarda kırpılmaz
 - Giriş sanatı 16:9; 16:10 gibi daha dar ekranlarda iki yandan kırpılıp "Efsane Yeniden Doğuyor" ve sürüm yazısı kesiliyordu, ultra geniş ekranda alt-üst kesiliyordu. Bilgisayar boyutlu ekranlarda (en az 900x560) sanat artık tam sığar (`--sw: min(100cqw, 177.78cqh)`), kalan boşluk bulanık sanatla dolar. Telefonda eski doldurma düzeni kalır. `min-height:0` ile sanatın uzayıp bozulması engellendi.
 - Denenen boyutlar: 1920x1200, 3440x1440, 390x844 (masaüstü Chrome, ekran görüntüsü). Gerçek monitörde denenmedi. Yeni resim üretilmedi, mevcut sanat kullanıldı. sw.js orza2-v45.
+
+### 9.160 İndirme sayfası (/indir)
+- `https://orza.com/indir`: GitHub hesabı gerekmeden en son Windows `.exe`, Mac `.dmg`, Linux `.AppImage` ve Android `.apk` dosyalarını indirme düğmeleriyle gösterir (depo herkese açık olduğu için GitHub'ın herkese açık sürüm listesinden okunur; hiç sürüm yoksa "Henüz yayınlanmış sürüm yok" yazar). İnternet kafede yalnız bu adres yeter. Sunucu route'u `server/index.js`, sayfa `client/indir.html`. Tarayıcıda gerçek sürümle denenmedi (henüz masaüstü sürümü üretilmedi).
