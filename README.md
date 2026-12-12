@@ -1518,3 +1518,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.153 Kızıl Çift Uçlu Hançer iki elde
 - Bu hançer takılınca karakterin sağ eline ek olarak sol eline de aynısı verilir (`calib.swordL`, `p.wMeshL`). Sol hançer yalnız görseldir; parlama ve kılıç izi sağdakinde kalır. Elde duruşu denenmedi, kayık çıkarsa söyle. sw.js orza2-v41.
+
+### 9.154 Kostümler görünmez, zırh parlamaz
+- Takılı kostüm artık karakterde görünmez (taban "Kırmızı Forma" kalır), kostüm dükkândan da kalktı; envanterdeki eşyalar silinmedi. Zırh aurası/+9 şimşeği kapatıldı: yalnız silahlar parlar. Denenmedi. sw.js orza2-v42.

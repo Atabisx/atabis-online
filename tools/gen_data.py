@@ -708,7 +708,7 @@ def build(items):
                 'weapons': [k for k, v in items.items() if v['slot'] == 'weapon' and v.get('tier') in tiers and not k.endswith('_L')],
                 'armor': [k for k, v in items.items() if v['slot'] in ('armor', 'helmet', 'shoes', 'bracelet', 'earring', 'shield', 'necklace')
                           and v.get('tier') in tiers and not k.endswith('_L')],
-                'cosmetics': [k for k, v in items.items() if v['slot'] in ('costume', 'wings', 'pet') and v['price'] < 5000000],
+                'cosmetics': [k for k, v in items.items() if v['slot'] in ('wings', 'pet') and v['price'] < 5000000],
             }
         maps.append(entry)
     # balık tutma haritası: yaratık yok, sadece ışınlayıcıyla gelinir

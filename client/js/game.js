@@ -903,7 +903,8 @@ function setupAuras(p, wMesh, w, a) {
   p.weaponAura = null; p.armorAura = null; p.bodyBolt = null;
   const ups = (p.look && p.look.up) || {};
   const wcol = w && w.color && w.color !== '#ffffff' ? w.color : null;
-  const wa = weaponAuraOf(w, ups.weapon || 0, p.cls, auraOf(w, ups.weapon || 0, wcol)), aa = auraOf(a, ups.armor || 0, wcol);   // silah: +4'ten itibaren sınıf renkleriyle kademeli parlar
+  const wa = weaponAuraOf(w, ups.weapon || 0, p.cls, auraOf(w, ups.weapon || 0, wcol)), aa = null;   // zırh parlamaz: yalnız silahlar parlar
+  void auraOf;   // silah: +4'ten itibaren sınıf renkleriyle kademeli parlar
   if (wa && wMesh) {
     p.weaponAura = { ...wa, mesh: wMesh, len: (w.len || 1.0) + 0.1, acc: 0 };
     if (wa.stage) { const pa = p.weaponAura; pa.shellMats = []; pa.cA = new THREE.Color(wa.color); pa.cB = new THREE.Color(wa.color2); }   // kopya olan p.weaponAura'ya yazılır (updateAuras onu okur)
@@ -1028,11 +1029,11 @@ function applyLook(p, look) {
   if (w) { wMesh = weaponMesh(w); attach(p, calib.sword, wMesh); wMesh.visible = !p.rod; }
   p.wMesh = wMesh; p.wMeshL = null;
   if (w && w.model === 'fantezi_hancer' && calib.swordL) { const l = weaponMesh(w); attach(p, calib.swordL, l); l.visible = !p.rod; p.wMeshL = l; }   // Kızıl Çift Uçlu Hançer iki elde
-  const cos = ITEMS[p.look.costume];
+  const cos = null;   // kostümler kaldırıldı: takılı olsa da görünmez
   if (p.custom) {
     // giyilebilir kostüm/zırh karakterin üstünde görünür (kostüm zırhı örter); öbür kostümler kıyafeti boyar
     const wornOf = (d) => (d && d.model && WORN.has(d.model) ? d.model : null);
-    const cosWorn = wornOf(cos) || 'kostum_forma';   // zırh karakterde görünmez (sadece güç verir); yalnız kostüm görünür   // kostüm zırhın önüne geçer; kostüm yoksa zırh görünür
+    const cosWorn = 'kostum_forma';   // zırh karakterde görünmez (sadece güç verir); yalnız kostüm görünür   // kostüm zırhın önüne geçer; kostüm yoksa zırh görünür
     dressWorn(p, cosWorn);   // giyilen zırh/kostüm karakterin kendi kıyafetinin yerine geçer (alttaki gövde gizlenir)
     p.model.traverse((o) => {
       if (!o.isMesh || o.userData.outline) return;
