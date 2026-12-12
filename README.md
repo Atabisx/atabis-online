@@ -1509,3 +1509,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.150 Zırh karakterde görünmez
 - Zırh takılınca karakterin üstünde artık görünmez (yalnız güç verir, miğfer ve kalkan gibi). Kostüm giyilirse o görünür, yoksa karakterin kendi kıyafeti kalır. `applyLook` içinde `wornOf(a)` kaldırıldı. Telefonda denenmedi. sw.js orza2-v39.
+
+### 9.151 Metin taşına vurunca ejder kükremesi
+- Metin taşına vurunca (taş başına 3 sn'de bir) içinden parçacıktan bir ejder kafası yükselir, oyuncuya doğru alev püskürtür, yer sarsılır ve sentezlenmiş derin kükreme sesi çalar (`audio.dragonRoar`, `fx.stoneDragon`). Ek model/ses dosyası yok. Denenmedi (telefonda ve tarayıcıda görülmedi). sw.js orza2-v40.

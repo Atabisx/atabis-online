@@ -386,6 +386,16 @@ export function skill(sk, pos) {
   noise({ dur: 0.25, vol: 0.28 * v, f0: 2500, f1: 800, q: 2 });
   tone({ type: 'triangle', f0: 400, f1: 900, dur: 0.2, vol: 0.12 * v });
 }
+// metin taşından ejder kükremesi: derin hırıltı, yükselen çığlık, boğuk gümbürtü
+export function dragonRoar(pos) {
+  if (!ready()) return;
+  const v = near(pos, 40); if (v <= 0) return;
+  tone({ type: 'sawtooth', f0: 70, f1: 38, dur: 1.1, vol: 0.38 * v, filter: 520 });
+  tone({ type: 'sawtooth', f0: 150, f1: 260, dur: 0.5, vol: 0.14 * v, filter: 1100 });
+  tone({ type: 'sawtooth', f0: 260, f1: 90, t: 0.45, dur: 0.6, vol: 0.14 * v, filter: 900 });
+  noise({ dur: 1.0, vol: 0.3 * v, type: 'lowpass', f0: 900, f1: 160, q: 1.2 });
+  noise({ t: 0.05, dur: 0.5, vol: 0.18 * v, f0: 1800, f1: 600, q: 2 });
+}
 // seviye atlama: kısa zafer melodisi
 export function levelUp() {
   if (!ready()) return;

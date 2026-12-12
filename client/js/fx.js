@@ -583,6 +583,30 @@ export function stoneBreak(pos, color) {
   shockwave(pos.x, pos.z, 6, color, 0.8);
   pillar(pos.x, pos.z, color, 8, 0.8, { r: 1.4 });
 }
+// metin taşına vurunca içinden ejder kafası yükselir, kükrer ve alev püskürtür (parçacıktan, ek mesh yok)
+export function stoneDragon(pos, color, toward) {
+  const c = color || '#ff6a2a', dir = toward ? Math.atan2(toward.x - pos.x, toward.z - pos.z) : 0;
+  const fx_ = Math.sin(dir), fz_ = Math.cos(dir);
+  shockwave(pos.x, pos.z, 3.2, c, 0.6);
+  shakeCam(0.25, 0.5, pos.x, pos.z);
+  // boyun: taşın ortasından yükselip öne eğilir
+  const n = 16;
+  for (let i = 0; i <= n; i++) later(() => {
+    const u = i / n, h = 1.2 + Math.sin(u * 1.5) * 2.6, f = u * u * 1.4;
+    const x = pos.x + fx_ * f, z = pos.z + fz_ * f;
+    for (let j = 0; j < 4; j++) emit(x + rnd(-0.18, 0.18), h + rnd(-0.15, 0.15), z + rnd(-0.18, 0.18), { color: j % 2 ? c : '#2a1008', size: 0.5 - u * 0.12, life: 0.55, drag: 2.5, grow: 0.5 });
+    emit(x, h, z, { color: '#ffffff', size: 0.3, life: 0.2, drag: 3 });
+  }, i * 28);
+  // kafa, çene ve gözler
+  later(() => {
+    const hx = pos.x + fx_ * 1.4, hz = pos.z + fz_ * 1.4, hy = 3.7;
+    flash(hx, hy, hz, c, 40, 0.5);
+    for (let k = 0; k < 14; k++) emit(hx + rnd(-0.3, 0.3), hy + rnd(-0.25, 0.25), hz + rnd(-0.3, 0.3), { color: k % 3 ? '#1a0a06' : c, size: 0.7, life: 0.7, drag: 2, grow: 0.3 });
+    emit(hx - fz_ * 0.3, hy + 0.25, hz + fx_ * 0.3, { color: '#ffee66', size: 0.35, life: 0.8, drag: 0.5 });
+    emit(hx + fz_ * 0.3, hy + 0.25, hz - fx_ * 0.3, { color: '#ffee66', size: 0.35, life: 0.8, drag: 0.5 });
+    for (let k = 0; k < 40; k++) { const s = rnd(5, 10); emit(hx + fx_ * 0.6, hy - 0.1, hz + fz_ * 0.6, { vx: fx_ * s + rnd(-1.4, 1.4), vy: rnd(-1.2, 0.8), vz: fz_ * s + rnd(-1.4, 1.4), color: k % 3 ? c : '#ffd23f', size: rnd(0.3, 0.6), life: rnd(0.4, 0.7), drag: 2, grow: 1.2 }); }
+  }, 430);
+}
 // metin taşı çevresinde yükselen ışık zerresi
 export function stoneWisp(pos, color) {
   const a = Math.random() * Math.PI * 2, r = 1.2 + Math.random() * 0.8;
