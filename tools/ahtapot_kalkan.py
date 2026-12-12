@@ -12,13 +12,13 @@ def acc(i):
     return np.frombuffer(bin_, dtype=dt, count=n, offset=bv.get('byteOffset', 0) + a.get('byteOffset', 0))
 at = j['meshes'][0]['primitives'][0]['attributes']
 P = acc(at['POSITION']).reshape(-1, 3).astype(np.float64); N = acc(at['NORMAL']).reshape(-1, 3).astype(np.float64)
-rot = lambda A: np.stack([-A[:, 2], A[:, 1], A[:, 0]], 1)     # (x,y,z) -> (-z, y, x): özdeş dönüş, yüz +x -> +Z
+rot = lambda A: np.stack([A[:, 2], A[:, 1], -A[:, 0]], 1)     # (x,y,z) -> (-z, y, x): özdeş dönüş, yüz +x -> +Z
 P, N = rot(P), rot(N)
 P -= (P.max(0) + P.min(0)) / 2; P /= np.ptp(P[:, 1])
 pv = acc(at['POSITION']); pv[:] = P.reshape(-1).astype(np.float32)
 nv = acc(at['NORMAL']); nv[:] = N.reshape(-1).astype(np.float32)
 a = j['accessors'][at['POSITION']]; a['min'] = P.min(0).tolist(); a['max'] = P.max(0).tolist()
-m = j['materials'][0]; m['pbrMetallicRoughness'] = {'baseColorFactor': [0.30, 0.40, 0.50, 1], 'metallicFactor': 0.55, 'roughnessFactor': 0.45}; m['doubleSided'] = True
+m = j['materials'][0]; m['pbrMetallicRoughness'] = {'baseColorFactor': [0.50, 0.58, 0.64, 1], 'metallicFactor': 0.5, 'roughnessFactor': 0.4}; m['doubleSided'] = True
 js = json.dumps(j, separators=(',', ':')).encode(); js += b' ' * (-len(js) % 4)
 while len(bin_) % 4: bin_.append(0)
 open(dst, 'wb').write(struct.pack('<III', 0x46546C67, 2, 28 + len(js) + len(bin_)) + struct.pack('<II', len(js), 0x4E4F534A) + js + struct.pack('<II', len(bin_), 0x004E4942) + bytes(bin_))
