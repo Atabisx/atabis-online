@@ -1602,3 +1602,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Taş Ocağı taşı vuruş başına 5 can alır (20 vuruşta kırılır).
 - Metin taşına vurunca çıkan ejder kafası ve kükreme kaldırıldı; yalnızca taş yok olurken çıkan ateşten ejderha kaldı.
 - İstemci önbelleği `orza2-v55`.
+
+### 9.172 Kazma baş üstünden indirme, çöl evleri
+- Kazma takılıyken vuruş klibi yerine baş üstünden gövdeyle indirilen vuruş oynar (`applySwing`).
+- Çöl köyündeki kerpiç evler (prosedürel) kaldırıldı; yerine kullanıcının `koy_evi` modeli konuldu.
+- İstemci önbelleği `orza2-v56`.

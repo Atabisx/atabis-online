@@ -1909,6 +1909,7 @@ function playOnce(p, name) {
 }
 // yeni vuruş başladıysa kılıç klipini oynat; bitince bekleme/koşmaya yumuşak geçiş
 function updateAtkAnim(p, dt) {
+  if (p.look && p.look.weapon === 'kazma') { p.prevSwingT = p.swingT; return false; }   // kazma: klip yerine baş üstünden indirme (applySwing)
   const prev = p.prevSwingT || 0; p.prevSwingT = p.swingT;
   // ilk vuruşta eski savurma ile KinemIQ savurması sırayla (her vuruş aynı görünmesin)
   const fresh = p.swingT > prev + 1e-4;
@@ -2067,7 +2068,9 @@ function applySwing(p) {
   const a = p.group.rotation.y - FACE_OFFSET;
   _f.set(Math.sin(a), 0, Math.cos(a));
   _r.crossVectors(_f, _u);
-  const o = swingPose(p.combo, t, p.cls);
+  const pk = p.look && p.look.weapon === 'kazma';
+  const o = swingPose(pk ? 0 : p.combo, t, p.cls);
+  if (pk) { o.armR *= 1.25; o.bend *= 1.7; o.fore *= 1.3; }   // kazma: iki elle baş üstünden, gövdeyle indirilir
   p.model.updateMatrixWorld(true);
   rotWorld(p.bones.spine, _u, o.twist);
   rotWorld(p.bones.spine, _r, -o.bend);

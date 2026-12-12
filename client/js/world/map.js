@@ -1708,7 +1708,7 @@ function buildDesertRealm(def, rnd) {
     lift(vx, vz, () => {
       const roofs = ['#a8653a', '#c9a35a', '#8a6440'];
       [[-20, 13, 6, 5, 3.6], [-10, 12, 7, 5.5, 4.1], [0, 14, 6, 5, 3.4], [-19, 37, 6.5, 5, 3.8], [-8, 38, 7, 5.5, 3.6], [1, 36, 6, 5, 3.4]]
-        .forEach(([x, z, w, d, h], i) => adobe(x, z, w, d, h, wall, roofs[i % 3]));
+        .forEach(([x, z, w, d], i) => modelProp('koy_evi', x + w / 2, z + d / 2, rnd, z > 25 ? Math.PI : 0));   // kullanıcının köy evi modeli (eski kerpiç evlerin yerine)
       stall(-6.5, 16.8, '#c9482f', '#f4efe4', ['#c0392b', '#2f6fb0', '#c0392b']);
       // kuyu
       add(new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.4, 0.9, 10), mat('#a8906a')), -10, 0.45, 20.5);
