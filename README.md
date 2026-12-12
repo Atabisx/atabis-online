@@ -1524,3 +1524,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.155 Masaüstü uygulaması (Windows/Mac/Linux)
 - `desktop/` Electron kabuğu (oyun sunucudan yüklenir, tam ekran, F11) + `.github/workflows/desktop.yml`: GitHub > Actions > Masaustu > Run workflow; Windows `.exe` (kurulumsuz), Mac `.dmg`, Linux `.AppImage` Releases'a (desktop-N) konur. Workflow denenmedi (bu ortamda GitHub Actions yok); Mac sürümü imzasız, açarken izin ister. Android için mevcut `mobile/` akışı kullanılır.
+
+### 9.156 Google Play için imzalı AAB akışı
+- `.github/workflows/play.yml` ("Play AAB"): `bundleRelease` ile `.aab` üretir, `versionCode` her derlemede `run_number` olur, keystore ile `jarsigner` imzalar. Gerekli gizli anahtarlar: `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`. Keystore üretimi: `keytool -genkeypair -v -keystore release.keystore -alias orza2 -keyalg RSA -keysize 2048 -validity 10000` sonra `base64 -w0 release.keystore` çıktısı KEYSTORE_BASE64'e. Keystore'u yedekle (kaybedilirse güncelleme yüklenemez). Alan adı + HTTPS gerekir. Denenmedi.
