@@ -261,9 +261,18 @@ export function initLogin() {
   const list = $('lgServers');
   list.innerHTML = SERVERS.map((s, i) => `<button type="button" class="srv${i === 0 ? ' on' : ''}" data-id="${s.id}" role="radio" aria-checked="${i === 0}" ${s.live ? '' : 'disabled'}>
     <i class="dot"></i><span class="nm"><b>${s.name}</b><small>${s.sub}</small></span><em class="st" data-st="${s.id}">${s.live ? 'Kontrol ediliyor' : 'Bakımda'}</em></button>`).join('');
+  // masaüstü panelindeki seçili sunucu satırı (telefonda gizli)
+  const cur = $('lgSrvCur');
+  function syncCur() {
+    const b = list.querySelector('.srv.on') || list.firstElementChild; if (!b || !cur) return;
+    cur.querySelector('b').textContent = b.querySelector('.nm b').textContent;
+    cur.querySelector('.st').textContent = b.querySelector('.st').textContent;
+    cur.classList.toggle('up', b.classList.contains('up')); cur.classList.toggle('down', b.classList.contains('down') || b.disabled);
+  }
   list.addEventListener('click', (e) => {
     const b = e.target.closest('.srv'); if (!b || b.disabled) return;
     for (const x of list.children) { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); }
+    syncCur();
   });
   async function status() {
     const el = list.querySelector('[data-st="1"]'), b = el && el.closest('.srv'); if (!el) return;
@@ -272,6 +281,7 @@ export function initLogin() {
       if (!d.ok) throw new Error('x');
       el.textContent = d.online != null ? `Aktif · ${d.online} oyuncu` : 'Aktif'; b.classList.add('up'); b.classList.remove('down');
     } catch (e) { el.textContent = 'Bakımda'; b.classList.add('down'); b.classList.remove('up'); }
+    syncCur();
   }
   // Discord, şifremi unuttum
   $('lgDiscord').addEventListener('click', () => {
@@ -280,6 +290,8 @@ export function initLogin() {
   });
   const modal = (btn, id) => { const m = $(id); $(btn).addEventListener('click', () => m.classList.add('show')); m.addEventListener('click', (e) => { if (e.target === m || e.target.hasAttribute('data-close')) m.classList.remove('show'); }); };
   modal('lgOptBtn', 'lgOpt'); modal('lgAboutBtn', 'lgAbout');
+  if (cur) cur.addEventListener('click', () => $('lgOpt').classList.add('show'));
+  syncCur();
   $('lgExitBtn').addEventListener('click', () => { try { window.close(); } catch (e) {} setTimeout(() => { $('authMsg').textContent = 'Uygulamayı kapatmak için tarayıcı/uygulama sekmesini kapat.'; }, 300); });
   const forgot = $('forgotHelp');
   $('forgotLink').addEventListener('click', (e) => { e.preventDefault(); forgot.classList.add('show'); });
