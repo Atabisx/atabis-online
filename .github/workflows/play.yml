@@ -11,7 +11,7 @@ on:
       server_url:
         description: "Oyun sunucusunun adresi (ör. https://orza.example.com)"
         required: true
-        default: "https://"
+        default: "https://orza2.com/oyun?app=1"
 
 permissions:
   contents: write

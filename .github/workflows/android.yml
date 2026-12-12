@@ -9,7 +9,7 @@ on:
       server_url:
         description: "Oyun sunucusunun adresi (ör. http://1.2.3.4:3100)"
         required: true
-        default: "https://orza2.com/oyun"
+        default: "https://orza2.com/oyun?app=1"
 
 permissions:
   contents: write
