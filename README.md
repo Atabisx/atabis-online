@@ -1634,3 +1634,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.177 Aynı görünen takı kademeleri tek yapıldı
 - Bilezik zinciri 3 kademe (Kristal → Kara → İblis), kolye 4 (Kristal → Ayaz → Kara → Magma), küpe 5 (Kristal → … → İblis). Kaldırılan kademelerin eşyaları oyuncularda bir alttaki kademeye dönüşür (`OLD_KEYS`).
 - İstemci önbelleği `orza2-v61`.
+
+### 9.178 Site güncellendi
+- Dönüşümler bölümü yeni zincirlere göre yenilendi: silinen silahlar çıkarıldı, asa zinciri (Buzlu/Mistik Kristal Asa, yalnızca Uçurum İmparatoriçesi), kısalan bilezik/kolye/küpe zincirleri, kalkan zincirine Ahtapot Kalkanı.
+- Yeni/değişen eşya resimleri yeniden çizildi.
+- İstemci önbelleği `orza2-v62`.
