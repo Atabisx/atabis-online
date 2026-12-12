@@ -7,7 +7,7 @@ on:
       server_url:
         description: "Oyun sunucusunun adresi"
         required: true
-        default: "http://156.233.34.211:3100/"
+        default: "https://orza2.com/oyun"
 permissions:
   contents: write
 jobs:
