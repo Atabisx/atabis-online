@@ -186,6 +186,8 @@ class Zone {
   }
   // Metin2 gibi: taşın adı ve rün rengi seviyesinden gelir; metin haritalarında seviye aralıktan rastgele
   makeStone(x, z) {
+    // Taş Ocağı: sıradan taş (rünsüz, ışıksız); kazmayla 5 vuruşta kırılır, %15 Taş Cilası verir
+    if (this.def.quarry) return { id: this.nextId++, spot: -1, x, z, lv: 1, hp: 100, max: 100, name: 'Taş', color: 'red', rune: null, rock: '#8a877f', shape: Math.floor(Math.random() * 4), big: false, kind: 'tas' };
     const r = this.def.stoneLv;
     const lv = r ? r[0] + Math.floor(Math.random() * (r[1] - r[0] + 1)) : this.def.minLevel + 4;
     const big = Math.random() < 0.2;    // büyük taş: daha dayanıklı, iki kat ganimet
@@ -276,10 +278,17 @@ class Zone {
       const d = dist(m, p) - (m.d.boss ? Math.min(1.0, m.d.hitR || 1.0) : (m.d.hitR || m.d.scale * 0.6));   // boss'a yakından vurulur
       if (d < range && d < bestD) { best = m; bestD = d; kind = 'mob'; }
     }
+    const hasPick = p.inventory.some((i) => i.key === 'kazma');
+    let needPick = false;
     for (const s of this.stones.values()) {
       const d = dist(s, p) - 1.2;
+      if (s.kind === 'tas') {       // normal taşa kazmayla (saldırı düğmesi) vurulur; yakın mesafe
+        if (d < Math.min(range, 3.2) && d < bestD) { if (hasPick) { best = s; bestD = d; kind = 'stone'; } else needPick = true; }
+        continue;
+      }
       if (d < range && d < bestD) { best = s; bestD = d; kind = 'stone'; }
     }
+    if (!best && needPick) p.socket.emit('notice', 'Taşa vurmak için envanterinde Kazma olmalı. Çıkış yapıp tekrar girersen yeniden verilir.');
     // düello rakibi ve krallık savaşında düşmanlar
     for (const opp of this.hooks.enemies ? this.hooks.enemies(p) : []) { const d = dist(opp, p) - 0.6; if (d < range && d < bestD) { best = opp; bestD = d; kind = 'player'; } }
     this.emit('swing', { id: p.id, combo, target: best ? best.id : null });
@@ -288,7 +297,7 @@ class Zone {
     const { dmg, crit, steal } = R.playerDamage(p, kind === 'mob' ? best.d.def : 0, combo);
     if (steal) this.hooks.heal(p, Math.round(dmg * steal / 100));
     if (kind === 'mob') this.damageMob(best, p, dmg, crit);
-    else this.damageStone(best, p, dmg, crit);
+    else this.damageStone(best, p, dmg, crit, true);
   }
 
   // düelloda oyuncuya vuruş: savunma ve sınıf taşı hesaba katılır, kaçınma şansı var
@@ -308,8 +317,20 @@ class Zone {
     if (m.hp <= 0) this.killMob(m);
   }
 
-  damageStone(best, p, dmg, crit) {
+  damageStone(best, p, dmg, crit, viaAttack) {
     if (!this.stones.has(best.id)) return;
+    if (best.kind === 'tas') {         // normal taş: yalnız saldırı düğmesiyle (kazma) kırılır, beceri vurmaz; her vuruş 20 can
+      if (!viaAttack) return;
+      best.hp = Math.max(0, best.hp - 20);
+      this.emit('hit', { id: best.id, kind: 'stone', dmg: 20, crit: false, hp: best.hp, by: p.id });
+      if (best.hp <= 0) {
+        this.stones.delete(best.id);
+        this.emit('stoneDown', { id: best.id, by: p.id, name: p.name, stoneName: best.name });
+        if (R.ITEMS.tas_cilasi && Math.random() < 0.15) this.makeDrop(best.x, best.z, p.id, { key: 'tas_cilasi', n: 1 });   // tam %15
+        setTimeout(() => { if (this.alive) this.spawnStone(); }, 8000);
+      }
+      return;
+    }
     dmg = Math.max(1, Math.round(dmg * 0.65));     // metin taşı sert: hasarın %35'i emilir
     best.hp = Math.max(0, best.hp - dmg);
     this.emit('hit', { id: best.id, kind: 'stone', dmg, crit, hp: best.hp, by: p.id });

@@ -182,6 +182,8 @@ def build_items():
                             'desc': 'Efsunlu bir ekipmanın tüm efsunlarını yeniden belirler (efsun sayısı aynı kalır).',
                             'lv': 1, 'price': 0, 'rarity': 2, 'color': '#4fd1c5', 'stack': 200, 'model': 'efsun_degistirme'}
     # balıkçılık
+    # kazma: herkes girişte alır; Taş Ocağı'nda elde görünür, saldırı düğmesiyle taşlara vurulur
+    items['kazma'] = {'name': 'Kazma', 'slot': 'use', 'type': 'pickaxe', 'desc': "Taş Ocağı'nda taş kırmak için. Her girişte yoksa yeniden verilir; Taş Ocağı'nda saldırı düğmesiyle taşlara vurursun.", 'lv': 1, 'price': 0, 'rarity': 1, 'color': '#9aa0a6', 'len': 0.9}
     items['olta'] = {'name': 'Olta', 'slot': 'use', 'desc': 'Gümüş Göl kıyısında balık tutmak için.', 'lv': 30, 'price': 0, 'rarity': 1, 'color': '#8a6440'}
     items['yem'] = {'name': 'Solucan Yem', 'slot': 'use', 'desc': 'Her atışta bir yem harcanır.', 'lv': 1, 'price': 8, 'rarity': 0, 'color': '#b0726a', 'stack': 200}
     fish = [('b_hamsi', 'Hamsi', 20), ('b_sazan', 'Sazan', 45), ('b_alabalik', 'Alabalık', 90), ('b_levrek', 'Levrek', 160),
@@ -846,6 +848,10 @@ def build(items):
                              {'kind': 'armor', 'name': 'Zırhçı', 'x': 27, 'z': 27}, {'kind': 'blacksmith', 'name': 'Demirci', 'x': 30, 'z': 27},
                              {'kind': 'depot', 'name': 'Depo', 'x': 21, 'z': 23}, {'kind': 'stable', 'name': 'Seyis', 'x': 24, 'z': 23},
                              {'kind': 'teleport', 'name': 'Işınlayıcı', 'x': 27, 'z': 23}, {'kind': 'cosmetics', 'name': 'Kostümcü', 'x': 30, 'z': 23}]})
+    # Taş Ocağı: yaratık yok; normal taşlar kazmayla kırılır, her taştan %15 Taş Cilası çıkar. Köydeki ışınlayıcıdan gidilir
+    maps.append({'id': len(maps), 'name': 'Taş Ocağı', 'minLevel': 1, 'theme': 'rocky', 'village': False, 'quarry': True,
+                 'tier': 0, 'seed': 5757, 'bounds': [-15, 65], 'spawns': [], 'bosses': [], 'stoneDrops': [], 'stones': 22,
+                 'spawn': [25, 25], 'portals': [], 'npcList': [{'kind': 'teleport', 'name': 'Işınlayıcı', 'x': 29, 'z': 21}]})
     return mobs, maps
 
 

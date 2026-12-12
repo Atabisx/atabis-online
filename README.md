@@ -1542,3 +1542,9 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.160 İndirme sayfası (/indir)
 - `https://orza.com/indir`: GitHub hesabı gerekmeden en son Windows `.exe`, Mac `.dmg`, Linux `.AppImage` ve Android `.apk` dosyalarını indirme düğmeleriyle gösterir (depo herkese açık olduğu için GitHub'ın herkese açık sürüm listesinden okunur; hiç sürüm yoksa "Henüz yayınlanmış sürüm yok" yazar). İnternet kafede yalnız bu adres yeter. Sunucu route'u `server/index.js`, sayfa `client/indir.html`. Tarayıcıda gerçek sürümle denenmedi (henüz masaüstü sürümü üretilmedi).
+
+### 9.161 Taş Ocağı haritası ve Kazma
+- **Taş Ocağı** (harita 26, Sv. 1+): köydeki ışınlayıcıdan gidilir; haritada ayrıca bir ışınlayıcı vardır. Yaratık yok; 22 sıradan taş (rünsüz, ışıksız, küçük kaya). Taş kırılınca 8 sn sonra yenisi çıkar.
+- **Kazma** (`kazma`): oyuna girerken envanterinde yoksa herkese verilir (satsa/atsa bile bir sonraki girişte yeniden gelir). Taş Ocağı'nda herkesin elinde kazma görünür (silahın yerine, yalnız görüntü; gerçek silah ve +artı değişmez). Taşa **normal saldırı düğmesiyle** vurulur, silahla vurmaktan farkı yok. Kazma envanterde olmalı.
+- Her vuruş taşın canının 1/5'ini alır: 5 vuruşta kırılır. Her taştan **tam %15** Taş Cilası düşer (4000 kırışlık denemede %15,3). Beceriler normal taşa vurmaz; metin görevi ve tecrübe saymaz. Metin taşından %30 cila düşmesi aynen sürer.
+- `server/game/zone.js` (taş türü `tas`), `world.js` (hediye, görünüm, ışınlanma), `tools/gen_data.py` (harita ve eşya), `client/js/game.js` (kaya, kazma modeli, vuruş ve kırılma). Kazma modeli kodla çizildi; ejder kükremesi ve kılıç izi kazmada yok. Taş ve elde kazma görünüşü gerçek oyunda ve telefonda denenmedi; sunucu mantığı ve kazma modeli ayrı ayrı denendi. sw.js orza2-v46.

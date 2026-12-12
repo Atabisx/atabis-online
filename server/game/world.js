@@ -45,12 +45,14 @@ function createWorld(io) {
   function looks(p) {
     const l = {};
     for (const s of ['weapon', 'armor', 'helmet', 'shield', 'costume', 'wings', 'pet']) l[s] = p.equip[s] ? p.equip[s].key : null;
+    const quarryLook = !!(p.zone && p.zone.def.quarry);   // Taş Ocağı'nda herkesin elinde kazma görünür
     l.wingEvo = p.equip.wings ? R.wingEvo(p.equip.wings) : 0;
     l.tf = R.tfOn(p) ? 1 : 0;
     l.skin = p.skin || null;
     // +9 parlaması için silah ve zırhın artısı
     l.petEvo = p.equip.pet ? R.petEvo(p.equip.pet) : 0;
     l.up = { weapon: (p.equip.weapon && p.equip.weapon.up) || 0, armor: (p.equip.armor && p.equip.armor.up) || 0 };
+    if (quarryLook) { l.weapon = 'kazma'; l.up.weapon = 0; }
     return l;
   }
   const publicPlayer = (p) => ({ id: p.id, name: p.name, cls: p.class, x: p.x, z: p.z, ry: p.ry, level: p.level,
@@ -506,6 +508,10 @@ function createWorld(io) {
   // seviye ödülleri: 25'te at görevi, 30'da olta
   function levelRewards(p) {
     const q = p.quests;
+    // kazma: oyuna girerken herkese verilir (yoksa); Taş Ocağı'nda taş kırmak için
+    if (R.ITEMS.kazma && !p.inventory.some((i) => i.key === 'kazma')) {
+      if (addItem(p, 'kazma', 1)) { if (!q.kazma) { q.kazma = true; notice(p, 'Kazma aldın! Işınlayıcıdan Taş Ocağı\'na git, saldırı düğmesiyle taşlara vur; %15 Taş Cilası çıkar.'); } sendInv(p); }
+    }
     if (typeof mainq !== 'undefined' && p.socket) mainq.onLevel(p);
     if (p.level >= 5 && !q.skillHint) { q.skillHint = true; notice(p, 'Becerilerin açıldı! Beceri penceresinden puan ver.'); }
     if (p.level >= HORSE_QUEST.level && !q.horse) { q.horse = 'available'; notice(p, 'Köydeki Seyis seninle konuşmak istiyor: at görevi!'); sendQuests(p); }
@@ -1092,7 +1098,7 @@ function createWorld(io) {
     socket.on('teleport', (to) => {
       const z = p.zone; if (!z || p.dead) return;
       const ring = p.gm || p.inventory.some((i) => i.key === 'isin_yuzugu');
-      if (!z.def.village && !z.def.fishing && !ring) { notice(p, 'Işınlayıcı sadece köyde var. Işınlanma Yüzüğü ile her yerden ışınlanabilirsin.'); return; }
+      if (!z.def.village && !z.def.fishing && !z.def.quarry && !ring) { notice(p, 'Işınlayıcı sadece köyde var. Işınlanma Yüzüğü ile her yerden ışınlanabilirsin.'); return; }
       const target = R.MAPS[Number(to)];
       if (!target || target.id === z.id) return;
       if (target.hidden && !p.gm) { notice(p, `${target.name} buradan gidilemez.`); return; }

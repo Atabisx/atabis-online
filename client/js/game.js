@@ -259,10 +259,11 @@ function stoneGeometry(shape, rr) {
 }
 function createStone(s) {
   if (stones[s.id]) return;
-  const color = s.rune || (s.color === 'purple' ? '#9a7dff' : '#ff4a2f');
+  const plain = s.kind === 'tas';      // Taş Ocağı'ndaki sıradan taş: rünsüz, ışıksız, daha küçük
+  const color = plain ? '#8a877f' : (s.rune || (s.color === 'purple' ? '#9a7dff' : '#ff4a2f'));
   const tex = stoneTextures(color, s.rock);
   const g = new THREE.Group();
-  const stoneMat = new THREE.MeshStandardMaterial({ map: tex.map, emissiveMap: tex.emissiveMap, emissive: new THREE.Color(color), emissiveIntensity: 1.2, roughness: 0.95, metalness: 0.02, flatShading: true });
+  const stoneMat = new THREE.MeshStandardMaterial({ map: tex.map, emissiveMap: tex.emissiveMap, emissive: new THREE.Color(plain ? '#000000' : color), emissiveIntensity: plain ? 0 : 1.2, roughness: 0.95, metalness: 0.02, flatShading: true });
   let sd = (s.id * 9301 + 49297) % 233280; const rr = () => ((sd = (sd * 9301 + 49297) % 233280) / 233280);
   const body = new THREE.Mesh(stoneGeometry(s.shape || 0, rr), stoneMat);
   body.castShadow = true; body.receiveShadow = true; body.rotation.y = rr() * Math.PI * 2; body.position.y = -0.15;
@@ -290,6 +291,7 @@ function createStone(s) {
     }).catch(() => {});
   }
   if (s.big) inner.scale.setScalar(1.25);
+  if (plain) inner.scale.setScalar(0.5 + rr() * 0.22);
   // dipte toprağa gömülü kaya parçaları
   const rubbleMat = new THREE.MeshStandardMaterial({ map: tex.map, roughness: 1, flatShading: true });
   for (let i = 0; i < 9; i++) {
@@ -302,10 +304,11 @@ function createStone(s) {
   // yerde hafif ışık halkası
   const glow = new THREE.Mesh(new THREE.RingGeometry(1.3, 2.6, 40), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.12, depthWrite: false, blending: THREE.AdditiveBlending }));
   glow.rotation.x = -Math.PI / 2; glow.position.y = 0.06;
+  if (plain) glow.visible = false;
   g.add(inner, shards, glow);
   g.position.set(s.x, 0, s.z);
   scene.add(g);
-  const label = makeLabel(`${s.name} · Sv. ${s.lv}`, s.rune ? '#' + new THREE.Color(s.rune).lerp(new THREE.Color('#ffffff'), 0.45).getHexString() : s.color === 'purple' ? '#c8d0ff' : '#ffb4a3', true);
+  const label = makeLabel(plain ? s.name : `${s.name} · Sv. ${s.lv}`, plain ? '#d8d3c4' : s.rune ? '#' + new THREE.Color(s.rune).lerp(new THREE.Color('#ffffff'), 0.45).getHexString() : s.color === 'purple' ? '#c8d0ff' : '#ffb4a3', true);
   label.hp.style.width = (100 * s.hp / s.max) + '%';
   stones[s.id] = { ...s, group: g, rock: inner, label, shake: 0, mat: stoneMat, glow, shards, glowColor: color, flash: 0, wisp: 0, phase: rr() * 6 };
 }
@@ -387,6 +390,7 @@ function updateStones(dt, t) {
         }
       }
     }
+    if (s.kind === 'tas') { s.flash = Math.max(0, s.flash - dt * 3); continue; }
     if (s.faceMat) s.faceMat.color.setRGB(1, 0.85 + Math.sin(t * 9 + s.phase) * 0.08 + Math.random() * 0.07, 0.35);
     if (!s.mat) continue;
     { const me2 = players[myId]; updateSpiritDragon(s, dt, t, !me2 || Math.hypot(me2.group.position.x - s.x, me2.group.position.z - s.z) < 55); }
@@ -719,6 +723,20 @@ function swordMesh(def) {
   g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
   return g;
 }
+function pickMesh(def) {      // kazma: ahşap sap, gri demir başlık, iki yana hafif aşağı kıvrık sivri uç
+  const g = new THREE.Group(), len = def.len || 0.9;
+  const metal = new THREE.MeshStandardMaterial({ color: '#9aa0a6', metalness: 0.65, roughness: 0.38 });
+  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.03, len, 7), mat('#6b4a2e')); handle.position.y = len / 2 - 0.12;
+  const hub = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.1, 0.075), metal); hub.position.y = len - 0.14;
+  g.add(handle, hub);
+  for (const sx of [-1, 1]) {
+    const sp = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.34, 6), metal);
+    sp.rotation.z = sx * (-Math.PI / 2 - 0.32); sp.position.set(sx * 0.2, len - 0.17, 0);
+    g.add(sp);
+  }
+  g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+  return g;
+}
 function daggerMesh(def) {
   return swordMesh({ ...def, len: def.len || 0.42 });
 }
@@ -748,6 +766,7 @@ function bowMesh(def) {
   return g;
 }
 function weaponMesh(def) {
+  if (def.type === 'pickaxe') return pickMesh(def);
   if (def.model && ITEM_MODELS[def.model]) return itemModel(def.model, def.type === 'staff' ? staffMesh(def) : swordMesh(def));   // kullanıcının modeli
   if (def.type === 'dagger') return daggerMesh(def);
   if (def.type === 'staff') return staffMesh(def);
@@ -1764,7 +1783,7 @@ function updateCatch(dt, t) {
 const _tH = new THREE.Vector3(), _tE = new THREE.Vector3();
 function trailEnds(p) {
   const def = ITEMS[p.look && p.look.weapon]; if (!def || !p.wMesh) return null;
-  if (def.type === 'bow' || def.type === 'staff' || p.rod || p.mounted) return null;
+  if (def.type === 'bow' || def.type === 'staff' || def.type === 'pickaxe' || p.rod || p.mounted) return null;
   const spec = def.model && ITEM_MODELS[def.model];
   const tip = spec && !spec.armor ? spec.len * (1 - spec.grip) - 0.04 : (def.len || 0.95) * 0.88;
   return [tip * 0.3, tip];
@@ -2263,7 +2282,7 @@ const ICONS = {
 // ---------- gerçekçi 3D simgeler (icons.js) ----------
 function iconBuilder(key, def) {
   const s = def.slot;
-  if (s === 'weapon') return () => weaponMesh(def);
+  if (s === 'weapon' || key === 'kazma') return () => weaponMesh(def);
   if (s === 'armor') return () => {
     if (def.model && ITEM_MODELS[def.model]) return itemModel(def.model, chestMesh(def));
     const g = new THREE.Group(); g.add(chestMesh(def));
@@ -3635,11 +3654,11 @@ export function startGame(sock, opts = {}) {
       sfx.hit('stone', crit, s);
       fx.hitSpark({ x: s.x, y: 0.6, z: s.z }, crit, 'stone');
       const nowT = performance.now();
-      if (!s.roarT || nowT - s.roarT > 3000) {      // vurunca taşın içinden ejder kükrer (3 sn'de bir)
+      if (s.kind !== 'tas' && (!s.roarT || nowT - s.roarT > 3000)) {      // vurunca taşın içinden ejder kükrer (3 sn'de bir)
         s.roarT = nowT; const me = players[myId];
         sfx.dragonRoar(s); fx.stoneDragon({ x: s.x, z: s.z }, '#ff6a2a', me ? me.group.position : null);
       }
-      floatText((crit ? 'KRİTİK ' : '') + '-' + fmtK(dmg), s.x, 4.4, s.z, crit);
+      floatText((crit ? 'KRİTİK ' : '') + '-' + fmtK(dmg), s.x, s.kind === 'tas' ? 2.0 : 4.4, s.z, crit);
     }
   });
   socket.on('mobSpawn', (m) => createMob(m));
@@ -3684,8 +3703,10 @@ export function startGame(sock, opts = {}) {
   socket.on('stoneGone', ({ id }) => removeStone(id));
   socket.on('mobGone', ({ id }) => removeMob(id));
   socket.on('stoneDown', ({ id, by, name, stoneName }) => {
-    if (stones[id]) { sfx.stoneBreak(stones[id]); fx.stoneBreak(stones[id], stones[id].glowColor || '#ff4a2f'); }
+    const plainDown = stones[id] && stones[id].kind === 'tas';
+    if (stones[id]) { sfx.stoneBreak(stones[id]); fx.stoneBreak(stones[id], plainDown ? '#c9c2b0' : (stones[id].glowColor || '#ff4a2f')); }
     removeStone(id);
+    if (plainDown) { if (by === myId) log('<b>Sistem:</b> Taşı kırdın! Taş Cilası çıktıysa topla.'); return; }
     log(by === myId ? `<b>Sistem:</b> ${esc(stoneName)}'ni kırdın! Ganimetleri topla.` : `<b>${esc(name)}</b> bir ${esc(stoneName)} kırdı.`);
   });
   socket.on('drop', (d) => createDrop(d));
@@ -4435,7 +4456,7 @@ function loop() {
   updateCorpses(dt);
   updateStones(dt, clock.elapsedTime);
   updateFishing(dt, clock.elapsedTime);
-  for (const s of Object.values(stones)) placeLabel(s.label, s.x, 4.6 + s.group.position.y, s.z);
+  for (const s of Object.values(stones)) placeLabel(s.label, s.x, (s.kind === 'tas' ? 2.2 : 4.6) + s.group.position.y, s.z);
   if (hasGround()) for (const s of Object.values(stallObjs)) s.group.position.y = groundH(s.x, s.z);
   for (const d of Object.values(drops)) {
     d.t += dt;
