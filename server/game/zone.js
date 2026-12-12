@@ -319,10 +319,10 @@ class Zone {
 
   damageStone(best, p, dmg, crit, viaAttack) {
     if (!this.stones.has(best.id)) return;
-    if (best.kind === 'tas') {         // normal taş: yalnız saldırı düğmesiyle (kazma) kırılır, beceri vurmaz; her vuruş 20 can
+    if (best.kind === 'tas') {         // normal taş: yalnız saldırı düğmesiyle (kazma) kırılır, beceri vurmaz; her vuruş 5 can (20 vuruşta kırılır)
       if (!viaAttack) return;
-      best.hp = Math.max(0, best.hp - 20);
-      this.emit('hit', { id: best.id, kind: 'stone', dmg: 20, crit: false, hp: best.hp, by: p.id });
+      best.hp = Math.max(0, best.hp - 5);
+      this.emit('hit', { id: best.id, kind: 'stone', dmg: 5, crit: false, hp: best.hp, by: p.id });
       if (best.hp <= 0) {
         this.stones.delete(best.id);
         this.emit('stoneDown', { id: best.id, by: p.id, name: p.name, stoneName: best.name });

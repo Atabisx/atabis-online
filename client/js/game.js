@@ -3717,11 +3717,6 @@ export function startGame(sock, opts = {}) {
       sfx.hit('stone', crit, s);
       fx.hitSpark({ x: s.x, y: 0.6, z: s.z }, crit, 'stone');
       const nowT = performance.now();
-      if (s.kind !== 'tas' && (!s.roarT || nowT - s.roarT > 3000)) {      // vurunca taşın içinden ejder kükrer (3 sn'de bir)
-        s.roarT = nowT; const me = players[myId];
-        const toward = me ? me.group.position : null;
-        if (!stoneHeadShow(s, toward)) { sfx.dragonRoar(s); fx.stoneDragon({ x: s.x, z: s.z }, '#ff6a2a', toward); }   // kafa yüklenmediyse parçacık ejderi
-      }
       floatText((crit ? 'KRİTİK ' : '') + '-' + fmtK(dmg), s.x, s.kind === 'tas' ? 2.0 : 4.4, s.z, crit);
     }
   });

@@ -1597,3 +1597,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Metin taşı ejderi: pullu koyu gövde + lav damarları, taşın çevresinde kıvrılan pullu gövde, havada süzülen kaya parçaları, dönen rün halkaları, daha güçlü hacimli alev. Kod: `client/js/stonedeath.js`.
 - Köy ağaçları: haritanın içine gömülü olduğu için değiştirilmedi (yüklenen dosyalarda ağaç yok; Noel çelengi ve sütun başlığı kullanılmadı).
 - İstemci önbelleği `orza2-v54`. Gerçek telefonda denenmedi.
+
+### 9.171 Taş Ocağı taşları zorlaştı, metine vurunca ejder çıkmaz
+- Taş Ocağı taşı vuruş başına 5 can alır (20 vuruşta kırılır).
+- Metin taşına vurunca çıkan ejder kafası ve kükreme kaldırıldı; yalnızca taş yok olurken çıkan ateşten ejderha kaldı.
+- İstemci önbelleği `orza2-v55`.
