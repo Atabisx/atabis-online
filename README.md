@@ -1583,3 +1583,9 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Karanlık Kraliçe Ejderi'nin FBX'inde doku dosyaları yoktu: gövde, boynuz, diş, dil ve kanatlar parça başına düz renkle boyandı. Dokular gelirse `tools/dragon2glb.py --tex <klasör>` ile yeniden üretilir.
 - `tools/dragon2glb.py`: çok parçalı (iskeletli/iskeletsiz) FBX'i tek GLB'ye çevirir; iskeletli parçalarda bağlama matrisini kullanır, parça adına göre renk (`--parts`), zemin (`--groundy`) ve boy (`--height`) ayarlanır.
 - Verileri yenilemek: `python3 tools/gen_data.py`. İstemci önbelleği `orza2-v52`.
+
+### 9.169 Metin taşı yok olunca ateşten ejderha efekti
+- Bir Metin taşı yok edilince (`stoneDown` olayı, her taş için yalnızca bir kez) önce taşta ~1 sn lav çatlakları parlar ve taş titrer; sonra taş patlar ve içinden **ateşten, yarı saydam dev ejderha kafası** yükselir: gözleri parlar, ağzında enerji birikir (dışarıdan ağza çekilen kıvılcımlar), iki kez hacimli alev püskürtür (kıvılcım, köz, duman). Kafa havada kalır, sonra ateş zerrelerine dönüşüp kaybolur; zeminde kızıl patlama ve büyülü enerji halkası çıkar (toplam ~5,5 sn).
+- Kod: `client/js/stonedeath.js` (`startStoneDeath`), `fx.js` içinde `stoneBreath(.., pow)`, `stoneDeathBurst`, `LOW`. Kafa geometrisi `ejder_kafa.glb`'den gelir (ek model yok); yüzey ışıldayan ateş gölgelendiricisidir. Gövde: sprite zinciri (mobilde 11, bilgisayarda 16). Mobilde parçacıklar ~%40 azalır, ek ışık kaynağı eklenmez.
+- Taş Ocağı taşları ve Kabak Metini eski kırılma efektini kullanır; ejderha kafası yüklenmemişse de eski efekt çalışır (taş sistemi bozulmaz).
+- İstemci önbelleği `orza2-v53`.

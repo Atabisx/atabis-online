@@ -11,6 +11,7 @@ const FACE = { value: 0 };   // game.js'deki FACE_OFFSET
 const MAXP = 2400;
 // telefon/zayıf cihaz: parçacık sınırı düşük (GPU yükü)
 const LIMP = (/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) || (navigator.hardwareConcurrency || 8) <= 4) ? 1100 : MAXP;
+export const LOW = LIMP < MAXP;   // telefon / zayıf cihaz: ağır efektler hafifletilir
 const P = {
   n: 0,
   pos: new Float32Array(MAXP * 3), col: new Float32Array(MAXP * 3), size: new Float32Array(MAXP), alpha: new Float32Array(MAXP),
@@ -642,20 +643,34 @@ export function dragonBreath(from, to, color, len = 9) {
 }
 
 // metin taşından çıkan ejderha kafasının ağzından yukarı-öne doğru alev: dir = birim yön (y bileşeni dahil), ~1 sn
-export function stoneBreath(from, dir, color, dur = 1.0) {
+export function stoneBreath(from, dir, color, dur = 1.0, pow = 1) {
   color = tc(color);
-  flash(from.x + dir.x * 1.5, from.y + dir.y * 1.5, from.z + dir.z * 1.5, color, 45, dur);
+  const q = LOW ? 0.6 : 1;
+  flash(from.x + dir.x * 1.5, from.y + dir.y * 1.5, from.z + dir.z * 1.5, color, 45 * Math.min(pow, 1.6), dur);
   addFx(null, dur, (k, dt) => {
-    const n = Math.round(26 * Math.min(1, k * 8) * (1 - k * 0.5));
+    const n = Math.round(26 * pow * q * Math.min(1, k * 8) * (1 - k * 0.5));
     for (let i = 0; i < n; i++) {
-      const sp = rnd(5.5, 10.5), spread = 0.16;
+      const sp = rnd(5.5, 10.5) * (0.8 + pow * 0.35), spread = 0.16 + 0.04 * pow;
       const c = i % 4 === 0 ? '#ffd23f' : i % 3 === 0 ? '#ff8a1a' : i % 7 === 0 ? '#fff2b0' : color;
       emit(from.x + rnd(-0.1, 0.1), from.y + rnd(-0.1, 0.1), from.z + rnd(-0.1, 0.1), {
         vx: (dir.x + rnd(-spread, spread)) * sp, vy: (dir.y + rnd(-spread, spread)) * sp + 0.6, vz: (dir.z + rnd(-spread, spread)) * sp,
-        color: c, size: rnd(0.24, 0.55), life: rnd(0.4, 0.75), drag: 1.7, grow: 1.7 });
+        color: c, size: rnd(0.24, 0.55) * (0.8 + pow * 0.35), life: rnd(0.4, 0.75) * (0.9 + pow * 0.2), drag: 1.7, grow: 1.7 });
     }
-    if (Math.random() < 0.45) emit(from.x + dir.x * 5 + rnd(-1, 1), from.y + dir.y * 5 + rnd(0, 0.8), from.z + dir.z * 5 + rnd(-1, 1), { vx: dir.x * 2, vy: rnd(0.8, 1.8), vz: dir.z * 2, color: '#3a1810', size: 0.6, life: 0.9, drag: 1, grow: 1.2 });
+    if (Math.random() < 0.45 * q) emit(from.x + dir.x * 5 + rnd(-1, 1), from.y + dir.y * 5 + rnd(0, 0.8), from.z + dir.z * 5 + rnd(-1, 1), { vx: dir.x * 2, vy: rnd(0.8, 1.8), vz: dir.z * 2, color: '#3a1810', size: 0.6 * pow, life: 0.9, drag: 1, grow: 1.2 });
+    if (pow > 1 && Math.random() < 0.6 * q) emit(from.x + dir.x * rnd(3, 9), from.y + dir.y * rnd(3, 9) + rnd(0, 1), from.z + dir.z * rnd(3, 9), { vx: rnd(-1, 1), vy: rnd(2, 4), vz: rnd(-1, 1), color: '#ffcf6a', size: 0.14, life: rnd(0.8, 1.5), drag: 0.4 });   // kıvılcım / köz
   });
+}
+// metin ejderi kaybolurken zeminde kızıl ateş patlaması ve büyülü enerji halkası
+export function stoneDeathBurst(pos) {
+  const q = LOW ? 0.55 : 1;
+  shockwave(pos.x, pos.z, 8, '#ff4a1a', 0.8);
+  shockwave(pos.x, pos.z, 5, '#ffd23f', 0.55);
+  burst(pos.x, 0.5, pos.z, ['#ff4a10', '#ff9a20', '#ffd860', '#fff2b0'], Math.round(70 * q), 9, { size: 0.4, life: 0.9, gravity: -1, drag: 1.4, grow: 0.8 });
+  burst(pos.x, 0.3, pos.z, ['#ffb040', '#ff6a1a'], Math.round(40 * q), 6, { flat: true, size: 0.3, life: 0.8, drag: 1.2 });
+  pillar(pos.x, pos.z, '#ff6a1a', 9, 0.9, { r: 1.8 });
+  smokePuff(pos.x, pos.z, '#3a2018', Math.round(20 * q));
+  shakeFn && shakeFn(0.3, 0.45, pos.x, pos.z);
+  flash(pos.x, 2.5, pos.z, '#ff7a30', 70, 0.7);
 }
 
 // ---------- imza efektleri: her beceriyi birbirinden ayıran şekiller ----------

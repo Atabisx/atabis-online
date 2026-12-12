@@ -13,6 +13,7 @@ import { createTrail } from './weapon-trail.js';
 import { retargetClips, correctFrame } from './entities/retarget.js';
 import * as sfx from './audio.js';
 import * as fx from './fx.js';
+import { startStoneDeath } from './stonedeath.js';
 import * as icons from './icons.js';
 import { buildStage, updateStage } from './lobby.js';
 import * as social from './social.js';
@@ -377,6 +378,7 @@ function updateSpiritDragon(s, dt, t, near) {
 // ejder_kafa.glb (boy 1, burun +z, ağız y≈.43 z≈.62). Taşın tepesinden boynuyla yükselir, hedefe döner, ağzından 3 kez alev püskürtür, geri çekilir.
 const SH_T = 3.6, SH_MOUTH = [0, 0.43, 0.62];
 let shSrc = null, shLoading = false;
+const stoneDeaths = [];     // oynayan taş ölüm efektleri (stonedeath.js)
 function ensureStoneHead() {
   if (shSrc || shLoading) return;
   shLoading = true;
@@ -3449,6 +3451,8 @@ function clearWorld() {
   for (const id of Object.keys(mobs)) removeMob(id);
   for (const c of corpses) scene.remove(c.root);
   corpses.length = 0;
+  for (const d of stoneDeaths) d.dispose();
+  stoneDeaths.length = 0;
   for (const id of Object.keys(stones)) removeStone(id);
   for (const id of Object.keys(drops)) removeDrop(id);
   for (const p of mapInfo.portals) if (p.label) p.label.el.remove();
@@ -3765,8 +3769,17 @@ export function startGame(sock, opts = {}) {
   socket.on('mobGone', ({ id }) => removeMob(id));
   socket.on('stoneDown', ({ id, by, name, stoneName }) => {
     const plainDown = stones[id] && stones[id].kind === 'tas';
-    if (stones[id]) { sfx.stoneBreak(stones[id]); fx.stoneBreak(stones[id], plainDown ? '#c9c2b0' : (stones[id].glowColor || '#ff4a2f')); }
-    removeStone(id);
+    const st = stones[id];
+    if (st && !plainDown && st.kind !== 'kabak' && shSrc && !st.dying) {
+      // metin taşı yok oldu: önce lav çatlakları, sonra içinden ateşten ejderha çıkar (tek seferlik efekt; taş çatlak evresi sonunda kaldırılır)
+      const me = players[myId];
+      stoneDeaths.push(startStoneDeath({ scene, groundH, headSrc: shSrc,
+        onBreak: () => { sfx.stoneBreak(st); fx.stoneBreak(st, st.glowColor || '#ff4a2f'); removeStone(id); },
+        roar: () => sfx.dragonRoar(st) }, st, me ? me.group.position : null));
+    } else {
+      if (st) { sfx.stoneBreak(st); fx.stoneBreak(st, plainDown ? '#c9c2b0' : (st.glowColor || '#ff4a2f')); }
+      removeStone(id);
+    }
     if (plainDown) { if (by === myId) log('<b>Sistem:</b> Taşı kırdın! Taş Cilası çıktıysa topla.'); return; }
     log(by === myId ? `<b>Sistem:</b> ${esc(stoneName)}'ni kırdın! Ganimetleri topla.` : `<b>${esc(name)}</b> bir ${esc(stoneName)} kırdı.`);
   });
@@ -4516,8 +4529,9 @@ function loop() {
   updateMobs(dt);
   updateCorpses(dt);
   updateStones(dt, clock.elapsedTime);
+  for (let i = stoneDeaths.length - 1; i >= 0; i--) if (!stoneDeaths[i].update(dt)) stoneDeaths.splice(i, 1);
   updateFishing(dt, clock.elapsedTime);
-  for (const s of Object.values(stones)) placeLabel(s.label, s.x, (s.kind === 'tas' ? 2.2 : 4.6) + s.group.position.y, s.z);
+  for (const s of Object.values(stones)) { if (s.dying) { s.label.el.style.display = 'none'; continue; } placeLabel(s.label, s.x, (s.kind === 'tas' ? 2.2 : 4.6) + s.group.position.y, s.z); }
   if (hasGround()) for (const s of Object.values(stallObjs)) s.group.position.y = groundH(s.x, s.z);
   for (const d of Object.values(drops)) {
     d.t += dt;
