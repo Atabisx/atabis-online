@@ -1038,3 +1038,10 @@ body.desk #mineBtn { bottom: 100px; }
 #authScreen { overflow: hidden; }
 @media (min-width: 1200px) { #authScreen .lg-wrap { background-image: url(../img/orza2_login_2x.webp); } }
 #authScreen .lg-foot { opacity: .9; color: #ead9b0; letter-spacing: .12em; text-shadow: 0 1px 3px #000, 0 0 10px #000, 0 0 18px rgba(0,0,0,.8); }
+
+/* ===== 9.159 giriş ekranı bilgisayarda hiç kırpılmaz: sanat tam görünür, kenar boşlukları bulanık sanatla dolar ===== */
+@media (min-width: 900px) and (min-height: 560px) {
+  #authScreen { --sw: min(100cqw, 177.78cqh); }
+  #authScreen .lg-wrap { min-height: 0; top: calc((100cqh - var(--sw) / 1.7778) / 2); box-shadow: 0 0 70px 30px rgba(0,0,0,.75); }
+  #authScreen #loginBg { filter: blur(22px) brightness(.5) saturate(1.1); transform: scale(1.08); }
+}
