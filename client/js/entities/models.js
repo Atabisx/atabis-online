@@ -527,7 +527,7 @@ export const ITEM_MODELS = {
   // kullanıcının getirdiği takılar (tools/takiglb.py ile hazırlandı); fit: en uzun kenarı bu boya (m) getirilir
   kirmizi_bilezik: { armor: true, fit: 0.5, y: 0 }, yilan_bilezik: { armor: true, fit: 0.5, y: 0 }, boho_bilezik: { armor: true, fit: 0.55, y: 0 },
   boho_kupe: { armor: true, fit: 0.5, y: 0 }, damla_kupe: { armor: true, fit: 0.5, y: 0 }, gunes_kupe: { armor: true, fit: 0.5, y: 0 },
-  inci: { armor: true, fit: 0.42, y: 0 },
+  inci: { armor: true, fit: 0.42, y: 0 }, recin_tasi: { armor: true, fit: 0.6, y: 0 },
   mucevher: { armor: true, fit: 0.5, y: 0 },
   // taş ve mücevher modelleri (tools/stonegen.py): tek mesh, PBR + emissive; lod: küçük simgeler için düşük poligonlu sürüm (_lod.glb)
   ruh_hiz: { armor: true, fit: 0.5, y: 0, lod: true }, ruh_guc: { armor: true, fit: 0.5, y: 0, lod: true }, ruh_ceviklik: { armor: true, fit: 0.5, y: 0, lod: true }, ruh_avci: { armor: true, fit: 0.5, y: 0, lod: true },
@@ -558,7 +558,7 @@ export const ITEM_MODELS = {
   stilize_mizrak: { grip: 0.3, len: 1.9, center: true }, celik_kilic: { grip: 0.1, len: 1.15, center: true },   // kullanıcının yeni silahları (zincir sonları)
   dikenli_hancer: { grip: 0.2, len: 0.75, center: true }, yesim_pala: { grip: 0.25, len: 1.25, center: true }, orkide_hancer: { grip: 0.2, len: 0.8, center: true },   // kullanıcının yeni hançeri (Suikastçı/Elf zincir sonu) ve kılıcı (Işık Kılıcı'ndan sonra)
   yilan_hancer: { grip: 0.14, len: 0.6, center: true }, isik_kilic: { grip: 0.1, len: 1.2, center: true },   // kullanıcının Yılan Hançeri ve Işık Kılıcı (zincir sonları)
-  muhafiz_kalkan: { armor: true, height: 0.62, y: 0 }, altin_kalkan: { armor: true, height: 0.62, y: 0 },
+  muhafiz_kalkan: { armor: true, height: 0.62, y: 0 }, altin_kalkan: { armor: true, height: 0.62, y: 0 }, ahtapot_kalkan: { armor: true, height: 0.62, y: 0 },
   ayaz_hancer: { grip: 0.14, len: 0.6, center: true }, magma_hancer: { grip: 0.14, len: 0.6, center: true },
   ayaz_yay: { grip: 0.5, len: 1.25, center: true }, magma_yay: { grip: 0.5, len: 1.25, center: true },
   // kullanıcının yeni silahları: Kök Asa Sv. 70, Kızıl Kılıç Sv. 75, Alev Kılıcı Sv. 95, Ejder Buz Asası Sv. 100

@@ -785,7 +785,7 @@ function swordMesh(def) {
   return g;
 }
 function pickMesh(def) {      // kazma: ahşap sap, gri demir başlık, iki yana hafif aşağı kıvrık sivri uç
-  const g = new THREE.Group(), len = def.len || 0.9;
+  const g = new THREE.Group(), len = (def.len || 0.9) * 1.25;
   const metal = new THREE.MeshStandardMaterial({ color: '#9aa0a6', metalness: 0.65, roughness: 0.38 });
   const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.03, len, 7), mat('#6b4a2e')); handle.position.y = len / 2 - 0.12;
   const hub = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.1, 0.075), metal); hub.position.y = len - 0.14;
@@ -2384,7 +2384,7 @@ function iconBuilder(key, def) {
     g.userData.ready.then(() => g.traverse((o) => { if (o.isMesh && o.material && o.material.emissiveMap) { o.material = o.material.clone(); o.material.emissiveIntensity = 0.5 + 0.3 * def.stone.grade; } }));
     return g;
   };
-  if (key === 'tas_cilasi') return () => icons.polishMesh(def.color);
+  if (key === 'tas_cilasi') return () => (def.model && ITEM_MODELS[def.model] ? itemModel(def.model, icons.polishMesh(def.color)) : icons.polishMesh(def.color));   // kullanıcının ResinStone modeli
   if (s === 'material' && /^cevher_/.test(key)) return () => icons.oreMesh(def.color);
   if (s === 'material') return () => icons.leafMesh(def.color);
   if (RELIC_KIND[key]) return () => relicMesh(RELIC_KIND[key], { tier: RELIC_TIER[RELIC_KIND[key]], fx: false });

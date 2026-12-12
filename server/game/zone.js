@@ -278,7 +278,7 @@ class Zone {
       const d = dist(m, p) - (m.d.boss ? Math.min(1.0, m.d.hitR || 1.0) : (m.d.hitR || m.d.scale * 0.6));   // boss'a yakından vurulur
       if (d < range && d < bestD) { best = m; bestD = d; kind = 'mob'; }
     }
-    const hasPick = p.inventory.some((i) => i.key === 'kazma');
+    const hasPick = !!this.def.quarry || p.inventory.some((i) => i.key === 'kazma');   // Taş Ocağı'nda herkesin elinde kazma var; envanter dolu olsa da vurulur
     let needPick = false;
     for (const s of this.stones.values()) {
       const d = dist(s, p) - 1.2;

@@ -1589,3 +1589,11 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Kod: `client/js/stonedeath.js` (`startStoneDeath`), `fx.js` içinde `stoneBreath(.., pow)`, `stoneDeathBurst`, `LOW`. Kafa geometrisi `ejder_kafa.glb`'den gelir (ek model yok); yüzey ışıldayan ateş gölgelendiricisidir. Gövde: sprite zinciri (mobilde 11, bilgisayarda 16). Mobilde parçacıklar ~%40 azalır, ek ışık kaynağı eklenmez.
 - Taş Ocağı taşları ve Kabak Metini eski kırılma efektini kullanır; ejderha kafası yüklenmemişse de eski efekt çalışır (taş sistemi bozulmaz).
 - İstemci önbelleği `orza2-v53`.
+
+### 9.170 Kazma, Ahtapot Kalkan, Reçine Taşı, gerçekçi metin ejderi
+- Kazma: Taş Ocağı'nda taşa vurmak için envanterde kazma aramaz artık (envanter dolu olsa da vurulur); elde görünen kazma %25 büyütüldü.
+- Ahtapot Kalkanı (`ahtapot_kalkan`, + Efsanevi): kalkan zincirinin en sonuna eklendi (… Altın Kalkan → Ahtapot Kalkanı). Model: `tools/ahtapot_kalkan.py` ile düzeltilmiş GLB.
+- Taş Cilası (taş yükseltme malzemesi) artık kullanıcının ResinStone modeliyle görünür (`recin_tasi.glb`).
+- Metin taşı ejderi: pullu koyu gövde + lav damarları, taşın çevresinde kıvrılan pullu gövde, havada süzülen kaya parçaları, dönen rün halkaları, daha güçlü hacimli alev. Kod: `client/js/stonedeath.js`.
+- Köy ağaçları: haritanın içine gömülü olduğu için değiştirilmedi (yüklenen dosyalarda ağaç yok; Noel çelengi ve sütun başlığı kullanılmadı).
+- İstemci önbelleği `orza2-v54`. Gerçek telefonda denenmedi.

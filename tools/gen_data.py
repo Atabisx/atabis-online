@@ -214,7 +214,7 @@ def build_items():
     for key, name, color in [('cevher_bakir', 'Bakır Cevheri', '#c97b4a'), ('cevher_demir', 'Demir Cevheri', '#9aa3ab'), ('cevher_gumus', 'Gümüş Cevheri', '#e3e8ee'),
                              ('cevher_altin', 'Altın Cevheri', '#ffd23f'), ('cevher_mithril', 'Mithril Cevheri', '#7fe3ff')]:
         items[key] = {'name': name, 'slot': 'material', 'desc': 'Yaratıklardan ve boss\'lardan düşer. Zanaat pencerelerinde ve ruh taşı yükseltmede kullanılır.', 'lv': 1, 'price': 0, 'rarity': 1, 'color': color, 'stack': 200}
-    items['tas_cilasi'] = {'name': 'Taş Cilası', 'slot': 'material', 'desc': 'Ruh taşlarını bir üst dereceye çıkarırken demirci bunu kullanır. Metin taşlarından düşer, köy dükkânında da satılır.', 'lv': 1, 'price': 120000, 'rarity': 3, 'color': '#7fe3ff', 'stack': 200}
+    items['tas_cilasi'] = {'name': 'Taş Cilası', 'slot': 'material', 'desc': 'Ruh taşlarını bir üst dereceye çıkarırken demirci bunu kullanır. Metin taşlarından düşer, köy dükkânında da satılır.', 'lv': 1, 'price': 120000, 'rarity': 3, 'color': '#7fe3ff', 'stack': 200, 'model': 'recin_tasi'}
     for key, name, color in [('ot_sifa', 'Şifa Otu', '#6fe06f'), ('ot_guc', 'Güç Otu', '#ff7a5a'), ('ot_ruh', 'Ruh Çiçeği', '#b98aff')]:
         items[key] = {'name': name, 'slot': 'material', 'desc': 'Yaratıklardan düşer. Simya için kullanılır.', 'lv': 1, 'price': 0, 'rarity': 1, 'color': color, 'stack': 200}
     for key, name, stat, val, color in [('el_guc', 'Güç İksiri', 'atk', 250, '#ff6a4a'), ('el_savun', 'Taş Deri İksiri', 'def', 180, '#9aa3ab'),
@@ -413,7 +413,7 @@ def build_items():
     # kullanıcının getirdiği 2 yeni kalkan: kalkan dönüşüm zincirinin sonuna eklendi (Ejder Kalkan -> Muhafız Kalkan -> Altın Kalkan)
     for suf in ('', '_L'):
         prev = items['shield14' + suf]; leg = suf == '_L'
-        chain = [('muhafiz_kalkan', 'Muhafız Kalkan', '#9fb4ff', 1.12), ('altin_kalkan', 'Altın Kalkan', '#ffd23f', 1.25)]
+        chain = [('muhafiz_kalkan', 'Muhafız Kalkan', '#9fb4ff', 1.12), ('altin_kalkan', 'Altın Kalkan', '#ffd23f', 1.25), ('ahtapot_kalkan', 'Ahtapot Kalkanı', '#4fb3a8', 1.4)]
         last = 'shield14' + suf
         for key, name, color, mul in chain:
             k = key + suf
