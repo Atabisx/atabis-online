@@ -262,6 +262,7 @@ function createStone(s) {
   const plain = s.kind === 'tas';      // Taş Ocağı'ndaki sıradan taş: rünsüz, ışıksız, daha küçük
   const color = plain ? '#8a877f' : (s.rune || (s.color === 'purple' ? '#9a7dff' : '#ff4a2f'));
   const tex = stoneTextures(color, s.rock);
+  if (!plain && s.kind !== 'kabak') ensureStoneHead();
   const g = new THREE.Group();
   const stoneMat = new THREE.MeshStandardMaterial({ map: tex.map, emissiveMap: tex.emissiveMap, emissive: new THREE.Color(plain ? '#000000' : color), emissiveIntensity: plain ? 0 : 1.2, roughness: 0.95, metalness: 0.02, flatShading: true });
   let sd = (s.id * 9301 + 49297) % 233280; const rr = () => ((sd = (sd * 9301 + 49297) % 233280) / 233280);
@@ -372,6 +373,63 @@ function updateSpiritDragon(s, dt, t, near) {
   d.wings.forEach((w, i) => { dragonPath(Math.max(0, tauH - 0.35), s.drPh, w.position); w.rotation.set(0, 0, (i ? -1 : 1) * (0.4 + flap)); });
   d.bm.opacity = fade; d.mats.forEach((m, i) => { if (i === 0 || i === 1) m.opacity = fade; else if (i < 4) m.opacity = fade * 0.55; });
 }
+// ---------- metin taşına vurunca üstünden çıkan gerçek ejderha kafası ----------
+// ejder_kafa.glb (boy 1, burun +z, ağız y≈.43 z≈.62). Taşın tepesinden boynuyla yükselir, hedefe döner, ağzından 3 kez alev püskürtür, geri çekilir.
+const SH_T = 3.6, SH_MOUTH = [0, 0.43, 0.62];
+let shSrc = null, shLoading = false;
+function ensureStoneHead() {
+  if (shSrc || shLoading) return;
+  shLoading = true;
+  loadModel('models/mobs/ejder_kafa.glb').then((m) => { shSrc = m; }).catch(() => { shLoading = false; });
+}
+const _shV = new THREE.Vector3(), _shD = new THREE.Vector3(), _shQ = new THREE.Quaternion(), _dUp = new THREE.Vector3(0, 1, 0);
+function stoneHeadShow(s, toward) {
+  if (!shSrc) { ensureStoneHead(); return false; }
+  if (!s.hd) {
+    const k = s.big ? 1.25 : 1, HH = 3.0 * k;
+    const bb = new THREE.Box3().setFromObject(s.rock), top = Math.max(1.6, bb.max.y - s.group.position.y);
+    const g = new THREE.Group(), pivot = new THREE.Group(), model = shSrc.clone(true);
+    model.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
+    pivot.add(model); pivot.scale.setScalar(HH);
+    // boyun: taşın gövdesinden çıkıp başın alt açıklığına bağlanan koyu silindir (her karede iki ucu başa göre ayarlanır)
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.16 * HH, 0.26 * HH, 1, 10, 1, true),
+      new THREE.MeshStandardMaterial({ color: '#2a0f0c', roughness: 0.85, emissive: '#3a0a04', emissiveIntensity: 0.25, side: THREE.DoubleSide }));
+    neck.visible = false; s.group.add(neck);
+    g.add(pivot); g.visible = false; s.group.add(g);
+    s.hd = { g, pivot, HH, baseY: top - 0.55 * k, top, t: -1, yaw: 0, burst: 0, neck };
+  }
+  const h = s.hd;
+  if (toward) h.yaw = Math.atan2(toward.x - s.x, toward.z - s.z);
+  if (h.t >= 0) { if (h.t > 2.4) { h.t = 0.9; h.burst = 1; } return true; }   // zaten çıkık: geri çekilmeden yeniden alev püskürtür
+  h.t = 0; h.burst = 0; h.g.visible = true; h.neck.visible = true;
+  return true;
+}
+function updateStoneHead(s, dt) {
+  const h = s.hd; if (!h || h.t < 0) return;
+  h.t += dt;
+  if (h.t >= SH_T) { h.t = -1; h.g.visible = false; h.neck.visible = false; return; }
+  const t = h.t, up = Math.min(1, t / 0.55), down = Math.min(1, Math.max(0, (t - (SH_T - 0.6)) / 0.6));
+  const e = 1 - Math.pow(1 - up, 3), k = e * (1 - down * down);
+  h.g.position.set(0, h.baseY - (1 - k) * h.HH * 1.35, 0);
+  const breathing = (t > 0.55 && t < SH_T - 0.55);
+  h.pivot.rotation.set(-0.12 - (breathing ? 0.1 + Math.sin(t * 7) * 0.03 : 0), h.yaw + Math.sin(t * 2.1) * 0.12, Math.sin(t * 3.3) * 0.03, 'YXZ');
+  h.pivot.position.set(Math.sin(h.yaw) * 0.12 * h.HH * k, h.HH * 0.2, Math.cos(h.yaw) * 0.12 * h.HH * k);
+  { // boyun: taşın içinden (A) başın tabanına (B)
+    const A = _shV.set(0, h.top * 0.35, 0), B = _shD.set(h.g.position.x + h.pivot.position.x, h.g.position.y + h.pivot.position.y + 0.05 * h.HH, h.g.position.z + h.pivot.position.z);
+    const len = Math.max(0.01, B.distanceTo(A)); h.neck.position.copy(A).add(B).multiplyScalar(0.5); h.neck.scale.set(1, len, 1);
+    _shQ.setFromUnitVectors(_dUp, B.sub(A).normalize()); h.neck.quaternion.copy(_shQ);
+  }
+  // üç alev püskürtmesi: 0.65 sn, 1.6 sn, 2.5 sn
+  const due = [0.65, 1.6, 2.5];
+  if (h.burst < 3 && t >= due[h.burst]) {
+    h.burst++;
+    h.pivot.updateWorldMatrix(true, false);
+    _shV.set(SH_MOUTH[0], SH_MOUTH[1], SH_MOUTH[2]); h.pivot.localToWorld(_shV);
+    h.pivot.getWorldQuaternion(_shQ); _shD.set(0, 0.1, 1).applyQuaternion(_shQ).normalize();
+    fx.stoneBreath({ x: _shV.x, y: _shV.y - groundH(_shV.x, _shV.z), z: _shV.z }, { x: _shD.x, y: _shD.y, z: _shD.z }, '#ff5a14', 0.9);
+    if (h.burst === 1) sfx.dragonRoar(s);
+  }
+}
 // her karede: rün nabzı, vurulunca parlama, dönen kırıklar, ışık zerreleri
 const FIRE = ['#ff4a10', '#ff9a20', '#ffd860'];
 function updateStones(dt, t) {
@@ -390,6 +448,7 @@ function updateStones(dt, t) {
         }
       }
     }
+    if (s.hd) updateStoneHead(s, dt);
     if (s.kind === 'tas') { s.flash = Math.max(0, s.flash - dt * 3); continue; }
     if (s.faceMat) s.faceMat.color.setRGB(1, 0.85 + Math.sin(t * 9 + s.phase) * 0.08 + Math.random() * 0.07, 0.35);
     if (!s.mat) continue;
@@ -406,7 +465,7 @@ function updateStones(dt, t) {
 }
 function removeStone(id) {
   const s = stones[id]; if (!s) return;
-  scene.remove(s.group); s.label.el.remove(); if (s.dr) { scene.remove(s.dr.g); s.dr.mats.forEach((m) => m.dispose()); } delete stones[id];
+  scene.remove(s.group); s.label.el.remove(); if (s.hd) { s.hd.neck.geometry.dispose(); s.hd.neck.material.dispose(); } if (s.dr) { scene.remove(s.dr.g); s.dr.mats.forEach((m) => m.dispose()); } delete stones[id];
 }
 
 
@@ -3656,7 +3715,8 @@ export function startGame(sock, opts = {}) {
       const nowT = performance.now();
       if (s.kind !== 'tas' && (!s.roarT || nowT - s.roarT > 3000)) {      // vurunca taşın içinden ejder kükrer (3 sn'de bir)
         s.roarT = nowT; const me = players[myId];
-        sfx.dragonRoar(s); fx.stoneDragon({ x: s.x, z: s.z }, '#ff6a2a', me ? me.group.position : null);
+        const toward = me ? me.group.position : null;
+        if (!stoneHeadShow(s, toward)) { sfx.dragonRoar(s); fx.stoneDragon({ x: s.x, z: s.z }, '#ff6a2a', toward); }   // kafa yüklenmediyse parçacık ejderi
       }
       floatText((crit ? 'KRİTİK ' : '') + '-' + fmtK(dmg), s.x, s.kind === 'tas' ? 2.0 : 4.4, s.z, crit);
     }
@@ -3683,14 +3743,15 @@ export function startGame(sock, opts = {}) {
     // ateş püskürten yaratıklar (ör. Ateş Kertenkelesi)
     if (m && p && m.def && m.def.style && m.def.style.breath) {
       const mp = m.v.root.position;
-      if (m.def.style.model === 'golge_ejder') {
-        // Gölge Ejder: kırmızı alev 'Jaw'/'Head' kemiğinin dünya konumundan (ağız) hedefe doğru püskürür
-        if (m.mouthBone === undefined) { m.mouthBone = null; m.v.root.traverse((o) => { if (o.isBone && /^head$/i.test(o.name)) m.mouthBone = o; }); if (!m.mouthBone) m.v.root.traverse((o) => { if (o.isBone && /^head$/i.test(o.name)) m.mouthBone = o; }); }
+      if (m.def.style.model === 'golge_ejder' || m.def.style.model === 'demon_ejder' || m.def.style.model === 'cadi_ejder') {
+        // Ejder boss'ları: alev 'Jaw'/'Head' kemiğinin dünya konumundan (ağız) hedefe doğru püskürür
+        if (m.mouthBone === undefined) { m.mouthBone = null; m.v.root.traverse((o) => { if (o.isBone && /^head1?$/i.test(o.name)) m.mouthBone = o; }); }
         const h = m.height || 4, dx = p.group.position.x - mp.x, dz = p.group.position.z - mp.z, dd = Math.max(0.1, Math.hypot(dx, dz));
         const mouth = new THREE.Vector3();
         if (m.mouthBone) { m.v.root.updateMatrixWorld(true); m.mouthBone.getWorldPosition(mouth); mouth.x += dx / dd * 0.4; mouth.z += dz / dd * 0.4; }
+        else if (m.def.style.model === 'cadi_ejder') mouth.set(mp.x + dx / dd * h * 0.04, mp.y + h * 0.386, mp.z + dz / dd * h * 0.04);   // dik duran ejder: ağız modelin üst kısmında
         else mouth.set(mp.x + dx / dd * h * 0.6, h * 0.78, mp.z + dz / dd * h * 0.6);
-        fx.dragonBreath({ x: mouth.x, y: mouth.y + 0.4 - groundH(mouth.x, mouth.z), z: mouth.z }, p.group.position, '#ff3a10', 10);
+        fx.dragonBreath({ x: mouth.x, y: mouth.y + 0.4 - groundH(mouth.x, mouth.z), z: mouth.z }, p.group.position, m.def.style.breath || '#ff3a10', 12);
         sfx.mobAttack(mp);
       } else fx.breath({ x: mp.x, y: (m.height || 2) * 0.45, z: mp.z }, p.group.position, m.def.style.breath);
     }

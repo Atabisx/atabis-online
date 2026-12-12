@@ -1576,3 +1576,10 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.167 Mobil uygulama "Sunucuya bağlanılamadı" hatası
 - Android APK iş akışının varsayılan sunucu adresi eski `http://156.233.34.211:3100/` idi; alan adı ve https kurulduktan sonra bu adres uygulamada açılmıyordu. Varsayılan artık `https://orza2.com/oyun?app=1` (android.yml ve play.yml). Bağlantı hata sayfası ORZA II adını taşır ve "TEKRAR DENE" düğmesi var. APK'yı yeniden üretmek gerekir (eski APK içine eski adres gömülü). Gerçek telefonda denenmedi.
+
+### 9.168 Metin taşından ejderha kafası + Ejder Çukuru boss'ları
+- **Metin taşı:** taşa vurulunca (3 sn'de bir) tepesinden gerçek 3D ejderha kafası (`client/models/mobs/ejder_kafa.glb`, kullanıcının rar'daki boynuzlu baş modeli, dokulu) boynuyla yükselir, vuran oyuncuya döner, ağzından üç kez alev püskürtür (`fx.stoneBreath`) ve geri çekilir. Kafa yüklenemezse eski parçacık ejderi (`fx.stoneDragon`) çalışır. Kod: `game.js` içinde `stoneHeadShow` / `updateStoneHead`.
+- **Yeni boss'lar (Ejder Çukuru, Sv. 95+):** Lanetli Metin Harabesi'nin sağ kenarındaki geçitten (`Ejder Çukuru`) girilir. İki boss: **Cehennem Ejderi** (`demon_ejder`, iskeletli, 10 animasyon; daha önce kullanılmayan model) ve **Karanlık Kraliçe Ejderi** (`cadi_ejder.glb`, kullanıcının Maleficent FBX'i; dik duran heykel, ağzından yeşil alev). Yeniden doğma 15 dk; Gölge Ejder ile aynı düşüş/iksir tablosu.
+- Karanlık Kraliçe Ejderi'nin FBX'inde doku dosyaları yoktu: gövde, boynuz, diş, dil ve kanatlar parça başına düz renkle boyandı. Dokular gelirse `tools/dragon2glb.py --tex <klasör>` ile yeniden üretilir.
+- `tools/dragon2glb.py`: çok parçalı (iskeletli/iskeletsiz) FBX'i tek GLB'ye çevirir; iskeletli parçalarda bağlama matrisini kullanır, parça adına göre renk (`--parts`), zemin (`--groundy`) ve boy (`--height`) ayarlanır.
+- Verileri yenilemek: `python3 tools/gen_data.py`. İstemci önbelleği `orza2-v52`.

@@ -73,6 +73,8 @@ export const MOB_MODELS = {
   curuk_agac:  { kind: 'humanoid', size: 2.8, legTop: 0.4, armX: 0.2, armMin: 0.4, shoulder: 0.76, headY: 0.86, freq: 5, amp: 0.3 },
   iblis_mor:   { kind: 'skel', size: 2.3, clips: { idle: 'Idle', walk: 'Walk', run: 'Run', atk: 'Atk', die: 'Death' } },
   // Kara Taht boss'u: kullanıcının getirdiği demon ejder (FBX'ten GLB'ye çevrildi, 10 animasyon)
+  // Karanlık Kraliçe Ejderi: dik duran, iskeletsiz ejder heykeli (FBX'ten); ayakları y=0, kuyruk zeminin altında kalır
+  cadi_ejder:  { kind: 'statue', size: 20, keepY: true },
   demon_ejder: { kind: 'skel', size: 4.6, clips: { idle: ['Idle', 'Idle2'], walk: 'Walk', run: 'Run', atk: ['Atk', 'Atk2'], hit: 'Hit', die: 'Death', roar: 'Roar' }, walkRate: 1.1 },
 };
 const KIND = { quad: 0, sit: 0, humanoid: 1, robe: 2, snake: 3, bird: 4 };
@@ -311,7 +313,7 @@ export function animatedInstance(scene, spec) {
   const box = new THREE.Box3().setFromObject(model);
   const k = spec.size / Math.max(0.001, box.max.y - box.min.y);
   model.scale.multiplyScalar(k);
-  model.position.y -= box.min.y * k;
+  if (!spec.keepY) model.position.y -= box.min.y * k;
   holder.add(model);
   const size = spec.size;
   let move = 0;
@@ -330,6 +332,7 @@ export function animatedInstance(scene, spec) {
     else if (spec.kind === 'sit') y = Math.abs(Math.sin(cyc * 0.5)) * 0.18 * size * move;   // oturan köpek zıplayarak ilerler
     else if (spec.kind === 'humanoid' || spec.kind === 'bird') y = Math.abs(Math.sin(cyc)) * 0.03 * size * move;
     else if (spec.kind === 'robe') y = 0.12 * size + Math.sin(t * 1.6) * 0.05 * size;      // büyücü havada süzülür
+    else if (spec.kind === 'statue') { y = 0; holder.rotation.z = Math.sin(t * 0.7) * 0.012; holder.scale.y = 1 + Math.sin(t * 1.6) * 0.006; }   // ağır nefes
     if (spec.hop) {
       // evcil hayvan: yürürken zıplayarak, sağa sola sallanarak ilerler; boşta nefes alır
       const hc = t * (spec.freq || 9) * 0.7;
@@ -340,8 +343,9 @@ export function animatedInstance(scene, spec) {
       holder.scale.set(1 / Math.sqrt(sq), sq, 1 / Math.sqrt(sq));
     }
     holder.position.y = y;
-    holder.position.z = (atk || 0) * 0.18 * size;                                            // saldırıda öne atılma
-    if (!spec.hop) holder.rotation.x = spec.kind === 'sit' ? -Math.sin(cyc * 0.5) * 0.12 * move : 0;
+    holder.position.z = (atk || 0) * (spec.kind === 'statue' ? 0.02 : 0.18) * size;                                            // saldırıda öne atılma
+    if (spec.kind === 'statue') holder.rotation.x = -(atk || 0) * 0.1;                                   // saldırıda öne eğilir
+    else if (!spec.hop) holder.rotation.x = spec.kind === 'sit' ? -Math.sin(cyc * 0.5) * 0.12 * move : 0;
   }
   return { holder, update, size };
 }
@@ -364,7 +368,7 @@ export function skelInstance(gltf, spec) {
   const box = new THREE.Box3().setFromObject(model, true);
   const k = spec.size / Math.max(0.001, box.max.y - box.min.y);
   model.scale.multiplyScalar(k);
-  model.position.y -= box.min.y * k;
+  if (!spec.keepY) model.position.y -= box.min.y * k;
   holder.add(model);
   mixer.update(Math.random() * 2);   // sürüdekiler aynı anda kıpırdamasın
   let oneShot = null, dead = false, lastAtk = 0, still = 0, nextRoar = 8 + Math.random() * 12;

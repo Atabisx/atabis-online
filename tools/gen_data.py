@@ -852,6 +852,23 @@ def build(items):
     maps.append({'id': len(maps), 'name': 'Taş Ocağı', 'minLevel': 1, 'theme': 'rocky', 'village': False, 'quarry': True,
                  'tier': 0, 'seed': 5757, 'bounds': [-15, 65], 'spawns': [], 'bosses': [], 'stoneDrops': [], 'stones': 22,
                  'spawn': [25, 25], 'portals': [], 'npcList': [{'kind': 'teleport', 'name': 'Işınlayıcı', 'x': 29, 'z': 21}]})
+    # Ejder Çukuru: kullanıcının getirdiği iki ejderha (Cehennem Ejderi ve dik duran Karanlık Kraliçe Ejderi) tek haritada boss; Lanetli Metin Harabesi'nden geçit
+    boss_drops = [['kutsama', 0.8], ['efsun', 0.7], ['kanat_isik', 0.01], ['pet_ejder', 0.02]]
+    boss_pots = [['p_hp4', 1.0], ['p_mp4', 1.0], ['p_green', 1.0], ['p_speed', 1.0], ['el_guc', 0.5], ['el_savun', 0.5], ['el_can', 0.5], ['el_hiz', 0.5],
+                 ['yaprak_kirmizi', 0.85], ['yaprak_mavi', 0.85], ['yaprak_mor', 0.85], ['efsun_degis', 0.6]]
+    for key, name, lv, color, mult, rng, hit, yang, style in (
+            ('ej_demon', 'Cehennem Ejderi', 104, '#5a1a14', 7, 5.5, 3.8, [2_500_000, 4_000_000], {'model': 'demon_ejder', 'aura': '#ff4a1a', 'breath': '#ff4a10', 'hitR': 3.8, 'n': 2}),
+            ('ej_cadi', 'Karanlık Kraliçe Ejderi', 108, '#2e2535', 8, 8.0, 6.0, [3_000_000, 5_000_000], {'model': 'cadi_ejder', 'aura': '#8a5aff', 'breath': '#6aff4a', 'hitR': 6.0, 'n': 2})):
+        b = mob_stats(lv, boss=True)
+        b.update({'name': name, 'shape': 'dragon', 'color': color, 'scale': 1.0, 'aggro': 0, 'speed': 4.6, 'range': rng, 'cd': 1800, 'boss': True, 'respawn': 900,
+                  'hitR': hit, 'worldBoss': False, 'hp': int(b['hp'] * mult), 'atk': int(b['atk'] * 1.3), 'def': int(b['def'] * 1.4), 'exp': int(b['exp'] * 4),
+                  'yang': yang, 'drops': boss_drops, 'potions': boss_pots, 'style': style})
+        mobs[key] = b
+    ecid = len(maps)
+    maps.append({'id': ecid, 'name': 'Ejder Çukuru', 'minLevel': 95, 'theme': 'dark_throne', 'village': False, 'tier': 13, 'seed': 7373,
+                 'bounds': [-15, 105], 'spawns': [], 'bosses': ['ej_demon', 'ej_cadi'], 'bossSpots': [[45, 25], [85, 25]], 'stoneDrops': [], 'stones': 0,
+                 'spawn': [-5, 25], 'portals': [{'to': 11, 'x': -12, 'z': 25}]})
+    maps[11]['portals'].append({'to': ecid, 'x': WILD_BOUNDS[1] - 3, 'z': 55, 'label': 'Ejder Çukuru'})
     return mobs, maps
 
 

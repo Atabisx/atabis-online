@@ -641,6 +641,23 @@ export function dragonBreath(from, to, color, len = 9) {
   });
 }
 
+// metin taşından çıkan ejderha kafasının ağzından yukarı-öne doğru alev: dir = birim yön (y bileşeni dahil), ~1 sn
+export function stoneBreath(from, dir, color, dur = 1.0) {
+  color = tc(color);
+  flash(from.x + dir.x * 1.5, from.y + dir.y * 1.5, from.z + dir.z * 1.5, color, 45, dur);
+  addFx(null, dur, (k, dt) => {
+    const n = Math.round(26 * Math.min(1, k * 8) * (1 - k * 0.5));
+    for (let i = 0; i < n; i++) {
+      const sp = rnd(5.5, 10.5), spread = 0.16;
+      const c = i % 4 === 0 ? '#ffd23f' : i % 3 === 0 ? '#ff8a1a' : i % 7 === 0 ? '#fff2b0' : color;
+      emit(from.x + rnd(-0.1, 0.1), from.y + rnd(-0.1, 0.1), from.z + rnd(-0.1, 0.1), {
+        vx: (dir.x + rnd(-spread, spread)) * sp, vy: (dir.y + rnd(-spread, spread)) * sp + 0.6, vz: (dir.z + rnd(-spread, spread)) * sp,
+        color: c, size: rnd(0.24, 0.55), life: rnd(0.4, 0.75), drag: 1.7, grow: 1.7 });
+    }
+    if (Math.random() < 0.45) emit(from.x + dir.x * 5 + rnd(-1, 1), from.y + dir.y * 5 + rnd(0, 0.8), from.z + dir.z * 5 + rnd(-1, 1), { vx: dir.x * 2, vy: rnd(0.8, 1.8), vz: dir.z * 2, color: '#3a1810', size: 0.6, life: 0.9, drag: 1, grow: 1.2 });
+  });
+}
+
 // ---------- imza efektleri: her beceriyi birbirinden ayıran şekiller ----------
 const lights = []; let lightIdx = 0;
 // çevreyi bir anlığına beceri renginde aydınlatır
