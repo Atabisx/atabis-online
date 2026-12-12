@@ -373,19 +373,19 @@ def build_items():
     SW5 = ['savasci', 'sura', 'ninja', 'okcu', 'saman', 'elf']
     EVO_WEAPON_CHAINS = [
         ('sword', SW5, '#c9d1d9', [('gumus_kilic', 'Gümüş Kılıç', 40, 140), ('kivrik_kilic', 'Kıvrık Kılıç', 55, 195), ('alev_kilic', 'Alev Kılıcı', 70, 260), ('kanatli_kilic', 'Kanatlı Kılıç', 85, 335), ('zumrut_dalga_b', 'Zümrüt Dalga Kılıcı', 95, 385), ('isik_kilic', 'Işık Kılıcı', 99, 440)]),
-        ('sword', ['ninja', 'elf'], '#8a7dff', [('ayaz_hancer', 'Ayaz Hançeri', 40, 150), ('katana', 'Katana', 55, 205), ('magma_hancer', 'Magma Hançeri', 70, 270), ('lav_kilic', 'Lav Kılıcı', 85, 345), ('gece_tasi_b', 'Gece Taşı Kılıcı', 95, 390), ('yilan_hancer', 'Yılan Hançeri', 99, 430)]),
+        ('sword', ['ninja', 'elf'], '#8a7dff', [('ayaz_hancer', 'Ayaz Hançeri', 40, 150), ('katana', 'Katana', 55, 205), ('magma_hancer', 'Magma Hançeri', 70, 270), ('lav_kilic', 'Lav Kılıcı', 85, 345), ('gece_tasi_b', 'Gece Taşı Kılıcı', 95, 390), ('yilan_hancer', 'Yılan Hançeri', 99, 430), ('buz_katana', 'Buz Katana', 100, 460)]),
         ('staff', ['saman'], '#5fd35a', [('kok_asa', 'Kök Asa', 35, 135), ('maymun_asa', 'Efsane Maymun Asası', 50, 185), ('ejderbuz_asa', 'Ejder Buz Asası', 65, 245), ('zumrut_asa', 'Zümrüt Küre Asası', 80, 310), ('magma_asa', 'Magma Asası', 95, 380), ('buz_mizrak', 'Ayaz Üçlü Mızrak Asası', 100, 440)]),
-        ('sword', ['savasci', 'sura', 'elf'], '#e8b54a', [('ayaz_gurz', 'Ayaz Gürzü', 35, 140), ('ayaz_balta', 'Ayaz Baltası', 50, 195), ('buz_balta', 'Buz Baltası', 65, 250), ('magma_gurz', 'Magma Gürzü', 80, 315), ('kor_pala_agir', 'Kor Pala', 88, 350), ('ejder_cekic', 'Ejderarması Savaş Çekici', 95, 385), ('magma_balta', 'Magma Baltası', 100, 420)]),
+        ('sword', ['savasci', 'sura', 'elf'], '#e8b54a', [('ayaz_gurz', 'Ayaz Gürzü', 35, 140), ('ayaz_balta', 'Ayaz Baltası', 50, 195), ('buz_balta', 'Buz Baltası', 65, 250), ('magma_gurz', 'Magma Gürzü', 80, 315), ('kor_pala_agir', 'Kor Pala', 88, 350), ('ejder_cekic', 'Ejderarması Savaş Çekici', 95, 385), ('magma_balta', 'Magma Baltası', 100, 420), ('kan_kilic', 'Kan Büyük Kılıcı', 100, 470)]),
         ('sword', SW5, '#ff8fc0', [('kristal_kilic', 'Kristal Kılıç', 30, 130), ('magma_kilic', 'Magma Kılıcı', 45, 175), ('ayaz_buyukkilic', 'Ayaz Büyük Kılıcı', 60, 230), ('kizil_kilic', 'Kızıl Kılıç', 75, 290), ('mor_kilic', 'Mor Kılıç', 90, 360), ('magma_buyukkilic', 'Magma Büyük Kılıcı', 100, 415), ('orman_kilic_b', 'Orman Kılıcı', 100, 440), ('mavi_kristal_b', 'Mavi Kristal Kılıç', 100, 465)]),
-        ('sword', SW5, '#7fd6a8', [('kok_ruh_kilic', 'Kök Ruh Kılıcı', 30, 130), ('mavi_kristal_kilic', 'Mavi Kristal Kılıç', 45, 175), ('zumrut_dalga_kilic', 'Zümrüt Dalga Kılıcı', 60, 230), ('mor_gul_kilic', 'Mor Gül Kılıcı', 75, 290), ('yosun_kadim_kilic', 'Yosunlu Kadim Kılıç', 90, 360)]),
-        ('sword', SW5, '#b48aff', [('kor_pala', 'Kor Pala', 32, 135), ('orman_hanceri', 'Orman Kılıcı', 47, 180), ('gece_tasi_kilic', 'Gece Taşı Kılıcı', 62, 235), ('altin_sarmasik_kilic', 'Altın Sarmaşık Kılıcı', 77, 295), ('ametist_kilic', 'Ametist Kılıç', 92, 365)]),
+        ('sword', SW5, '#7fd6a8', [('kok_ruh_kilic', 'Kök Ruh Kılıcı', 30, 130), ('mavi_kristal_kilic', 'Mavi Kristal Kılıç', 45, 175), ('zumrut_dalga_kilic', 'Zümrüt Dalga Kılıcı', 60, 230), ('mor_gul_kilic', 'Mor Gül Kılıcı', 75, 290), ('yosun_kadim_kilic', 'Yosunlu Kadim Kılıç', 90, 360), ('fantezi_hancer', 'Kızıl Çift Uçlu Hançer', 96, 405)]),
+        ('sword', SW5, '#b48aff', [('kor_pala', 'Kor Pala', 32, 135), ('orman_hanceri', 'Orman Kılıcı', 47, 180), ('gece_tasi_kilic', 'Gece Taşı Kılıcı', 62, 235), ('altin_sarmasik_kilic', 'Altın Sarmaşık Kılıcı', 77, 295), ('ametist_kilic', 'Ametist Kılıç', 92, 365), ('stilize_mizrak', 'Kanatlı Mızrak', 97, 415), ('celik_kilic', 'Çelik Kılıç', 100, 455)]),
     ]
     for wtype, classes, color, steps in EVO_WEAPON_CHAINS:
         for n, (key, name, lv, atk) in enumerate(steps):
             it = items.get(key)
             if it is None:
                 it = items[key] = {'name': name, 'slot': 'weapon', 'type': wtype, 'rarity': 2, 'color': color, 'glow': True, 'model': {'kor_pala_agir': 'kor_pala', 'orman_kilic_b': 'orman_hanceri', 'mavi_kristal_b': 'mavi_kristal_kilic', 'zumrut_dalga_b': 'zumrut_dalga_kilic', 'gece_tasi_b': 'gece_tasi_kilic'}.get(key, key),
-                                   'len': 1.55 if wtype == 'staff' else 0.95, 'leaves': 5}
+                                   'len': 1.55 if wtype == 'staff' else (1.8 if key == 'stilize_mizrak' else 0.95), 'leaves': 5}
             it.update({'name': name, 'classes': classes, 'lv': lv, 'atk': atk, 'price': lv * 25000, 'type': wtype})
             first = n == 0
             if first: it['stoneDrop'] = [lv, lv + 14]

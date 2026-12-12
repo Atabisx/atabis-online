@@ -550,6 +550,8 @@ export const ITEM_MODELS = {
   ayaz_buyukkilic: { grip: 0.1, len: 1.4, center: true }, magma_buyukkilic: { grip: 0.1, len: 1.4, center: true },
   ayaz_balta: { grip: 0.18, len: 1.2, center: true }, magma_balta: { grip: 0.18, len: 1.2, center: true },
   ayaz_gurz: { grip: 0.12, len: 1.05, center: true }, magma_gurz: { grip: 0.12, len: 1.05, center: true },
+  buz_katana: { grip: 0.14, len: 1.25, center: true }, kan_kilic: { grip: 0.1, len: 1.4, center: true }, fantezi_hancer: { grip: 0.46, len: 0.8, center: true },
+  stilize_mizrak: { grip: 0.3, len: 1.9, center: true }, celik_kilic: { grip: 0.1, len: 1.15, center: true },   // kullanıcının yeni silahları (zincir sonları)
   yilan_hancer: { grip: 0.14, len: 0.6, center: true }, isik_kilic: { grip: 0.1, len: 1.2, center: true },   // kullanıcının Yılan Hançeri ve Işık Kılıcı (zincir sonları)
   muhafiz_kalkan: { armor: true, height: 0.62, y: 0 }, altin_kalkan: { armor: true, height: 0.62, y: 0 },
   ayaz_hancer: { grip: 0.14, len: 0.6, center: true }, magma_hancer: { grip: 0.14, len: 0.6, center: true },

@@ -1497,3 +1497,12 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.148 Köye yapılar
 - **Mavi kubbeli köşk** (kuzey-batı, içinden yürünebilir) ve **iki Mısır sütunu** (kuzey yolunun iki yanı). `tools/objmtl2glb.py` çok malzemeli OBJ'yi GLB yapar. Köşk 38 bin, sütun 17 bin üçgen; telefonda kasma olursa söyle, sadeleştiririz.
 - sw.js orza2-v37. Hiçbiri gerçek telefonda denenmedi.
+
+### 9.149 Yeni silahlar ve efekt paketi (kılıç izi, Qi hilali, VFX meshleri)
+- **5 yeni silah** zincir sonlarına eklendi (modeller 0.1–0.7 MB; Blender çıktıları küçültülüp dikleştirildi): **Buz Katana** (Sv. 100, Suikastçı/Elf hançer zincirinin sonu, Yılan Hançeri'nden sonra) · **Kan Büyük Kılıcı** (Sv. 100, Şövalye/Lanetli/Elf zincirinin sonu) · **Kızıl Çift Uçlu Hançer** (Sv. 96, 6. zincirin sonu) · **Kanatlı Mızrak** (Sv. 97) ve **Çelik Kılıç** (Sv. 100) (7. zincirin sonu). Dönüşümler sitede güncellendi, simgeler eklendi.
+- Paketteki aura mesh'leri (buz sisi, kan damlaları) çıkarıldı; parlama zaten +9 aura sisteminden gelir. 484 bin üçgenlik "highpoly" kılıç mobilde kullanılamaz, aynı kılıcın lowpoly'si alındı.
+- **Kılıç izi** (`client/js/weapon-trail.js`, Tyrbo, CC0): saldırı ve beceri hareketi sırasında silahın ucunda ışık şeridi; sınıf renginde, +5/+8'de daha parlak; yalnız 40 birim içindeki oyuncularda, yay/asa/binekte yok.
+- **Qi hilali** (SFX Brew sprite sheet, 12 kare): her kritik vuruşta ve iki vuruştan birinde; becerilerde hedeflerde. Kritikte yıldız parlaması ve dikey çizgi. **combat VFX meshleri** (`models/fx/combat_vfx.glb`): önde menzilli beceri = ileri fırlayan SlashArc; alan becerisi = ShockwaveRing (+ güçlüyse SpikeBurst); destek becerisi = EnergySpiral. Ses: 3 Qi sesi (kritik vuruş ve beceri katmanı).
+- Düşük kalitede (FPS düşünce) bu ek efektler otomatik kapanır. `tools/fbx2glb.py` normal/UV indeksi hatası düzeltildi; `tools/glbmerge.py` ve `tools/glbdrop.py` eklendi.
+- Hata düzeltmesi: +4..+9 silah parlamasındaki "kabuk" (`shellMats`) kopya nesneye yazılmadığı için hiç eklenmiyordu; düzeltildi.
+- Masaüstü tarayıcıda denendi, hata yok. Gerçek telefonda ve sunucuyla denenmedi. sw.js orza2-v38.

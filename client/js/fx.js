@@ -2,6 +2,7 @@
 // şimşek, alev sütunları, mermi izleri ve buff süresince karakterde kalan auralar.
 // Bütün parçacıklar tek bir çizim çağrısında çizilir; telefonda da akıcı kalsın diye.
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 let scene = null, camera = null, renderer = null;
 const FACE = { value: 0 };   // game.js'deki FACE_OFFSET
@@ -477,6 +478,8 @@ function updateAuras(dt, alive) {
 // ---------- dışa açık ----------
 export function initFx(sc, cam, rend, faceOffset) {
   scene = sc; camera = cam; renderer = rend; FACE.value = faceOffset || 0;
+  vfxGeo('SlashArc');   // combat VFX mesh setini arka planda yükle
+  fxTex('qi'); fxTex('flash'); fxTex('streak');
   scene.add(makePoints());
   // beceri parlamaları için iki nokta ışık (sayı sabit kalsın diye baştan eklenir; sönükken ışık vermez)
   for (let i = 0; i < 2; i++) { const L = new THREE.PointLight('#ffffff', 0, 18, 1.4); L.userData.fxLight = true; scene.add(L); lights.push(L); }
@@ -515,11 +518,22 @@ export function clearFx() {
 // normal vuruş kıvılcımı
 export function hitSpark(pos, crit, kind, o = {}) {
   const y = (pos.y || 0) + 1.1, C = CLS_FX[o.cls];
+  try { hitPack(pos, y, crit, kind, C); } catch (e) { /* süs */ }
   if (kind === 'stone') { burst(pos.x, y, pos.z, ['#d9d4c7', '#ffd23f'], crit ? 18 : 9, 5, { size: 0.16, life: 0.45, gravity: 9 }); if (crit) shockwave(pos.x, pos.z, 1.6, '#ffb347', 0.35, { y: 0.9 }); return; }
   if (C && crit) { critBlast(pos, C.cols, 1); return; }                         // kritik: sınıfın renginde büyük patlama
   if (C) { burst(pos.x, y, pos.z, [C.cols[0], C.cols[1], '#ffffff'], qn(10), 5, { size: 0.18, life: 0.35 }); flash(pos.x, y, pos.z, C.cols[0], 22, 0.15); return; }
   burst(pos.x, y, pos.z, crit ? ['#ffd23f', '#ff6a3d', '#ffffff'] : ['#ffffff', '#ffd9a0'], crit ? 22 : 8, crit ? 7 : 4.5, { size: crit ? 0.24 : 0.16, life: 0.35 });
   if (crit) shockwave(pos.x, pos.z, 1.6, '#ffb347', 0.35, { y: 0.9 });
+}
+// vuruşta ortak paket: Qi hilali (kritikte büyük) + yıldız parlaması; kritikte dikey çizgi
+let _hitN = 0;
+function hitPack(pos, y, crit, kind, C) {
+  if (FXQ < 0.45) return;
+  const col = C ? C.cols[0] : (crit ? '#ffd23f' : '#7fc8ff');
+  starFlash(pos.x, y, pos.z, col, crit ? 1.7 : 1.0, crit ? 0.28 : 0.2);
+  if (kind === 'stone') return;
+  if (crit || (++_hitN % 2 === 0)) qiSlash(pos.x, y, pos.z, col, crit ? 2.5 : 1.5, { dur: crit ? 0.6 : 0.45 });
+  if (crit) streakFx(pos.x, y, pos.z, '#ffffff', 2.0);
 }
 // seviye atlama (Metin2 tarzı): yükselen iki altın sarmal, ışınlar, ışık sütunu ve yıldız patlaması
 function rays(follow, color, dur, n = 10) {
@@ -1207,6 +1221,118 @@ function screenDimGold() {
     par.appendChild(d); requestAnimationFrame(() => { d.style.opacity = '0'; }); setTimeout(() => d.remove(), 700);
   } catch (e) { /* süs */ }
 }
+// =====================================================================================
+// 9.149 · Efekt paketi: Qi hilali (sprite kareleri), vuruş parlaması, dikey çizgi ve combat VFX meshleri
+// (SlashArc, ShockwaveRing, SpikeBurst, EnergySpiral). Her beceriye ve vuruşa ortak katman olarak eklenir.
+// =====================================================================================
+const fxTexs = {};
+function fxTex(name) {
+  if (fxTexs[name]) return fxTexs[name].t;
+  const e = fxTexs[name] = { ok: false };
+  e.t = new THREE.TextureLoader().load(`fx/${name}.png`, () => { e.ok = true; }); e.t.colorSpace = THREE.SRGBColorSpace;
+  return e.t;
+}
+const fxReady = (name) => { fxTex(name); return fxTexs[name].ok; };
+const qiGeo = new THREE.PlaneGeometry(1, 1); qiGeo.userData.shared = true;
+const qiMats = {};
+// 12 karelik Qi hilali: her kare için paylaşılan malzeme (renk başına bir kez)
+function qiFrames(color) {
+  const key = String(color) + (BRIGHT ? 'b' : 'a');
+  if (qiMats[key]) return qiMats[key];
+  const base = fxTex('qi'), col = new THREE.Color(color).lerp(new THREE.Color('#ffffff'), 0.35), arr = [];
+  for (let i = 0; i < 12; i++) {
+    const t = base.clone(); t.repeat.set(1 / 12, 1); t.offset.set(i / 12, 0); t.needsUpdate = true;
+    const m = new THREE.MeshBasicMaterial({ map: t, color: col, ...add() }); m.userData.shared = true; arr.push(m);
+  }
+  return (qiMats[key] = arr);
+}
+function qiSlash(x, y, z, color, size = 1.8, o = {}) {
+  if (!scene || !camera || !fxReady('qi')) return;
+  const mats = qiFrames(color), m = new THREE.Mesh(qiGeo, mats[0]);
+  const roll = o.roll != null ? o.roll : rnd(-0.9, 0.9);
+  m.position.set(x, y, z);
+  addFx(m, o.dur || 0.5, (k) => {
+    m.quaternion.copy(camera.quaternion); m.rotateZ(roll);
+    m.material = mats[Math.min(11, Math.floor(k * 12))];
+    m.scale.setScalar(size * (0.75 + k * 0.4));
+  });
+}
+function starFlash(x, y, z, color, size = 1.2, dur = 0.22) {
+  if (!scene || !camera || !fxReady('flash')) return;
+  const mat = new THREE.MeshBasicMaterial({ map: fxTex('flash'), color, ...add() });
+  const m = new THREE.Mesh(qiGeo, mat), roll = rnd(0, 3);
+  m.position.set(x, y, z);
+  addFx(m, dur, (k) => {
+    m.quaternion.copy(camera.quaternion); m.rotateZ(roll + k * 1.2);
+    m.scale.setScalar(size * (0.5 + k * 0.9)); mat.opacity = (1 - k) * (1 - k) * 0.95;
+  });
+}
+function streakFx(x, y, z, color, size = 1.6, dur = 0.3) {
+  if (!scene || !camera || !fxReady('streak')) return;
+  const mat = new THREE.MeshBasicMaterial({ map: fxTex('streak'), color, ...add() });
+  const m = new THREE.Mesh(qiGeo, mat), roll = rnd(-0.7, 0.7);
+  m.position.set(x, y, z);
+  addFx(m, dur, (k) => {
+    m.quaternion.copy(camera.quaternion); m.rotateZ(roll);
+    m.scale.set(size * 0.42 * (1 + k * 0.5), size * (0.5 + k * 1.2), 1); mat.opacity = (1 - k) * 0.95;
+  });
+}
+// combat VFX mesh seti (tek GLB, 4 geometri); ilk kullanımdan önce arka planda yüklenir
+let vfxGeos = null, vfxLoading = false;
+function vfxGeo(name) {
+  if (vfxGeos) return vfxGeos[name] || null;
+  if (!vfxLoading) {
+    vfxLoading = true;
+    new GLTFLoader().load('models/fx/combat_vfx.glb', (g) => {
+      vfxGeos = {};
+      g.scene.traverse((o) => { if (o.isMesh) { o.geometry.userData.shared = true; vfxGeos[(o.name || o.userData.name || '').replace(/^VFX_/, '')] = o.geometry; } });
+    }, undefined, () => { vfxGeos = {}; });
+  }
+  return null;
+}
+function meshFx(kind, x, y, z, color, size, dur, o = {}) {
+  const geo = vfxGeo(kind); if (!geo || !scene) return;
+  color = tc(color);
+  const mat = new THREE.MeshBasicMaterial({ color, ...add() });
+  const g = new THREE.Group(), tilt = new THREE.Group(), m = new THREE.Mesh(geo, mat);
+  g.position.set(x, y, z); g.rotation.y = o.ry || 0; tilt.rotation.z = o.tilt || 0; tilt.add(m); g.add(tilt);
+  const R = { SlashArc: 4.8, ShockwaveRing: 5, SpikeBurst: 3.8, EnergySpiral: 2.5 }[kind] || 4;
+  const s0 = size / R * (kind === 'SlashArc' ? 0.55 : 1);
+  addFx(g, dur, (k, dt, e) => {
+    if (e.follow) g.position.set(e.follow.x, y, e.follow.z);
+    if (kind === 'SlashArc') {         // ileri fırlayan dikey kılıç dalgası
+      const sc = s0 * (0.5 + k * 0.7); m.scale.set(sc, sc * 0.8, sc * 0.6);
+      g.position.set(x + Math.sin(o.ry || 0) * (o.dist || 4) * k, y, z + Math.cos(o.ry || 0) * (o.dist || 4) * k);
+      mat.opacity = Math.min(1, (1 - k) * 1.6) * 0.9;
+    } else if (kind === 'ShockwaveRing') {
+      const ee = 1 - Math.pow(1 - k, 3); m.scale.set(s0 * (0.15 + ee), s0 * (1 + k), s0 * (0.15 + ee)); mat.opacity = (1 - k) * (1 - k) * 0.9;
+    } else if (kind === 'SpikeBurst') {
+      const up = Math.min(1, k * 4); m.scale.set(s0 * (0.5 + 0.5 * up), s0 * up * 0.9, s0 * (0.5 + 0.5 * up)); m.rotation.y = k * 0.6; mat.opacity = Math.min(1, (1 - k) * 2) * 0.5;
+    } else {                            // EnergySpiral: dönerek yükselen sarmal
+      m.rotation.y = k * 9; const sc = s0 * (0.7 + k * 0.4); m.scale.set(sc, sc * (0.5 + 0.5 * Math.min(1, k * 3)), sc); mat.opacity = Math.sin(Math.PI * Math.min(1, k * 1.05)) * 0.85;
+    }
+  }, { follow: o.follow });
+}
+// her beceriye eklenen paket katmanı: hedeflerde Qi hilali + parlama, ileri kılıç dalgası, halka, sivri patlama
+function packLayer(sk, c, f, face, follow, T, K) {
+  if (FXQ < 0.45) return;
+  const tg = sk.target, hitQi = () => { for (const t of T.slice(0, 5)) { qiSlash(t.x, 1.2, t.z, c, 2.0 * K); starFlash(t.x, 1.25, t.z, c, 1.3 * K); } };
+  if (tg === 'front') {
+    later(() => meshFx('SlashArc', f.x + Math.sin(face) * 0.8, 0.25, f.z + Math.cos(face) * 0.8, c, 3.4 * K, 0.5, { ry: face, dist: (sk.radius || 4) * 1.3, tilt: rnd(-0.5, 0.5) }), 60);
+    later(hitQi, 200);
+  } else if (tg === 'aoe') {
+    later(() => meshFx('ShockwaveRing', f.x, 0.12, f.z, c, (sk.radius || 4) * 0.9, 0.6), 80);
+    if (K > 1 || (sk.mult || 0) >= 2) later(() => meshFx('SpikeBurst', f.x, 0.05, f.z, c, (sk.radius || 4) * 0.55, 0.7), 150);
+    later(hitQi, 220);
+  } else if (tg === 'self') {
+    if (follow && sk.buff) meshFx('EnergySpiral', f.x, 0.05, f.z, c, 1.4, 1.0, { follow });
+  } else if (tg === 'heal') {
+    // şifada kılıç efekti yok
+  } else {
+    later(hitQi, 170);
+    if (T[0] && (sk.mult || 0) >= 2.2) later(() => meshFx('SpikeBurst', T[0].x, 0.05, T[0].z, c, 1.7 * K, 0.5), 220);
+  }
+}
 export function playSkill(sk, ctx) {
   const tier = masteryOf(ctx.lv || 0);
   setTint(tier ? MASTERY[tier].color : null);
@@ -1408,6 +1534,7 @@ function skillBody(sk0, ctx, tier) {
   masteryFx(tier, f, follow, c, sk.radius);
   try { bladeAnim(sk, c, f, face, follow, T, K, ctx.caster); } catch (e) { /* animasyon hata verirse beceri yine de çalışır */ }
   try { styleLayer(sk, c, f, follow, T, K); } catch (e) { /* süs katmanı hata verirse beceri yine de çalışır */ }
+  try { packLayer(sk, c, f, face, follow, T, K); } catch (e) { console.warn('paket efekti', sk.key, e); }
   try { signature(sk, ctx, K, tier); } catch (e) { console.warn('imza efekti', sk.key, e); }
   switch (HOLY.has(sk.key) ? '_holy' : sk.key) {
     case '_holy': break;      // Büyücü: eski kara büyü yerine signature() altın-mavi-beyaz yıldırım çizer

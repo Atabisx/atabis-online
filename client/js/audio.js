@@ -26,7 +26,7 @@ function init() {
 
 // ---------- örnek sesler ----------
 const SAMPLE_NAMES = ['swing_sword0', 'swing_sword1', 'swing_sword2', 'swing_heavy0', 'swing_heavy1', 'swing_dagger0', 'swing_dagger1', 'swing_staff',
-  'bow_shot', 'hit_flesh0', 'hit_flesh1', 'hit_flesh2', 'hit_crit', 'hit_stone', 'hit_armor', 'hit_arrow',
+  'bow_shot', 'qi0', 'qi1', 'qi2', 'hit_flesh0', 'hit_flesh1', 'hit_flesh2', 'hit_crit', 'hit_stone', 'hit_armor', 'hit_arrow',
   ...['hya0', 'hya2', 'hya3', 'hya4', 'hya5', 'hya7', 'sharp1', 'myst0'].map((n) => 'voice_' + n),   // kadın sesleri
   ...['ha0', 'ha1', 'ha2', 'ha3', 'ha4', 'ha6', 'ha7', 'ha8', 'hya1', 'hya6', 'sharp0', 'myst1'].map((n) => 'voice_' + n),
   ...['x_graa', 'x_ryaaah', 'x_huuh', 'x_kyaa', 'x_hak', 'x_hyyaa'].map((n) => 'voice_' + n)];   // Kam ve Ejder Fatihi'nin kendi sesleri   // erkek sesleri (Alp, Yalaz)
@@ -203,6 +203,7 @@ export function hit(kind, crit, pos) {
   if (kind === 'stone' && play('hit_stone', 0.75 * v, 0, crit ? 0.9 : 1)) { if (crit) play('hit_crit', 0.4 * v, 0.01); return; }
   if (kind === 'arrow' && play('hit_arrow', 0.7 * v)) { if (crit) play('hit_crit', 0.6 * v, 0.01); return; }
   if (kind === 'player' && play('hit_armor', 0.55 * v)) { play(crit ? 'hit_crit' : pick('hit_flesh', 3), (crit ? 0.8 : 0.55) * v, 0.005); return; }
+  if (crit && kind !== 'stone') play(pick('qi', 3), 0.5 * v, 0.02);        // kılıç Qi sesi (kritik vuruşta)
   if (kind !== 'stone' && play(crit ? 'hit_crit' : pick('hit_flesh', 3), (crit ? 0.95 : 0.75) * v)) return;
   if (kind === 'stone') {
     ring(vary(620, 0.05), 0.09 * v, 0.35);
@@ -374,6 +375,7 @@ function bladeSound(key, v) {
 export function skill(sk, pos) {
   if (!ready() || !sk) return;
   const v = near(pos); if (v <= 0) return;
+  if (sk.target !== 'self' && sk.target !== 'heal') play(pick('qi', 3), 0.42 * v, 0.06, sk.target === 'aoe' ? 0.85 : 1);   // Qi katmanı: asıl beceri sesinin üstüne
   if (sk.key[0] === 'i' && bladeSound(sk.key, v)) return;
   if (shamanSound(sk.key, v)) return;
   if (sk.target === 'heal') { [0, 4, 7, 12].forEach((n, i) => tone({ type: 'sine', f0: NOTE(72 + n), t: i * 0.07, dur: 0.35, vol: 0.12 * v })); return; }

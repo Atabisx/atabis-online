@@ -85,8 +85,8 @@ for mo in [o for o in ob['ch'] if o['name'] == 'Model']:
         for t in range(1, len(pl) - 1):
             for (k, vi) in (pl[0], pl[t], pl[t + 1]):
                 P[0].append((M @ V[vi] + T + OFFS) * SCALE)
-                P[1].append(M @ ((N[NI[k]] if NI is not None else N[k]) if N is not None else np.array([0, 1.0, 0])))
-                P[2].append((U[UI[k]] if UI is not None else U[k]) if U is not None else np.zeros(2))
+                P[1].append(M @ ((N[NI[k]] if NI is not None else (N[k] if k < len(N) else N[vi % len(N)])) if N is not None else np.array([0, 1.0, 0])))
+                P[2].append((U[UI[k]] if UI is not None else (U[k] if k < len(U) else U[vi % len(U)])) if U is not None else np.zeros(2))
 # yaz
 binb = bytearray(); bvs = []; accs = []; imgs = []; texs = []; mats_j = []; meshp = []
 def addbuf(data, target=None):

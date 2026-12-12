@@ -9,6 +9,7 @@ import { streamFocus, themeOf, loadMap, updateMap, setMapQuality, colliders, cir
 import { buildMob } from './entities/mobs.js';
 import { itemModel, ITEM_MODELS, attachMountModel, MOUNT, MOUNTS, WORN, loadWorn, loadModel } from './entities/models.js';
 import { buildOutfit, undersuitColor } from './entities/outfits.js';
+import { createTrail } from './weapon-trail.js';
 import { retargetClips, correctFrame } from './entities/retarget.js';
 import * as sfx from './audio.js';
 import * as fx from './fx.js';
@@ -903,7 +904,7 @@ function setupAuras(p, wMesh, w, a) {
   const wa = weaponAuraOf(w, ups.weapon || 0, p.cls, auraOf(w, ups.weapon || 0, wcol)), aa = auraOf(a, ups.armor || 0, wcol);   // silah: +4'ten itibaren sınıf renkleriyle kademeli parlar
   if (wa && wMesh) {
     p.weaponAura = { ...wa, mesh: wMesh, len: (w.len || 1.0) + 0.1, acc: 0 };
-    if (wa.stage) { wa.shellMats = []; wa.cA = new THREE.Color(wa.color); wa.cB = new THREE.Color(wa.color2); }
+    if (wa.stage) { const pa = p.weaponAura; pa.shellMats = []; pa.cA = new THREE.Color(wa.color); pa.cB = new THREE.Color(wa.color2); }   // kopya olan p.weaponAura'ya yazılır (updateAuras onu okur)
     const go = () => addGlowShell(wMesh, wa.color, wa.stage ? p.weaponAura.shellMats : p.auraMats, wa.plus9);
     let ready = null;
     wMesh.traverse((o) => { if (o.userData && o.userData.ready) ready = o.userData.ready; });
@@ -1753,9 +1754,36 @@ function updateCatch(dt, t) {
     if (k >= 1) { scene.remove(c.obj); caught = null; }
   }
 }
+
+// ---------- kılıç izi (CC0 weapon-trail): vuruş ve beceri sırasında silahın ucunda ışık şeridi bırakır ----------
+const _tH = new THREE.Vector3(), _tE = new THREE.Vector3();
+function trailEnds(p) {
+  const def = ITEMS[p.look && p.look.weapon]; if (!def || !p.wMesh) return null;
+  if (def.type === 'bow' || def.type === 'staff' || p.rod || p.mounted) return null;
+  const spec = def.model && ITEM_MODELS[def.model];
+  const tip = spec && !spec.armor ? spec.len * (1 - spec.grip) - 0.04 : (def.len || 0.95) * 0.88;
+  return [tip * 0.3, tip];
+}
+function updateWeaponTrail(p, dt) {
+  const ends = p.dead ? null : trailEnds(p);
+  const active = !!ends && (p.swingT > 0.02 || !!p.move);
+  if (!p.trail) {
+    if (!active) return;
+    const me = players[myId];
+    if (me && p.id !== myId && Math.hypot(me.group.position.x - p.group.position.x, me.group.position.z - p.group.position.z) > 40) return;   // uzaktakilere çizilmez
+    const pal = WPAL[p.cls] || WPAL_DEF, up = (p.look.up && p.look.up.weapon) || 0;
+    p.trail = createTrail(scene, { preset: 'steel', color: pal[0], tail: pal[1], core: '#ffffff', brightness: up >= 8 ? 1.5 : up >= 5 ? 1.2 : 1, life: 0.28 });
+  }
+  if (active) { if (!p.trail.emitting) p.trail.start(); } else if (p.trail.emitting) p.trail.stop();
+  if (!ends || (!p.trail.emitting && p.trail.points === 0)) return;
+  const wm = p.wMesh; wm.updateWorldMatrix(true, false);
+  wm.localToWorld(_tH.set(0, ends[0], 0)); wm.localToWorld(_tE.set(0, ends[1], 0));
+  p.trail.update(dt, _tH, _tE);
+}
 function removePlayer(id) {
   const p = players[id]; if (!p) return;
   if (p.pet) scene.remove(p.pet.root);
+  if (p.trail) { p.trail.dispose(); p.trail = null; }
   scene.remove(p.group); p.label.el.remove(); delete players[id];
 }
 // kombo vuruşları: kılıç klipinin vuruş anına denk gelen bölümü (saniye) ve oynatma hızı
@@ -4373,6 +4401,7 @@ function loop() {
     applyIdlePose(p, dt, clock.elapsedTime);
     updateCapes(p, clock.elapsedTime);
     updateAuras(p, dt, clock.elapsedTime);
+    try { updateWeaponTrail(p, dt); } catch (e) { p.trail = null; }
     if (p.model) { if (p.id === myId ? amDead : p.dead) p.model.parent.rotation.x = -Math.PI / 2; else if (!p.move) p.model.parent.rotation.x = 0; }
     if (p.spirit) {
       // ruh: havada süzülür, hafifçe sallanır, yakına gelen oyuncuya döner
