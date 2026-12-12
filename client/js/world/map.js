@@ -598,6 +598,8 @@ function buildOuterVillage(th, rnd, R, def = {}) {
     if (i % 2 === 0) barrel(cx + w * S * 0.5 + 1.2, cz + d * S * 0.5 + 1.5, !!v.snowRoof);
     if (i % 3 === 1) crate(cx - w * S * 0.5 - 1.0, cz + d * S * 0.5 + 1.2, 0.9, !!v.snowRoof);
   });
+  // köy yapıları: kuzey-batıda mavi kubbeli köşk, kuzey yolunun iki yanında Mısır sütunları
+  if (!def.noHouse) { modelProp('kosk_kubbe', 8, 9, rnd, 0.4); modelProp('misir_sutun', 21.6, 3, rnd, 0); modelProp('misir_sutun', 28.4, 3, rnd, 0); }
   // tarlalar ve çit içi süsler
   for (const [deg, rad] of [[10, 50], [170, 52], [260, 50], [350, 52]]) {
     const a = deg * Math.PI / 180;
@@ -1175,7 +1177,8 @@ function banner(X, Z, rnd) {
 // kullanıcının getirdiği dokulu süs modelleri: boy (m), çarpışma yarıçapı oranı (0: içinden geçilir), boy oynaması
 const MODEL_PROPS = {
   col_agac1: { h: 3.2, r: 0.05, v: 0.3 }, col_agac2: { h: 3.8, r: 0.05, v: 0.3 }, col_agac3: { h: 4.0, r: 0.05, v: 0.3 }, col_agac4: { h: 2.7, r: 0.06, v: 0.3 },   // Kum Denizi: kuru çöl ağaçları
-  koy_evi: { h: 7.5, r: 0.5, v: 0 },   // iki katlı taş-ahşap köy evi (Blender, 4 doku)
+  koy_evi: { h: 7.5, r: 0.5, v: 0 },
+  kosk_kubbe: { h: 6.5, r: 0, v: 0 }, misir_sutun: { h: 6.0, r: 0.07, v: 0.05 },   // mavi kubbeli köşk (içinden geçilir) ve Mısır sütunları   // iki katlı taş-ahşap köy evi (Blender, 4 doku)
   xmas_tree: { h: 5.4, r: 0.09, v: 0 }, kar_kizi: { h: 2.1, r: 0.25, v: 0 },
   xmas_tree_dec: { h: 6.2, r: 0.07, v: 0 }, xmas_tree_small: { h: 3.0, r: 0.1, v: 0 }, kizak: { h: 1.7, r: 0.35, v: 0 },   // yılbaşı süsleri: süslü ağaç, küçük ağaç, hediyeli kızak   // yılbaşı ağacı (hediye kutuları dahil), köy meydanında
   diken: { h: 1.3, r: 0.35, v: 0.3 }, balcik: { h: 1.0, r: 0, v: 0.3 }, harabe_kapi: { h: 4.6, r: 0.4, v: 0.15 },

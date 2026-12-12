@@ -372,8 +372,8 @@ def build_items():
     # (anahtar, ad, sv, saldırı); ilk basamak metin taşından düşer, diğerleri sadece evrimle elde edilir
     SW5 = ['savasci', 'sura', 'ninja', 'okcu', 'saman', 'elf']
     EVO_WEAPON_CHAINS = [
-        ('sword', SW5, '#c9d1d9', [('gumus_kilic', 'Gümüş Kılıç', 40, 140), ('kivrik_kilic', 'Kıvrık Kılıç', 55, 195), ('alev_kilic', 'Alev Kılıcı', 70, 260), ('kanatli_kilic', 'Kanatlı Kılıç', 85, 335), ('zumrut_dalga_b', 'Zümrüt Dalga Kılıcı', 95, 385)]),
-        ('sword', ['ninja', 'elf'], '#8a7dff', [('ayaz_hancer', 'Ayaz Hançeri', 40, 150), ('katana', 'Katana', 55, 205), ('magma_hancer', 'Magma Hançeri', 70, 270), ('lav_kilic', 'Lav Kılıcı', 85, 345), ('gece_tasi_b', 'Gece Taşı Kılıcı', 95, 390)]),
+        ('sword', SW5, '#c9d1d9', [('gumus_kilic', 'Gümüş Kılıç', 40, 140), ('kivrik_kilic', 'Kıvrık Kılıç', 55, 195), ('alev_kilic', 'Alev Kılıcı', 70, 260), ('kanatli_kilic', 'Kanatlı Kılıç', 85, 335), ('zumrut_dalga_b', 'Zümrüt Dalga Kılıcı', 95, 385), ('isik_kilic', 'Işık Kılıcı', 99, 440)]),
+        ('sword', ['ninja', 'elf'], '#8a7dff', [('ayaz_hancer', 'Ayaz Hançeri', 40, 150), ('katana', 'Katana', 55, 205), ('magma_hancer', 'Magma Hançeri', 70, 270), ('lav_kilic', 'Lav Kılıcı', 85, 345), ('gece_tasi_b', 'Gece Taşı Kılıcı', 95, 390), ('yilan_hancer', 'Yılan Hançeri', 99, 430)]),
         ('staff', ['saman'], '#5fd35a', [('kok_asa', 'Kök Asa', 35, 135), ('maymun_asa', 'Efsane Maymun Asası', 50, 185), ('ejderbuz_asa', 'Ejder Buz Asası', 65, 245), ('zumrut_asa', 'Zümrüt Küre Asası', 80, 310), ('magma_asa', 'Magma Asası', 95, 380), ('buz_mizrak', 'Ayaz Üçlü Mızrak Asası', 100, 440)]),
         ('sword', ['savasci', 'sura', 'elf'], '#e8b54a', [('ayaz_gurz', 'Ayaz Gürzü', 35, 140), ('ayaz_balta', 'Ayaz Baltası', 50, 195), ('buz_balta', 'Buz Baltası', 65, 250), ('magma_gurz', 'Magma Gürzü', 80, 315), ('kor_pala_agir', 'Kor Pala', 88, 350), ('ejder_cekic', 'Ejderarması Savaş Çekici', 95, 385), ('magma_balta', 'Magma Baltası', 100, 420)]),
         ('sword', SW5, '#ff8fc0', [('kristal_kilic', 'Kristal Kılıç', 30, 130), ('magma_kilic', 'Magma Kılıcı', 45, 175), ('ayaz_buyukkilic', 'Ayaz Büyük Kılıcı', 60, 230), ('kizil_kilic', 'Kızıl Kılıç', 75, 290), ('mor_kilic', 'Mor Kılıç', 90, 360), ('magma_buyukkilic', 'Magma Büyük Kılıcı', 100, 415), ('orman_kilic_b', 'Orman Kılıcı', 100, 440), ('mavi_kristal_b', 'Mavi Kristal Kılıç', 100, 465)]),
@@ -408,6 +408,17 @@ def build_items():
             v['evolve'] = nxt
             items[nxt]['evolved'] = True     # sadece evrimle elde edilir: boss, metin, canavar, dükkân vermez
 
+    # kullanıcının getirdiği 2 yeni kalkan: kalkan dönüşüm zincirinin sonuna eklendi (Ejder Kalkan -> Muhafız Kalkan -> Altın Kalkan)
+    for suf in ('', '_L'):
+        prev = items['shield14' + suf]; leg = suf == '_L'
+        chain = [('muhafiz_kalkan', 'Muhafız Kalkan', '#9fb4ff', 1.12), ('altin_kalkan', 'Altın Kalkan', '#ffd23f', 1.25)]
+        last = 'shield14' + suf
+        for key, name, color, mul in chain:
+            k = key + suf
+            items[k] = {'name': ('Efsanevi ' if leg else '') + name, 'slot': 'shield', 'lv': 99, 'rarity': 2 if leg else 1, 'color': color, 'price': 0 if leg else 14000,
+                        'model': key, 'def': round(prev['def'] * mul), 'hp': round(prev['hp'] * mul), 'evolved': True}
+            items[last]['evolve'] = k
+            last = k
     # eski sürümden kalan eşyalar (var olan karakterler bozulmasın)
     legacy = json.load(open(os.path.join(ROOT, 'items.json'), encoding='utf8')) if os.path.exists(
         os.path.join(ROOT, 'items.json')) else {}

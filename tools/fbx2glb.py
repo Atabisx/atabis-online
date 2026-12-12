@@ -12,6 +12,8 @@ def nm(o): return o['props'][1].split('\x00')[0]
 conn = [c['props'] for c in cn['ch']]
 files = {f.lower(): f for f in os.listdir(texdir)}
 def texfor(mname, mobj=None):
+    tm = json.loads(os.environ.get('TEXMAP', '{}'))   # {"malzeme": "dosya"}: elle eşleme (adı boş/uyumsuz dokular için)
+    if mname in tm: return os.path.join(texdir, tm[mname])
     # malzemeye bağlı Texture düğümünün dosya adı (Blender 'base_color_texture' dışa aktarımı)
     if mobj is not None:
         for c in conn:

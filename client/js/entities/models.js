@@ -550,6 +550,8 @@ export const ITEM_MODELS = {
   ayaz_buyukkilic: { grip: 0.1, len: 1.4, center: true }, magma_buyukkilic: { grip: 0.1, len: 1.4, center: true },
   ayaz_balta: { grip: 0.18, len: 1.2, center: true }, magma_balta: { grip: 0.18, len: 1.2, center: true },
   ayaz_gurz: { grip: 0.12, len: 1.05, center: true }, magma_gurz: { grip: 0.12, len: 1.05, center: true },
+  yilan_hancer: { grip: 0.14, len: 0.6, center: true }, isik_kilic: { grip: 0.1, len: 1.2, center: true },   // kullanıcının Yılan Hançeri ve Işık Kılıcı (zincir sonları)
+  muhafiz_kalkan: { armor: true, height: 0.62, y: 0 }, altin_kalkan: { armor: true, height: 0.62, y: 0 },
   ayaz_hancer: { grip: 0.14, len: 0.6, center: true }, magma_hancer: { grip: 0.14, len: 0.6, center: true },
   ayaz_yay: { grip: 0.5, len: 1.25, center: true }, magma_yay: { grip: 0.5, len: 1.25, center: true },
   // kullanıcının yeni silahları: Kök Asa Sv. 70, Kızıl Kılıç Sv. 75, Alev Kılıcı Sv. 95, Ejder Buz Asası Sv. 100

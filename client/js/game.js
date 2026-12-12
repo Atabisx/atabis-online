@@ -822,18 +822,47 @@ function auraOfTier(def) {
   return null;
 }
 const _av = new THREE.Vector3();
+// ---- silah parlaması (+4..+9): sınıfa göre iki renkli enerji; seviye arttıkça kademeli güçlenir ----
+// kademe 1: +4/+5 hafif parıltı · 2: +6/+7 hareketli ışık ve dalgalanma · 3: +8 güçlü ışık, parçacık, hafif hale · 4: +9 klasik parlama
+const WPAL = { savasci: ['#ff3a2a', '#ffd23f'], sura: ['#a24bff', '#4a1485'], ninja: ['#5dff8f', '#f0fff4'], saman: ['#ffd23f', '#4aa8ff'], okcu: ['#ff7a2a', '#ffd23f'], elf: ['#9a5cff', '#dfe8ff'] };
+const WPAL_DEF = ['#7fc8ff', '#ffffff'];   // normal silah: mavi-beyaz
+function weaponAuraOf(def, up, cls, base) {
+  if (!def || up < 4) return base;
+  const [c1, c2] = WPAL[cls] || WPAL_DEF, stage = up >= 9 ? 4 : up >= 8 ? 3 : up >= 6 ? 2 : 1;
+  return { color: c1, color2: c2, stage, plus9: stage === 4, k: [0, 0.3, 0.5, 0.8, 1.1][stage], lightCol: c1, boltDots: c2 };
+}
+function glowTex() {
+  if (glowTex.t) return glowTex.t;
+  const cv = document.createElement('canvas'); cv.width = cv.height = 64; const cx = cv.getContext('2d'), gr = cx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.25, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); cx.fillStyle = gr; cx.fillRect(0, 0, 64, 64);
+  return (glowTex.t = new THREE.CanvasTexture(cv));
+}
+// +8/+9: bıçağın ortasında yoğunlaşan ışık; +9: bıçağı saran, dönen iki enerji halkası
+function addWeaponExtras(wa, root, len) {
+  const grp = new THREE.Group(); grp.renderOrder = 6; root.add(grp);
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: wa.color, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false }));
+  glow.position.y = len * 0.5; glow.scale.setScalar(len * 0.7); grp.add(glow);
+  wa.glow = glow; wa.rings = [];
+  if (wa.plus9) {
+    for (let i = 0; i < 2; i++) {
+      const m = new THREE.Mesh(new THREE.TorusGeometry(0.1 + i * 0.03, 0.006, 5, 22), new THREE.MeshBasicMaterial({ color: i ? wa.color2 : wa.color, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false }));
+      m.rotation.x = Math.PI / 2; m.userData.ph = i * 3.1; m.frustumCulled = false; grp.add(m); wa.rings.push(m);
+    }
+  }
+  wa.extraGrp = grp;
+}
 // +9 silah: bıçak çevresinde çatırdayan mavi-beyaz şimşek ağları (Metin2 tarzı)
 function addLightning(wa, root) {
   const grp = new THREE.Group(); grp.renderOrder = 6; root.add(grp);
   const mk = (col, op) => new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false });
   const cv = document.createElement('canvas'); cv.width = cv.height = 32; const cx = cv.getContext('2d'), gr = cx.createRadialGradient(16, 16, 0, 16, 16, 16);
-  gr.addColorStop(0, '#fff'); gr.addColorStop(0.3, 'rgba(160,220,255,.8)'); gr.addColorStop(1, 'rgba(120,190,255,0)'); cx.fillStyle = gr; cx.fillRect(0, 0, 32, 32);
+  gr.addColorStop(0, '#fff'); gr.addColorStop(0.3, 'rgba(200,230,255,.8)'); gr.addColorStop(1, 'rgba(200,230,255,0)'); cx.fillStyle = gr; cx.fillRect(0, 0, 32, 32);
   const tex = new THREE.CanvasTexture(cv), bolts = [];
   for (let i = 0; i < 6; i++) {
     const n = 9, pos = new Float32Array(n * 3), geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     const core = new THREE.Line(geo, mk('#ffffff', 0.95)), halo = new THREE.Line(geo, mk(wa.lightCol || '#7fc8ff', 0.7));
-    const dots = new THREE.Points(geo, new THREE.PointsMaterial({ map: tex, color: '#bfe8ff', size: 0.11, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }));
+    const dots = new THREE.Points(geo, new THREE.PointsMaterial({ map: tex, color: wa.boltDots || '#bfe8ff', size: 0.11, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }));
     halo.scale.setScalar(1.04); core.frustumCulled = halo.frustumCulled = dots.frustumCulled = false;
     grp.add(halo, core, dots); bolts.push({ geo, pos, n, core, halo, dots });
   }
@@ -871,14 +900,16 @@ function setupAuras(p, wMesh, w, a) {
   p.weaponAura = null; p.armorAura = null; p.bodyBolt = null;
   const ups = (p.look && p.look.up) || {};
   const wcol = w && w.color && w.color !== '#ffffff' ? w.color : null;
-  const wa = auraOf(w, ups.weapon || 0, wcol), aa = auraOf(a, ups.armor || 0, wcol);   // +9 ve üstü: silahın kendi rengiyle parlar
+  const wa = weaponAuraOf(w, ups.weapon || 0, p.cls, auraOf(w, ups.weapon || 0, wcol)), aa = auraOf(a, ups.armor || 0, wcol);   // silah: +4'ten itibaren sınıf renkleriyle kademeli parlar
   if (wa && wMesh) {
     p.weaponAura = { ...wa, mesh: wMesh, len: (w.len || 1.0) + 0.1, acc: 0 };
-    const go = () => addGlowShell(wMesh, wa.color, p.auraMats, wa.plus9);
+    if (wa.stage) { wa.shellMats = []; wa.cA = new THREE.Color(wa.color); wa.cB = new THREE.Color(wa.color2); }
+    const go = () => addGlowShell(wMesh, wa.color, wa.stage ? p.weaponAura.shellMats : p.auraMats, wa.plus9);
     let ready = null;
     wMesh.traverse((o) => { if (o.userData && o.userData.ready) ready = o.userData.ready; });
     if (ready) ready.then(go); else go();
     if (wa.plus9) addLightning(p.weaponAura, wMesh);
+    if (wa.stage >= 3) addWeaponExtras(p.weaponAura, wMesh, p.weaponAura.len);
   }
   if (aa) {
     p.armorAura = { ...aa, acc: 0, ph: Math.random() * 6 };
@@ -902,6 +933,19 @@ function updateAuras(p, dt, t) {
   for (const m of p.auraMats || []) m.opacity = m.userData.cyl ? 0.12 + pulse * 0.16 : m.userData.p9 ? 0.5 + pulse * 0.4 : (m.type === 'MeshBasicMaterial' && m.side === THREE.BackSide ? 0.22 : 0.18) + pulse * 0.22;
   if (!near || p.dead) return;
   const wa = p.weaponAura;
+  if (wa && wa.stage && wa.shellMats && !p.dead) {
+    // nefes alır gibi yavaşça artıp azalan parlama; +6'dan itibaren iki renk arasında akan ışık
+    const st = wa.stage, br = 0.5 + 0.5 * Math.sin(t * 1.7 + (p.armorAura ? p.armorAura.ph : 0)), fl = 0.5 + 0.5 * Math.sin(t * (st === 2 ? 6.5 : 4));
+    const base = [0, 0.14, 0.22, 0.32, 0.5][st], amp = [0, 0.06, 0.1, 0.16, 0.3][st];
+    for (const m of wa.shellMats) { m.opacity = base + amp * br; if (st >= 2) m.color.copy(wa.cA).lerp(wa.cB, fl * (st >= 4 ? 0.7 : 0.45)); }
+    if (wa.glow) {
+      wa.glow.material.opacity = 0.18 + 0.32 * br * (st >= 4 ? 1.3 : 0.8); wa.glow.scale.setScalar(wa.len * (0.55 + 0.25 * br)); wa.glow.material.color.copy(wa.cA).lerp(wa.cB, fl * 0.4);
+      for (const r of wa.rings) {   // +9: bıçak boyunca yükselen, genişleyip sönen enerji dalgaları
+        const u = ((t * 0.7 + r.userData.ph) % 1 + 1) % 1;
+        r.position.y = 0.08 + u * wa.len * 0.9; r.scale.setScalar(1 + u * 0.7); r.material.opacity = 0.85 * Math.sin(u * Math.PI);
+      }
+    }
+  }
   if (wa && wa.mesh.parent) {
     if (wa.bolts) { wa.boltT -= dt; if (wa.boltT <= 0) { wa.boltT = 0.05 + Math.random() * 0.07; zapBolts(wa); } }
     // bıçak boyunca kıvılcımlar
@@ -910,7 +954,8 @@ function updateAuras(p, dt, t) {
       wa.acc -= 1;
       _av.set((Math.random() - 0.5) * 0.04, 0.1 + Math.random() * wa.len, 0);
       wa.mesh.localToWorld(_av);
-      fx.emit(_av.x, _av.y, _av.z, { vx: (Math.random() - 0.5) * 0.4, vy: 0.3 + Math.random() * 0.5, vz: (Math.random() - 0.5) * 0.4, color: wa.rainbow ? RAINBOW[Math.floor(t * 8) % 6] : wa.color, size: 0.13 * wa.k + 0.05, life: 0.5, drag: 1.5 });
+      const up2 = wa.stage >= 3;   // +8/+9: kenarlardan yukarı yükselen enerji parçacıkları, iki renk
+      fx.emit(_av.x, _av.y, _av.z, { vx: (Math.random() - 0.5) * 0.4, vy: (up2 ? 0.8 : 0.3) + Math.random() * (up2 ? 1.0 : 0.5), vz: (Math.random() - 0.5) * 0.4, color: wa.rainbow ? RAINBOW[Math.floor(t * 8) % 6] : (wa.color2 && Math.random() < 0.4 ? wa.color2 : wa.color), size: 0.13 * wa.k + 0.05, life: up2 ? 0.8 : 0.5, drag: 1.5 });
     }
   }
   const bb = p.bodyBolt;

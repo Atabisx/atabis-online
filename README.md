@@ -1481,3 +1481,19 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Ejder Fatihi/Cehennem Ejder İblisi'nin **Ejder Kesiği** ve **Ejder Meteoru** becerileri artık okçu/büyü pozu (`cast: 'raise'`, öne eğilme) kullanmaz; karakter başı düz bakarak yakından kılıç savurur (`MOVES` içinde `combos`).
 - Kesik: üç hızlı çapraz kılıç darbesi + son darbede alevli ejder hilali. Meteor: havaya sıçrayıp kılıçla yere iner, çevreye yakın meteorlar yağar, inişte büyük patlama.
 - Efektler masaüstü tarayıcıda hata vermeden çalıştı; gerçek telefonda denenmedi. sw.js orza2-v36.
+
+### 9.146 Silah parlaması: +4'ten +9'a kademeli, sınıf renkli
+- Mevcut aura sistemi (`look.up.weapon` herkese gider, `setupAuras`/`updateAuras`) yenilendi; efekt silahın bone/yuva bağına bağlı kalır, silah +9'dan düşerse veya yükselirse giyim yenilenince seviye yeniden kurulur.
+- **Kademeler:** +0–+3 yok (yalnız yüksek kademeli silahın kendi hafif auraı) · +4/+5 hafif renkli parıltı · +6/+7 iki renk arasında akan, dalgalanan ışık · +8 güçlü ışık, yukarı yükselen parçacıklar ve bıçak ortasında yoğun ışık (hale) · +9 klasik parlama: tüm yüzeyde parlayan kabuk, çatırdayan şimşekler, yükselen parçacıklar, bıçak boyunca yükselen iki dönen enerji halkası, ortada nefes alır gibi artıp azalan ışık.
+- **Renkler** (`WPAL`): normal mavi-beyaz; Şövalye kırmızı-altın; Lanetli mor-siyah; Suikastçı yeşil-beyaz; Büyücü altın-mavi; Ejder Fatihi/İblis turuncu-altın; Solgun Elf mor-gümüş.
+- Hafif tutuldu: ek ışık kaynağı yok, silah başına bir sprite + iki ince halka + 6 çizgi; yalnız yakındaki (45 m) oyuncularda güncellenir. Masaüstü tarayıcıda Suikastçı +9, Şövalye +9 görüntülendi; telefonda ve FPS olarak ölçülmedi.
+
+### 9.147 Yılan Hançeri, Işık Kılıcı, Muhafız ve Altın Kalkan (dönüşüm zincirleri)
+- **Yılan Hançeri** (Sv. 99, saldırı 430): Suikastçı/Elf hançer zincirinin sonu (Ayaz Hançeri → … → Gece Taşı Kılıcı → Yılan Hançeri). **Işık Kılıcı** (Sv. 99, saldırı 440): Gümüş Kılıç zincirinin sonu.
+- **Muhafız Kalkan** ve **Altın Kalkan**: kalkan zincirinin sonuna eklendi (… Ejder Kalkan → Muhafız Kalkan → Altın Kalkan), normal ve Efsanevi (_L) zincir.
+- Sitede (`site.html` Dönüşümler) üç zincir güncellendi, simgeler oyundaki 3D simgelerden çıkarıldı.
+- Araçlar: `tools/fbx2glb.py` (`TEXMAP` ile elle doku eşleme), `tools/glborient.py` (modeli dikleştirip normalleştirir). Hançerin V-Ray dokusu neredeyse siyah olduğundan çelik rengi için yansıma dokusu kullanıldı.
+
+### 9.148 Köye yapılar
+- **Mavi kubbeli köşk** (kuzey-batı, içinden yürünebilir) ve **iki Mısır sütunu** (kuzey yolunun iki yanı). `tools/objmtl2glb.py` çok malzemeli OBJ'yi GLB yapar. Köşk 38 bin, sütun 17 bin üçgen; telefonda kasma olursa söyle, sadeleştiririz.
+- sw.js orza2-v37. Hiçbiri gerçek telefonda denenmedi.
