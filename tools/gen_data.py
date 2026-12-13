@@ -586,14 +586,12 @@ METIN_MAPS = {  # harita sırası -> (ad, en düşük seviye, taş seviye aralı
 # level atlama haritaları: oyundaki en iyi boss modelleri, çok sayıda, hızlı doğar ve bol tecrübe verir
 LEVEL_MAPS = {
     12: ('Boss Vadisi', 70, 'demon', 11, [
-        ('lb_kaplan', 'Kaplan Adam', 74, 'humanoid', '#e67e22', 1.8, {'model': 'kaplan_adam', 'aura': '#ffb347', 'n': 3}),
-        ('lb_cehennem', 'Cehennem Şövalyesi', 77, 'humanoid', '#2a2522', 1.8, {'model': 'cehennem_sovalyesi', 'aura': '#ff6a3d', 'n': 3})]),
+        ('lb_ates', 'Ateş Kertenkelesi', 74, 'frog', '#d8402b', 2.4, {'model': 'kertenkele', 'aura': '#ff6a3d', 'tint': '#ff5a3a', 'breath': '#ff6a3d', 'hitR': 2.6, 'n': 3})]),
     13: ('Kadim Boss Vadisi', 85, 'dragon_valley', 13, [
         ('lb_sirtlan', 'Sırtlan Reisi Kahkaha', 87, 'wolf', '#c9a36a', 2.6, {'model': 'sirtlan', 'aura': '#ffb347', 'hitR': 2.6, 'n': 3}),
-        ('lb_albino', 'Albino Avcı Raptor', 86, 'wolf', '#f2efe6', 1.0, {'model': 'raptor_albino', 'aura': '#fff4d0', 'hitR': 2.4, 'n': 3}),
-        ('lb_golem', 'Kadim Taş Golem', 90, 'golem', '#8d8a82', 2.4, {'model': 'golem', 'aura': '#9fff7f', 'hitR': 3.0, 'n': 3}),
         ('lb_uzayli', 'Uzaylı Avcı', 88, 'humanoid', '#7fd1a8', 1.0, {'model': 'uzayli', 'aura': '#7fffd4', 'hitR': 2.4, 'n': 3})]),
 }
+ALLOWED_BOSSES = {'lb_uzayli', 'lb_sirtlan', 'lb_ates', 'zej_golge', 'zkralice', 'dunyaboss'}   # oyunda kalan tüm boss'lar
 KEEP_BOSSES = {'zkralice', 'dunyaboss'}   # olay sistemleri buna bağlı: zindan ve dünya boss'u
 # metin haritalarının dev boss'ları: para ve level kasılır (her harita farklı, 3'er tane, çok büyük)
 GIANT_BOSSES = {
@@ -973,6 +971,12 @@ if __name__ == '__main__':
     for d in mobs.values():
         if d.get('drops'):
             d['drops'] = [x for x in d['drops'] if (items.get(x[0]) or {}).get('slot') != 'weapon']
+    for m in maps:   # izin verilmeyen boss'lar her haritadan kalktı
+        bs = m.get('bosses') or []
+        if bs and isinstance(bs[0], str):
+            idx = [i for i, k in enumerate(bs) if k in ALLOWED_BOSSES]
+            if m.get('bossSpots'): m['bossSpots'] = [m['bossSpots'][i] for i in idx if i < len(m['bossSpots'])]
+            m['bosses'] = [bs[i] for i in idx]
     for name, data in (('items.json', items), ('mobs.json', mobs), ('maps.json', maps), ('skills.json', SKILLS)):
         with open(os.path.join(ROOT, name), 'w', encoding='utf8') as f:
             json.dump(data, f, ensure_ascii=False, separators=(',', ':'))

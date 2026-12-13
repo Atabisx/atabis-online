@@ -433,7 +433,8 @@ function createWorld(io) {
       if (m.d.boss && Math.random() < 0.25) addItem(p, 'pet_yumurta', 1);
       prof.onKill(p, m);
       if (m.d.boss && Math.random() < 0.5) addItem(p, 'kanat_tuyu', 1 + Math.floor(Math.random() * 3));
-      if (p.level >= R.TF_LEVEL && !R.tfOn(p) && (p.rage || 0) < R.TF_RAGE) {      // dönüşüm öfkesi dolar
+      if (false) {   // Öfke sistemi kaldırıldı
+            // dönüşüm öfkesi dolar
         p.rage = Math.min(R.TF_RAGE, (p.rage || 0) + (m.d.boss ? 15 : 1));
         sendRage(p);
         if (p.rage >= R.TF_RAGE) notice(p, 'Öfken doldu! Dönüşüm düğmesine bas.');
@@ -1152,8 +1153,9 @@ function createWorld(io) {
     // ---------- demirci ----------
     // eşyayı +1 yükselt (ya da ruh taşının derecesini artır). { slot } | { uid }, scroll: Kutsama Kağıdı kullan
     // ---------- evcil hayvan: bilgi ve evrim ----------
-    socket.on('rageGet', () => sendRage(p));
+    // Öfke ve dönüşüm sistemi kaldırıldı
     socket.on('transform', () => {
+      return;   // kaldırıldı
       if (p.dead) return;
       if (p.level < R.TF_LEVEL) { notice(p, `Dönüşüm ${R.TF_LEVEL}. seviyede açılır.`); return; }
       if (R.tfOn(p)) return;

@@ -1661,3 +1661,10 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Bilezik zinciri 5 kademe oldu: Kristal → Kara → Magma (Altın Kartal) → İblis (Yılan) → Ejder (Yılan Halka).
 - Taş Cilası (ruh taşı yükseltme maddesi) yeni Altın Yıldız Çiçeği modeliyle gösterilir.
 - İstemci önbelleği `orza2-v65`.
+
+### 9.182 Köy düzeni, boss temizliği, Öfke kaldırıldı
+- Köydeki tüm tezgâhlar kaldırıldı. Siyah çatılı büyük ahşap ev meydanın kuzeybatısına, küçük kırmızı torii'li tapınak meydanın kuzeydoğusuna kondu; Market + Silahçı büyük evin önünde, Kâhin tapınakta.
+- Silahçı, Zırhçı ve Kostümcü artık farklı modeller (Kaplan Adam, Cehennem Şövalyesi, Büyücü).
+- Oyunda kalan boss'lar: Uzaylı Avcı, Sırtlan Reisi, Gölge Ejder, yeni Ateş Kertenkelesi (Boss Vadisi). Dünya ve zindan boss'u olaylar için duruyor.
+- Mor çağırıcı platformu / nekro çemberi tüm haritalardan kaldırıldı.
+- Öfke sistemi ve "Öfke 0/100" düğmesi kaldırıldı.

@@ -620,6 +620,10 @@ const NPC_MODELS = {
   stable: { url: 'models/npc/gezgin.glb', height: 1.75, still: true },
   depot: { url: 'models/npc/kasa.glb', height: 0.85, still: true, ring: '#ffd36b' },
   oracle: { url: 'models/npc/kure.glb', height: 1.5, hover: 0.55, glow: '#8a5cff' },
+  // Silahçı, Zırhçı, Kostümcü: oyundan kalkan insansı boss modelleri (her biri farklı)
+  weapons: { url: 'models/mobs/kaplan_adam.glb', height: 2.0, still: true },
+  armor: { url: 'models/mobs/cehennem_sovalyesi.glb', height: 2.1, still: true },
+  cosmetics: { url: 'models/mobs/buyucu.glb', height: 1.9, still: true },
 };
 const npcModel = {};          // kind -> yüklenen sahne
 const npcWaiting = {};        // kind -> modeli bekleyen NPC'ler
@@ -3619,8 +3623,6 @@ export function startGame(sock, opts = {}) {
   });
   socket.on('mount', ({ id, on }) => { const p = players[id]; if (p) setMount(p, on); });
   socket.on('prof', (d) => { profInfo = d; if (profWin.classList.contains('open')) renderProf(); });
-  socket.on('rage', (r) => { rageInfo = r; renderRage(); });
-  setTimeout(() => socket.emit('rageGet'), 1500);
   socket.on('wing', (w) => { wingInfo = w; if (wingWin.classList.contains('open')) renderWing(); });
   socket.on('playerTitle', ({ id, title }) => { const p = players[id]; if (p) setTitleTag(p, title); });
   socket.on('ach', (d) => { achInfo = d; if (achWin.classList.contains('open')) renderAch(); });
@@ -4603,6 +4605,7 @@ function renderPet() {
 let rageInfo = null, wingInfo = null;
 const tfBtn = document.getElementById('tfBtn'), wingWin = document.getElementById('wingwin');
 function renderRage() {
+  tfBtn.style.display = 'none'; return;   // Öfke sistemi kaldırıldı
   const r = rageInfo; if (!r || myLevelNow() < r.lv) { tfBtn.style.display = 'none'; return; }
   tfBtn.style.display = 'block';
   tfBtn.classList.toggle('ready', !r.on && r.v >= r.max); tfBtn.classList.toggle('on', r.on);

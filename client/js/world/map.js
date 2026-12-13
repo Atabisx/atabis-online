@@ -477,7 +477,8 @@ function bunting(x0, y0, z0, x1, y1, z1, sag = 0.9) {
     const p = new THREE.Mesh(PENNANT, i % 2 ? white : red); p.rotation.y = ry; add(p, mid[0], mid[1], mid[2], false);
   }
 }
-function stall(X, Z, c1, c2, goods) {
+function stall() { /* köy tezgâhları kaldırıldı */ }
+function stall_old(X, Z, c1, c2, goods) {
   tbox(3.5, 1.75, 2.2, texMat(woodTex('#8a6440', 5)), X + 1.75, 0.875, Z + 1.1);
   tbox(3.7, 0.12, 2.4, WOOD(), X + 1.75, 1.8, Z + 1.1);
   for (const [dx, dz] of [[0.1, 0.1], [3.4, 0.1], [0.1, 2.1], [3.4, 2.1]]) tbox(0.22, 4, 0.22, WOOD(), X + dx, 2, Z + dz);
@@ -507,16 +508,16 @@ function obelisk(X, Z) {
 // köy: ev, kuyu, dükkân tezgâhları, fenerler, ışınlayıcı
 // NPC'ler dış halkadaki boş evlerin önüne, birbirinden ≥ 19 birim uzağa dağıtıldı (ışınlayıcı meydanda kalır)
 export const NPC_SPOTS = {
-  // iki han karşılıklı durur (kuzey: kapısı güneye, güney: kapısı kuzeye bakar); satıcılar hanların avlusunda
-  market: { x: 39.8, z: 16.8, name: 'Market (İksir)', kind: 'potions' },
-  weapons: { x: 43.2, z: 16.8, name: 'Silahçı', kind: 'weapons' },
+  // satıcılar evlere paylaştırıldı: meydandaki büyük ev (Market + Silahçı), küçük tapınak (Kâhin), iki han (Zırhçı, Kostümcü | Depo, Demirci, Seyis)
+  market: { x: 16.5, z: 19.5, name: 'Market (İksir)', kind: 'potions' },
+  weapons: { x: 19.5, z: 16.5, name: 'Silahçı', kind: 'weapons' },
   armor: { x: 46.8, z: 16.8, name: 'Zırhçı', kind: 'armor' },
   cosmetic: { x: 50.2, z: 16.8, name: 'Kostümcü', kind: 'cosmetics' },
   teleport: { x: 28.5, z: 33.8, name: 'Işınlayıcı', kind: 'teleport' },
   stable: { x: 50.2, z: 33.2, name: 'Seyis', kind: 'stable' },
   blacksmith: { x: 46.8, z: 33.2, name: 'Demirci', kind: 'blacksmith' },
   depot: { x: 43.2, z: 33.2, name: 'Depo', kind: 'depot' },
-  oracle: { x: 39.8, z: 33.2, name: 'Kâhin', kind: 'oracle' },
+  oracle: { x: 33.0, z: 21.5, name: 'Kâhin', kind: 'oracle' },
 };
 const LAKE_NPCS = [
   { x: 31, z: 21, name: 'Işınlayıcı', kind: 'teleport' },
@@ -1239,7 +1240,7 @@ function paintSummon(m, cfg, key) {
   });
 }
 function modelProp(name, x, z, rnd, rot) {
-  if (/^s_/.test(name) || name === 'slv_imparatorice' || name === 'slv_iblis') return;   // dokusuz, renksiz çağırıcı heykelleri/dikilitaşları tüm haritalardan kaldırıldı
+  if (/^s_/.test(name) || name === 'slv_imparatorice' || name === 'slv_iblis' || name === 'c_nekro' || name === 'slv_platform') return;   // dokusuz, renksiz çağırıcı heykelleri/dikilitaşları tüm haritalardan kaldırıldı
   const cfg = MODEL_PROPS[name], holder = new THREE.Group();
   holder.userData.prop = name;
   holder.rotation.y = rot !== undefined ? rot : rnd() * Math.PI * 2;
@@ -1270,19 +1271,19 @@ function buildJapanese(rnd, def = {}) {
   P('j_bench', 18.5, 31, 0.3); P('j_bench', 32, 19, Math.PI + 0.3);
   for (const [x, z] of [[21.5, -2], [28.5, -2], [21.5, 52], [28.5, 52], [54, 21.5], [54, 28.5], [-4, 21.5], [-4, 28.5]]) P('j_lamp_1', x, z, 0);
   // küçük tapınak ve çevresi (güney)
-  const tx = 16.3, tz = 74.2;
-  P('j_small_temple', tx, tz, -0.35);
-  P('j_ema_1_stand', tx + 6, tz - 1.5, -0.35); P('j_lighting', tx - 4.5, tz - 4, 0); P('j_lighting', tx + 3.5, tz - 5.5, 0);
-  P('j_lamp_1', tx - 3, tz - 8, 0); P('j_lamp_1', tx + 2, tz - 9, 0);
+  const tx = 33.5, tz = 15.5;   // küçük tapınak köy meydanının kuzeydoğusuna, meydana bakar
+  P('j_small_temple', tx, tz, -Math.PI / 4);
+  P('j_lamp_1', tx - 3.5, tz + 4.5, 0); P('j_lamp_1', tx + 3.5, tz + 4.5, 0);
+  P('orman_hani', 11, 11, Math.PI / 4);   // büyük siyah çatılı ahşap ev (Market ve Silahçı burada), meydanın kuzeybatısı
   // iki geleneksel ev: batı ve kuzey-doğu
   P('orman_hani', 45, 13.3, Math.PI / 2); P('orman_hani', 45, 36.7, -Math.PI / 2);   // iki büyük ahşap han karşılıklı; avluları doğu yoluna bakar, satıcılar avlularda
-  P('j_home_1', 37.9, -23.3, -0.4); P('j_shed', 52, -22, -0.4); P('j_straw_1_basket', 44, -14, 0);
+  P('j_shed', 52, -22, -0.4); P('j_straw_1_basket', 44, -14, 0);
   // her yana akçaağaç ve çiçek: yol, meydan, NPC ve kapı çevresi boş bırakılır
   const VR = 58, free = (x, z, m) => {
     if (Math.hypot(x - VC, z - VC) > VR - m || Math.hypot(x - VC, z - VC) < 19 + m) return false;
     if (Math.abs(x - VC) < 4 + m || Math.abs(z - VC) < 4 + m) return false;
     for (const n of Object.values(NPC_SPOTS)) if (Math.hypot(x - n.x, z - n.z) < 5 + m) return false;
-    for (const [px, pz, r] of [[16.3, 74.2, 12], [37.9, -23.3, 11], [52, -22, 6], [45, 13.3, 15], [45, 36.7, 15], [-2, 34, 12], [4, 10, 8]]) if (Math.hypot(x - px, z - pz) < r + m) return false;
+    for (const [px, pz, r] of [[33.5, 15.5, 8], [11, 11, 14], [52, -22, 6], [45, 13.3, 15], [45, 36.7, 15], [-2, 34, 12], [4, 10, 8]]) if (Math.hypot(x - px, z - pz) < r + m) return false;
     for (let d = 0; d < 10; d++) { const a = [28, 52, 75, 118, 145, 205, 232, 256, 300, 328][d] * Math.PI / 180; if (Math.hypot(x - (VC + Math.cos(a) * 40), z - (VC + Math.sin(a) * 40)) < 7 + m) return false; }
     return true;
   };
