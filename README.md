@@ -1720,3 +1720,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.195 Simyacı ve Seyis yeni modeller
 - Simyacı artık yaşlı asalı büyücü modeli, Seyis (ahır) köylü çiftçi modeli olarak görünür. Eski Seyis modeli (gezgin) dosyada kalır ama kullanılmıyor.
+
+### 9.196 Noel Baba köy meydanında
+- Atabis Köyü meydanında yürüyen Noel Baba NPC'si var (iskeletli model, yürüme animasyonu). Meydanda rastgele noktalara yürür, engellere ve kuyuya girmez; oyuncu 4,5 birim yaklaşınca durup ona döner.
+- Ona tıklayınca şimdilik bir selamlama yazısı çıkar; hediye etkinliği ayrı bir sürümde eklenecek.
+- Model dosyası yaklaşık 13 MB; indirilince önbellekte kalır.

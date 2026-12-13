@@ -625,6 +625,8 @@ const NPC_MODELS = {
   weapons: { url: 'models/mobs/kaplan_adam.glb', height: 2.0, still: true },
   armor: { url: 'models/mobs/cehennem_sovalyesi.glb', height: 2.1, still: true },
   cosmetics: { url: 'models/mobs/solgun_elf.glb', height: 1.95, still: true },
+  // Noel Baba: iskeletli, köy meydanında yürür (kış etkinliği)
+  santa: { url: 'models/npc/noelbaba.glb', height: 1.9, anim: 'walk', still: true, wander: 4.5 },
 };
 const npcModel = {};          // kind -> yüklenen sahne
 const npcWaiting = {};        // kind -> modeli bekleyen NPC'ler
@@ -672,6 +674,10 @@ function dressNpc(obj, kind) {
   if (cfg.anim && src.userData.clips) {
     const clip = src.userData.clips.find((c) => c.name === cfg.anim) || src.userData.clips[0];
     if (clip) { obj.npcMixer = new THREE.AnimationMixer(model); obj.npcMixer.clipAction(clip).play(); obj.npcMixer.setTime(Math.random() * clip.duration); }
+  }
+  if (cfg.wander) {
+    const cx = obj.group.position.x, cz = obj.group.position.z;
+    obj.wander = { cx, cz, r: cfg.wander, tx: cx, tz: cz, wait: 1 + Math.random() * 2 };
   }
   obj.spirit = { holder, glow, hover: cfg.hover || 0, still: !!cfg.still, phase: Math.random() * 6 };
   obj.labelY = cfg.height + (cfg.hover || 0) + 0.45;
@@ -3893,6 +3899,7 @@ function findNearAction(pos) {
     if (p.npcKind === 'depot') return { label: 'Depo', run: () => { if (socket) socket.emit('depotOpen'); } };
     if (p.npcKind === 'dungeon') return { label: 'Zindan Bekçisi', run: () => social.openDungeon() };
     if (p.npcKind === 'alchemist') return { label: 'Simyacı', run: () => { profTab = 'alch'; profWin.classList.add('open'); renderProf(); if (socket) socket.emit('profGet'); } };
+    if (p.npcKind === 'santa') return { label: 'Noel Baba', run: () => toast('Noel Baba: Ho ho ho! Yakında burada hediyeler dağıtacağım, meydandan ayrılma!') };
     if (p.npcKind === 'oracle') return { label: 'Kâhin', run: () => toast(FORTUNES[(Math.random() * FORTUNES.length) | 0]) };
     return { label: p.name, run: () => openShop(p.npcKind, p.name.toLocaleUpperCase('tr-TR')) };
   }
@@ -4534,6 +4541,28 @@ function loop() {
       const me = players[myId];
       if (me && Math.hypot(me.group.position.x - p.group.position.x, me.group.position.z - p.group.position.z) < 9) {
         p.ry = Math.atan2(me.group.position.x - p.group.position.x, me.group.position.z - p.group.position.z);
+      }
+      if (p.wander) {
+        // Noel Baba: meydanda rastgele noktalara yürür, oyuncu yaklaşınca durup ona döner
+        const w = p.wander, pos = p.group.position;
+        const near = me && Math.hypot(me.group.position.x - pos.x, me.group.position.z - pos.z) < 4.5;
+        const free = (x, z) => !blockedAt(x, z) && !circles.some((c) => Math.hypot(x - c.x, z - c.z) < c.r + 0.6);
+        let moving = false;
+        if (!near) {
+          if (w.wait > 0) w.wait -= dt;
+          else {
+            const dx = w.tx - pos.x, dz = w.tz - pos.z, d = Math.hypot(dx, dz);
+            if (d < 0.3) {
+              for (let i = 0; i < 8; i++) { const a = Math.random() * 6.283, r = 1.5 + Math.random() * (w.r - 1.5), x = w.cx + Math.cos(a) * r, z = w.cz + Math.sin(a) * r; if (free(x, z)) { w.tx = x; w.tz = z; break; } }
+              w.wait = 2 + Math.random() * 3;
+            } else {
+              const st = Math.min(d, 1.1 * dt), nx = pos.x + dx / d * st, nz = pos.z + dz / d * st;
+              if (free(nx, nz)) { pos.x = nx; pos.z = nz; pos.y = groundH(nx, nz) || 0; moving = true; p.ry = Math.atan2(dx, dz); }
+              else { w.tx = pos.x; w.tz = pos.z; w.wait = 0.5; }
+            }
+          }
+        }
+        if (p.npcMixer) p.npcMixer.timeScale = moving ? 1 : 0;
       }
     }
     if (p.slashT > 0) {
