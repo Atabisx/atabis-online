@@ -187,6 +187,16 @@ const PAGES = {
       </div>`).join('')}</div>`;
   },
 
+  async eptalep() {
+    const r = await api('/api/admin/ep-requests');
+    $('main').innerHTML = `<div class="card"><h3 style="margin-top:0">EP yükleme talepleri</h3>${r.list.length ? r.list.map((q) => `
+      <div class="row" style="justify-content:space-between;border-top:1px solid #2a2218;padding:8px 0"><div><b>${esc(q.username)}</b> · ${q.amount} EP · <span class="muted">${esc(q.status)}</span><div class="muted" style="font-size:12px">${esc(q.note || '')} ${new Date(q.created_at).toLocaleString('tr-TR')}</div></div>
+      ${q.status === 'bekliyor' ? `<div class="row"><button class="btn gold" data-ok="${q.id}">Onayla</button><button class="btn red" data-no="${q.id}">Reddet</button></div>` : ''}</div>`).join('') : '<div class="muted">Talep yok.</div>'}</div>`;
+    const act = (id, grant) => run('/api/admin/ep-resolve', { id: Number(id), grant }, () => setTimeout(() => show('eptalep'), 300));
+    $('main').querySelectorAll('[data-ok]').forEach((b) => (b.onclick = () => act(b.dataset.ok, true)));
+    $('main').querySelectorAll('[data-no]').forEach((b) => (b.onclick = () => act(b.dataset.no, false)));
+  },
+
   async duyuru() {
     const s = await api('/api/admin/summary');
     $('main').innerHTML = `

@@ -1,6 +1,6 @@
 {
   "appId": "com.atabisx.atabisonline",
-  "appName": "Atabis Online",
+  "appName": "ORZA 2",
   "webDir": "www",
   "server": {
     "url": "http://SUNUCU_IP:3100",

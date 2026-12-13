@@ -440,6 +440,19 @@ def build_items():
             kept = [f'{slot}{i}{suf}' for i in range(9, 15) if i not in drop]
             for a, b in zip(kept, kept[1:]): items[a]['evolve'] = b
             items[kept[-1]].pop('evolve', None)
+    # 9.180: kullanıcının istediği zırh/kalkan/miğfer dönüşüm sıraları; Kara kalkan, Kara ve İblis miğfer silindi
+    for k in ('shield11', 'helmet11', 'helmet13'):
+        items.pop(k, None); items.pop(k + '_L', None)
+    def chain(keys):
+        for a, b in zip(keys, keys[1:]):
+            items[a]['evolve'] = b; items[b]['evolved'] = True
+        items[keys[-1]].pop('evolve', None)
+    chain(['armor0_L', 'armor9', 'armor3_L', 'zirh_kemik', 'armor6_L', 'armor12'])
+    chain(['shield0', 'shield13', 'altin_kalkan', 'shield14', 'shield15', 'muhafiz_kalkan', 'magma_kalkan'])
+    chain(['helmet9', 'helmet12', 'helmet14', 'helmet10'])
+    for k in ('armor10', 'armor11', 'armor13', 'armor14', 'shield10', 'shield12', 'shield9', 'helmet10', 'ahtapot_kalkan'):
+        if k not in ('helmet10',) and k in items and k not in ('shield9',): items[k].pop('evolve', None)
+    items['shield9'].pop('evolve', None); items['helmet10'].pop('evolve', None)
     # eski sürümden kalan eşyalar (var olan karakterler bozulmasın)
     legacy = json.load(open(os.path.join(ROOT, 'items.json'), encoding='utf8')) if os.path.exists(
         os.path.join(ROOT, 'items.json')) else {}

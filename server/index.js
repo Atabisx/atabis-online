@@ -7,6 +7,7 @@ const config = require('./config');
 const db = require('./db');
 const auth = require('./auth');
 const characters = require('./characters');
+const account = require('./account');
 const admin = require('./admin');
 const overrides = require('./game/overrides');
 const { createWorld } = require('./game/world');
@@ -18,6 +19,7 @@ async function main() {
 
   const app = express();
   app.set('trust proxy', true);
+  app.use('/api/account/avatar', account.avatarParser);
   app.use(express.json({ limit: '20kb' }));
   // tanıtım sitesi ana sayfada, oyun /oyun adresinde
   const page = (f) => (req, res) => { res.setHeader('Cache-Control', 'no-cache'); res.sendFile(path.join(__dirname, '..', 'client', f)); };
@@ -46,6 +48,7 @@ async function main() {
   app.use('/shared', express.static(path.join(__dirname, '..', 'shared')));
   auth.routes(app);
   characters.routes(app);
+  account.routes(app);
   app.get('/api/status', (req, res) => res.json({ ok: true, online: world.online() }));
   app.get('/indir', (req, res) => res.sendFile(path.join(__dirname, '..', 'client', 'indir.html')));
   app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, '..', 'client', 'admin.html')));

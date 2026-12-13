@@ -1646,3 +1646,13 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Yeni silahlar: Obsidyen Diş Kılıcı (Kan Büyük Kılıcı'ndan sonra) ve Kryven Kılıcı (Kanatlı Mızrak'tan sonra).
 - Site dönüşüm zincirleri güncellendi.
 - İstemci önbelleği `orza2-v63`.
+
+### 9.180 Dönüşüm sıraları, site hesap sayfası, ORZA 2 adı
+- Kara Kalkan, Kara Miğfer ve İblis Miğfer silindi (eski eşyalar bir alt kademeye çevrilir). Çizme zinciri sitede yok.
+- Zırh zinciri: Efsanevi Acemi → Kristal → Efsanevi Gümüş → Kemik Hayalet Göğüslüğü → Efsanevi Akrep → Magma.
+- Kalkan zinciri: Acemi → İblis → Altın → Ejder → İmparator → Muhafız → Magma Kalkanı.
+- Miğfer zinciri: Kristal → Magma → Ejder → Ayaz (en sonda).
+- Sitedeki dönüşümler resimdeki gibi: yuvarlak ışıltılı simge + numara, satırda 5 eşya.
+- Android uygulaması ve APK adı **ORZA 2** (`Orza2.apk`). Not: yeni adla ilk APK derlenene kadar site indirme bağlantısı çalışmaz.
+- Sitede **Giriş/Hesabım**: kayıt, giriş, profil resmi, e-posta, şifre değiştirme, diğer cihazlardan çıkış, karakter listesi, EP bakiyesi ve **EP yükleme talebi** (ödeme sistemi yok; talep admin panelindeki "EP Talepleri" sekmesine düşer, onaylanınca EP eklenir). API: `server/account.js`.
+- İstemci önbelleği `orza2-v64`.

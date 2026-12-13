@@ -1,6 +1,6 @@
 # Android uygulamasını (APK) üretir.
 # GitHub > Actions > "Android APK" > Run workflow > sunucu adresini yaz (ör. http://1.2.3.4:3100) > Run.
-# Bitince APK hem "Artifacts" altında hem de Releases sayfasında AtabisOnline.apk olarak durur.
+# Bitince APK hem "Artifacts" altında hem de Releases sayfasında Orza2.apk olarak durur.
 name: Android APK
 
 on:
@@ -66,18 +66,18 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
-          cp app/build/outputs/apk/debug/app-debug.apk ../AtabisOnline.apk
+          cp app/build/outputs/apk/debug/app-debug.apk ../Orza2.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: AtabisOnline-apk
-          path: mobile/AtabisOnline.apk
+          name: Orza2-apk
+          path: mobile/Orza2.apk
 
       - name: Releases sayfasına koy
         uses: softprops/action-gh-release@v2
         with:
           tag_name: android-${{ github.run_number }}
-          name: Atabis Online Android ${{ github.run_number }}
+          name: ORZA 2 Android ${{ github.run_number }}
           body: "Telefona indir, aç ve kur (bilinmeyen kaynaklara izin vermen gerekebilir). Sunucu: ${{ inputs.server_url }}"
-          files: mobile/AtabisOnline.apk
+          files: mobile/Orza2.apk
           make_latest: true

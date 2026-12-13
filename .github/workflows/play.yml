@@ -2,7 +2,7 @@
 #   KEYSTORE_BASE64 (keystore dosyasının base64'ü), KEYSTORE_PASSWORD, KEY_ALIAS
 # Adres https olmalı (Play için).
 # GitHub > Actions > "Play AAB" > Run workflow > https adresini yaz > Run. AAB "Artifacts"tan inip Play Console > Üretim/Test > Yeni sürüm olarak yüklenir.
-# Bitince APK hem "Artifacts" altında hem de Releases sayfasında AtabisOnline.apk olarak durur.
+# Bitince APK hem "Artifacts" altında hem de Releases sayfasında Orza2.apk olarak durur.
 name: Play AAB
 
 on:
