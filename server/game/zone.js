@@ -185,10 +185,15 @@ class Zone {
     this.emit('stoneSpawn', s);
   }
   // Metin2 gibi: taşın adı ve rün rengi seviyesinden gelir; metin haritalarında seviye aralıktan rastgele
-  makeStone(x, z) {
+  makeStone(x, z, forceKind) {
     // Taş Ocağı: sıradan taş (rünsüz, ışıksız); kazmayla 5 vuruşta kırılır, %15 Taş Cilası verir
     if (this.def.quarry) return { id: this.nextId++, spot: -1, x, z, lv: 1, hp: 175, max: 175, name: 'Taş', color: 'red', rune: null, rock: '#8a877f', shape: Math.floor(Math.random() * 4), big: false, kind: 'tas' };
     const r = this.def.stoneLv;
+    if (forceKind === 'yilbasi') {      // Yılbaşı Metini: süslü çam ağacı ve hediye kutuları; yalnız Yılbaşı Şenliği'nde çıkar
+      const lv0 = r ? r[0] + Math.floor(Math.random() * (r[1] - r[0] + 1)) : this.def.minLevel + 4, big0 = Math.random() < 0.2;
+      const hp0 = Math.round((100 + lv0 * lv0 * 2.5 + lv0 * 20) * (big0 ? 22 : 17));
+      return { id: this.nextId++, spot: -1, x, z, lv: lv0, hp: hp0, max: hp0, name: (big0 ? 'Büyük ' : '') + 'Yılbaşı Metini', color: big0 ? 'purple' : 'red', rune: '#ffd36b', rock: '#6b7f8a', shape: 0, big: big0, kind: 'yilbasi' };
+    }
     const lv = r ? r[0] + Math.floor(Math.random() * (r[1] - r[0] + 1)) : this.def.minLevel + 4;
     const big = Math.random() < 0.2;    // büyük taş: daha dayanıklı, iki kat ganimet
     const t = stoneType(lv);
@@ -201,9 +206,9 @@ class Zone {
              rune: t.rune, rock: t.rock, shape: t.shape, big };
   }
   // etkinlik metini: rastgele yerde, kırılınca yeniden çıkmaz
-  spawnExtraStone() {
+  spawnExtraStone(kind) {
     const [x, z] = this.randomSpot();
-    const s = this.makeStone(x, z);
+    const s = this.makeStone(x, z, kind);
     s.extra = true;
     this.stones.set(s.id, s);
     this.emit('stoneSpawn', s);
@@ -341,7 +346,7 @@ class Zone {
       const exp = Math.round((20 + best.lv * 9 + best.lv * best.lv * 0.35) * 7);   // metin taşı: 7 canavar tecrübesi
       this.hooks.giveExp(p, R.expGain(best.lv, p.level, exp));
       if (this.hooks.onStoneBroken) this.hooks.onStoneBroken(p);
-      if (best.kind === 'kabak') {
+      if (best.kind === 'kabak' || best.kind === 'yilbasi') {
         // Kabak Metini: iksir bol; kutsama, efsun ve değiştirme nesnesi ZOR düşer (büyük taşta iki kat şans)
         const k = best.big ? 2 : 1, at = (key, n = 1) => this.makeDrop(best.x + (Math.random() - 0.5) * 0.8, best.z + (Math.random() - 0.5) * 0.8, p.id, { key, n });
         if (Math.random() < 0.85) at('p_hp4', 3 + Math.floor(Math.random() * 4));
@@ -351,6 +356,7 @@ class Zone {
         const rare = [['kutsama', 0.012], ['efsun', 0.02], ['efsun_degis', 0.015]];
         for (const [key, ch] of rare) if (R.ITEMS[key] && Math.random() < ch * k) { at(key, 1); this.hooks.announce(`${p.name}, ${best.name} kırarak ${R.ITEMS[key].name} buldu!`, this); }
         if (this.def.kabak && Math.random() < 0.008 * k && R.ITEMS.pet_kabak) { at(1); this.hooks.announce(`${p.name}, ${best.name} kırarak Cadı Kabağı evcil hayvanını buldu!`, this); }
+        if (best.kind === 'yilbasi' && R.ITEMS.pet_yumurta && Math.random() < 0.06 * k) { at('pet_yumurta', 1); this.hooks.announce(`${p.name}, ${best.name} kırarak Pet Yumurtası buldu!`, this); }
         this.makeDrop(best.x, best.z, p.id, null, Math.round((50 + best.lv * 30) * (k + Math.random())));
         if (!best.extra && (!this.def.kabak || this.eventOn)) setTimeout(() => { if (!this.def.kabak || this.eventOn) this.spawnStone(); }, 15000);
         return;

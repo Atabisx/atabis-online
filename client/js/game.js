@@ -263,7 +263,7 @@ function createStone(s) {
   const plain = s.kind === 'tas';      // Taş Ocağı'ndaki sıradan taş: rünsüz, ışıksız, daha küçük
   const color = plain ? '#8a877f' : (s.rune || (s.color === 'purple' ? '#9a7dff' : '#ff4a2f'));
   const tex = stoneTextures(color, s.rock);
-  if (!plain && s.kind !== 'kabak') ensureStoneHead();
+  if (!plain && s.kind !== 'kabak' && s.kind !== 'yilbasi') ensureStoneHead();
   const g = new THREE.Group();
   const stoneMat = new THREE.MeshStandardMaterial({ map: tex.map, emissiveMap: tex.emissiveMap, emissive: new THREE.Color(plain ? '#000000' : color), emissiveIntensity: plain ? 0 : 1.2, roughness: 0.95, metalness: 0.02, flatShading: true });
   let sd = (s.id * 9301 + 49297) % 233280; const rr = () => ((sd = (sd * 9301 + 49297) % 233280) / 233280);
@@ -289,6 +289,29 @@ function createStone(s) {
       poly([[-0.07, 0.9], [0.07, 0.9], [0, 1.03]]);                                                       // burun
       poly([[-0.75, 0.74], [-0.5, 0.52], [-0.33, 0.66], [-0.15, 0.42], [0, 0.62], [0.15, 0.42], [0.33, 0.66], [0.5, 0.52], [0.75, 0.74], [0.5, 0.3], [0, 0.18], [-0.5, 0.3]]);   // dişli ağız
       const st = stones[s.id]; if (st) st.faceMat = fm;
+      inner.add(h);
+    }).catch(() => {});
+  }
+  if (s.kind === 'yilbasi') {   // Yılbaşı Metini: süslü çam ağacı, dibinde hediye kutuları, tepede yıldız
+    inner.remove(body);
+    loadModel('models/props/xmas_tree_dec.glb').then((src) => {
+      const m = src.clone(true), bb = new THREE.Box3().setFromObject(m), k = 3.4 / Math.max(1e-3, bb.max.y - bb.min.y);
+      m.scale.setScalar(k); m.position.set(-(bb.min.x + bb.max.x) / 2 * k, -bb.min.y * k, -(bb.min.z + bb.max.z) / 2 * k);
+      const h = new THREE.Group(); h.add(m);
+      h.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.material = o.material.clone(); o.material.emissive = new THREE.Color('#ffcf6a'); o.material.emissiveIntensity = 0.18; } });
+      const colors = ['#d62d3a', '#2f8f4e', '#f2c230', '#3a6fd6', '#b0307a'];
+      for (let i = 0; i < 6; i++) {
+        const a = i / 6 * Math.PI * 2 + 0.3, r = 1.05 + (i % 2) * 0.35, w = 0.42 + (i % 3) * 0.1, col = colors[i % colors.length];
+        const gift = new THREE.Group();
+        gift.add(new THREE.Mesh(new THREE.BoxGeometry(w, w * 0.85, w), new THREE.MeshStandardMaterial({ color: col, roughness: 0.55 })));
+        const rb = new THREE.MeshStandardMaterial({ color: '#ffe9a6', emissive: '#ffcf6a', emissiveIntensity: 0.5, roughness: 0.4 });
+        gift.add(new THREE.Mesh(new THREE.BoxGeometry(w * 1.04, w * 0.88, w * 0.16), rb), new THREE.Mesh(new THREE.BoxGeometry(w * 0.16, w * 0.88, w * 1.04), rb));
+        gift.position.set(Math.cos(a) * r, w * 0.42, Math.sin(a) * r); gift.rotation.y = a * 2; h.add(gift);
+      }
+      // tepede dönen altın yıldız
+      const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.28, 0), new THREE.MeshBasicMaterial({ color: '#fff1a8', toneMapped: false }));
+      star.position.y = 3.65; h.add(star);
+      const st = stones[s.id]; if (st) st.star = star;
       inner.add(h);
     }).catch(() => {});
   }
@@ -435,6 +458,7 @@ function updateStoneHead(s, dt) {
 }
 // her karede: rün nabzı, vurulunca parlama, dönen kırıklar, ışık zerreleri
 const FIRE = ['#ff4a10', '#ff9a20', '#ffd860'];
+const XMAS_SPARK = ['#ffd36b', '#ff4a4a', '#6bff8a', '#ffffff'];
 function updateStones(dt, t) {
   for (const s of Object.values(stones)) {
     if (hasGround()) s.group.position.y = groundH(s.x, s.z);
@@ -448,6 +472,18 @@ function updateStones(dt, t) {
           const k = s.big ? 1.25 : 1, a = Math.random() * 6.283, r = Math.random() * 0.55 * k, c = FIRE[(Math.random() * 3) | 0];
           fx.emit(s.x + Math.cos(a) * r, 1.9 * k + Math.random() * 0.4, s.z + Math.sin(a) * r, { vx: (Math.random() - 0.5) * 0.5, vy: 2.4 + Math.random() * 1.6, vz: (Math.random() - 0.5) * 0.5, color: c, size: (0.8 + Math.random() * 0.6) * k, life: 0.7 + Math.random() * 0.5, drag: 0.8, alpha: 0.9 });
           if (Math.random() < 0.35) fx.emit(s.x + (Math.random() - 0.5) * 1.4 * k, 0.9 * k + Math.random() * 0.8, s.z + (Math.random() - 0.5) * 1.4 * k, { vy: 0.8 + Math.random(), color: '#ff9a30', size: 0.22, life: 0.7, drag: 0.5, alpha: 0.9 });   // kıvılcım
+        }
+      }
+    }
+    if (s.kind === 'yilbasi') {    // Yılbaşı Metini: ağaçtan altın, kırmızı ve yeşil ışıltılar yağar, yıldız döner
+      if (s.star) { s.star.rotation.y += dt * 1.8; s.star.scale.setScalar(1 + Math.sin(t * 4 + s.phase) * 0.18); }
+      const me = players[myId];
+      if (!me || Math.hypot(me.group.position.x - s.x, me.group.position.z - s.z) < 60) {
+        s.fl = (s.fl || 0) + dt;
+        while (s.fl > 0.07) {
+          s.fl -= 0.07;
+          const k = s.big ? 1.25 : 1, a = Math.random() * 6.283, r = Math.random() * 1.3 * k, c = XMAS_SPARK[(Math.random() * 4) | 0];
+          fx.emit(s.x + Math.cos(a) * r, 3.2 * k + Math.random() * 0.6, s.z + Math.sin(a) * r, { vx: (Math.random() - 0.5) * 0.4, vy: -0.6 - Math.random() * 0.8, vz: (Math.random() - 0.5) * 0.4, color: c, size: 0.2 + Math.random() * 0.14, life: 1.6, drag: 0.3, alpha: 0.9 });
         }
       }
     }
@@ -3791,7 +3827,7 @@ export function startGame(sock, opts = {}) {
   socket.on('stoneDown', ({ id, by, name, stoneName }) => {
     const plainDown = stones[id] && stones[id].kind === 'tas';
     const st = stones[id];
-    if (st && !plainDown && st.kind !== 'kabak' && shSrc && !st.dying) {
+    if (st && !plainDown && st.kind !== 'kabak' && st.kind !== 'yilbasi' && shSrc && !st.dying) {
       // metin taşı yok oldu: önce lav çatlakları, sonra içinden ateşten ejderha çıkar (tek seferlik efekt; taş çatlak evresi sonunda kaldırılır)
       const me = players[myId];
       stoneDeaths.push(startStoneDeath({ scene, groundH, headSrc: shSrc,

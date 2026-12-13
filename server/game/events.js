@@ -12,7 +12,7 @@ const TYPES = {
     schedule: [{ days: [0, 1, 2, 3, 4, 5, 6], hour: 22, minute: 0 }] },
   kabak: { name: 'Kabak Şenliği', icon: '🎃', min: 30, desc: 'Lavlı karanlık Kabak Diyarı açılır! Kabak Metinlerini kır: bol iksir, zor düşen Kutsama, Efsun ve Efsun Değiştirme, çok nadir Cadı Kabağı peti. Sv. 20+.',
     schedule: [{ days: [5, 6, 0], hour: 20, minute: 30 }] },
-  yilbasi: { name: 'Yılbaşı Şenliği', icon: '🎆', min: 120, desc: 'Köyde havai fişek şöleni! Etkinlik boyunca canavarlardan 2 kat tecrübe kazanılır. Mutlu yıllar!',
+  yilbasi: { name: 'Yılbaşı Şenliği', icon: '🎆', min: 120, desc: 'Köyde havai fişek şöleni! Canavarlardan 2 kat tecrübe kazanılır; vahşi haritalarda süslü Yılbaşı Metinleri belirir: bol iksir, nadir Kutsama, Efsun ve Pet Yumurtası. Mutlu yıllar!',
     schedule: [{ date: [12, 31], hour: 22, minute: 30 }, { date: [1, 1], hour: 20, minute: 0 }] },
   drop: { name: 'Ganimet Bereketi', icon: '💰', min: 60, desc: 'Canavarlardan eşya düşme şansı 2 katına çıkar.',
     schedule: [{ days: [2, 4], hour: 20, minute: 30 }] },
@@ -58,6 +58,7 @@ function createEvents(W) {
     if (type === 'metin') for (const z of wild()) for (let i = 0; i < 6; i++) z.spawnExtraStone();
     if (type === 'boss') for (const z of wild()) for (const key of z.def.bosses) { const m = z.spawnMob(key, null); m.event = true; }
     if (type === 'kabak') { const z = kabakZone(); if (z) { z.eventOn = true; for (let i = 0; i < (z.def.stoneCount || 14); i++) z.spawnStone(); } }
+    if (type === 'yilbasi') for (const z of wild()) for (let i = 0; i < 5; i++) z.spawnExtraStone('yilbasi');
     if (type === 'yilbasi') { clearInterval(fw.t); fw.t = setInterval(() => { if (!active.yilbasi) return clearInterval(fw.t); for (const z of zones) if (z.players.size) for (const q of z.players.values()) q.socket.emit('fireworks', { n: 2 + ((Math.random() * 3) | 0) }); }, 4000); }
     io.emit('announce', `${t.icon} ${t.name} başladı! ${minutes || t.min} dakika sürecek. ${t.desc}`);
     broadcast();
@@ -67,7 +68,7 @@ function createEvents(W) {
     if (!active[type]) return;
     delete active[type];
     if (type === 'kabak') { const z = kabakZone(); if (z) { z.eventOn = false; z.clearStones(); for (const q of [...z.players.values()]) { W.notice(q, 'Kabak Şenliği sona erdi, köye dönüyorsun.'); W.moveToZone(q, W.villageFor(0)); } } }
-    if (type === 'metin' || type === 'boss') for (const z of wild()) z.removeExtras();
+    if (type === 'metin' || type === 'boss' || type === 'yilbasi') for (const z of wild()) z.removeExtras();
     io.emit('announce', `${TYPES[type].name} sona erdi.`);
     broadcast();
   }

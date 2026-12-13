@@ -1725,3 +1725,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Atabis Köyü meydanında yürüyen Noel Baba NPC'si var (iskeletli model, yürüme animasyonu). Meydanda rastgele noktalara yürür, engellere ve kuyuya girmez; oyuncu 4,5 birim yaklaşınca durup ona döner.
 - Ona tıklayınca şimdilik bir selamlama yazısı çıkar; hediye etkinliği ayrı bir sürümde eklenecek.
 - Model dosyası yaklaşık 13 MB; indirilince önbellekte kalır.
+
+### 9.197 Yılbaşı Metini
+- Yılbaşı Şenliği sırasında her vahşi haritada 5 Yılbaşı Metini belirir (etkinlik bitince kalkar, kırılınca yeniden çıkmaz). Taş yerine süslü çam ağacı, dibinde renkli hediye kutuları ve tepede dönen altın yıldız görünür; ağaçtan altın, kırmızı ve yeşil ışıltılar yağar.
+- Ganimet Kabak Metini gibi: bol iksir, zor düşen Kutsama, Efsun ve Efsun Değiştirme; ek olarak %6 (büyükte %12) Pet Yumurtası, altın ve tecrübe.
+- GM ile denemek için: `/etkinlik yilbasi 30`, bitirmek için `/etkinlik bitir yilbasi`.
