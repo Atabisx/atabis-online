@@ -326,7 +326,7 @@ class Zone {
       if (best.hp <= 0) {
         this.stones.delete(best.id);
         this.emit('stoneDown', { id: best.id, by: p.id, name: p.name, stoneName: best.name });
-        if (R.ITEMS.tas_cilasi && Math.random() < 0.10) this.makeDrop(best.x, best.z, p.id, { key: 'tas_cilasi', n: 1 });   // tam %15
+        if (R.ITEMS.tas_cilasi && Math.random() < 0.075) this.makeDrop(best.x, best.z, p.id, { key: 'tas_cilasi', n: 1 });   // tam %15
         setTimeout(() => { if (this.alive) this.spawnStone(); }, 8000);
       }
       return;
@@ -372,7 +372,6 @@ class Zone {
         if (tier >= 10 && Math.random() < 0.05) g = 3;
         this.makeDrop(best.x, best.z, p.id, { key: `tas_${STONE_TYPES[Math.floor(Math.random() * STONE_TYPES.length)]}_${g}`, n: 1 });
       }
-      if (R.ITEMS.tas_cilasi && Math.random() < (best.color === 'purple' ? 0.28 : 0.18)) this.makeDrop(best.x, best.z, p.id, { key: 'tas_cilasi', n: 1 });
       if (Math.random() < 0.018) this.makeDrop(best.x, best.z, p.id, { key: 'kutsama', n: 1 });
       // özel zırhlar: taşın seviyesine uyanlar, her biri %1,5 (zor) şansla
       for (const [key, lo, hi] of R.STONE_SPECIALS) {

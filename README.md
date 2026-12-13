@@ -1672,3 +1672,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.183 Malzeme oranları düştü, taş 35 vuruş
 - Taş Ocağı taşı kazmayla 35 vuruşta kırılır (eskiden 20); Taş Cilası %15 → %10.
 - Metin taşlarından efsun, efsun değiştirme, yeşil iksir, kutsama, taş cilası, yapraklar ve kanat tüyü oranları yaklaşık %35-40 düşürüldü.
+
+### 9.184 Taş Cilası sadece Taş Ocağı'ndan
+- Taş Cilası metin taşlarından düşmez; yalnız Taş Ocağı taşlarından %7,5 şansla çıkar.
