@@ -1706,3 +1706,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - 20 sn, 1920x1080, 30 FPS sinematik tanıtım videosu: `client/video/cehennem_ejder_iblisi.mp4` (+ kapak `.jpg`). Sitede (`/`) "Boss Tanıtımı" bölümünde oynatılır.
 - Ses: yüklenen Voice_2.mp3 kesilmeden, değiştirilmeden 2.2. saniyede başlar; son kelimede (17.3. sn) karakter yere vurur: zeminde parlayan çatlaklar, şok dalgası ve kıvılcımlar çıkar.
 - Görüntü: karakter görseli değiştirilmeden kullanıldı; kamera sabit, yazı yok. Karakter konuşmaya bağlı baş/çene hareketi ve ağız parlaması yapar, son kelimede çizim kılıcı yere sertçe vurur (yer çatlakları, şok dalgası, kıvılcım). Her şey kodla üretildi.
+
+### 9.192 Sınıflar: Büyücü ve Cehennem Ejder İblisi kaldırıldı, Ejder Fatihi geri geldi
+- Yeni karakterde Büyücü ve Cehennem Ejder İblisi seçilemez (sunucu da reddeder); sitedeki Kam kartı kaldırıldı. Eski karakterler silinmedi, oynamaya devam eder.
+- Ejder Fatihi yeniden seçilebilir. İblis, Ejder Fatihi'nin görünümüydü ve becerileri zaten aynıydı (Ejder Kesiği, Kızıl Ejder Patlaması, Ejder Meteoru, Cehennem Ejder Nefesi).
+- Uçurum İmparatoriçesi açıklamasındaki "Büyücü" ifadesi kendi becerilerine göre düzeltildi.

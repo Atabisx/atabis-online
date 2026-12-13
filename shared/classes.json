@@ -52,8 +52,7 @@
     "def": 3,
     "range": 12,
     "color": "#c0183e",
-    "startWeapon": "sword0",
-    "retired": true
+    "startWeapon": "sword0"
   },
   "elf": {
     "name": "Solgun Elf Suikastçısı",
@@ -69,7 +68,7 @@
   },
   "imparatorice": {
     "name": "Uçurum İmparatoriçesi",
-    "desc": "Büyücü sınıfının İmparatoriçe görünümü: aynı büyüler, aynı iyileştirme, uçurumun zırhlı hükümdarı olarak.",
+    "desc": "Uçurumun zırhlı hükümdarı. Gölge klonları, kanlı hilal ve sonsuz kesişle seri vurur.",
     "hp": 150,
     "mp": 140,
     "atk": 0.85,
@@ -88,6 +87,7 @@
     "range": 12,
     "color": "#ff5a1a",
     "startWeapon": "sword0",
-    "base": "okcu"
+    "base": "okcu",
+    "retired": true
   }
 }
