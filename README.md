@@ -1698,3 +1698,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.189 Delme, Kırma ve Savunma taşlarının yeni görünümü
 - Delme Taşı altın burgulu matkap ucu, Kırma Taşı çatlak kızıl kristal, Savunma Taşı altın kenarlı çelik kalkan kristali oldu.
+
+### 9.190 Köy NPC modelleri
+- Simyacı Büyücü modeli, Kostümcü Solgun Elf modeli oldu (Simyacı'da yanlışlıkla kuş modeli vardı).

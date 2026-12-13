@@ -621,10 +621,10 @@ const NPC_MODELS = {
   depot: { url: 'models/npc/kasa.glb', height: 0.85, still: true, ring: '#ffd36b' },
   oracle: { url: 'models/npc/kure.glb', height: 1.5, hover: 0.55, glow: '#8a5cff' },
   // Silahçı, Zırhçı, Kostümcü: oyundan kalkan insansı boss modelleri (her biri farklı)
-  alchemist: { url: 'models/mobs/sekreter.glb', height: 1.9, still: true },
+  alchemist: { url: 'models/mobs/buyucu.glb', height: 1.9, still: true },
   weapons: { url: 'models/mobs/kaplan_adam.glb', height: 2.0, still: true },
   armor: { url: 'models/mobs/cehennem_sovalyesi.glb', height: 2.1, still: true },
-  cosmetics: { url: 'models/mobs/buyucu.glb', height: 1.9, still: true },
+  cosmetics: { url: 'models/mobs/solgun_elf.glb', height: 1.95, still: true },
 };
 const npcModel = {};          // kind -> yüklenen sahne
 const npcWaiting = {};        // kind -> modeli bekleyen NPC'ler
