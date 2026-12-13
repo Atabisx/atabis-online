@@ -525,7 +525,7 @@ export const ITEM_MODELS = {
   kalkan4: { armor: true, height: 0.58, y: 0 }, kalkan5: { armor: true, height: 0.52, y: 0 }, kalkan6: { armor: true, height: 0.6, y: 0 },
   kalkan7: { armor: true, height: 0.62, y: 0 }, kalkan8: { armor: true, height: 0.62, y: 0 }, kalkan9: { armor: true, height: 0.62, y: 0 },
   // kullanıcının getirdiği takılar (tools/takiglb.py ile hazırlandı); fit: en uzun kenarı bu boya (m) getirilir
-  kirmizi_bilezik: { armor: true, fit: 0.5, y: 0 }, yilan_bilezik: { armor: true, fit: 0.5, y: 0 }, boho_bilezik: { armor: true, fit: 0.55, y: 0 },
+  kirmizi_bilezik: { armor: true, fit: 0.5, y: 0 }, yilan_bilezik: { armor: true, fit: 0.5, y: 0 }, kartal_bilezik: { armor: true, fit: 0.5, y: 0 }, yilan_halka: { armor: true, fit: 0.5, y: 0 }, cicek_tasi: { armor: true, fit: 0.5, y: 0 }, boho_bilezik: { armor: true, fit: 0.55, y: 0 },
   boho_kupe: { armor: true, fit: 0.5, y: 0 }, damla_kupe: { armor: true, fit: 0.5, y: 0 }, gunes_kupe: { armor: true, fit: 0.5, y: 0 },
   inci: { armor: true, fit: 0.42, y: 0 }, recin_tasi: { armor: true, fit: 0.6, y: 0 },
   mucevher: { armor: true, fit: 0.5, y: 0 },

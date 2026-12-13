@@ -59,7 +59,7 @@ def shield_model(i):
 
 def bracelet_model(i):
     # kullanıcının getirdiği bilezikler: kırmızı boncuklu -> boho zincir -> altın yılan
-    return 'kirmizi_bilezik' if i <= 4 or i in (9, 10) else 'boho_bilezik' if i <= 8 or i in (11, 12) else 'yilan_bilezik'
+    return 'kirmizi_bilezik' if i <= 4 or i in (9, 10) else 'boho_bilezik' if i <= 8 or i == 11 else 'kartal_bilezik' if i == 12 else 'yilan_halka' if i == 14 else 'yilan_bilezik'
 
 
 def earring_model(i):
@@ -217,7 +217,7 @@ def build_items():
     for key, name, color in [('cevher_bakir', 'Bakır Cevheri', '#c97b4a'), ('cevher_demir', 'Demir Cevheri', '#9aa3ab'), ('cevher_gumus', 'Gümüş Cevheri', '#e3e8ee'),
                              ('cevher_altin', 'Altın Cevheri', '#ffd23f'), ('cevher_mithril', 'Mithril Cevheri', '#7fe3ff')]:
         items[key] = {'name': name, 'slot': 'material', 'desc': 'Yaratıklardan ve boss\'lardan düşer. Zanaat pencerelerinde ve ruh taşı yükseltmede kullanılır.', 'lv': 1, 'price': 0, 'rarity': 1, 'color': color, 'stack': 200}
-    items['tas_cilasi'] = {'name': 'Taş Cilası', 'slot': 'material', 'desc': 'Ruh taşlarını bir üst dereceye çıkarırken demirci bunu kullanır. Metin taşlarından düşer, köy dükkânında da satılır.', 'lv': 1, 'price': 120000, 'rarity': 3, 'color': '#7fe3ff', 'stack': 200, 'model': 'recin_tasi'}
+    items['tas_cilasi'] = {'name': 'Taş Cilası', 'slot': 'material', 'desc': 'Ruh taşlarını bir üst dereceye çıkarırken demirci bunu kullanır. Metin taşlarından düşer, köy dükkânında da satılır.', 'lv': 1, 'price': 120000, 'rarity': 3, 'color': '#7fe3ff', 'stack': 200, 'model': 'cicek_tasi'}
     for key, name, color in [('ot_sifa', 'Şifa Otu', '#6fe06f'), ('ot_guc', 'Güç Otu', '#ff7a5a'), ('ot_ruh', 'Ruh Çiçeği', '#b98aff')]:
         items[key] = {'name': name, 'slot': 'material', 'desc': 'Yaratıklardan düşer. Simya için kullanılır.', 'lv': 1, 'price': 0, 'rarity': 1, 'color': color, 'stack': 200}
     for key, name, stat, val, color in [('el_guc', 'Güç İksiri', 'atk', 250, '#ff6a4a'), ('el_savun', 'Taş Deri İksiri', 'def', 180, '#9aa3ab'),
@@ -432,7 +432,7 @@ def build_items():
         if v.get('slot') == 'shoes': v.pop('evolve', None); v.pop('evolved', None)
     # zincirde aynı görünen kademeler tek kademeye indirildi (bilezik 10/12/14, kolye 13/14, küpe 14 kaldırıldı)
     for suf in ('', '_L'):
-        for slot, drop in (('bracelet', (10, 12, 14)), ('necklace', ()), ('earring', (14,))):
+        for slot, drop in (('bracelet', (10,)), ('necklace', ()), ('earring', (14,))):
             for i in range(9, 15):
                 k = f'{slot}{i}{suf}'
                 if i in drop:

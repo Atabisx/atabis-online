@@ -1656,3 +1656,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Android uygulaması ve APK adı **ORZA 2** (`Orza2.apk`). Not: yeni adla ilk APK derlenene kadar site indirme bağlantısı çalışmaz.
 - Sitede **Giriş/Hesabım**: kayıt, giriş, profil resmi, e-posta, şifre değiştirme, diğer cihazlardan çıkış, karakter listesi, EP bakiyesi ve **EP yükleme talebi** (ödeme sistemi yok; talep admin panelindeki "EP Talepleri" sekmesine düşer, onaylanınca EP eklenir). API: `server/account.js`.
 - İstemci önbelleği `orza2-v64`.
+
+### 9.181 Yeni bilezikler ve taş yükseltme maddesi
+- Bilezik zinciri 5 kademe oldu: Kristal → Kara → Magma (Altın Kartal) → İblis (Yılan) → Ejder (Yılan Halka).
+- Taş Cilası (ruh taşı yükseltme maddesi) yeni Altın Yıldız Çiçeği modeliyle gösterilir.
+- İstemci önbelleği `orza2-v65`.
