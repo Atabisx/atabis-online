@@ -1711,3 +1711,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Yeni karakterde Büyücü ve Cehennem Ejder İblisi seçilemez (sunucu da reddeder); sitedeki Kam kartı kaldırıldı. Eski karakterler silinmedi, oynamaya devam eder.
 - Ejder Fatihi yeniden seçilebilir. İblis, Ejder Fatihi'nin görünümüydü ve becerileri zaten aynıydı (Ejder Kesiği, Kızıl Ejder Patlaması, Ejder Meteoru, Cehennem Ejder Nefesi).
 - Uçurum İmparatoriçesi açıklamasındaki "Büyücü" ifadesi kendi becerilerine göre düzeltildi.
+
+### 9.193 Uzaylı Avcı büyüdü
+- Uzaylı Avcı boss'u diğer boss'lar gibi büyük görünür (ölçek 1.0'dan 2.4'e, vuruş alanı 3.0).

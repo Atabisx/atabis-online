@@ -606,7 +606,7 @@ LEVEL_MAPS = {
         ('lb_ates', 'Ateş Kertenkelesi', 74, 'frog', '#d8402b', 2.4, {'model': 'kertenkele', 'aura': '#ff6a3d', 'tint': '#ff5a3a', 'breath': '#ff6a3d', 'hitR': 2.6, 'n': 3})]),
     13: ('Kadim Boss Vadisi', 85, 'dragon_valley', 13, [
         ('lb_sirtlan', 'Sırtlan Reisi Kahkaha', 87, 'wolf', '#c9a36a', 2.6, {'model': 'sirtlan', 'aura': '#ffb347', 'hitR': 2.6, 'n': 3}),
-        ('lb_uzayli', 'Uzaylı Avcı', 88, 'humanoid', '#7fd1a8', 1.0, {'model': 'uzayli', 'aura': '#7fffd4', 'hitR': 2.4, 'n': 3})]),
+        ('lb_uzayli', 'Uzaylı Avcı', 88, 'humanoid', '#7fd1a8', 2.4, {'model': 'uzayli', 'aura': '#7fffd4', 'hitR': 3.0, 'n': 3})]),
 }
 ALLOWED_BOSSES = {'lb_uzayli', 'lb_sirtlan', 'lb_ates', 'zej_golge', 'zkralice', 'dunyaboss'}   # oyunda kalan tüm boss'lar
 KEEP_BOSSES = {'zkralice', 'dunyaboss'}   # olay sistemleri buna bağlı: zindan ve dünya boss'u
