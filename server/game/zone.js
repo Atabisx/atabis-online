@@ -364,6 +364,9 @@ class Zone {
       if (Math.random() < 0.20) this.makeDrop(best.x, best.z, p.id, { key: 'p_green', n: 1 + Math.floor(Math.random() * 2) });
       if (Math.random() < 0.45) this.makeDrop(best.x, best.z, p.id, { key: best.lv >= 75 ? 'p_hp4' : 'p_hp3', n: 2 + Math.floor(Math.random() * 4) });
       if (Math.random() < 0.35) this.makeDrop(best.x, best.z, p.id, { key: best.lv >= 75 ? 'p_mp4' : 'p_mp3', n: 2 + Math.floor(Math.random() * 4) });
+      // otomatik kırmızı/mavi iksir (süreli): 24 saatlik %20, 48 saatlik %10, 1 aylık %2,5
+      { const r = Math.random(), k = Math.random() < 0.5 ? 'hp' : 'mp', suf = r < 0.025 ? '30g' : r < 0.125 ? '48s' : r < 0.325 ? '24s' : null;
+        if (suf && R.ITEMS[`oto_${k}_${suf}`]) this.makeDrop(best.x, best.z + 0.6, p.id, { key: `oto_${k}_${suf}`, n: 1 }); }
       // simya otları (her iksirin kendi otu) ve hazine sandıkları
       if (Math.random() < (best.big ? 0.4 : 0.25)) this.makeDrop(best.x + 0.5, best.z, p.id, { key: ['ot_zumrut', 'ot_altin', 'ot_alev', 'ot_kaya', 'ot_kan', 'ot_bulut'][Math.floor(Math.random() * 6)], n: 1 + Math.floor(Math.random() * 2) });
       // ruh taşları (Metin2 gibi sadece metinlerden): üst haritalarda daha yüksek dereceli

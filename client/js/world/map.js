@@ -1077,7 +1077,7 @@ function flowers(X, Z, th, rnd) {
   sways.push({ m: g, ph: X * 0.5 + Z * 0.3, sp: 1.3, a: 0.035, rz0: 0, rx0: 0 });
 }
 function glowShroom(X, Z, th, rnd) {
-  const col = th.snow || th.ground === '#c8dce8' ? '#7fe0ff' : rnd() < 0.5 ? '#6affc8' : '#c08aff';
+  const col = th.snow || th.ground === '#c8dce8' ? '#7fe0ff' : '#6affc8';   // mor mantarlar kaldırıldı
   const n = 3 + Math.floor(rnd() * 3);
   for (let i = 0; i < n; i++) {
     const x = X + (rnd() - 0.5) * 1.4, z = Z + (rnd() - 0.5) * 1.4, s = 0.6 + rnd() * 0.9;
@@ -1241,7 +1241,8 @@ function paintSummon(m, cfg, key) {
   });
 }
 function modelProp(name, x, z, rnd, rot) {
-  if (/^s_/.test(name) || name === 'slv_imparatorice' || name === 'slv_iblis' || name === 'c_nekro' || name === 'slv_platform') return;   // dokusuz, renksiz çağırıcı heykelleri/dikilitaşları tüm haritalardan kaldırıldı
+  if (/^s_/.test(name) || name === 'slv_imparatorice' || name === 'slv_iblis' || /^c_/.test(name) || name === 'slv_platform') return;   // sarı/mor çağırıcı çemberleri tüm haritalardan kaldırıldı
+  if (false) return;   // dokusuz, renksiz çağırıcı heykelleri/dikilitaşları tüm haritalardan kaldırıldı
   const cfg = MODEL_PROPS[name], holder = new THREE.Group();
   holder.userData.prop = name;
   holder.rotation.y = rot !== undefined ? rot : rnd() * Math.PI * 2;
@@ -1565,7 +1566,7 @@ const PROP_BUILDERS = {
   cactus: (x, z) => cactus(x, z),
   palm: (x, z) => palm(x, z),
   crystal: (x, z, th, rnd) => crystal(x, z, '#9fd8ff', 0.8 + rnd() * 0.8),
-  darkcrystal: (x, z, th, rnd) => crystal(x, z, '#8a5aff', 0.8 + rnd() * 0.9),
+  darkcrystal: () => {},   // mor kristaller kaldırıldı
   lava: (x, z, th, rnd) => pool(x, z, 1.5 + rnd() * 2.5, '#ff5a1f', true),
   pool: (x, z, th, rnd) => pool(x, z, 1.5 + rnd() * 3, '#3a4a30', false),
   pillar: (x, z, th, rnd) => pillar(x, z, th.ground === '#1a1a22' ? '#2a2a35' : '#b8b4a6', rnd() < 0.6),

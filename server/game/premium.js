@@ -9,8 +9,8 @@ const EXP_RING = 0.25;
 // Nesne Market: [anahtar, Ejder Parası, bölüm]
 const MALL = [
   ['exp_yuzuk_1g', 20, 'Güçlendirme'], ['exp_yuzuk_7g', 100, 'Güçlendirme'], ['exp_yuzuk_30g', 300, 'Güçlendirme'],
-  ['oto_hp_1s', 5, 'Güçlendirme'], ['oto_hp_1g', 30, 'Güçlendirme'], ['oto_hp_20g', 250, 'Güçlendirme'],
-  ['oto_mp_1s', 5, 'Güçlendirme'], ['oto_mp_1g', 30, 'Güçlendirme'], ['oto_mp_20g', 250, 'Güçlendirme'],
+  ['oto_hp_24s', 30, 'Güçlendirme'], ['oto_hp_48s', 55, 'Güçlendirme'], ['oto_hp_30g', 400, 'Güçlendirme'],
+  ['oto_mp_24s', 30, 'Güçlendirme'], ['oto_mp_48s', 55, 'Güçlendirme'], ['oto_mp_30g', 400, 'Güçlendirme'],
   ['pet_yumurta', 40, 'Evcil hayvan'], ['pet_kurt', 100, 'Evcil hayvan'], ['pet_tilki', 100, 'Evcil hayvan'], 
   ['pet_fantazi_tilki', 180, 'Evcil hayvan'], ['pet_ejder', 400, 'Evcil hayvan'], ['pet_koloss', 420, 'Evcil hayvan'], ['pet_leopar', 400, 'Evcil hayvan'], ['pet_limon_civciv', 120, 'Evcil hayvan'], ['pet_emberkit', 250, 'Evcil hayvan'], ['pet_mavi_ejder', 320, 'Evcil hayvan'], ['pet_efsane_ejder', 380, 'Evcil hayvan'], ['pet_yumurta_ejder', 260, 'Evcil hayvan'], ['pet_kristal_ejder', 420, 'Evcil hayvan'], ['pet_sandik', 40, 'Evcil hayvan'],
   
@@ -26,9 +26,9 @@ const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 // otomatik iksir: süreye göre şans (1 saatlik sık, 20 günlük çok nadir)
 function autoPotionRoll(scale = 1) {
   const r = Math.random(), k = Math.random() < 0.5 ? 'hp' : 'mp';
-  if (r < 0.002 * scale) return `oto_${k}_20g`;
-  if (r < 0.017 * scale) return `oto_${k}_1g`;
-  if (r < 0.077 * scale) return `oto_${k}_1s`;
+  if (r < 0.002 * scale) return `oto_${k}_30g`;
+  if (r < 0.017 * scale) return `oto_${k}_48s`;
+  if (r < 0.077 * scale) return `oto_${k}_24s`;
   return null;
 }
 
@@ -83,7 +83,7 @@ function createPremium(W) {
     if (yang) parts.unshift(`${yang.toLocaleString('tr-TR')} yang`);
     notice(p, `${opened} ${def.name} açıldı: ${parts.join(', ') || 'boş çıktı'}${full ? ' (envanter doldu)' : ''}.`);
     if (got.has('pet_sandik') && p.zone) p.zone.emit('announce', `${p.name} balığın içinden Pet Sandığı çıkardı!`);
-    const rare = [...got.keys()].find((k) => /_20g$/.test(k));
+    const rare = [...got.keys()].find((k) => /_30g$/.test(k));
     if (rare && p.zone) p.zone.emit('announce', `${p.name} balığın içinden ${R.ITEMS[rare].name} çıkardı!`);
     p.socket.emit('fishOpened', { n: opened, yang, items: [...got] });
     sendInv(p); save(p);

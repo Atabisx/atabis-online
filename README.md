@@ -1686,3 +1686,7 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Hazine sandıkları metin taşlarından düşmez; yalnız bir etkinlik açıkken kırılan taşlardan ve etkinlik boss'larından %5 düşer. Kanat Sandığı (yeni, 3D) aynı yerlerden %10 düşer ve içinden rastgele bir kanat çıkar. Dünya boss'unda Kanat Sandığı %10, Ejder sandığı %5.
 - Nesne Market'te yeni "Sandık" bölümü: Orman 40, Ay 120, Ejder 300, Kanat 100 EP.
 - Pet Yumurtası ve efsun nesnesi gibi modelli eşyalar yıldız yerine kendi 3D modelleriyle görünür.
+
+### 9.187 Süreli otomatik iksirler metin taşlarından, mor/sarı yapılar kalktı
+- Otomatik Kırmızı/Mavi İksir artık 24 saat, 48 saat ve 1 ay. Metin taşlarından düşer: 24 saatlik %20, 48 saatlik %10, 1 aylık %2,5. Nesne Market: 30, 55 ve 400 EP. Eski 1 saat / 1 gün / 20 gün olanlar yenilerine çevrilir.
+- Sarı/mor çağırıcı çemberleri (c_*), mor kristaller ve mor mantarlar tüm haritalardan kaldırıldı.

@@ -201,10 +201,10 @@ def build_items():
             items[key]['desc'] = 'Aç: içinden efsun nesneleri, yaprak, iksir, %5 inci, biraz yang ve şanslıysan Pet Sandığı ya da otomatik iksir çıkar. İstersen balıkçıya sat.'
     # süreli eşyalar: kullanınca süre başlar (çevrimdışıyken de işler), üst üste kullanılırsa süre uzar
     for kind, nm, color in [('hp', 'Kırmızı', '#e0453a'), ('mp', 'Mavi', '#3d8fe0')]:
-        for suf, label, sec in [('1s', '1 saat', 3600), ('1g', '1 gün', 86400), ('20g', '20 gün', 20 * 86400)]:
+        for suf, label, sec in [('24s', '24 saat', 86400), ('48s', '48 saat', 2 * 86400), ('30g', '1 ay', 30 * 86400)]:
             items[f'oto_{kind}_{suf}'] = {'name': f'Otomatik {nm} İksir ({label})', 'slot': 'use', 'timed': {'kind': 'auto' + kind, 'sec': sec},
-                'desc': f'Kullanınca {label} boyunca {"canın %70" if kind == "hp" else "manan %50"}\'in altına düşünce kendiliğinden {"can" if kind == "hp" else "mana"} doldurur. Metin taşlarından ve balıklardan düşer.',
-                'lv': 1, 'price': 0, 'rarity': 2 if suf == '20g' else 1, 'color': color, 'stack': 20}
+                'desc': f'Kullanınca {label} boyunca {"canın %70" if kind == "hp" else "manan %50"}\'in altına düşünce kendiliğinden {"can" if kind == "hp" else "mana"} doldurur. Metin taşlarından düşer, Nesne Market de satılır.',
+                'lv': 1, 'price': 0, 'rarity': 2 if suf == '30g' else 1, 'color': color, 'stack': 20}
     for suf, label, sec in [('1g', '1 gün', 86400), ('7g', '7 gün', 7 * 86400), ('30g', '30 gün', 30 * 86400)]:
         items[f'exp_yuzuk_{suf}'] = {'name': f'Tecrübe Yüzüğü ({label})', 'slot': 'use', 'timed': {'kind': 'expring', 'sec': sec},
             'desc': f'Kullanınca {label} boyunca canavarlardan %25 fazla tecrübe kazanırsın. Nesne Market\'te satılır.',
