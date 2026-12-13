@@ -399,6 +399,7 @@ function createWorld(io) {
     publicPlayer,
     dropMul: () => events.dropMul(),
     eventOn: () => events.anyActive(),
+    dropBonus: (p) => premium.dropBonus(p),
     // grup varsa tecrübe yakındaki üyelerle paylaşılır
     giveExp(p, amount) { social.shareExp(p, amount, expRaw); },
     onStoneBroken(p) { social.progress(p, 'stone'); mainq.onStoneBroken(p); },

@@ -2406,6 +2406,7 @@ function iconBuilder(key, def) {
   if (key === 'istiridye') return () => itemModel('istiridye', icons.shellMesh());
   if (key === 'pet_persomen') return () => tiltScroll(icons.scrollMesh());
   if (key === 'pet_sandik') return () => icons.chestBoxMesh('#5a3a6a', '#ffd36b');
+  if (def.glove) return () => icons.gloveMesh();
   if (def.timed && def.timed.kind === 'expring') return () => icons.ringMesh('#ffd23f');
   if (def.timed) return () => icons.potionMesh({ ...def, color: def.color });
   if (key === 'at_muhru' || key === 'savas_muhru' || key === 'mamut_muhru' || key === 'raptor_muhru') return () => mountIcon(key === 'at_muhru' ? 'at' : key === 'mamut_muhru' ? 'yunlu_mamut' : key === 'raptor_muhru' ? 'raptor_binek' : 'kaplan_binek');
@@ -2925,7 +2926,7 @@ const buffsEl = document.getElementById('buffs');
 let buffList = {}, buffAt = 0;
 const BUFF_NAMES = { atk: 'Saldırı', def: 'Savunma', atkspeed: 'Saldırı hızı', movespeed: 'Hareket hızı', crit: 'Kritik', reflect: 'Yansıtma' };
 let timedList = {}, timedAt = 0;
-const TIMED_SHORT = { autohp: '❤ Oto iksir', automp: '💧 Oto iksir', expring: '✦ Tecrübe +%25' };
+const TIMED_SHORT = { autohp: '❤ Oto iksir', automp: '💧 Oto iksir', expring: '✦ Tecrübe +%25', dropglove: '🧤 Eşya şansı +%30' };
 const fmtLong = (s) => (s >= 86400 ? `${Math.floor(s / 86400)}g ${Math.floor((s % 86400) / 3600)}s` : s >= 3600 ? `${Math.floor(s / 3600)}s ${Math.floor((s % 3600) / 60)}dk` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`);
 function renderBuffs() {
   const passed = (performance.now() - buffAt) / 1000, tp = (performance.now() - timedAt) / 1000;
@@ -2973,6 +2974,7 @@ function renderChar() {
     (attrs.set ? `<div class="setbox"><b>${esc(attrs.set.name)} Takımı (${attrs.set.n}/8)</b>` + attrs.set.steps.map((x) => `<small class="${x.on ? 'on' : ''}">${x.need} parça: ${esc(x.text)}</small>`).join('') + '</div>' : '<div class="setbox"><small>Aynı kademeden 2+ parça giyersen takım bonusu gelir.</small></div>');
 }
 document.getElementById('charBtn').addEventListener('click', () => { charwinEl.classList.add('open'); renderChar(); });
+document.getElementById('charMall').addEventListener('click', () => { charwinEl.classList.remove('open'); menuHandlers.mall(); });
 document.getElementById('charClose').addEventListener('click', () => charwinEl.classList.remove('open'));
 document.getElementById('charStats').addEventListener('click', (e) => {
   const b = e.target.closest('[data-st]'); if (!b || !socket) return;
@@ -3534,6 +3536,7 @@ export function startGame(sock, opts = {}) {
   if (opts.onKicked) alertBox = opts.onKicked;
 
   socket.on('welcome', (data) => {
+    if (/[?&]market=1/.test(location.search)) setTimeout(() => { try { menuHandlers.mall(); } catch (e) {} }, 1200);
     lobbyMode('off');
     myId = data.id; myClass = data.cls; mySkin = data.skin || null; myName = data.name; myGm = !!data.gm;
     document.getElementById('myname').textContent = data.name;

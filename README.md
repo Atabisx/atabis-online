@@ -1690,3 +1690,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.187 Süreli otomatik iksirler metin taşlarından, mor/sarı yapılar kalktı
 - Otomatik Kırmızı/Mavi İksir artık 24 saat, 48 saat ve 1 ay. Metin taşlarından düşer: 24 saatlik %20, 48 saatlik %10, 1 aylık %2,5. Nesne Market: 30, 55 ve 400 EP. Eski 1 saat / 1 gün / 20 gün olanlar yenilerine çevrilir.
 - Sarı/mor çağırıcı çemberleri (c_*), mor kristaller ve mor mantarlar tüm haritalardan kaldırıldı.
+
+### 9.188 Şans Eldiveni, Karakter penceresinden market
+- Yeni Şans Eldiveni (3D; 1/7/30 gün): canavar ve boss'lardan eşya düşme şansı %30 artar. Yalnız Nesne Market'te (60/300/900 EP).
+- Tecrübe Yüzüğü Nesne Market'ten kaldırıldı.
+- Karakter penceresinde ve sitedeki Hesabım'da "Nesne Market" düğmesi var (site düğmesi oyunu açıp marketi gösterir).

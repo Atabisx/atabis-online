@@ -492,6 +492,7 @@ fetch('/api/status').then((r) => r.json()).then((s) => { document.getElementById
       <div class="prof"><img class="av" id="avI" src="${me.avatar || 'img/orza2_logo_login.webp'}" alt=""><div><b>${esc(me.username)}</b><small>Kayıt: ${d(me.created)} · Son giriş: ${d(me.last)}</small></div></div>
       <label>Profil resmi</label><input type="file" id="avF" accept="image/*"><div class="msg" id="avM"></div>
       <div class="sec"><h4>Ejder Paran (EP)</h4><div class="ep">${me.ep} EP</div>
+        <a class="go" href="/oyun?market=1" style="display:block;text-align:center;text-decoration:none;margin-bottom:10px">💎 Nesne Market'e Git</a>
         <label>EP yükleme talebi (miktar)</label><input type="number" id="epA" min="10" max="100000" placeholder="Örn. 500"><label>Not (isteğe bağlı)</label><input type="text" id="epN" maxlength="300">
         <button class="go alt" id="epG">Talep Gönder</button><div class="msg" id="epM"></div>
         ${me.epRequests.length ? '<div style="font-size:13px;color:var(--mute)">' + me.epRequests.map((q) => `${q.amount} EP · ${esc(q.status)}`).join('<br>') + '</div>' : ''}</div>

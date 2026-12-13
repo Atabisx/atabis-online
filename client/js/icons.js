@@ -479,3 +479,21 @@ export function treasureChestMesh(kind) {
   g.rotation.set(0.3, -0.55, 0);
   return g;
 }
+
+// şans eldiveni: altın tırtıklı deri eldiven, bileğinde yonca rozeti
+export function gloveMesh() {
+  const g = new THREE.Group();
+  const leather = std('#7a4a22', 0.1, 0.6), gold = std('#ffcf5a', 0.9, 0.25, { emissive: '#ffb000', emissiveIntensity: 0.25 });
+  const palm = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.5, 0.18), leather); palm.position.y = -0.02; g.add(palm);
+  for (let i = 0; i < 4; i++) {
+    const h = 0.34 - Math.abs(i - 1.3) * 0.05, f = new THREE.Mesh(new THREE.CapsuleGeometry(0.052, h, 4, 8), leather);
+    f.position.set(-0.16 + i * 0.107, 0.25 + h / 2, 0); g.add(f);
+    const tip = new THREE.Mesh(new THREE.SphereGeometry(0.056, 8, 6), gold); tip.position.set(-0.16 + i * 0.107, 0.27 + h + 0.03, 0); g.add(tip);
+  }
+  const th = new THREE.Mesh(new THREE.CapsuleGeometry(0.058, 0.24, 4, 8), leather); th.position.set(-0.3, 0.06, 0.02); th.rotation.z = 0.9; g.add(th);
+  const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.3, 0.2, 16), std('#3a2412', 0.05, 0.7)); cuff.position.y = -0.37; g.add(cuff);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.025, 8, 24), gold); rim.rotation.x = Math.PI / 2; rim.position.y = -0.28; g.add(rim);
+  for (let i = 0; i < 4; i++) { const lf = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), std('#4fd86a', 0.2, 0.4, { emissive: '#2fb84a', emissiveIntensity: 0.5 })); lf.scale.set(1, 1.5, 0.4); lf.position.set(Math.cos(i * 1.57) * 0.07, 0.02 + Math.sin(i * 1.57) * 0.07, 0.11); lf.rotation.z = i * 1.57; g.add(lf); }
+  g.rotation.set(0.1, -0.5, 0.15);
+  return g;
+}

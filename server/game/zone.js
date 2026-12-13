@@ -419,7 +419,7 @@ class Zone {
     this.emit('mobDie', { id: m.id, by: ownerId, name: owner ? owner.name : '', mobName: m.d.name, boss: m.d.boss });
     if (owner) { this.hooks.giveExp(owner, R.expGain(m.d.lv, owner.level, m.d.exp)); this.hooks.onMobKilled(owner, m); }
     const lt = owner ? R.totals(owner) : null;
-    this.rollLoot(m.x, m.z, ownerId, m.d.drops, m.d.potions, m.d.yang, lt ? 1 + lt.drop / 100 : 1, lt ? 1 + lt.yang / 100 : 1);
+    this.rollLoot(m.x, m.z, ownerId, m.d.drops, m.d.potions, m.d.yang, (lt ? 1 + lt.drop / 100 : 1) * (this.hooks.dropBonus ? this.hooks.dropBonus(this.players.get(ownerId)) : 1), lt ? 1 + lt.yang / 100 : 1);
     const delay = (m.d.respawn || 12) * 1000, gen = this.gen || 0;
     if (!this.noRespawn && !m.event) setTimeout(() => { if (this.alive && gen === (this.gen || 0)) this.spawnMob(m.key, m.spot, m.zone); }, delay);
     if (this.onKill) this.onKill(m, owner);

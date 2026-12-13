@@ -3,12 +3,12 @@
 // Süre gerçek zamanla işler (çevrimdışıyken de azalır), aynı eşya tekrar kullanılırsa süreye eklenir.
 const R = require('./rules');
 
-const TIMED_NAMES = { autohp: 'Otomatik Kırmızı İksir', automp: 'Otomatik Mavi İksir', expring: 'Tecrübe Yüzüğü' };
+const TIMED_NAMES = { autohp: 'Otomatik Kırmızı İksir', automp: 'Otomatik Mavi İksir', expring: 'Tecrübe Yüzüğü', dropglove: 'Şans Eldiveni' };
 const EXP_RING = 0.25;
 
 // Nesne Market: [anahtar, Ejder Parası, bölüm]
 const MALL = [
-  ['exp_yuzuk_1g', 20, 'Güçlendirme'], ['exp_yuzuk_7g', 100, 'Güçlendirme'], ['exp_yuzuk_30g', 300, 'Güçlendirme'],
+  ['sans_eldiven_1g', 60, 'Güçlendirme'], ['sans_eldiven_7g', 300, 'Güçlendirme'], ['sans_eldiven_30g', 900, 'Güçlendirme'],
   ['oto_hp_24s', 30, 'Güçlendirme'], ['oto_hp_48s', 55, 'Güçlendirme'], ['oto_hp_30g', 400, 'Güçlendirme'],
   ['oto_mp_24s', 30, 'Güçlendirme'], ['oto_mp_48s', 55, 'Güçlendirme'], ['oto_mp_30g', 400, 'Güçlendirme'],
   ['pet_yumurta', 40, 'Evcil hayvan'], ['pet_kurt', 100, 'Evcil hayvan'], ['pet_tilki', 100, 'Evcil hayvan'], 
@@ -150,6 +150,7 @@ function createPremium(W) {
   }
   return {
     MALL, autoPotionRoll, use,
+    dropBonus: (p) => (p && p.quests && active(p, 'dropglove') ? 1.3 : 1),
     expBonus: (p) => (active(p, 'expring') ? EXP_RING : 0),
     onConnect(p, socket) {
       sendTimed(p);
