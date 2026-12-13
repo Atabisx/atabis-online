@@ -662,7 +662,7 @@ const NPC_MODELS = {
   armor: { url: 'models/mobs/cehennem_sovalyesi.glb', height: 2.1, still: true },
   cosmetics: { url: 'models/mobs/solgun_elf.glb', height: 1.95, still: true },
   // Noel Baba: iskeletli, köy meydanında yürür (kış etkinliği)
-  santa: { url: 'models/npc/noelbaba.glb', height: 1.9, anim: 'walk', still: true, wander: 4.5 },
+  santa: { url: 'models/npc/noelbaba.glb', height: 1.9, scale: 1.055, anim: 'walk', still: true, wander: 4.5 },
 };
 const npcModel = {};          // kind -> yüklenen sahne
 const npcWaiting = {};        // kind -> modeli bekleyen NPC'ler
@@ -691,9 +691,10 @@ function dressNpc(obj, kind) {
   const model = cfg.anim ? SkeletonUtils.clone(src) : src.clone(true);
   model.traverse((o) => { if (o.isMesh) o.frustumCulled = false; });
   const box = new THREE.Box3().setFromObject(model);
-  const k = cfg.height / Math.max(0.01, box.max.y - box.min.y);
+  // iskeletli modellerde sınır kutusu bozuk çıkabilir (Noel Baba: kemikler cm, köprü ölçeği 0,01): sabit ölçek verilmişse onu kullan, ayaklar yerde
+  const k = cfg.scale || cfg.height / Math.max(0.01, box.max.y - box.min.y);
   model.scale.setScalar(k);
-  model.position.y = -box.min.y * k;
+  model.position.y = cfg.scale ? 0 : -box.min.y * k;
   model.traverse((o) => { if (o.isMesh) o.castShadow = true; });
   const holder = new THREE.Group();
   holder.add(model);
