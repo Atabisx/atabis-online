@@ -1701,3 +1701,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.190 Köy NPC modelleri
 - Simyacı Büyücü modeli, Kostümcü Solgun Elf modeli oldu (Simyacı'da yanlışlıkla kuş modeli vardı).
+
+### 9.191 Boss tanıtım videosu: Cehennem Ejder İblisi
+- 20 sn, 1920x1080, 30 FPS sinematik tanıtım videosu: `client/video/cehennem_ejder_iblisi.mp4` (+ kapak `.jpg`). Sitede (`/`) "Boss Tanıtımı" bölümünde oynatılır.
+- Ses: yüklenen Voice_2.mp3 kesilmeden, değiştirilmeden 2.2. saniyede başlar; patlama son kelimeyle (17.3. sn) eşleşir.
+- Görüntü: karakter görseli değiştirilmeden kullanıldı; duman, kıvılcım, parlayan göz/taşlar, konuşmaya bağlı baş hareketi, alevler, kamera sarsıntısı, patlama ve altın başlık kodla üretildi.
