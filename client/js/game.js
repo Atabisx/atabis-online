@@ -2402,6 +2402,7 @@ function iconBuilder(key, def) {
   const tiltScroll = (m) => { const t = new THREE.Group(); m.rotation.set(1.0, 0, -0.35); t.add(m); return t; };   // parşömen simgede yukarıdan görünsün, taşı belli olsun
   if (key === 'olta') return () => icons.rodMesh();
   if (key === 'yem') return () => icons.wormMesh();
+  if (s === 'use' && def.model && ITEM_MODELS[def.model] && !def.chestKind) return () => itemModel(def.model, icons.medalMesh());   // yumurta, efsun nesnesi vb.: kullanıcının kendi modeli
   if (key === 'istiridye') return () => itemModel('istiridye', icons.shellMesh());
   if (key === 'pet_persomen') return () => tiltScroll(icons.scrollMesh());
   if (key === 'pet_sandik') return () => icons.chestBoxMesh('#5a3a6a', '#ffd36b');

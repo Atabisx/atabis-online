@@ -103,6 +103,7 @@ function createEvents(W) {
     onConnect, gm, start, stop, list, active,
     expBonus: () => (active.exp ? 1 : 0) + (active.yilbasi ? 1 : 0),
     dropMul: () => (active.drop ? 2 : 1),
+    anyActive: () => Object.values(active).some((t) => t > Date.now()),
   };
 }
 

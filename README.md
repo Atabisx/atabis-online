@@ -1681,3 +1681,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Köyde yeni NPC Simyacı: ot verince %20 şansla 20 iksir verir, başarısız olursa ot yanar.
 - Otlar metin taşlarından ve dünya boss'undan (%30) düşer.
 - 3 hazine sandığı: Orman Hazinesi, Ay Işığı, Ejder Ateşi. İçinden kırmızı ve mavi iksir %90; inci, ot, kanat tüyü, simya otu %20. Büyük sandık daha çok verir. Metin taşlarından düşer; Ejder sandığı dünya boss'unun son vuruşundan %30.
+
+### 9.186 Etkinlik sandıkları, Kanat Sandığı, yumurta simgesi
+- Hazine sandıkları metin taşlarından düşmez; yalnız bir etkinlik açıkken kırılan taşlardan ve etkinlik boss'larından %5 düşer. Kanat Sandığı (yeni, 3D) aynı yerlerden %10 düşer ve içinden rastgele bir kanat çıkar. Dünya boss'unda Kanat Sandığı %10, Ejder sandığı %5.
+- Nesne Market'te yeni "Sandık" bölümü: Orman 40, Ay 120, Ejder 300, Kanat 100 EP.
+- Pet Yumurtası ve efsun nesnesi gibi modelli eşyalar yıldız yerine kendi 3D modelleriyle görünür.

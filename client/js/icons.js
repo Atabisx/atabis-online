@@ -450,7 +450,7 @@ export function herbMesh(kind, color = '#6fe06f') {
 // ---------- üç sandık ----------
 export function treasureChestMesh(kind) {
   const g = new THREE.Group();
-  const cfg = { orman: ['#6b4423', '#4d6a3a', '#9aa0a8'], ay: ['#cfd8e6', '#7fa8e8', '#e8eefc'], ejder: ['#241214', '#b0281f', '#ffcc4a'] }[kind];
+  const cfg = { orman: ['#6b4423', '#4d6a3a', '#9aa0a8'], ay: ['#cfd8e6', '#7fa8e8', '#e8eefc'], ejder: ['#241214', '#b0281f', '#ffcc4a'], kanat: ['#f4efe2', '#ffd36b', '#ffcf5a'] }[kind];
   const body = std(cfg[0], kind === 'ay' ? 0.6 : 0.05, kind === 'ay' ? 0.3 : 0.6), accent = std(cfg[1], 0.3, 0.5, { emissive: cfg[1], emissiveIntensity: kind === 'orman' ? 0 : 0.3 }), metal = std(cfg[2], 0.9, 0.3);
   const b = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.46, 0.56), body); b.position.y = -0.12;
   const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.9, 20, 1, false, 0, Math.PI), body); lid.rotation.z = Math.PI / 2; lid.position.y = 0.11;
@@ -464,6 +464,13 @@ export function treasureChestMesh(kind) {
     const cr = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.03, 8, 24, Math.PI * 1.35), std('#fff3b0', 0.8, 0.3, { emissive: '#fff3b0', emissiveIntensity: 0.5 })); cr.position.set(0, 0.17, 0.27); cr.rotation.z = Math.PI * 0.82; g.add(cr);
     const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.07), accent); gem.position.set(0, 0.04, 0.35); g.add(gem);
     for (const x of [-0.4, 0.4]) { const s = new THREE.Mesh(new THREE.OctahedronGeometry(0.05), accent); s.position.set(x, 0.12, 0.25); g.add(s); }
+  } else if (kind === 'kanat') {       // kanat sandığı: iki yanında tüylü kanat, üstünde ışıklı tüy
+    for (const sd of [-1, 1]) for (let i = 0; i < 5; i++) {
+      const f = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), std(i % 2 ? '#ffffff' : '#e8f0ff', 0, 0.7, { emissive: '#bfe3ff', emissiveIntensity: 0.2 }));
+      f.scale.set(2.6 - i * 0.2, 0.18, 0.7); f.position.set(sd * (0.55 + i * 0.1), 0.02 + i * 0.1, -0.05); f.rotation.z = sd * (0.35 + i * 0.12); g.add(f);
+    }
+    const ft = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 8), std('#fff2b0', 0, 0.4, { emissive: '#ffd36b', emissiveIntensity: 0.9 })); ft.scale.set(0.5, 2.4, 0.3); ft.position.set(0, 0.5, 0); ft.rotation.z = 0.4; g.add(ft);
+    const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.07), accent); gem.position.set(0, 0.05, 0.35); g.add(gem);
   } else {                             // ejder: boynuzlar, kızıl göz, altın dişler
     for (const x of [-0.42, 0.42]) { const h = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.34, 8), metal); h.position.set(x, 0.3, -0.18); h.rotation.z = x > 0 ? -0.5 : 0.5; g.add(h); const h2 = h.clone(); h2.position.z = 0.18; g.add(h2); }
     const eye = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 10), std('#ff3b2f', 0.1, 0.3, { emissive: '#ff3b2f', emissiveIntensity: 1.0 })); eye.position.set(0, 0.07, 0.34); g.add(eye);

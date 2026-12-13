@@ -398,6 +398,7 @@ function createWorld(io) {
   const hooks = {
     publicPlayer,
     dropMul: () => events.dropMul(),
+    eventOn: () => events.anyActive(),
     // grup varsa tecrübe yakındaki üyelerle paylaşılır
     giveExp(p, amount) { social.shareExp(p, amount, expRaw); },
     onStoneBroken(p) { social.progress(p, 'stone'); mainq.onStoneBroken(p); },
@@ -859,6 +860,15 @@ function createWorld(io) {
         const q = R.PET_QUALITY[pq].name;
         notice(p, `Yumurta çatladı: ${q} ${R.ITEMS[key].name}!`);
         if (pq >= 1 && p.zone) p.zone.emit('announce', `${p.name} yumurtadan ${q} ${R.ITEMS[key].name} çıkardı!`);
+        sendInv(p);
+        return;
+      }
+      if (it.key === 'sandik_kanat') {
+        const wing = roll([['kanat_peri', 22], ['kanat_kugu', 22], ['kanat_yarasa', 22], ['kanat_isik', 16], ['kanat_ibris', 8], ['kanat_karanlik', 6], ['kanat_melek', 4]].filter(([k]) => R.ITEMS[k]));
+        consume(it);
+        if (!addItem(p, wing, 1)) { addItem(p, 'sandik_kanat', 1); notice(p, 'Envanterin dolu!'); sendInv(p); return; }
+        notice(p, `Kanat Sandığından ${R.ITEMS[wing].name} çıktı!`);
+        if (p.zone) p.zone.emit('announce', `${p.name} Kanat Sandığından ${R.ITEMS[wing].name} çıkardı!`);
         sendInv(p);
         return;
       }

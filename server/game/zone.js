@@ -337,6 +337,7 @@ class Zone {
     if (best.hp <= 0) {
       this.stones.delete(best.id);
       this.emit('stoneDown', { id: best.id, by: p.id, name: p.name, stoneName: best.name });
+      this.eventChest(best.x, best.z, p.id);
       const exp = Math.round((20 + best.lv * 9 + best.lv * best.lv * 0.35) * 7);   // metin taşı: 7 canavar tecrübesi
       this.hooks.giveExp(p, R.expGain(best.lv, p.level, exp));
       if (this.hooks.onStoneBroken) this.hooks.onStoneBroken(p);
@@ -365,9 +366,6 @@ class Zone {
       if (Math.random() < 0.35) this.makeDrop(best.x, best.z, p.id, { key: best.lv >= 75 ? 'p_mp4' : 'p_mp3', n: 2 + Math.floor(Math.random() * 4) });
       // simya otları (her iksirin kendi otu) ve hazine sandıkları
       if (Math.random() < (best.big ? 0.4 : 0.25)) this.makeDrop(best.x + 0.5, best.z, p.id, { key: ['ot_zumrut', 'ot_altin', 'ot_alev', 'ot_kaya', 'ot_kan', 'ot_bulut'][Math.floor(Math.random() * 6)], n: 1 + Math.floor(Math.random() * 2) });
-      { const r = Math.random(), big = best.color === 'purple';
-        const ch = r < (big ? 0.02 : 0.003) ? 'sandik_ejder' : r < (big ? 0.07 : 0.015) ? 'sandik_ay' : r < (big ? 0.15 : 0.06) ? 'sandik_orman' : null;
-        if (ch) this.makeDrop(best.x - 0.5, best.z, p.id, { key: ch, n: 1 }); }
       // ruh taşları (Metin2 gibi sadece metinlerden): üst haritalarda daha yüksek dereceli
       const STONE_TYPES = R.STONE_TYPES;
       if (Math.random() < (best.color === 'purple' ? 0.55 : 0.35)) {
@@ -401,12 +399,20 @@ class Zone {
     }
   }
 
+  // etkinlik sandıkları: yalnız bir etkinlik açıkken (metin, kabak, boss istilası...) kırılan taşlardan ve etkinlik boss'larından düşer
+  eventChest(x, z, pid) {
+    if (!(this.hooks.eventOn && this.hooks.eventOn())) return;
+    if (Math.random() < 0.05) { const r = Math.random(); this.makeDrop(x - 0.5, z, pid, { key: r < 0.05 ? 'sandik_ejder' : r < 0.3 ? 'sandik_ay' : 'sandik_orman', n: 1 }); }
+    if (Math.random() < 0.10) this.makeDrop(x + 0.5, z + 0.4, pid, { key: 'sandik_kanat', n: 1 });
+  }
+
   killMob(m) {
     this.mobs.delete(m.id);
     // en çok hasar vuran oyuncu ganimetin ve tecrübenin sahibi
     let ownerId = null, top = -1;
     for (const [id, v] of m.dmgBy) if (v > top && this.players.has(id)) { top = v; ownerId = id; }
     const owner = ownerId ? this.players.get(ownerId) : null;
+    if (m.event && m.d.boss) this.eventChest(m.x, m.z, ownerId);
     this.emit('mobDie', { id: m.id, by: ownerId, name: owner ? owner.name : '', mobName: m.d.name, boss: m.d.boss });
     if (owner) { this.hooks.giveExp(owner, R.expGain(m.d.lv, owner.level, m.d.exp)); this.hooks.onMobKilled(owner, m); }
     const lt = owner ? R.totals(owner) : null;

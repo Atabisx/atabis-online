@@ -16,6 +16,7 @@ const MALL = [
   
   
   ['kanat_peri', 100, 'Kanat'], ['kanat_kugu', 100, 'Kanat'], ['kanat_yarasa', 100, 'Kanat'], ['kanat_isik', 100, 'Kanat'],
+  ['sandik_kanat', 100, 'Sandık'], ['sandik_orman', 40, 'Sandık'], ['sandik_ay', 120, 'Sandık'], ['sandik_ejder', 300, 'Sandık'],
   ['efsun', 100, 'Eşya'], ['efsun_degis', 5, 'Eşya'], ['kutsama', 8, 'Eşya'],
 ].filter(([k]) => R.ITEMS[k]);
 
