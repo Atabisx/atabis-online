@@ -223,6 +223,18 @@ def build_items():
     for key, name, stat, val, color in [('el_guc', 'Güç İksiri', 'atk', 250, '#ff6a4a'), ('el_savun', 'Taş Deri İksiri', 'def', 180, '#9aa3ab'),
                                        ('el_can', 'Can İksiri', 'hp', 1800, '#6fe06f'), ('el_hiz', 'Rüzgar İksiri', 'movespeed', 35, '#9fd8ff')]:
         items[key] = {'name': name, 'slot': 'potion', 'buff': {'stat': stat, 'value': val, 'dur': 1800}, 'desc': 'Simyacı iksiri: 30 dakika boyunca etki eder.', 'lv': 1, 'price': 0, 'rarity': 2, 'color': color, 'stack': 50}
+    # simya otları: her güçlendirme iksirinin kendi otu var (kırmızı/mavi iksirin yok); metin taşlarından ve dünya boss'undan düşer
+    for key, name, herb, color, pot in [('ot_zumrut', 'Zümrüt Dikeni', 'zumrut', '#4fd86a', 'p_green'), ('ot_altin', 'Altın Çiçek', 'altin', '#f2c94c', 'p_speed'),
+                                        ('ot_alev', 'Alev Kökü', 'alev', '#ff6a3a', 'el_guc'), ('ot_kaya', 'Kaya Mantarı', 'kaya', '#8d8a82', 'el_savun'),
+                                        ('ot_kan', 'Kan Gülü', 'kan', '#d6283a', 'el_can'), ('ot_bulut', 'Bulut Otu', 'bulut', '#9fd8ff', 'el_hiz')]:
+        items[key] = {'name': name, 'slot': 'material', 'herb': herb, 'potion': pot, 'desc': f"Simyacı'ya götür: her ot %20 şansla 20 adet {{POT}} olur. Metin taşlarından ve dünya boss'undan düşer.", 'lv': 1, 'price': 0, 'rarity': 2, 'color': color, 'stack': 200}
+    for k in [x for x in items if x.startswith('ot_') and items[x].get('potion')]:
+        items[k]['desc'] = items[k]['desc'].replace('{POT}', items[items[k]['potion']]['name'])
+    # üç hazine sandığı: aç, içinden iksir, inci, ot, kanat tüyü ve simya otu çıkar
+    for key, name, kind, color, rar, d in [('sandik_orman', 'Orman Hazinesi Sandığı', 'orman', '#6b4423', 2, 'Meşe ve yosundan yapılmış eski bir sandık.'),
+                                           ('sandik_ay', 'Ay Işığı Sandığı', 'ay', '#9fc0ff', 3, 'Gümüş ve gece taşından, ay ışığıyla parlayan sandık.'),
+                                           ('sandik_ejder', 'Ejder Ateşi Sandığı', 'ejder', '#b0281f', 4, 'Ejder boynuzlu, kızıl gözlü, altın dişli sandık.')]:
+        items[key] = {'name': name, 'slot': 'use', 'chestKind': kind, 'desc': d + ' Aç: kırmızı ve mavi iksir (%90), inci, ot, kanat tüyü ve simya otu (her biri %20). Metin taşlarından düşer.', 'lv': 1, 'price': 0, 'rarity': rar, 'color': color, 'stack': 50}
     items['istiridye'] = {'name': 'İstiridye', 'slot': 'use', 'model': 'istiridye', 'desc': 'Aç: içinden nadiren inci çıkar.', 'lv': 1, 'price': 40, 'rarity': 1, 'color': '#c8c0b0', 'stack': 200}
     for key, name, value, color in [('inci_beyaz', 'Beyaz İnci', 3000, '#f4f1e8'), ('inci_mavi', 'Mavi İnci', 9000, '#7fb3ff'), ('inci_kirmizi', 'Kırmızı İnci', 30000, '#ff6a5a')]:
         items[key] = {'name': name, 'slot': 'gem', 'model': 'inci', 'lv': 1, 'price': value * 4, 'rarity': 2, 'color': color, 'stack': 200,

@@ -621,6 +621,7 @@ const NPC_MODELS = {
   depot: { url: 'models/npc/kasa.glb', height: 0.85, still: true, ring: '#ffd36b' },
   oracle: { url: 'models/npc/kure.glb', height: 1.5, hover: 0.55, glow: '#8a5cff' },
   // Silahçı, Zırhçı, Kostümcü: oyundan kalkan insansı boss modelleri (her biri farklı)
+  alchemist: { url: 'models/mobs/sekreter.glb', height: 1.9, still: true },
   weapons: { url: 'models/mobs/kaplan_adam.glb', height: 2.0, still: true },
   armor: { url: 'models/mobs/cehennem_sovalyesi.glb', height: 2.1, still: true },
   cosmetics: { url: 'models/mobs/buyucu.glb', height: 1.9, still: true },
@@ -2393,6 +2394,8 @@ function iconBuilder(key, def) {
     return g;
   };
   if (key === 'tas_cilasi') return () => (def.model && ITEM_MODELS[def.model] ? itemModel(def.model, icons.polishMesh(def.color)) : icons.polishMesh(def.color));   // kullanıcının ResinStone modeli
+  if (def.herb) return () => icons.herbMesh(def.herb, def.color);
+  if (def.chestKind) return () => icons.treasureChestMesh(def.chestKind);
   if (s === 'material' && /^cevher_/.test(key)) return () => icons.oreMesh(def.color);
   if (s === 'material') return () => icons.leafMesh(def.color);
   if (RELIC_KIND[key]) return () => relicMesh(RELIC_KIND[key], { tier: RELIC_TIER[RELIC_KIND[key]], fx: false });
@@ -3878,6 +3881,7 @@ function findNearAction(pos) {
     if (p.npcKind === 'blacksmith') return { label: 'Demirci', run: () => openSmith() };
     if (p.npcKind === 'depot') return { label: 'Depo', run: () => { if (socket) socket.emit('depotOpen'); } };
     if (p.npcKind === 'dungeon') return { label: 'Zindan Bekçisi', run: () => social.openDungeon() };
+    if (p.npcKind === 'alchemist') return { label: 'Simyacı', run: () => { profTab = 'alch'; profWin.classList.add('open'); renderProf(); if (socket) socket.emit('profGet'); } };
     if (p.npcKind === 'oracle') return { label: 'Kâhin', run: () => toast(FORTUNES[(Math.random() * FORTUNES.length) | 0]) };
     return { label: p.name, run: () => openShop(p.npcKind, p.name.toLocaleUpperCase('tr-TR')) };
   }
@@ -4639,6 +4643,7 @@ function renderProf() {
   let h = `<div class="petbar"><i style="width:${pct}%"></i><span>${esc(pr.name)} Sv. ${pr.lv}/${pr.max}${pr.need ? ` · ${pr.xp}/${pr.need}` : ' · SON'}</span></div>`;
   {
     h += `<p class="pethint">${profTab === 'alch' ? 'Yaratıklardan düşen otlarla iksir yap. (Sv. 10+ yaratıklar)' : 'Yaratıklardan düşen cevherlerden değerli eşya üret. (Sv. 10+ yaratıklar)'}</p>`;
+    if (profTab === 'alch' && d.herbs) h += `<p class="pethint">Simyacı: her ot %20 şansla 20 iksir olur. Başarısız olursa ot yanar.</p>` + d.herbs.map((x) => `<div class="ach${x.have ? ' ready' : ''}"><div class="achrow"><b>${esc(x.name)} → ${esc(x.pot)} x20</b><small>${x.have} adet</small></div><button data-hb="${x.key}"${x.have ? '' : ' disabled'}>1 ot ver</button> <button data-hb="${x.key}" data-all="1"${x.have ? '' : ' disabled'}>Hepsini ver (20'ye kadar)</button></div>`).join('');
     h += d.recipes.filter((r) => r.prof === profTab).map((r) => {
       const ok = pr.lv >= r.lv && r.in.every((i) => i.have >= i.n);
       return `<div class="ach${ok ? ' ready' : ''}"><div class="achrow"><b>${esc(r.name)}</b><small>Sv. ${r.lv}</small></div><small>${r.in.map((i) => `${esc(i.name)} ${i.have}/${i.n}`).join(' · ')} · ${r.cost.toLocaleString('tr-TR')} Yang</small><button data-cm="${r.key}" ${ok ? '' : 'disabled'}>Üret</button></div>`;
@@ -4649,6 +4654,7 @@ function renderProf() {
 profWin.addEventListener('click', (e) => {
   if (e.target.id === 'profwin' || e.target.closest('#profX')) { profWin.classList.remove('open'); return; }
   const tb = e.target.closest('[data-pt]'); if (tb) { profTab = tb.dataset.pt; renderProf(); return; }
+  const hb = e.target.closest('[data-hb]'); if (hb && socket && !hb.disabled) { sfx.click(); socket.emit('alchHerb', hb.dataset.hb, !!hb.dataset.all); return; }
   const c = e.target.closest('[data-cm]'); if (c && socket) { sfx.click(); socket.emit('craftMake', c.dataset.cm); }
 });
 // ---------- başarım paneli ----------

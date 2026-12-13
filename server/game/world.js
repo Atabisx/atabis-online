@@ -28,6 +28,7 @@ const FISH_TABLE = [['b_hamsi', 34], ['b_sazan', 22], ['b_alabalik', 13], ['b_le
   ['yaprak_mor', 4], ['yaprak_mavi', 3], ['yaprak_kirmizi', 2], ['efsun', 2.5], ['efsun_degis', 2], ['pet_sandik', 1], ['pet_yumurta', 1.5]];
 const PET_BOX = [['pet_kurt', 20], ['pet_tilki', 20], ['pet_fantazi_tilki', 8], ['pet_limon_civciv', 8], ['pet_emberkit', 6], ['pet_mavi_ejder', 3], ['pet_efsane_ejder', 2], ['pet_ejder', 3], ['pet_yumurta_ejder', 5], ['pet_kristal_ejder', 2], ['pet_koloss', 2], ['pet_leopar', 3]];
 
+const HERBS = ['ot_zumrut', 'ot_altin', 'ot_alev', 'ot_kaya', 'ot_kan', 'ot_bulut'];
 const PEARLS = [['inci_beyaz', 70], ['inci_mavi', 25], ['inci_kirmizi', 5]];
 function z0announce(p, msg) { if (p.zone) p.zone.emit('announce', msg); }
 function roll(table) {
@@ -858,6 +859,24 @@ function createWorld(io) {
         const q = R.PET_QUALITY[pq].name;
         notice(p, `Yumurta çatladı: ${q} ${R.ITEMS[key].name}!`);
         if (pq >= 1 && p.zone) p.zone.emit('announce', `${p.name} yumurtadan ${q} ${R.ITEMS[key].name} çıkardı!`);
+        sendInv(p);
+        return;
+      }
+      if (R.ITEMS[it.key] && R.ITEMS[it.key].chestKind) {
+        // hazine sandığı: kırmızı ve mavi iksir %90; inci, ot, kanat tüyü ve simya otu %20 (sandık büyüdükçe miktar artar)
+        const tier = { sandik_orman: 0, sandik_ay: 1, sandik_ejder: 2 }[it.key] || 0, mul = [1, 2, 4][tier];
+        const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+        const out = [];
+        if (Math.random() < 0.9) out.push([tier >= 1 ? 'p_hp4' : 'p_hp3', rnd(3, 6) * mul]);
+        if (Math.random() < 0.9) out.push([tier >= 1 ? 'p_mp4' : 'p_mp3', rnd(3, 6) * mul]);
+        if (Math.random() < 0.2) out.push([roll(PEARLS), rnd(1, 2) * (tier + 1)]);
+        if (Math.random() < 0.2) out.push([roll([['ot_sifa', 55], ['ot_guc', 35], ['ot_ruh', 10]]), rnd(2, 4) * mul]);
+        if (Math.random() < 0.2) out.push(['kanat_tuyu', rnd(1, 2) * mul]);
+        if (Math.random() < 0.2) out.push([HERBS[Math.floor(Math.random() * HERBS.length)], rnd(1, 2) * mul]);
+        consume(it);
+        if (!out.length) { notice(p, 'Sandık boş çıktı.'); sendInv(p); return; }
+        for (const [k, n] of out) addItem(p, k, n);
+        notice(p, 'Sandıktan çıktı: ' + out.map(([k, n]) => `${R.ITEMS[k].name} x${n}`).join(', '));
         sendInv(p);
         return;
       }

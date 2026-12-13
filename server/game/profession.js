@@ -19,6 +19,7 @@ const RECIPES = {
   c_efsun: { prof: 'craft', lv: 4, name: 'Efsun Değiştirme', cost: 300000, in: [['cevher_gumus', 3], ['cevher_altin', 2]], out: ['efsun_degis', 1], xp: 24 },
   c_tuy: { prof: 'craft', lv: 8, name: 'Kanat Tüyü x2', cost: 600000, in: [['cevher_altin', 3], ['cevher_mithril', 3]], out: ['kanat_tuyu', 2], xp: 48 },
 };
+const NEW_HERBS = ['ot_zumrut', 'ot_altin', 'ot_alev', 'ot_kaya', 'ot_kan', 'ot_bulut'];
 const HERB_TABLE = [['ot_sifa', 55], ['ot_guc', 35], ['ot_ruh', 10]];
 
 function createProfession(W) {
@@ -44,6 +45,7 @@ function createProfession(W) {
   const view = (p) => {
     const s = st(p);
     return { profs: Object.keys(PROFS).map((k) => ({ key: k, name: PROFS[k], lv: s[k].lv, xp: s[k].xp, need: s[k].lv >= MAX_LV ? 0 : need(s[k].lv), max: MAX_LV })),
+      herbs: NEW_HERBS.map((k) => ({ key: k, name: R.ITEMS[k].name, pot: R.ITEMS[R.ITEMS[k].potion].name, have: countItem(p, k) })),
       recipes: Object.entries(RECIPES).map(([key, r]) => ({ key, prof: r.prof, lv: r.lv, name: r.name, cost: r.cost, in: r.in.map(([k, n]) => ({ key: k, name: R.ITEMS[k].name, n, have: countItem(p, k) })), out: [r.out, ...(r.also || [])].map(([k, n]) => ({ key: k, name: R.ITEMS[k].name, n })) })) };
   };
   const send = (p) => p.socket.emit('prof', view(p));
@@ -86,6 +88,19 @@ function createProfession(W) {
     st(p); onLevel(p);
     socket.on('profGet', () => send(p));
     socket.on('craftMake', (k) => make(p, String(k)));
+    // Simyacı: her ot %20 şansla 20 iksir olur (başarısız olursa ot yanar)
+    socket.on('alchHerb', (k, all) => {
+      k = String(k); if (!NEW_HERBS.includes(k)) return;
+      const def = R.ITEMS[k], pot = def && def.potion; if (!pot) return;
+      let n = all ? Math.min(countItem(p, k), 20) : Math.min(1, countItem(p, k));
+      if (n < 1) { notice(p, 'Bu otun yok.'); return; }
+      let win = 0; for (let i = 0; i < n; i++) if (Math.random() < 0.2) win++;
+      takeItem(p, k, n);
+      if (win && !canFit(p, [[pot, 20 * win]])) { addItem(p, k, n); sendInv(p); notice(p, 'Çantanda yer aç.'); return; }
+      if (win) { addItem(p, pot, 20 * win); notice(p, `Simyacı ${win} otu iksire çevirdi: ${R.ITEMS[pot].name} x${20 * win}!`); }
+      else notice(p, `Simyacı denedi ama ${n > 1 ? 'otlar' : 'ot'} yandı. (%20 şans)`);
+      sendInv(p); send(p);
+    });
   }
   return { onConnect, onKill, onLevel };
 }

@@ -1675,3 +1675,9 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.184 Taş Cilası sadece Taş Ocağı'ndan
 - Taş Cilası metin taşlarından düşmez; yalnız Taş Ocağı taşlarından %7,5 şansla çıkar.
+
+### 9.185 Simya otları, Simyacı ve hazine sandıkları
+- 6 yeni 3D ot (Zümrüt Dikeni, Altın Çiçek, Alev Kökü, Kaya Mantarı, Kan Gülü, Bulut Otu); her biri kendi iksirinin otu (Yeşil, Hız, Güç, Taş Deri, Can, Rüzgar). Kırmızı ve mavi iksirin otu yok.
+- Köyde yeni NPC Simyacı: ot verince %20 şansla 20 iksir verir, başarısız olursa ot yanar.
+- Otlar metin taşlarından ve dünya boss'undan (%30) düşer.
+- 3 hazine sandığı: Orman Hazinesi, Ay Işığı, Ejder Ateşi. İçinden kırmızı ve mavi iksir %90; inci, ot, kanat tüyü, simya otu %20. Büyük sandık daha çok verir. Metin taşlarından düşer; Ejder sandığı dünya boss'unun son vuruşundan %30.

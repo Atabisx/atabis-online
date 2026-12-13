@@ -363,6 +363,11 @@ class Zone {
       if (Math.random() < 0.20) this.makeDrop(best.x, best.z, p.id, { key: 'p_green', n: 1 + Math.floor(Math.random() * 2) });
       if (Math.random() < 0.45) this.makeDrop(best.x, best.z, p.id, { key: best.lv >= 75 ? 'p_hp4' : 'p_hp3', n: 2 + Math.floor(Math.random() * 4) });
       if (Math.random() < 0.35) this.makeDrop(best.x, best.z, p.id, { key: best.lv >= 75 ? 'p_mp4' : 'p_mp3', n: 2 + Math.floor(Math.random() * 4) });
+      // simya otları (her iksirin kendi otu) ve hazine sandıkları
+      if (Math.random() < (best.big ? 0.4 : 0.25)) this.makeDrop(best.x + 0.5, best.z, p.id, { key: ['ot_zumrut', 'ot_altin', 'ot_alev', 'ot_kaya', 'ot_kan', 'ot_bulut'][Math.floor(Math.random() * 6)], n: 1 + Math.floor(Math.random() * 2) });
+      { const r = Math.random(), big = best.color === 'purple';
+        const ch = r < (big ? 0.02 : 0.003) ? 'sandik_ejder' : r < (big ? 0.07 : 0.015) ? 'sandik_ay' : r < (big ? 0.15 : 0.06) ? 'sandik_orman' : null;
+        if (ch) this.makeDrop(best.x - 0.5, best.z, p.id, { key: ch, n: 1 }); }
       // ruh taşları (Metin2 gibi sadece metinlerden): üst haritalarda daha yüksek dereceli
       const STONE_TYPES = R.STONE_TYPES;
       if (Math.random() < (best.color === 'purple' ? 0.55 : 0.35)) {
