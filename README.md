@@ -1668,3 +1668,7 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Oyunda kalan boss'lar: Uzaylı Avcı, Sırtlan Reisi, Gölge Ejder, yeni Ateş Kertenkelesi (Boss Vadisi). Dünya ve zindan boss'u olaylar için duruyor.
 - Mor çağırıcı platformu / nekro çemberi tüm haritalardan kaldırıldı.
 - Öfke sistemi ve "Öfke 0/100" düğmesi kaldırıldı.
+
+### 9.183 Malzeme oranları düştü, taş 35 vuruş
+- Taş Ocağı taşı kazmayla 35 vuruşta kırılır (eskiden 20); Taş Cilası %15 → %10.
+- Metin taşlarından efsun, efsun değiştirme, yeşil iksir, kutsama, taş cilası, yapraklar ve kanat tüyü oranları yaklaşık %35-40 düşürüldü.

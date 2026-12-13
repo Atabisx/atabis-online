@@ -512,7 +512,7 @@ function createWorld(io) {
     const q = p.quests;
     // kazma: oyuna girerken herkese verilir (yoksa); Taş Ocağı'nda taş kırmak için
     if (R.ITEMS.kazma && !p.inventory.some((i) => i.key === 'kazma')) {
-      if (addItem(p, 'kazma', 1)) { if (!q.kazma) { q.kazma = true; notice(p, 'Kazma aldın! Işınlayıcıdan Taş Ocağı\'na git, saldırı düğmesiyle taşlara vur; %15 Taş Cilası çıkar.'); } sendInv(p); }
+      if (addItem(p, 'kazma', 1)) { if (!q.kazma) { q.kazma = true; notice(p, 'Kazma aldın! Işınlayıcıdan Taş Ocağı\'na git, saldırı düğmesiyle taşlara vur; %10 Taş Cilası çıkar.'); } sendInv(p); }
     }
     if (typeof mainq !== 'undefined' && p.socket) mainq.onLevel(p);
     if (p.level >= 5 && !q.skillHint) { q.skillHint = true; notice(p, 'Becerilerin açıldı! Beceri penceresinden puan ver.'); }

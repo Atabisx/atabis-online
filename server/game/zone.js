@@ -187,7 +187,7 @@ class Zone {
   // Metin2 gibi: taşın adı ve rün rengi seviyesinden gelir; metin haritalarında seviye aralıktan rastgele
   makeStone(x, z) {
     // Taş Ocağı: sıradan taş (rünsüz, ışıksız); kazmayla 5 vuruşta kırılır, %15 Taş Cilası verir
-    if (this.def.quarry) return { id: this.nextId++, spot: -1, x, z, lv: 1, hp: 100, max: 100, name: 'Taş', color: 'red', rune: null, rock: '#8a877f', shape: Math.floor(Math.random() * 4), big: false, kind: 'tas' };
+    if (this.def.quarry) return { id: this.nextId++, spot: -1, x, z, lv: 1, hp: 175, max: 175, name: 'Taş', color: 'red', rune: null, rock: '#8a877f', shape: Math.floor(Math.random() * 4), big: false, kind: 'tas' };
     const r = this.def.stoneLv;
     const lv = r ? r[0] + Math.floor(Math.random() * (r[1] - r[0] + 1)) : this.def.minLevel + 4;
     const big = Math.random() < 0.2;    // büyük taş: daha dayanıklı, iki kat ganimet
@@ -319,14 +319,14 @@ class Zone {
 
   damageStone(best, p, dmg, crit, viaAttack) {
     if (!this.stones.has(best.id)) return;
-    if (best.kind === 'tas') {         // normal taş: yalnız saldırı düğmesiyle (kazma) kırılır, beceri vurmaz; her vuruş 5 can (20 vuruşta kırılır)
+    if (best.kind === 'tas') {         // normal taş: yalnız saldırı düğmesiyle (kazma) kırılır, beceri vurmaz; her vuruş 5 can (35 vuruşta kırılır)
       if (!viaAttack) return;
       best.hp = Math.max(0, best.hp - 5);
       this.emit('hit', { id: best.id, kind: 'stone', dmg: 5, crit: false, hp: best.hp, by: p.id });
       if (best.hp <= 0) {
         this.stones.delete(best.id);
         this.emit('stoneDown', { id: best.id, by: p.id, name: p.name, stoneName: best.name });
-        if (R.ITEMS.tas_cilasi && Math.random() < 0.15) this.makeDrop(best.x, best.z, p.id, { key: 'tas_cilasi', n: 1 });   // tam %15
+        if (R.ITEMS.tas_cilasi && Math.random() < 0.10) this.makeDrop(best.x, best.z, p.id, { key: 'tas_cilasi', n: 1 });   // tam %15
         setTimeout(() => { if (this.alive) this.spawnStone(); }, 8000);
       }
       return;
@@ -358,9 +358,9 @@ class Zone {
       const n = best.color === 'purple' ? 2 : 1;
       for (let i = 0; i < n; i++) if (Math.random() < 0.6) this.makeDrop(best.x, best.z, p.id, { key: own[Math.floor(Math.random() * own.length)] });
       // Metin2 gibi taş ganimeti: efsun nesnesi, efsun değiştirme, yeşil (saldırı gücü), kırmızı ve mavi iksir
-      if (Math.random() < 0.22) this.makeDrop(best.x, best.z, p.id, { key: 'efsun', n: 1 });
-      if (Math.random() < 0.10) this.makeDrop(best.x, best.z, p.id, { key: 'efsun_degis', n: 1 });
-      if (Math.random() < 0.30) this.makeDrop(best.x, best.z, p.id, { key: 'p_green', n: 1 + Math.floor(Math.random() * 2) });
+      if (Math.random() < 0.14) this.makeDrop(best.x, best.z, p.id, { key: 'efsun', n: 1 });
+      if (Math.random() < 0.06) this.makeDrop(best.x, best.z, p.id, { key: 'efsun_degis', n: 1 });
+      if (Math.random() < 0.20) this.makeDrop(best.x, best.z, p.id, { key: 'p_green', n: 1 + Math.floor(Math.random() * 2) });
       if (Math.random() < 0.45) this.makeDrop(best.x, best.z, p.id, { key: best.lv >= 75 ? 'p_hp4' : 'p_hp3', n: 2 + Math.floor(Math.random() * 4) });
       if (Math.random() < 0.35) this.makeDrop(best.x, best.z, p.id, { key: best.lv >= 75 ? 'p_mp4' : 'p_mp3', n: 2 + Math.floor(Math.random() * 4) });
       // ruh taşları (Metin2 gibi sadece metinlerden): üst haritalarda daha yüksek dereceli
@@ -372,8 +372,8 @@ class Zone {
         if (tier >= 10 && Math.random() < 0.05) g = 3;
         this.makeDrop(best.x, best.z, p.id, { key: `tas_${STONE_TYPES[Math.floor(Math.random() * STONE_TYPES.length)]}_${g}`, n: 1 });
       }
-      if (R.ITEMS.tas_cilasi && Math.random() < (best.color === 'purple' ? 0.45 : 0.3)) this.makeDrop(best.x, best.z, p.id, { key: 'tas_cilasi', n: 1 });
-      if (Math.random() < 0.03) this.makeDrop(best.x, best.z, p.id, { key: 'kutsama', n: 1 });
+      if (R.ITEMS.tas_cilasi && Math.random() < (best.color === 'purple' ? 0.28 : 0.18)) this.makeDrop(best.x, best.z, p.id, { key: 'tas_cilasi', n: 1 });
+      if (Math.random() < 0.018) this.makeDrop(best.x, best.z, p.id, { key: 'kutsama', n: 1 });
       // özel zırhlar: taşın seviyesine uyanlar, her biri %1,5 (zor) şansla
       for (const [key, lo, hi] of R.STONE_SPECIALS) {
         if (best.lv < lo || best.lv > hi || Math.random() >= 0.015) continue;
@@ -381,8 +381,8 @@ class Zone {
         this.hooks.announce(`${p.name}, ${best.name} kırarak ${R.ITEMS[key].name} buldu!`, this);
       }
       // demirci yaprakları (kırmızı, yeşil, mor): %50 şansla 1-3 adet (rengi rastgele)
-      if (Math.random() < 0.5) this.makeDrop(best.x, best.z, p.id, { key: R.LEAVES[Math.floor(Math.random() * 3)], n: 1 + Math.floor(Math.random() * 3) });
-      if (Math.random() < 0.08) this.makeDrop(best.x + 0.6, best.z, p.id, { key: 'kanat_tuyu', n: 1 });
+      if (Math.random() < 0.33) this.makeDrop(best.x, best.z, p.id, { key: R.LEAVES[Math.floor(Math.random() * 3)], n: 1 + Math.floor(Math.random() * 3) });
+      if (Math.random() < 0.05) this.makeDrop(best.x + 0.6, best.z, p.id, { key: 'kanat_tuyu', n: 1 });
       if (Math.random() < 0.04) { this.makeDrop(best.x, best.z, p.id, { key: 'pet_yumurta' }); this.hooks.announce(`${p.name}, ${best.name} kırarak Pet Yumurtası buldu!`, this); }
       // evcil hayvan: %1,5 şans (Ejder Yavrusu bunların içinde çok nadir)
       if (Math.random() < 0.015) {

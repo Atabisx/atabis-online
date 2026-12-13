@@ -878,7 +878,7 @@ def build(items):
                              {'kind': 'armor', 'name': 'Zırhçı', 'x': 27, 'z': 27}, {'kind': 'blacksmith', 'name': 'Demirci', 'x': 30, 'z': 27},
                              {'kind': 'depot', 'name': 'Depo', 'x': 21, 'z': 23}, {'kind': 'stable', 'name': 'Seyis', 'x': 24, 'z': 23},
                              {'kind': 'teleport', 'name': 'Işınlayıcı', 'x': 27, 'z': 23}, {'kind': 'cosmetics', 'name': 'Kostümcü', 'x': 30, 'z': 23}]})
-    # Taş Ocağı: yaratık yok; normal taşlar kazmayla kırılır, her taştan %15 Taş Cilası çıkar. Köydeki ışınlayıcıdan gidilir
+    # Taş Ocağı: yaratık yok; normal taşlar kazmayla kırılır, her taştan %10 Taş Cilası çıkar. Köydeki ışınlayıcıdan gidilir
     maps.append({'id': len(maps), 'name': 'Taş Ocağı', 'minLevel': 1, 'theme': 'rocky', 'village': False, 'quarry': True,
                  'tier': 0, 'seed': 5757, 'bounds': [-15, 65], 'spawns': [], 'bosses': [], 'stoneDrops': [], 'stones': 22,
                  'spawn': [25, 25], 'portals': [], 'npcList': [{'kind': 'teleport', 'name': 'Işınlayıcı', 'x': 29, 'z': 21}]})
