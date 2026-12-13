@@ -1695,3 +1695,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Yeni Şans Eldiveni (3D; 1/7/30 gün): canavar ve boss'lardan eşya düşme şansı %30 artar. Yalnız Nesne Market'te (60/300/900 EP).
 - Tecrübe Yüzüğü Nesne Market'ten kaldırıldı.
 - Karakter penceresinde ve sitedeki Hesabım'da "Nesne Market" düğmesi var (site düğmesi oyunu açıp marketi gösterir).
+
+### 9.189 Delme, Kırma ve Savunma taşlarının yeni görünümü
+- Delme Taşı altın burgulu matkap ucu, Kırma Taşı çatlak kızıl kristal, Savunma Taşı altın kenarlı çelik kalkan kristali oldu.

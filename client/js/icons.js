@@ -317,8 +317,29 @@ export function ringMesh(color = '#4fd1c5') {
   return g;
 }
 // ruh taşı: parlak yüzeyli yuvarlak taş, içinde ışıyan çekirdek, dereceye göre altın halka
-export function spiritStoneMesh(color, grade = 0) {
+export function spiritStoneMesh(color, grade = 0, type) {
   const g = new THREE.Group();
+  const rings = () => { for (let i = 0; i < grade; i++) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.4 + i * 0.045, 0.012, 6, 36), std('#e8b54a', 1, 0.2)); r.rotation.x = Math.PI / 2 + 0.35; r.rotation.y = i * 0.5; g.add(r); } };
+  if (type === 'delme') {          // delme taşı: altın burgulu matkap ucu, parlayan çekirdek
+    const drill = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.75, 8, 1), std('#ffd23f', 0.95, 0.2, { emissive: '#ff9d00', emissiveIntensity: 0.35 })); drill.position.y = 0.05; g.add(drill);
+    for (let i = 0; i < 3; i++) { const t = new THREE.Mesh(new THREE.TorusGeometry(0.17 - i * 0.045, 0.026, 6, 20), std('#fff1a8', 1, 0.15)); t.rotation.x = Math.PI / 2; t.position.y = -0.12 + i * 0.2; g.add(t); }
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.3, 0.1, 8), std('#4a4a56', 0.8, 0.35)); base.position.y = -0.34; g.add(base);
+    const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.08), glow('#fff3b0', 1.2)); core.position.y = -0.2; g.add(core);
+    g.rotation.z = -0.4; rings(); return g;
+  }
+  if (type === 'kirma') {          // kırma taşı: çatlak kızıl kristal, içinden alev gibi ışık sızar
+    const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.34, 0), std('#9c1d1d', 0.4, 0.2, { flatShading: true, emissive: '#ff2a1a', emissiveIntensity: 0.35 })); gem.scale.set(1, 1.35, 1); g.add(gem);
+    for (const [x, z, h, a] of [[0.24, 0.1, 0.4, 0.5], [-0.24, 0.0, 0.34, -0.5], [0.04, -0.26, 0.3, 0.2]]) { const s = new THREE.Mesh(new THREE.ConeGeometry(0.07, h, 5), std('#ff6a4a', 0.3, 0.25, { flatShading: true, emissive: '#ff4a2a', emissiveIntensity: 0.5 })); s.position.set(x, -0.12, z); s.rotation.z = -a; g.add(s); }
+    const crack = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.6, 0.03), glow('#ffd070', 1.4)); crack.position.z = 0.17; crack.rotation.z = 0.35; g.add(crack);
+    rings(); return g;
+  }
+  if (type === 'savunma') {        // savunma taşı: altın kenarlı çelik mavisi kalkan kristali
+    const sh = new THREE.Shape(); sh.moveTo(0, 0.42); sh.lineTo(0.3, 0.3); sh.lineTo(0.3, -0.05); sh.quadraticCurveTo(0.26, -0.28, 0, -0.44); sh.quadraticCurveTo(-0.26, -0.28, -0.3, -0.05); sh.lineTo(-0.3, 0.3); sh.lineTo(0, 0.42);
+    const body = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.12, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.04, bevelSegments: 2 }), std('#5a7a9a', 0.85, 0.22, { emissive: '#2a4a7a', emissiveIntensity: 0.25 })); body.position.z = -0.06; g.add(body);
+    const rim = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.02, bevelEnabled: false }), std('#ffd36b', 1, 0.2)); rim.scale.set(1.12, 1.1, 1); rim.position.z = -0.075; g.add(rim);
+    const gemc = new THREE.Mesh(new THREE.OctahedronGeometry(0.11), glow('#9fd8ff', 1.0)); gemc.position.z = 0.16; gemc.scale.y = 1.4; g.add(gemc);
+    g.rotation.y = -0.4; rings(); return g;
+  }
   const geo = new THREE.IcosahedronGeometry(0.34, 1);
   const pos = geo.attributes.position;
   for (let i = 0; i < pos.count; i++) { const k = 1 + Math.sin(i * 12.9898) * 0.06; pos.setXYZ(i, pos.getX(i) * k, pos.getY(i) * k * 0.82, pos.getZ(i) * k); }

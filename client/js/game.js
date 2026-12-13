@@ -2387,8 +2387,8 @@ function iconBuilder(key, def) {
   };
   if (s === 'fish') return () => (key === 'b_cizme' ? icons.bootsMesh({ color: '#5a4a3a' }) : icons.fishMesh({ ...def, key }));
   if (s === 'stone') return () => {
-    if (!(def.model && ITEM_MODELS[def.model])) return icons.spiritStoneMesh(def.color, def.stone.grade);
-    const g = itemModel(def.model, icons.spiritStoneMesh(def.color, def.stone.grade), true);
+    if (!(def.model && ITEM_MODELS[def.model])) return icons.spiritStoneMesh(def.color, def.stone.grade, def.stone.type);
+    const g = itemModel(def.model, icons.spiritStoneMesh(def.color, def.stone.grade, def.stone.type), true);
     // seviye yükseldikçe iç ışık güçlenir (+0 sönük, +4 parlak)
     g.userData.ready.then(() => g.traverse((o) => { if (o.isMesh && o.material && o.material.emissiveMap) { o.material = o.material.clone(); o.material.emissiveIntensity = 0.5 + 0.3 * def.stone.grade; } }));
     return g;
