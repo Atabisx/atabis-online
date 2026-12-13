@@ -1714,3 +1714,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.193 Uzaylı Avcı büyüdü
 - Uzaylı Avcı boss'u diğer boss'lar gibi büyük görünür (ölçek 1.0'dan 2.4'e, vuruş alanı 3.0).
+
+### 9.194 Yerdeki eşyalar kendi resmiyle
+- Yere düşen malzeme, iksir, taş, yumurta gibi eşyalar artık envanterdeki kendi resmiyle yerde görünür (resim hazır olana kadar eski basit şekil gösterilir). Silah, zırh ve miğferler eskisi gibi 3D şekliyle durur.

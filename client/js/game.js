@@ -2303,8 +2303,15 @@ function dropMesh(d) {
     beam.position.y = 2;
     g.add(beam);
   }
+  // malzeme, iksir, taş vb.: yerde envanterdeki kendi resmiyle görünür (resim hazır olunca geçilir)
+  let spr = null;
+  if (def && !relic && !['weapon', 'armor', 'helmet'].includes(def.slot) && !(def.model && ITEM_MODELS[def.model] && ITEM_MODELS[def.model].fit)) {
+    spr = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthWrite: false, opacity: 0 }));
+    spr.scale.setScalar(0.9); spr.position.y = 0.62; spr.visible = false;
+    g.add(spr);
+  }
   g.position.set(d.x, 0, d.z);
-  return { group: g, spin: shape, relic };
+  return { group: g, spin: shape, relic, iconSpr: spr };
 }
 function createDrop(d) {
   if (drops[d.id]) return;
@@ -4544,6 +4551,18 @@ function loop() {
   if (hasGround()) for (const s of Object.values(stallObjs)) s.group.position.y = groundH(s.x, s.z);
   for (const d of Object.values(drops)) {
     d.t += dt;
+    if (d.iconSpr && !d.iconSpr.userData.done) {
+      const df = ITEMS[d.key], bl = df && iconBuilder(d.key, df);
+      const url = bl && icons.iconURL(d.key, bl, d.key === 'at_muhru' || d.key === 'savas_muhru' || d.key === 'mamut_muhru' || d.key === 'raptor_muhru' ? MOUNT_ICON_POSE : ICON_POSE[df.slot]);
+      if (url) {
+        d.iconSpr.userData.done = true;
+        new THREE.TextureLoader().load(url, (tex) => {
+          tex.colorSpace = THREE.SRGBColorSpace;
+          d.iconSpr.material.map = tex; d.iconSpr.material.opacity = 1; d.iconSpr.material.needsUpdate = true;
+          d.iconSpr.visible = true; d.spin.visible = false;
+        });
+      }
+    }
     d.spin.rotation.y += dt * (d.relic ? 0.9 : 1.5);
     if (d.relic) d.relic.userData.update(clock.elapsedTime);
     d.group.position.y = (d.relic ? 0 : Math.sin(d.t * 3) * 0.08) + groundH(d.group.position.x, d.group.position.z);
