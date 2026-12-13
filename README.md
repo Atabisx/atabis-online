@@ -1717,3 +1717,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.194 Yerdeki eşyalar kendi resmiyle
 - Yere düşen malzeme, iksir, taş, yumurta gibi eşyalar artık envanterdeki kendi resmiyle yerde görünür (resim hazır olana kadar eski basit şekil gösterilir). Silah, zırh ve miğferler eskisi gibi 3D şekliyle durur.
+
+### 9.195 Simyacı ve Seyis yeni modeller
+- Simyacı artık yaşlı asalı büyücü modeli, Seyis (ahır) köylü çiftçi modeli olarak görünür. Eski Seyis modeli (gezgin) dosyada kalır ama kullanılmıyor.

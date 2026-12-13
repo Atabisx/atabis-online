@@ -617,11 +617,11 @@ const NPC_MODELS = {
   // köy NPC'lerinin her biri ayrı bir model (kullanıcının getirdikleri)
   blacksmith: { url: 'models/npc/demirci.glb', height: 1.85, anim: 'idle', still: true },
   potions: { url: 'models/npc/bilge.glb', height: 1.8, still: true },
-  stable: { url: 'models/npc/gezgin.glb', height: 1.75, still: true },
+  stable: { url: 'models/npc/ciftci.glb', height: 1.7, still: true },
   depot: { url: 'models/npc/kasa.glb', height: 0.85, still: true, ring: '#ffd36b' },
   oracle: { url: 'models/npc/kure.glb', height: 1.5, hover: 0.55, glow: '#8a5cff' },
   // Silahçı, Zırhçı, Kostümcü: oyundan kalkan insansı boss modelleri (her biri farklı)
-  alchemist: { url: 'models/mobs/buyucu.glb', height: 1.9, still: true },
+  alchemist: { url: 'models/npc/simyaci.glb', height: 1.9, still: true },
   weapons: { url: 'models/mobs/kaplan_adam.glb', height: 2.0, still: true },
   armor: { url: 'models/mobs/cehennem_sovalyesi.glb', height: 2.1, still: true },
   cosmetics: { url: 'models/mobs/solgun_elf.glb', height: 1.95, still: true },
