@@ -2172,6 +2172,7 @@ function skillBody(sk0, ctx, tier) {
     }
     // ----- Uçurum İmparatoriçesi: karanlık, keskin çift bıçak; kızıl-siyah-mor-gümüş -----
     case 'i_darbe': {   // suikastçı darbe: kızıl-siyah gölge izi, hedefte çift çapraz kesik (X)
+      if (ctx.caster && ctx.caster.isStaff) staffFlourish(ctx, '#c58bff', f, follow, T, 1);
       const t0 = T[0] || fwd(5);
       const RED = '#d81e2e', DK = '#14060a', PU = '#8a3cff', SI = '#e8ecf5';
       swordFire(ctx.caster, 0.9, RED, 1.0);
@@ -2189,6 +2190,7 @@ function skillBody(sk0, ctx, tier) {
       break;
     }
     case 'i_klon': {    // gölge klonu: iki karanlık kopya, üç açıdan aynı anda saldırı, sonda dağılma
+      if (ctx.caster && ctx.caster.isStaff) staffFlourish(ctx, '#a56bff', f, follow, T, 1.1);
       const RED = '#d81e2e', DK = '#14060a', PU = '#8a3cff', SI = '#e8ecf5';
       swordFire(ctx.caster, 1.1, PU, 1.1); charge(follow, null, PU, 0.25, 20);
       const base = T[0] || { x: f.x + Math.sin(face) * 3, z: f.z + Math.cos(face) * 3 };
@@ -2216,6 +2218,7 @@ function skillBody(sk0, ctx, tier) {
       break;
     }
     case 'i_hilal': {   // kanlı hilal: çapraz savuruş, büyük kızıl hilal dalgası ileri uçar
+      if (ctx.caster && ctx.caster.isStaff) { staffSlam(sk, ctx, f, face, T, fwd, follow); break; }   // asa: yere sert vuruş + alev
       const RED = '#ff2a3a', DK = '#14060a', SI = '#e8ecf5';
       swordFire(ctx.caster, 0.8, RED, 1.2);
       slashArc(f.x, 1.2, f.z, face + 0.8, 2.3, tc(SI), 0.22, { tilt: 0.9, sweep: 2.6, len: 3.0 });
@@ -2233,6 +2236,7 @@ function skillBody(sk0, ctx, tier) {
       break;
     }
     case 'i_kesis': {   // sonsuz kesiş: hedefin çevresinde hızla dönüp art arda kesme, sonda büyük kızıl patlama
+      if (ctx.caster && ctx.caster.isStaff) staffFlourish(ctx, '#ff6a3d', f, follow, T, 1.4);
       const RED = '#ff1a2a', DK = '#14060a', PU = '#8a3cff', SI = '#e8ecf5';
       swordFire(ctx.caster, 1.6, RED, 1.5);
       const t = T[0] || { x: f.x + Math.sin(face) * 3, z: f.z + Math.cos(face) * 3 };
@@ -2541,4 +2545,83 @@ export function vtPotion(pos, color = '#ff6ad8') {
   vtQuad('ring', color, 2.6, pos.x, 0.08, pos.z, 0.9, { flat: true, g0: 0.2, fade: 1.2 });
   vtQuad('glow', color, 2.2, pos.x, 0.9, pos.z, 0.7, { g0: 0.5 });
   for (let i = 0; i < 6; i++) later(() => vtQuad('star', i % 2 ? '#ffffff' : color, 0.7 + Math.random() * 0.5, pos.x + rnd(-0.5, 0.5), 0.3, pos.z + rnd(-0.5, 0.5), 0.8, { rise: 2.2 + Math.random(), g0: 0.6, spin: 2, roll: Math.random() * 6 }), i * 90);
+}
+
+// ======================= ASA (İmparatoriçe): sürekli büyü parıltısı + skill varyantları =======================
+const _st = new THREE.Vector3();
+// asanın ucunda yüzen sihir: kıvılcımlar, dönen ışık noktaları, ara sıra yıldız parlaması (her karede çağrılır)
+export function staffMagic(wMesh, spec, t, dt) {
+  if (!wMesh || !wMesh.parent || !spec || !scene) return;
+  spec.acc = (spec.acc || 0) + dt;
+  const step = spec.big ? 0.04 : 0.07;
+  if (spec.acc < step) return;
+  spec.acc = 0;
+  const col = spec.col || '#c58bff', cols = [col, '#ffffff', spec.big ? '#ffd86b' : col];
+  _st.set(0, spec.tip, 0); wMesh.localToWorld(_st);
+  const ox = _st.x, oy = _st.y, oz = _st.z;
+  if (Math.random() < FXQ) emit(ox + rnd(-0.06, 0.06), oy + rnd(-0.05, 0.1), oz + rnd(-0.06, 0.06), { vx: rnd(-0.4, 0.4), vy: rnd(0.4, 1.3), vz: rnd(-0.4, 0.4), color: cols[(Math.random() * 3) | 0], size: rnd(0.12, 0.24), life: 0.7, drag: 1.2, grow: -0.1 });
+  if (spec.big) {
+    // iki yörüngede dönen ışık noktası + gövde boyunca akan kıvılcım
+    for (let j = 0; j < 2; j++) {
+      const a = t * 5 + j * Math.PI, r = 0.2 + 0.05 * Math.sin(t * 3 + j);
+      emit(ox + Math.cos(a) * r, oy + Math.sin(t * 4 + j) * 0.1, oz + Math.sin(a) * r, { color: j ? '#ffd86b' : col, size: 0.16, life: 0.35, drag: 2 });
+    }
+    spec.gl = (spec.gl || 0) + 1;
+    if (spec.gl % 3 === 0) vtQuad('glow', col, 0.75 + 0.15 * Math.sin(t * 6), ox, oy, oz, 0.14, { g0: 0.5, bright: 0.9 });
+    if (spec.gl % 22 === 0) vtStar(ox, oy, oz, '#ffffff', 1.4, 0.45);
+    if (Math.random() < 0.5 * FXQ) { _st.set(0, spec.tip * Math.random(), 0); wMesh.localToWorld(_st); emit(_st.x, _st.y, _st.z, { vy: rnd(0.2, 0.7), color: cols[(Math.random() * 3) | 0], size: 0.1, life: 0.5, drag: 1.5 }); }
+  }
+}
+const _sg = new THREE.Vector3();
+function staffTipWorld(caster, fallback) {
+  const w = caster && caster.wMesh, sp = caster && caster.staffSpec;
+  if (!w || !w.parent || !sp) return fallback;
+  _sg.set(0, sp.tip, 0); w.localToWorld(_sg);
+  return { x: _sg.x, y: _sg.y, z: _sg.z };
+}
+// asa yere vurulur: yukarı toplanan ışık → sert vuruş → halka halka alev, yer çatlağı, alev sütunları, ileri alev dili
+function staffSlam(sk, ctx, f, face, T, fwd, follow) {
+  const FIRE = '#ff7a2a', GOLD = '#ffd23f', RED = '#ff3b1f', VI = '#c58bff';
+  const R = sk.radius || 9;
+  // 1) toplanma: asanın ucuna ışık akar, ayakta rün halkası
+  const tip0 = staffTipWorld(ctx.caster, { x: f.x, y: 2.2, z: f.z });
+  magicCircle(f.x, f.z, 2.6, VI, 0.6, { follow, spin: 5, alpha: 0.7 });
+  gather(ctx.caster, follow, [VI, GOLD, '#ffffff'], 0.4, 30);
+  repeat(qn(14), 0.03, (i) => { const a = i * 0.9; emit(f.x + Math.cos(a) * 1.1, 0.1, f.z + Math.sin(a) * 1.1, { vx: -Math.sin(a) * 2, vy: 3 + Math.random() * 2, vz: Math.cos(a) * 2, color: i % 2 ? VI : GOLD, size: 0.24, life: 0.8, drag: 1.5 }); });
+  later(() => { const p = staffTipWorld(ctx.caster, tip0); vtStar(p.x, p.y, p.z, '#ffffff', 2.4, 0.5); flash(p.x, p.y, p.z, FIRE, 60, 0.45); const b = makeBeam(FIRE, 2.2, 0.5); b.position.set(f.x, 0, f.z); addFx(b, 0.5, (k) => { b.position.x = (follow || f).x; b.position.z = (follow || f).z; b.scale.set(1 + k, 1 + k * 0.5, 1 + k); }); }, 260);
+  // 2) darbe anı (karakter yere iniyor)
+  later(() => {
+    const p = staffTipWorld(ctx.caster, { x: fwd(1.2).x, y: 0.3, z: fwd(1.2).z });
+    const hx = fwd(1.3).x, hz = fwd(1.3).z;
+    flash(hx, 0.6, hz, FIRE, 140, 0.7); vtStar(hx, 0.7, hz, '#ffffff', 4.2, 0.5);
+    shakeCam(0.9, 0.55, f.x, f.z);
+    groundSlam(f.x, f.z, FIRE, R * 0.55, 1.0);
+    // halka halka büyüyen alev şok dalgaları
+    for (let i = 0; i < 4; i++) later(() => { shockwave(f.x, f.z, R * (0.35 + i * 0.28), i % 2 ? GOLD : FIRE, 0.65); vtQuad('ring', i % 2 ? GOLD : FIRE, R * (0.5 + i * 0.4), f.x, 0.09, f.z, 0.7, { flat: true, g0: 0.2, fade: 1.4, bright: 1.1 }); }, i * 90);
+    vtGroundFlame(f.x, f.z, R * 0.55, 2.8);
+    // her yöne yer çatlağı, içinden alev
+    for (let i = 0; i < 8; i++) { const a = face + (i / 8) * 6.283; fissure(f.x, f.z, a, R * 0.55, i % 2 ? RED : FIRE, { n: 5, spread: 0.5, dur: 1.6 }); }
+    // ileri dev alev dalgası: üç alev dili + alev ateş topları
+    const tgt = fwd(R * 1.05);
+    for (let i = -1; i <= 1; i++) { const q = { x: tgt.x + Math.cos(face) * i * 2.2, z: tgt.z - Math.sin(face) * i * 2.2 }; vtFlameJet({ x: f.x, y: 0.3, z: f.z }, q, i ? FIRE : GOLD, R * 0.95, 0.3); }
+    for (let i = 1; i <= 6; i++) { const q = fwd(i * R / 6.2); later(() => { vtGroundFlame(q.x, q.z, 2.6 + i * 0.25, 1.6); pillar(q.x, q.z, FIRE, 3.4 + (i % 2) * 1.3, 0.8, { r: 0.55 }); burst(q.x, 0.4, q.z, [FIRE, GOLD, RED], 12, 6, { size: 0.3, life: 0.6, gravity: 4, up: 4 }); shockwave(q.x, q.z, 1.8, FIRE, 0.35); }, i * 55); }
+    burst(f.x, 0.5, f.z, [FIRE, GOLD, '#ffffff', RED], 70, 12, { size: 0.36, life: 0.9, up: 3, gravity: 4 });
+    spikes(f.x, f.z, FIRE, 8, R * 0.5, { rock: '#2a0e08', glow: 0.8, h: 1.0, dur: 1.0 });
+  }, 520);
+  // 3) ateş topu yağmuru: gökten hedeflere
+  const hitT = T.length ? T : [fwd(R * 0.6)];
+  hitT.slice(0, 5).forEach((t, i) => later(() => { vtFireball({ x: t.x + rnd(-2, 2), y: 9, z: t.z + rnd(-2, 2) }, t, i % 2 ? FIRE : GOLD); }, 820 + i * 110));
+  later(() => { for (const t of T) { impact(t, FIRE, 1.5); burst(t.x, 1.1, t.z, [FIRE, GOLD, '#ffffff'], 26, 8, { size: 0.3, life: 0.6, gravity: 4 }); flames(t.x, t.z, [FIRE, GOLD], 14, { r: 0.6 }); } }, 600);
+  iHits(T, f, null, 620);
+  iEnd(1700, fwd(R * 0.5).x, fwd(R * 0.5).z, { r: R * 0.4, smoke: '#2a0e08', n: 30 });
+}
+// asa varsa her skilin üstüne binen büyü katmanı: asa ucunda ışık patlaması, dönen büyü halkaları, yükselen kıvılcım ve yıldızlar
+function staffFlourish(ctx, color, f, follow, T, big = 1) {
+  const col = tc(color), GOLD = '#ffd86b';
+  const p = staffTipWorld(ctx.caster, null);
+  if (p) { vtStar(p.x, p.y, p.z, '#ffffff', 2.2 * big, 0.5); flash(p.x, p.y, p.z, col, 40 * big, 0.45); burst(p.x, p.y, p.z, [col, GOLD, '#ffffff'], qn(18), 4, { size: 0.2, life: 0.6 }); }
+  magicCircle(f.x, f.z, 2.4 * big, col, 1.0, { follow, spin: -3, alpha: 0.55 });
+  vtQuad('ring', col, 3.6 * big, f.x, 0.09, f.z, 0.9, { flat: true, g0: 0.2, fade: 1.2, bright: 1 });
+  repeat(qn(18), 0.04, (i) => { const a = i * 1.1 + Math.random(); emit(f.x + Math.cos(a) * 1.3, 0.1, f.z + Math.sin(a) * 1.3, { vx: -Math.sin(a) * 2.4, vy: 2.5 + Math.random() * 2.5, vz: Math.cos(a) * 2.4, color: i % 3 === 0 ? GOLD : i % 3 === 1 ? col : '#ffffff', size: 0.2, life: 0.9, drag: 1.2 }); });
+  for (const t of T) later(() => { vtStar(t.x, 1.2, t.z, col, 2.4 * big, 0.45); vtQuad('ring', col, 2.6 * big, t.x, 0.1, t.z, 0.6, { flat: true, g0: 0.2, fade: 1.2 }); burst(t.x, 1.1, t.z, [col, GOLD, '#ffffff'], qn(20), 6, { size: 0.24, life: 0.6, up: 2 }); }, 380);
 }

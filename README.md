@@ -1836,3 +1836,11 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.218 Siyah ekran düzeltmesi
 - 9.215'te eklenen Rehber penceresi, oyundaki mevcut `openGuide` ile aynı adı taşıyordu (modül açılışta hata verip oyun siyah kalıyordu). Kendi penceremi sildim; Rehber NPC artık oyunun mevcut rehber penceresini (`openGuide(0)`) açar.
+
+### 9.219 Sihirli Asa + asa büyüsü + yere vurma alev skilli
+- Yeni silah **Sihirli Asa** (Sv. 80, İmparatoriçe/asa kullanan karakter): kullanıcının animasyonlu 65 MB'lık modelinden morph animasyonu çıkarılıp 1 MB'lık statik modele çevrildi (`models/items/sihirli_asa.glb`, kendi dokuları ve parlayan emisyonuyla; ince tel olduğu için biraz şişirildi).
+- Tüm asaların ucunda sürekli büyü parıltısı (`fx.staffMagic`): yükselen kıvılcımlar; Sihirli Asa'da ayrıca dönen ışık noktaları, parlama ve yıldız patlamaları. Uzaktaki oyuncularda (45 m üstü) çizilmez.
+- **Kanlı Hilal** asayla yeni hâl aldı: karakter havaya sıçrar, kollar başın üstüne kalkar, asayı yere sert vurur (yeni `slam` cast pozu). Vuruşta halka halka alev şok dalgaları, her yöne yer çatlağı, ileri üç alev dili, sıralı alev sütunları, hedeflere gökten ateş topu yağar. Kılıç/hançerle eski hâli aynen duruyor.
+- Suikastçı Darbe, Gölge Klonu ve Sonsuz Kesiş: asa kuşanıldığında üstüne büyü katmanı biner (asa ucunda ışık patlaması, dönen rün halkası, yükselen kıvılcımlar, hedeflerde yıldız).
+- Yüklenen `p.FBX` bir Phoenix FD/VRay sahnesi (kullanılabilir mesh yok), `Fire-ring.blend` ise Blender olmadan okunamadı; bu yüzden alev halkası mevcut Unity dokularıyla yazıldı.
+- Efektler headless Chrome'da test sahnesinde görsel olarak kontrol edildi, gerçek istemci hatasız açılıyor. Gerçek telefonda test edilmedi; sunucu kodu çalıştırılamadı (veri sadece `gen_data.py` ile yeniden üretildi).

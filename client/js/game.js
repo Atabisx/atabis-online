@@ -1194,6 +1194,8 @@ function applyLook(p, look) {
   let wMesh = null;
   if (w) { wMesh = weaponMesh(w); attach(p, calib.sword, wMesh); wMesh.visible = !p.rod; }
   p.wMesh = wMesh; p.wMeshL = null;
+  { const sp = w && w.type === 'staff' && w.model && ITEM_MODELS[w.model];   // asa: ucunda sürekli büyü parıltısı
+    p.staffSpec = w && w.type === 'staff' ? { tip: sp ? sp.len * (1 - sp.grip) - 0.04 : (w.len || 1.5) - 0.3, col: w.color, big: w.model === 'sihirli_asa' } : null; p.isStaff = !!p.staffSpec; }
   if (w && (w.dual || /Hançer/i.test(w.name || '')) && calib.swordL) { const l = weaponMesh(w); attach(p, calib.swordL, l); l.visible = !p.rod; p.wMeshL = l; }   // Kızıl Çift Uçlu Hançer iki elde
   const cos = null;   // kostümler kaldırıldı: takılı olsa da görünmez
   if (p.custom) {
@@ -1709,6 +1711,7 @@ const MOVES = {
   i_darbe: { dur: 0.65, jump: 0.9, jumpAt: [0, 0.55], flip: 1, lunge: 1.5, combos: [[0.18, 1], [0.38, 2]] },
   i_klon: { dur: 1.0, jump: 0.5, jumpAt: [0.1, 0.7], spin: 1.5, lunge: 0.5, combos: [[0.2, 0], [0.45, 1], [0.7, 2]] },
   i_hilal: { dur: 0.7, lean: 0.35, lunge: 0.7, combos: [[0.12, 1], [0.3, 2]] },
+  i_hilal_s: { dur: 1.1, jump: 1.0, jumpAt: [0.08, 0.5], lunge: 0.35, cast: 'slam' },   // asa: havaya sıçrayıp asayı yere sert vurur
   i_kesis: { dur: 1.6, jump: 1.0, jumpAt: [0.05, 1.3], spin: 5, lunge: 0.4, combos: [[0.15, 0], [0.3, 1], [0.45, 2], [0.6, 0], [0.75, 1], [0.9, 2], [1.15, 2]] },
   e_kilic: { dur: 0.85, jump: 0.7, jumpAt: [0.1, 0.75], cast: 'raise', combos: [[0.7, 2]] },
   e_ruh: { dur: 0.8, lean: -0.25, cast: 'push', combos: [[0.3, 1]] },
@@ -1746,7 +1749,7 @@ const MOVES = {
 for (const m of Object.values(MOVES)) { if (m.jump) m.jump *= 1.3; if (m.lunge && m.lunge > 0) m.lunge *= 1.25; if (m.lean) m.lean *= 1.3; if (m.dur) m.dur *= 1.05; }
 
 function startMove(p, sk) {
-  const spec = MOVES[sk.key] || (sk.target === 'self' || sk.target === 'heal' ? { dur: 0.8, cast: 'raise' } : { dur: 0.5, combos: [[0, sk.combo || 0]] });
+  const spec = (p.isStaff && MOVES[sk.key + '_s']) || MOVES[sk.key] || (sk.target === 'self' || sk.target === 'heal' ? { dur: 0.8, cast: 'raise' } : { dur: 0.5, combos: [[0, sk.combo || 0]] });
   p.move = { spec, t: 0, fired: 0 };
   if (spec.cast) { p.castT = p.castDur = Math.max(0.6, spec.dur); p.castKind = spec.cast; }
   if (spec.bow) { p.swingT = SWING_T; p.combo = 0; }
@@ -2188,7 +2191,11 @@ function applyCast(p, dt) {
   _f.set(Math.sin(a), 0, Math.cos(a));
   _r.crossVectors(_f, _u);
   p.model.updateMatrixWorld(true);
-  if (p.castKind === 'raise') {
+  if (p.castKind === 'slam') {   // asa yere vurma: kollar başın üstüne kalkar, sonra sert iner
+    const up = seg(t, 0, 0.4) * (1 - seg(t, 0.45, 0.56)), dn = seg(t, 0.45, 0.56) * (1 - seg(t, 0.8, 1));
+    rotWorld(p.bones.arm, _r, 2.6 * up + 1.1 * dn); rotWorld(p.bones.armL, _r, 2.4 * up + 1.0 * dn);
+    rotWorld(p.bones.spine, _r, 0.25 * up - 0.45 * dn); rotWorld(p.bones.neck, _r, 0.2 * up - 0.2 * dn);
+  } else if (p.castKind === 'raise') {
     rotWorld(p.bones.arm, _r, 2.5 * k); rotWorld(p.bones.armL, _r, 2.5 * k);
     rotWorld(p.bones.arm, _f, -0.35 * k); rotWorld(p.bones.armL, _f, 0.35 * k);
     rotWorld(p.bones.spine, _r, 0.18 * k);
@@ -3779,7 +3786,7 @@ export function startGame(sock, opts = {}) {
   socket.on('skillFx', ({ id, key, targets, x, z, lv }) => {
     const sk = skillDef(key); if (!sk) return;
     const p = players[id];
-    if (p) startMove(p, sk);
+    if (p) { const wd = ITEMS[p.look && p.look.weapon]; p.isStaff = !!(wd && wd.type === 'staff'); startMove(p, sk); }
     const from = p ? p.group.position : { x, z };
     sfx.skill(sk, from);
     if (p) { const spec = MOVES[sk.key]; sfx.shout(p.cls, (spec && spec.cast) || sk.target === 'heal' || sk.target === 'self' ? 'magic' : 'strong', from); }
@@ -4666,6 +4673,7 @@ function loop() {
     updateCapes(p, clock.elapsedTime);
     updateAuras(p, dt, clock.elapsedTime);
     updateHolo(p, clock.elapsedTime);
+    if (p.staffSpec && p.wMesh && !p.dead && nearMe(p, 45)) fx.staffMagic(p.wMesh, p.staffSpec, clock.elapsedTime, dt);
     fx.beamTick(clock.elapsedTime);
     try { updateWeaponTrail(p, dt); } catch (e) { p.trail = null; }
     if (p.model) { if (p.id === myId ? amDead : p.dead) p.model.parent.rotation.x = -Math.PI / 2; else if (!p.move) p.model.parent.rotation.x = 0; }

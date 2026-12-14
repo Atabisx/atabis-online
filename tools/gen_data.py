@@ -334,6 +334,7 @@ def build_items():
         ('alev_kilic', 'Alev Kılıcı', 'sword', ['savasci', 'sura', 'ninja', 'okcu', 'saman', 'elf'], 95, '#ff7a2a', 345),
         ('ejderbuz_asa', 'Ejder Buz Asası', 'staff', ['saman'], 100, '#3fd0ff', 372),
         ('zumrut_asa', 'Zümrüt Küre Asası', 'staff', ['saman'], 60, '#5fd35a', 180),
+        ('sihirli_asa', 'Sihirli Asa', 'staff', ['saman'], 80, '#c58bff', 300),
         ('kristal_kilic', 'Kristal Kılıç', 'sword', ['savasci', 'sura', 'ninja', 'okcu', 'saman', 'elf'], 65, '#ff8fc0', 235)]
     SPECIAL_WEAPONS.append(('ejder_cekic', 'Ejderarması Savaş Çekici', 'sword', ['savasci', 'sura', 'elf'], 100, '#b06bff', 385))
     CLS_TR = {'savasci': 'Şövalye', 'sura': 'Lanetli', 'ninja': 'Suikastçı', 'okcu': 'Fatih', 'saman': 'Büyücü', 'elf': 'Solgun Elf Suikastçısı'}
@@ -984,7 +985,7 @@ SKILLS = {
     'imparatorice': [
         sk('i_darbe', 'Suikastçı Darbe', 'Hedefin yanına gölge izi bırakarak ışınlanır; çift bıçakla çapraz keser, düşmanın üzerinde X izi kalır. Her zaman kritik vurur.', 'single', 20, 3, 7, '#d81e2e', range=7.5, blink=True, crit=True, mult=2.2, multLv=0.16, stun=0.6, combo=2),
         sk('i_klon', 'Gölge Klonu', 'Arkanda iki karanlık kopya belirir; üçünüz farklı açılardan aynı anda saldırır, son vuruşta kopyalar dağılır.', 'single', 32, 4, 11, '#8a3cff', range=7.5, splash=3.2, mult=2.0, multLv=0.15, combo=2),
-        sk('i_hilal', 'Kanlı Hilal', 'Çift bıçağını çapraz savurur; önüne büyük kızıl bir hilal enerji dalgası gönderir.', 'front', 26, 3, 8, '#ff2a3a', radius=9, mult=1.9, multLv=0.15, knock=2.5, combo=2),
+        sk('i_hilal', 'Kanlı Hilal', 'Çift bıçağını çapraz savurur; önüne büyük kızıl bir hilal enerji dalgası gönderir. Asa kuşanıyken havaya sıçrayıp asayı yere sert vurur; yerden halka halka alev dalgası, çatlaklar ve alev sütunları çıkar.', 'front', 26, 3, 8, '#ff2a3a', radius=9, mult=1.9, multLv=0.15, knock=2.5, combo=2),
         sk('i_kesis', 'Sonsuz Kesiş', 'İnanılmaz hızla hedefin çevresinde döner, art arda keser; son darbede büyük kızıl enerji patlaması koparır.', 'single', 55, 5, 22, '#ff1a2a', range=7.5, blink=True, splash=4.0, mult=3.4, multLv=0.22, stun=1.4, dot={'mult': 0.3, 'multLv': 0.03, 'sec': 5}, combo=2),
     ],
     'elf': [

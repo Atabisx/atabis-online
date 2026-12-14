@@ -512,6 +512,7 @@ export const ITEM_MODELS = {
   demir_balta: { grip: 0.25, len: 1.2, center: true },
   altin_balta: { grip: 0.3, len: 1.3, center: true },
   kraliyet_asasi: { grip: 0.3, len: 1.25, center: true },
+  sihirli_asa: { grip: 0.22, len: 1.4, center: true },   // ince, kıvrımlı sihirli asa (kullanıcı modeli)
   talwar: { grip: 0.1, len: 1.3, center: true },
   // zırhlar: gövdeye oturacak boy (m) ve dikey kaydırma; omuzluk takılsın mı
   yelek: { armor: true, height: 0.5, y: -0.05, pads: false },
