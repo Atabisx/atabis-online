@@ -960,7 +960,7 @@ SKILLS = {
         sk('n_golge', 'Gölge Darbesi', 'Hedefin arkasına sıçrar; her zaman kritik vuran, kısa süre sersemleten sinsi bir darbe.', 'single', 18, 3, 7, '#3fe0ff', range=4.8, mult=2.0, multLv=0.15, crit=True, combo=2, stun=0.8),
         sk('n_zehir', 'Zehirli Hançer', 'Vurur ve 8 saniye zehirler.', 'single', 15, 2, 9, '#6fd36f', range=4.8, mult=1.0, multLv=0.06, dot={'mult': 0.45, 'multLv': 0.05, 'sec': 8}, combo=0),
         sk('n_yagmur', 'Hançer Yağmuru', 'Çevresine hançer yağdırır.', 'aoe', 28, 4, 12, '#3fe0ff', radius=5, mult=1.2, multLv=0.1, combo=1),
-        sk('n_adim', 'Kaçış Adımı', '30 saniye hareket ve saldırı hızını artırır.', 'self', 25, 2, 45, '#7be08f', buff={'stat': 'movespeed', 'base': 15, 'perLv': 1, 'dur': 30, 'extra': {'atkspeed': 10}}),
+        sk('n_adim', 'Kaçış Adımı', '30 saniye hareket hızını, saldırı hızını ve saldırı gücünü artırır.', 'self', 25, 2, 45, '#7be08f', buff={'stat': 'movespeed', 'base': 15, 'perLv': 1, 'dur': 30, 'extra': {'atkspeed': 10, 'atk': 40}}),
     ],
     'sura': [
         sk('u_kara', 'Karanlık Kılıç', '60 saniye saldırı gücünü artırır.', 'self', 30, 3, 60, '#8e44ad', buff={'stat': 'atk', 'base': 8, 'perLv': 5, 'dur': 60}),

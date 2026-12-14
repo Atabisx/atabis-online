@@ -1818,3 +1818,10 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Boss haritaları (Boss Vadisi, Kadim Boss Vadisi, Gölge Ejder Mağarası): `boss1.mp3`.
 - Metin taşı bölgeleri: Volkan + Kış Ovası `metin1`, Kale + Taş Ocağı `metin2`, Lanetli Harabe + Ejder Çukuru `metin3`.
 - Parçalar 96 kbps'e sıkıştırıldı (toplam ~10 MB).
+
+### 9.215 Rehber NPC, taş resmi, +9 parlaklık, köy zemini
+- Köy meydanındaki büyük bayrak kaldırıldı; yerine Rehber NPC'si (gezgin modeli) oyun bilgilerini penceresinde gösterir.
+- Taş takılı yuvada ve eşya açıklamasında taşın 3D resmi görünür.
+- +9 silah parlaması ~%25 kısıldı.
+- Suikastçı Kaçış Adımı: hareket hızı + saldırı hızı +%10 + saldırı gücü +40 (30 sn).
+- Karlı köy kaldırım dokusu yenilendi (beyaz ızgara yerine taş taş, koyu derz, seyrek kar).

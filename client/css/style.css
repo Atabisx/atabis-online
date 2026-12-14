@@ -291,7 +291,8 @@ body.standalone #fsBtn { display: none; }
 .upv { color: #7be08f; }
 .socks { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 4px; }
 .sock { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #5a5446; background: #0e0f0c; display: inline-block; }
-.sock.full { border-color: #f4f1e8; background: radial-gradient(circle at 35% 30%, #fff, var(--c) 55%, #000 120%); box-shadow: 0 0 6px var(--c); }
+.sock.full { width: 28px; height: 28px; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; border-color: var(--c); box-shadow: 0 0 6px var(--c); background: #0e0f0c; } .sock.full img { width: 130%; height: 130%; max-width: none; }
+.sock.full.old { border-color: #f4f1e8; background: radial-gradient(circle at 35% 30%, #fff, var(--c) 55%, #000 120%); box-shadow: 0 0 6px var(--c); }
 .socks small { font-size: 10px; }
 #smithList { overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
 #smithList .warn, .srow small.warn { color: #ff8a7a; }

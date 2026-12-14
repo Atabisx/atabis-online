@@ -48,26 +48,31 @@ export function groundTex(c1, c2, snow = false) {
 }
 // taş döşeme (meydan, yollar): düzensiz sıralı taşlar, harç; kışın aralar karlı
 export function cobbleTex(color, snow = false) {
-  return get(`c${color}${snow}`, () => {
+  return get(`c2${color}${snow}`, () => {
     const n = 512, [cv, ctx] = canvas(n), r = rng(21), base = C(color);
-    ctx.fillStyle = snow ? '#e9eef2' : css(base, 0.55); ctx.fillRect(0, 0, n, n);
-    const rows = 10, h = n / rows;
+    // derz koyu (taşlar arası); karlı köyde de beyaz ızgara görünmesin diye zemin koyu, üstüne seyrek kar
+    ctx.fillStyle = snow ? '#5b5750' : css(base, 0.45); ctx.fillRect(0, 0, n, n);
+    const rows = 7, h = n / rows;
     for (let y = 0; y < rows; y++) {
-      let x = (y % 2) * h * 0.5 - h;
+      let x = -r() * h;
       while (x < n) {
-        const w = h * (0.8 + r() * 0.7), k = 0.8 + r() * 0.4;
-        ctx.fillStyle = css(base, k); const pad = 3 + r() * 2;
-        const rx = x + pad, ry = y * h + pad, rw = w - pad * 2, rh = h - pad * 2, rad = 7;
+        const w = h * (0.7 + r() * 1.1), k = 0.72 + r() * 0.5, warm = r() < 0.5;
+        const c = base.clone().lerp(C(warm ? '#a8845a' : '#7d8794'), 0.18 + r() * 0.15);
+        ctx.fillStyle = css(c, k); const pad = 2 + r() * 2.5;
+        const rx = x + pad, ry = y * h + pad + (r() - 0.5) * 3, rw = w - pad * 2, rh = h - pad * 2, rad = 10 + r() * 8;
         ctx.beginPath(); ctx.moveTo(rx + rad, ry); ctx.arcTo(rx + rw, ry, rx + rw, ry + rh, rad); ctx.arcTo(rx + rw, ry + rh, rx, ry + rh, rad);
         ctx.arcTo(rx, ry + rh, rx, ry, rad); ctx.arcTo(rx, ry, rx + rw, ry, rad); ctx.fill();
-        ctx.fillStyle = 'rgba(255,255,255,0.10)'; ctx.fillRect(rx + 3, ry + 2, rw - 6, 3);          // üst ışık
-        ctx.fillStyle = 'rgba(0,0,0,0.12)'; ctx.fillRect(rx + 3, ry + rh - 4, rw - 6, 3);           // alt gölge
+        const g = ctx.createLinearGradient(rx, ry, rx + rw * 0.4, ry + rh);   // taşın yuvarlak, kabarık görünmesi
+        g.addColorStop(0, 'rgba(255,255,255,0.16)'); g.addColorStop(1, 'rgba(0,0,0,0.18)');
+        ctx.fillStyle = g; ctx.fill();
+        for (let q = 0; q < 6; q++) { ctx.fillStyle = r() < 0.5 ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.07)'; ctx.fillRect(rx + r() * rw * 0.8, ry + r() * rh * 0.8, 3 + r() * 6, 2 + r() * 4); }
         x += w;
       }
     }
-    noiseLayer(ctx, n, 8, C('#000000'), 0.12, 22);
-    if (snow) { noiseLayer(ctx, n, 6, C('#f4f8fb'), 0.55, 23); speckle(ctx, n, 500, ['rgba(255,255,255,.85)'], 2, 24); }
-    return finish(cv, 6);
+    noiseLayer(ctx, n, 6, C('#000000'), 0.16, 22);
+    noiseLayer(ctx, n, 24, C('#ffffff'), 0.10, 25);
+    if (snow) { noiseLayer(ctx, n, 5, C('#f4f8fb'), 0.28, 23); speckle(ctx, n, 260, ['rgba(255,255,255,.75)'], 2, 24); }
+    return finish(cv, 7);
   });
 }
 // sıva: kirli beyaz, lekeli

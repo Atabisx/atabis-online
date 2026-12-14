@@ -518,6 +518,7 @@ export const NPC_SPOTS = {
   depot: { x: 43.2, z: 33.2, name: 'Depo', kind: 'depot' },
   oracle: { x: 14.8, z: 33.2, name: 'Kâhin', kind: 'oracle' },
   alchemist: { x: 18.2, z: 33.2, name: 'Simyacı', kind: 'alchemist' },
+  guide: { x: 25, z: 25, name: 'Rehber', kind: 'guide' },
 };
 const LAKE_NPCS = [
   { x: 31, z: 21, name: 'Işınlayıcı', kind: 'teleport' },
@@ -550,7 +551,6 @@ function buildVillage(th, rnd) {
   const SH = ['#3d6a4a', '#7a2f2a', '#2f4f7a'], o = (i) => ({ rnd, snow, shutter: SH[i % SH.length] });
   void r; void o;   // meydandaki küçük evler kaldırıldı; yerine iki han var
   // meydanın tam ortasında Türk bayrağı; meydan ve sokaklar süs ipleriyle süslü
-  const top = flagMonument(u(10), u(10), snow);
   modelProp('xmas_tree', u(13.6), u(12.4), rnd, 0.6);   // meydandaki tek yılbaşı ağacı
   modelProp('kar_kizi', u(14.2), u(11.4), rnd, 3.9);   // ağacın yanında eşarplı kar kızı
   // meydan kalabalık olmasın: tek yılbaşı ağacı merkezde; kızak ve öbür çamlar köyün dış kısmında
@@ -558,7 +558,6 @@ function buildVillage(th, rnd) {
   // meydanın dört köşesinde altın parıltılı çağırıcı dikilitaşları
   for (const [x, z] of [[5.6, 5.6], [14.4, 5.6], [14.6, 14.8], [5.9, 14.6]]) modelProp('s_isik', u(x), u(z), rnd);
   const corners = [[6.7, 6.7], [13.3, 6.7], [13.3, 13.3], [6.7, 13.3]];
-  for (const [x, z] of corners) bunting(u(10), top - 3.4, u(10), u(x), 4.1, u(z), 0.7);          // gönderden fenerlere
   corners.forEach(([x, z], i) => { const [x2, z2] = corners[(i + 1) % 4]; bunting(u(x), 4.1, u(z), u(x2), 4.1, u(z2), 0.8); });
 
   // ana sokaklar boyunca karşılıklı süs ipleri
