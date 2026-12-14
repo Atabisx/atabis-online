@@ -198,7 +198,7 @@ def build_items():
         if key != 'b_cizme':
             items[key]['fish'] = key[2:]       # 3D görünüş türü (her balık farklı)
             items[key]['open'] = {'b_hamsi': 1, 'b_sazan': 2, 'b_alabalik': 3, 'b_levrek': 4, 'b_yayin': 6}[key]
-            items[key]['desc'] = 'Aç: içinden efsun nesneleri, yaprak, iksir, %5 inci, biraz yang ve şanslıysan Pet Sandığı ya da otomatik iksir çıkar. İstersen balıkçıya sat.'
+            items[key]['desc'] = 'Aç: içinden efsun nesneleri, yaprak, iksir, %5 inci, biraz yang ve şanslıysan Pet Yumurtası ya da otomatik iksir çıkar. İstersen balıkçıya sat.'
     # süreli eşyalar: kullanınca süre başlar (çevrimdışıyken de işler), üst üste kullanılırsa süre uzar
     for kind, nm, color in [('hp', 'Kırmızı', '#e0453a'), ('mp', 'Mavi', '#3d8fe0')]:
         for suf, label, sec in [('24s', '24 saat', 86400), ('48s', '48 saat', 2 * 86400), ('30g', '1 ay', 30 * 86400)]:
@@ -213,7 +213,6 @@ def build_items():
         items[f'sans_eldiven_{suf}'] = {'name': f'Şans Eldiveni ({label})', 'slot': 'use', 'timed': {'kind': 'dropglove', 'sec': sec}, 'glove': True,
             'desc': f"Kullanınca {label} boyunca canavarlardan ve boss'lardan eşya düşme şansın %30 artar. Yalnız Nesne Market'te satılır.",
             'lv': 1, 'price': 0, 'rarity': 3, 'color': '#ffcf5a', 'stack': 20}
-    items['pet_sandik'] = {'name': 'Pet Sandığı', 'slot': 'use', 'desc': 'Aç: içinden rastgele bir evcil hayvan çıkar (Ejder Yavrusu çok nadir). Balık tutarken nadiren takılır.', 'lv': 1, 'price': 0, 'rarity': 2, 'color': '#b48ad9', 'stack': 50}
     items['pet_persomen'] = {'name': 'Pet Geliştirme Perşömeni', 'slot': 'use', 'desc': 'Kuşandığın evcil hayvan 1 seviye atlar (en çok Sv. 30). Metin Avcısı görevinin ödülü.', 'lv': 1, 'price': 0, 'rarity': 2, 'color': '#7fe0b0', 'stack': 50}
     items['pet_yumurta'] = {'name': 'Pet Yumurtası', 'slot': 'use', 'desc': 'Aç: yumurtadan rastgele bir evcil hayvan çıkar; niteliği Sıradan, Güçlü ya da Mükemmel olabilir. Boss, metin taşı ve balık tutarken düşer.', 'lv': 1, 'price': 0, 'rarity': 1, 'color': '#f2e7c9', 'stack': 50, 'model': 'yumurta_pet'}
     items['kanat_tuyu'] = {'name': 'Kanat Tüyü', 'slot': 'material', 'desc': 'Kanatları evrimleştirmek için gerekir. Boss ve metin taşlarından düşer.', 'lv': 1, 'price': 0, 'rarity': 2, 'color': '#ffe9a8', 'stack': 200}
@@ -930,6 +929,9 @@ def build(items):
                  'bossSpots': [[64.5, 22.6], [-14.5, 29.1], [27.5, 64.6], [14.0, -13.4], [32.5, 14.1], [54.5, 51.1], [14.0, 37.6], [41.5, -11.4], [6.0, 12.1], [4.5, 59.1]],
                  'spawn': [25, 25], 'portals': [{'to': 0, 'x': 5, 'z': 25}],
                  'model': {'file': 'kis_ovasi', 'lod': 'kis_ovasi_lod', 'scale': 1, 'x': 25, 'z': 25}, 'decor': []})
+    for m in maps:   # silinen haritalar: kimse giremez, yaratık doğmaz (harita numaraları kaymasın diye kayıt kalır)
+        if m['name'] in ('Kum Denizi', 'Çöl Ovası'):
+            m.update({'hidden': True, 'spawns': [], 'bosses': [], 'bossSpots': [], 'portals': [], 'stones': 0, 'removed': True})
     return mobs, maps
 
 

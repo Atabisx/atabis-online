@@ -25,7 +25,7 @@ const VILLAGES = R.MAPS.filter((m) => m.village).map((m) => m.id);
 const HORSE_QUEST = { level: 25, mob: 'vkurt', count: 20 };
 // balık tutarken takılanlar: balıklar, istiridye, yapraklar, efsun nesneleri ve nadiren pet sandığı
 const FISH_TABLE = [['b_hamsi', 34], ['b_sazan', 22], ['b_alabalik', 13], ['b_levrek', 8], ['b_yayin', 3], ['istiridye', 4], ['b_cizme', 5],
-  ['yaprak_mor', 4], ['yaprak_mavi', 3], ['yaprak_kirmizi', 2], ['efsun', 2.5], ['efsun_degis', 2], ['pet_sandik', 1], ['pet_yumurta', 1.5]];
+  ['yaprak_mor', 4], ['yaprak_mavi', 3], ['yaprak_kirmizi', 2], ['efsun', 2.5], ['efsun_degis', 2], ['pet_yumurta', 2.5]];
 const PET_BOX = [['pet_kurt', 20], ['pet_tilki', 20], ['pet_fantazi_tilki', 8], ['pet_limon_civciv', 8], ['pet_emberkit', 6], ['pet_mavi_ejder', 3], ['pet_efsane_ejder', 2], ['pet_ejder', 3], ['pet_yumurta_ejder', 5], ['pet_kristal_ejder', 2], ['pet_koloss', 2], ['pet_leopar', 3]];
 
 const HERBS = ['ot_zumrut', 'ot_altin', 'ot_alev', 'ot_kaya', 'ot_kan', 'ot_bulut'];
@@ -896,7 +896,7 @@ function createWorld(io) {
         sendInv(p);
         return;
       }
-      if (it.key === 'pet_sandik') {
+      if (it.key === 'pet_yumurta') {
         const pet = roll(PET_BOX);
         consume(it);
         if (!addItem(p, pet, 1)) { addItem(p, 'pet_sandik', 1); notice(p, 'Envanterin dolu!'); sendInv(p); return; }
@@ -1067,7 +1067,7 @@ function createWorld(io) {
       if (!addItem(p, key, 1)) { socket.emit('fishEnd', { ok: false, msg: 'Envanterin dolu!' }); return; }
       sendInv(p);
       socket.emit('fishEnd', { ok: true, msg: R.ITEMS[key].slot === 'fish' ? `${R.ITEMS[key].name} tuttun!` : `Oltana ${R.ITEMS[key].name} takıldı!`, key });
-      if (key === 'pet_sandik') z0announce(p, `${p.name} oltasıyla bir Pet Sandığı çıkardı!`);
+      if (key === 'pet_yumurta') z0announce(p, `${p.name} oltasıyla bir Pet Yumurtası çıkardı!`);
       ach.fishCaught(p, key);
       if (!key.startsWith('b_cizme')) social.progress(p, 'fish');
     });

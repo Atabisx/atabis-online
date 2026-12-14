@@ -509,16 +509,16 @@ function obelisk(X, Z) {
 // NPC'ler dış halkadaki boş evlerin önüne, birbirinden ≥ 19 birim uzağa dağıtıldı (ışınlayıcı meydanda kalır)
 export const NPC_SPOTS = {
   // satıcılar evlere paylaştırıldı: meydandaki büyük ev (Market + Silahçı), küçük tapınak (Kâhin), iki han (Zırhçı, Kostümcü | Depo, Demirci, Seyis)
-  market: { x: 16.5, z: 19.5, name: 'Market (İksir)', kind: 'potions' },
-  weapons: { x: 19.5, z: 16.5, name: 'Silahçı', kind: 'weapons' },
+  market: { x: 14.8, z: 16.8, name: 'Market (İksir)', kind: 'potions' },
+  weapons: { x: 18.2, z: 16.8, name: 'Silahçı', kind: 'weapons' },
   armor: { x: 46.8, z: 16.8, name: 'Zırhçı', kind: 'armor' },
   cosmetic: { x: 50.2, z: 16.8, name: 'Kostümcü', kind: 'cosmetics' },
   teleport: { x: 28.5, z: 33.8, name: 'Işınlayıcı', kind: 'teleport' },
   stable: { x: 50.2, z: 33.2, name: 'Silahçı', kind: 'stable' },
   blacksmith: { x: 46.8, z: 33.2, name: 'Demirci', kind: 'blacksmith' },
   depot: { x: 43.2, z: 33.2, name: 'Depo', kind: 'depot' },
-  oracle: { x: 33.0, z: 21.5, name: 'Kâhin', kind: 'oracle' },
-  alchemist: { x: 36.0, z: 25.5, name: 'Simyacı', kind: 'alchemist' },
+  oracle: { x: 14.8, z: 33.2, name: 'Kâhin', kind: 'oracle' },
+  alchemist: { x: 18.2, z: 33.2, name: 'Simyacı', kind: 'alchemist' },
   santa: { x: 25.0, z: 26.5, name: 'Noel Baba', kind: 'santa' },
 };
 const LAKE_NPCS = [
@@ -1274,10 +1274,8 @@ function buildJapanese(rnd, def = {}) {
   P('j_bench', 18.5, 31, 0.3); P('j_bench', 32, 19, Math.PI + 0.3);
   for (const [x, z] of [[21.5, -2], [28.5, -2], [21.5, 52], [28.5, 52], [54, 21.5], [54, 28.5], [-4, 21.5], [-4, 28.5]]) P('j_lamp_1', x, z, 0);
   // küçük tapınak ve çevresi (güney)
-  const tx = 33.5, tz = 15.5;   // küçük tapınak köy meydanının kuzeydoğusuna, meydana bakar
-  P('j_small_temple', tx, tz, -Math.PI / 4);
-  P('j_lamp_1', tx - 3.5, tz + 4.5, 0); P('j_lamp_1', tx + 3.5, tz + 4.5, 0);
-  P('orman_hani', 11, 11, Math.PI / 4);   // büyük siyah çatılı ahşap ev (Market ve Silahçı burada), meydanın kuzeybatısı
+  // batı yolunun iki yanında karşılıklı iki han (doğudaki çiftin aynısı, düz hizalı): kuzeydeki Market + Silahçı, güneydeki Kâhin + Simyacı
+  P('orman_hani', 13, 13.3, Math.PI / 2); P('orman_hani', 13, 36.7, -Math.PI / 2);
   // iki geleneksel ev: batı ve kuzey-doğu
   P('orman_hani', 45, 13.3, Math.PI / 2); P('orman_hani', 45, 36.7, -Math.PI / 2);   // iki büyük ahşap han karşılıklı; avluları doğu yoluna bakar, satıcılar avlularda
   P('j_shed', 52, -22, -0.4); P('j_straw_1_basket', 44, -14, 0);
@@ -1286,7 +1284,7 @@ function buildJapanese(rnd, def = {}) {
     if (Math.hypot(x - VC, z - VC) > VR - m || Math.hypot(x - VC, z - VC) < 19 + m) return false;
     if (Math.abs(x - VC) < 4 + m || Math.abs(z - VC) < 4 + m) return false;
     for (const n of Object.values(NPC_SPOTS)) if (Math.hypot(x - n.x, z - n.z) < 5 + m) return false;
-    for (const [px, pz, r] of [[33.5, 15.5, 8], [11, 11, 14], [52, -22, 6], [45, 13.3, 15], [45, 36.7, 15], [-2, 34, 12], [4, 10, 8]]) if (Math.hypot(x - px, z - pz) < r + m) return false;
+    for (const [px, pz, r] of [[13, 13.3, 15], [13, 36.7, 15], [52, -22, 6], [45, 13.3, 15], [45, 36.7, 15], [-2, 34, 12], [4, 10, 8]]) if (Math.hypot(x - px, z - pz) < r + m) return false;
     for (let d = 0; d < 10; d++) { const a = [28, 52, 75, 118, 145, 205, 232, 256, 300, 328][d] * Math.PI / 180; if (Math.hypot(x - (VC + Math.cos(a) * 40), z - (VC + Math.sin(a) * 40)) < 7 + m) return false; }
     return true;
   };

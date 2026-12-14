@@ -1752,3 +1752,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.200 Ganimet sahipliği (Metin2 tarzı) + Noel Baba Avı
 - Boss, metin taşı ve yaratık ganimetleri düşünce **30 saniye** sadece en çok hasar vuran oyuncunun (ve grubunun) olur; sonra herkes alabilir. Başkasının ganimetine basınca kalan süre yazılır.
 - Yeni etkinlik **Noel Baba Avı** (Cmt/Paz 21:30, 30 dk; `/etkinlik noel`): "Noel Baba Diyarı" haritası açılır. 3 Noel Baba boss'u 9 sn'de bir haritada başka bir yere ışınlanır (kıvılcım efekti). Ganimet: bol ot (Şifa/Güç/Ruh + nadir otlar), sandık, iksir, 6. kademe eşya. Model hafif (20 bin üçgen).
+
+### 9.201 Pet Yumurtası, çöl haritaları, köy hanları
+- Pet Sandığı kaldırıldı; balık, dünya boss'u ödülü ve eski sandıklar (envanterde kalanlar) Pet Yumurtası'na dönüştü.
+- Kum Denizi ve Çöl Ovası kapatıldı (girilemez, yaratık doğmaz; harita numaraları kaymasın diye kayıt duruyor).
+- Köyde çapraz duran büyük ev ve tapınak kalktı; batı yolunda iki han karşılıklı, düz hizalı (doğudaki çiftin aynısı). Market + Silahçı kuzey hanın, Kâhin + Simyacı güney hanın önünde.

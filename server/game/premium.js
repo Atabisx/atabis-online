@@ -62,7 +62,7 @@ function createPremium(W) {
       if (Math.random() < 0.15) roll.push(['efsun', 1]);
       if (Math.random() < 0.25) roll.push(['efsun_degis', 1]);
       if (Math.random() < 0.15) roll.push([R.LEAVES[Math.floor(Math.random() * R.LEAVES.length)], rnd(1, 2)]);
-      if (Math.random() < 0.05) roll.push(['pet_sandik', 1]);
+      if (Math.random() < 0.05) roll.push(['pet_yumurta', 1]);
       // inci: her balıkta %5 (beyaz çoğu zaman, mavi ara sıra, kırmızı nadir); demircide evrim ve inci dönüştürmede kullanılır
       if (Math.random() < 0.05) { const r = Math.random(); roll.push([r < 0.72 ? 'inci_beyaz' : r < 0.95 ? 'inci_mavi' : 'inci_kirmizi', 1]); }
       if (Math.random() < 0.05) roll.push([['tas_yakut', 'tas_safir', 'tas_zumrut', 'tas_ametist'][Math.floor(Math.random() * 4)], 1]);
@@ -82,7 +82,7 @@ function createPremium(W) {
     const parts = [...got].map(([k, q]) => `${R.ITEMS[k].name}${q > 1 ? ' x' + q : ''}`);
     if (yang) parts.unshift(`${yang.toLocaleString('tr-TR')} yang`);
     notice(p, `${opened} ${def.name} açıldı: ${parts.join(', ') || 'boş çıktı'}${full ? ' (envanter doldu)' : ''}.`);
-    if (got.has('pet_sandik') && p.zone) p.zone.emit('announce', `${p.name} balığın içinden Pet Sandığı çıkardı!`);
+    if (got.has('pet_yumurta') && p.zone) p.zone.emit('announce', `${p.name} balığın içinden Pet Yumurtası çıkardı!`);
     const rare = [...got.keys()].find((k) => /_30g$/.test(k));
     if (rare && p.zone) p.zone.emit('announce', `${p.name} balığın içinden ${R.ITEMS[rare].name} çıkardı!`);
     p.socket.emit('fishOpened', { n: opened, yang, items: [...got] });
