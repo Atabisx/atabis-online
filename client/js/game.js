@@ -3084,7 +3084,7 @@ function renderChar() {
   pts.textContent = attrs.free; pts.style.display = attrs.free > 0 ? '' : 'none';
   if (!charwinEl.classList.contains('open')) return;
   document.getElementById('charFree').textContent = attrs.free > 0 ? `Boş puan: ${attrs.free}` : 'Boş puan yok';
-  const cls = (CLASSES[myClass] || {}).name || myClass;
+  const cls = (CLASSES[mySkin] || CLASSES[myClass] || {}).name || myClass;
   document.getElementById('charHead').innerHTML = `<span><b>${esc(myName || '')}</b> · ${esc(cls)}</span><span>Seviye <b>${myLevel}</b></span>`;
   document.getElementById('charStats').innerHTML = ['str', 'vit', 'int', 'dex'].map((k) => {
     const st = STAT_INFO[k], v = attrs.values[k], can = attrs.free > 0 && v < attrs.max;

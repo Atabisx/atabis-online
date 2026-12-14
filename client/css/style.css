@@ -1135,3 +1135,29 @@ body.desk #mineBtn { bottom: 100px; }
 #charScreen .selbar .btn.big { min-width: 280px; min-height: 60px; font-size: 20px; border-color: #ffe08a; color: #3a1c04; }
 #charScreen .selbar .btn.big::before { content: '\2694\FE0E '; margin-right: 6px; }
 @media (max-width: 800px), (max-height: 520px) { #charScreen .selbar .btn.big { min-width: 150px; min-height: 44px; font-size: 14px; } #charScreen .selbar .btn { min-height: 40px; } .lslot .plate b { font-size: 13px; } .lslot.sel .plate b { font-size: 15px; } }
+
+/* ===== 9.225 Karakter penceresi + modal kutuları: altın işlemeli cam görünüm; HUD isim satırı ===== */
+.hudid { display: flex; flex-direction: column; gap: 0; width: 160px; line-height: 1.15; }
+.hudid b { font-size: 14px; color: #fff4d0; text-shadow: 0 1px 2px #000; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hudid span { font-size: 10px; color: #e8b54a; letter-spacing: .06em; text-transform: uppercase; }
+.modal { background: radial-gradient(ellipse at center, rgba(10,8,4,.35), rgba(0,0,0,.72)); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
+.modalbox { position: relative; background: linear-gradient(180deg, rgba(34,28,16,.97), rgba(14,12,8,.98)); border: 2px solid #b8893a; border-radius: 18px;
+  box-shadow: 0 0 0 1px #3a2c12, 0 0 0 4px rgba(184,137,58,.25), 0 18px 50px rgba(0,0,0,.7), inset 0 0 40px rgba(232,181,74,.07); }
+.modalbox::before, .modalbox::after { content: '◆'; position: absolute; top: -9px; color: #e8b54a; font-size: 14px; text-shadow: 0 0 8px #000; pointer-events: none; }
+.modalbox::before { left: 22px; } .modalbox::after { right: 22px; }
+.modalbox .mhead { padding-bottom: 8px; border-bottom: 1px solid rgba(232,181,74,.35); background: linear-gradient(90deg, transparent, rgba(232,181,74,.07), transparent); }
+.modalbox .mhead > b { font-size: 17px; letter-spacing: .14em !important; color: #ffd98a !important; text-shadow: 0 0 12px rgba(232,181,74,.45); }
+.modalbox .xbtn { background: linear-gradient(180deg, #4a3a1c, #2a2010); border: 1px solid #b8893a; color: #ffe9b0; }
+.charbox .charhead { border-bottom: 1px solid rgba(232,181,74,.3); }
+.charbox .charhead b { color: #fff4d0; font-size: 20px; text-shadow: 0 0 10px rgba(232,181,74,.4); }
+.charbox .st-row { background: linear-gradient(90deg, rgba(70,52,20,.75), rgba(22,18,10,.9)); border: 1px solid #6a5226; border-radius: 12px; box-shadow: inset 0 1px 0 rgba(255,225,150,.12); }
+.charbox .st-row.main { border-color: #e8b54a; box-shadow: 0 0 14px rgba(232,181,74,.3), inset 0 1px 0 rgba(255,225,150,.2); }
+.charbox .st-row .st-ico { box-shadow: inset 0 -3px 0 rgba(0,0,0,.28), 0 0 10px rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.35); }
+.charbox .st-row .st-val { font-size: 24px; }
+.charbox .charderived { background: rgba(0,0,0,.28); border: 1px solid #4a3a1a; border-radius: 12px; margin-top: 6px; padding: 10px 12px; }
+.charbox .charderived span { padding: 2px 0; border-bottom: 1px dotted rgba(232,181,74,.15); }
+.charbox .charderived span b { color: #ffe08a; }
+/* karakter seçme ekranı: sol liste altın çerçeveli cam */
+.slots.panel { background: linear-gradient(180deg, rgba(34,28,16,.82), rgba(12,10,6,.86)); border: 1.5px solid #b8893a; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); box-shadow: 0 10px 34px rgba(0,0,0,.6), inset 0 0 26px rgba(232,181,74,.07); }
+.slotlist .charcard { border: 1px solid #6a5226; border-radius: 12px; }
+.slotlist .charcard.sel { background: linear-gradient(90deg, rgba(110,78,22,.9), rgba(40,28,10,.9)); }

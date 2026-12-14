@@ -1870,3 +1870,10 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Hiçlik Yozlaştırıcısı ve Ejder Muhafızı artık yaklaşınca saldırmaz (aggro 0); karakter önce vurmalı.
 - Ejder Muhafızı ölçeği 2.6 → 4.2.
 - Sunucu verisi (`shared/mobs.json`) değiştiği için sunucu güncellenmeli; telefonda denenmedi.
+
+### 9.225 Karakter penceresi ve modal kutuları güzelleştirildi
+- Karakter (stat) penceresi ve tüm açılır pencereler: altın işlemeli çerçeve, köşe süsleri, arkada bulanık (blur) oyun sahnesi, altın parlak puan satırları ve +/+5 düğmeleri.
+- Pencerede sınıf adı artık doğru ("Büyücü" yerine "Uçurum İmparatoriçesi").
+- Sol üst HUD: isim ile sınıf adı birbirine giriyordu; iki satıra ayrıldı.
+- Karakter seçme ekranındaki sol liste de aynı altın cam çerçeveye alındı (arka plan 9.221'deki tapınak sahnesi).
+- Telefonda denenmedi; pencere statik test sayfasında görüntülendi.
