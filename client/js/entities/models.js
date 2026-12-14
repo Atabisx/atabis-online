@@ -74,7 +74,7 @@ export const MOB_MODELS = {
   iblis_mor:   { kind: 'skel', size: 2.3, clips: { idle: 'Idle', walk: 'Walk', run: 'Run', atk: 'Atk', die: 'Death' } },
   // Kara Taht boss'u: kullanıcının getirdiği demon ejder (FBX'ten GLB'ye çevrildi, 10 animasyon)
   // Karanlık Kraliçe Ejderi: dik duran, iskeletsiz ejder heykeli (FBX'ten); ayakları y=0, kuyruk zeminin altında kalır
-  noelbaba_figur: { kind: 'statue', size: 2.1, noMetal: true },   // Noel Baba Diyarı bosu (hafif, 20 bin üçgen)
+  noelbaba_figur: { kind: 'statue', size: 2.1, noMetal: true, walkBob: true, freq: 7 },   // Noel Baba Diyarı bosu (hafif, 20 bin üçgen)
   cadi_ejder:  { kind: 'statue', size: 20, keepY: true },
   demon_ejder: { kind: 'skel', size: 4.6, clips: { idle: ['Idle', 'Idle2'], walk: 'Walk', run: 'Run', atk: ['Atk', 'Atk2'], hit: 'Hit', die: 'Death', roar: 'Roar' }, walkRate: 1.1 },
 };
@@ -333,6 +333,7 @@ export function animatedInstance(scene, spec) {
     else if (spec.kind === 'sit') y = Math.abs(Math.sin(cyc * 0.5)) * 0.18 * size * move;   // oturan köpek zıplayarak ilerler
     else if (spec.kind === 'humanoid' || spec.kind === 'bird') y = Math.abs(Math.sin(cyc)) * 0.03 * size * move;
     else if (spec.kind === 'robe') y = 0.12 * size + Math.sin(t * 1.6) * 0.05 * size;      // büyücü havada süzülür
+    else if (spec.walkBob) { y = Math.abs(Math.sin(cyc)) * 0.07 * size * move; holder.rotation.z = Math.sin(cyc) * 0.09 * move + Math.sin(t * 0.7) * 0.01 * (1 - move); holder.scale.y = 1 + Math.sin(t * 1.6) * 0.006; }   // yürürken sekip yana sallanır
     else if (spec.kind === 'statue') { y = 0; holder.rotation.z = Math.sin(t * 0.7) * 0.012; holder.scale.y = 1 + Math.sin(t * 1.6) * 0.006; }   // ağır nefes
     if (spec.hop) {
       // evcil hayvan: yürürken zıplayarak, sağa sola sallanarak ilerler; boşta nefes alır

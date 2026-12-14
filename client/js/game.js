@@ -662,7 +662,7 @@ const NPC_MODELS = {
   armor: { url: 'models/mobs/cehennem_sovalyesi.glb', height: 2.1, still: true },
   cosmetics: { url: 'models/mobs/solgun_elf.glb', height: 1.95, still: true },
   // Noel Baba: iskeletli, köy meydanında yürür (kış etkinliği)
-  santa: { url: 'models/npc/noelbaba.glb', height: 1.9, scale: 1.055, anim: 'walk', still: true, wander: 4.5 },
+  santa: { url: 'models/npc/noelbaba.glb', height: 1.9, scale: 1.055, anim: 'walk', still: true, wander: 14 },
 };
 const npcModel = {};          // kind -> yüklenen sahne
 const npcWaiting = {};        // kind -> modeli bekleyen NPC'ler
@@ -4598,9 +4598,9 @@ function loop() {
             const dx = w.tx - pos.x, dz = w.tz - pos.z, d = Math.hypot(dx, dz);
             if (d < 0.3) {
               for (let i = 0; i < 8; i++) { const a = Math.random() * 6.283, r = 1.5 + Math.random() * (w.r - 1.5), x = w.cx + Math.cos(a) * r, z = w.cz + Math.sin(a) * r; if (free(x, z)) { w.tx = x; w.tz = z; break; } }
-              w.wait = 2 + Math.random() * 3;
+              w.wait = 0.8 + Math.random() * 2;
             } else {
-              const st = Math.min(d, 1.1 * dt), nx = pos.x + dx / d * st, nz = pos.z + dz / d * st;
+              const st = Math.min(d, 1.7 * dt), nx = pos.x + dx / d * st, nz = pos.z + dz / d * st;
               if (free(nx, nz)) { pos.x = nx; pos.z = nz; pos.y = groundH(nx, nz) || 0; moving = true; p.ry = Math.atan2(dx, dz); }
               else { w.tx = pos.x; w.tz = pos.z; w.wait = 0.5; }
             }
