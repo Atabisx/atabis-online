@@ -313,7 +313,7 @@ class Zone {
     const tp = R.totals(p);
     if (tt.block && Math.random() * 100 < Math.max(0, tt.block - (tp.blockpierce || 0))) { this.emit('hit', { id: t.id, kind: 'player', dmg: 0, miss: true, hp: t.hp, max: t.maxHp, by: p.id }); return; }   // kalkanla engelleme
     let { dmg, crit } = R.playerDamage(p, R.defense(t) * 2, combo, mult * 0.55, forceCrit, t.class);
-    const wd = Math.min(60, tt['def_' + (R.WEAPON_TYPE[p.skin || p.class] || 'kilic')] || 0);   // rakibin "… Savunması" efsunu
+    const wd = Math.min(60, tt['def_' + R.weaponTypeOf(p)] || 0);   // rakibin "… Savunması" efsunu
     if (wd) dmg = Math.max(1, Math.round(dmg * (1 - wd / 100)));
     this.hooks.pvpDamage(p, t, dmg, crit);
   }

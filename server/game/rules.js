@@ -80,12 +80,11 @@ const BONUS_TYPES = {
   res_ruzgar:  { name: 'Rüzgâr Direnci', unit: '%', grades: W5(2, 4, 6, 10, 15), slots: ['armor', 'helmet', 'bracelet'] },
   res_buyu:    { name: 'Büyü Direnci', unit: '%', grades: W5(2, 4, 6, 10, 15), slots: ['armor', 'helmet', 'bracelet'] },
   def_kilic:   { name: 'Kılıç Savunması', unit: '%', grades: W5(2, 4, 6, 10, 15), slots: ['armor', 'earring', 'necklace', 'shoes'] },
-  def_ikiel:   { name: 'İki Elli Savunması', unit: '%', grades: W5(2, 4, 6, 10, 15), slots: ['armor', 'earring', 'necklace', 'shoes'] },
   def_hancer:  { name: 'Hançer Savunması', unit: '%', grades: W5(2, 4, 6, 10, 15), slots: ['armor', 'earring', 'necklace', 'shoes'] },
-  def_ok:      { name: 'Ok Savunması', unit: '%', grades: W5(2, 4, 6, 10, 15), slots: ['armor', 'earring', 'necklace', 'shoes'] },
-  def_can:     { name: 'Çan Savunması', unit: '%', grades: W5(2, 4, 6, 10, 15), slots: ['armor', 'earring', 'necklace', 'shoes'] },
-  def_yelpaze: { name: 'Yelpaze Savunması', unit: '%', grades: W5(2, 4, 6, 10, 15), slots: ['armor', 'earring', 'necklace', 'shoes'] },
-  def_pence:   { name: 'Pençe Savunması', unit: '%', grades: W5(2, 4, 6, 10, 15), slots: ['armor', 'earring', 'necklace', 'shoes'] },
+  def_asa:     { name: 'Asa Savunması', unit: '%', grades: W5(2, 4, 6, 10, 15), slots: ['armor', 'earring', 'necklace', 'shoes'] },
+  def_yay:     { name: 'Yay Savunması', unit: '%', grades: W5(2, 4, 6, 10, 15), slots: ['armor', 'earring', 'necklace', 'shoes'] },
+  def_agir:    { name: 'Balta ve Çekiç Savunması', unit: '%', grades: W5(2, 4, 6, 10, 15), slots: ['armor', 'earring', 'necklace', 'shoes'] },
+  def_mizrak:  { name: 'Mızrak Savunması', unit: '%', grades: W5(2, 4, 6, 10, 15), slots: ['armor', 'earring', 'necklace', 'shoes'] },
   hpregen:   { name: 'Can Yenileme', unit: '%', grades: W5(4, 8, 12, 20, 30), slots: ['armor', 'helmet', 'bracelet', 'shield', 'necklace'] },
   movespeed: { name: 'Hareket Hızı', unit: '%', grades: W5(2, 4, 6, 10, 20), slots: ['earring'] },
   exp:       { name: 'Tecrübe Bonusu', unit: '%', grades: W5(2, 4, 6, 8, 20), slots: ['helmet', 'shield', 'necklace'] },
@@ -111,8 +110,22 @@ const MOB_ELEM = {
 const raceOf = {}, elemOf = {};
 for (const [r, l] of Object.entries(MOB_RACE)) for (const k of l) raceOf[k] = r;
 for (const [r, l] of Object.entries(MOB_ELEM)) for (const k of l) elemOf[k] = r;
-// sınıfların silah türü (PvP'de rakibin "… Savunması" efsunu buna göre çalışır)
-const WEAPON_TYPE = { savasci: 'kilic', sura: 'kilic', ninja: 'hancer', elf: 'hancer', okcu: 'ok', saman: 'can', imparatorice: 'ikiel', iblis: 'ok' };
+// silah türleri (oyundaki silah adlarından): PvP'de rakibin "… Savunması" efsunu saldıranın eline aldığı silaha göre çalışır
+const WEAPON_KEYS = ['kilic', 'hancer', 'asa', 'yay', 'agir', 'mizrak'];
+const CLASS_WEAPON = { saman: 'asa', okcu: 'yay', ninja: 'hancer', elf: 'hancer' };      // silahsızken sınıfa göre
+function weaponTypeOf(p) {
+  const it = p.equip && p.equip.weapon, def = it && ITEMS[it.key];
+  if (def) {
+    const n = String(def.name || '').toLocaleLowerCase('tr');
+    if (def.type === 'staff' || /\basas[ıi]?\b|\basa\b/.test(n)) return 'asa';
+    if (/hançer/.test(n)) return 'hancer';
+    if (/\byay/.test(n)) return 'yay';
+    if (/balta|çekiç/.test(n)) return 'agir';
+    if (/mızrak/.test(n)) return 'mizrak';
+    return 'kilic';
+  }
+  return CLASS_WEAPON[p.skin || p.class] || 'kilic';
+}
 function CLASS_KEYS_BONUS() { return Object.keys(CLS_NAMES); }
 // bu ekipman türünde çıkabilecek efsunlar
 function bonusPool(slot) { return Object.keys(BONUS_TYPES).filter((k) => BONUS_TYPES[k].slots.includes(slot)); }
@@ -276,7 +289,7 @@ function totals(p) {
   for (const c of CLASS_KEYS) s['vs_' + c] = 0;
   for (const r of Object.keys(MOB_RACE)) s['vs_' + r] = 0;
   for (const e of Object.keys(MOB_ELEM)) s['res_' + e] = 0;
-  for (const w of new Set(Object.values(WEAPON_TYPE))) s['def_' + w] = 0;
+  for (const w of WEAPON_KEYS) s['def_' + w] = 0;
   const sb = statBonus(p);
   for (const k of Object.keys(sb)) s[k] += sb[k];
   for (const slot of EQUIP_SLOTS) {
@@ -436,6 +449,6 @@ const skillLabel = (lv) => (lv > 17 ? 'M' + (lv - 17) : String(lv));
 
 module.exports = { WING_STAGES, wingEvo, wingMul, TF_LEVEL, TF_RAGE, TF_BASE_SEC, TF_FORMS, tfOn, get EXP_GAIN_MUL() { return TUNE.expGainMul; }, get EVOLVE_CHANCE() { return TUNE.evolveChance; }, get STAT_PER_LEVEL() { return TUNE.statPerLevel; }, TUNE, TUNE_DEFAULT, setTune, LEAF_N, EVOLVE_PEARLS, PEARL_KEYS, START_LEVEL, EVOLVE_LEAVES, evolveCost, startKit, STONE_TYPES, STONE_SPECIALS, CLASS_KEYS, fixKey, fixItems, fixEquip,
   ITEMS, CLASSES, MOBS, MAPS, SKILLS, MAX_LEVEL, INV_SIZE, invSize, EQUIP_SLOTS, GEAR_SLOTS, BASE_SPEED, MELEE_RANGE, SKILL_UNLOCK, SKILL_MAX,
-  BONUS_TYPES, WEAPON_TYPE, raceOf, elemOf, bonusPool, PET_MAX, PET_STAGES, PET_QUALITY, PET_SKILLS, petExpFor, petLv, petEvo, petInfo, rollPetQuality, MAX_UP_PLUS, maxUpOf, setInfo, setBonusAt, rollBonus, maxBonus, MAX_UP, LEAVES, leafNeed, UP_CHANCE, STONE_UP_CHANCE, STONE_ADD_CHANCE, SOCKETS, upgradeCost, stoneUpCost, upBonus, expForLevel, STAT_KEYS, STAT_MAX, BASE_STATS, MAIN_STAT, statValues, statPointsFree, statBonus, skillMul, classOf, skillsOf, skillPoints, totals, maxHp, maxMp, defense, attackPower,
+  BONUS_TYPES, weaponTypeOf, raceOf, elemOf, bonusPool, PET_MAX, PET_STAGES, PET_QUALITY, PET_SKILLS, petExpFor, petLv, petEvo, petInfo, rollPetQuality, MAX_UP_PLUS, maxUpOf, setInfo, setBonusAt, rollBonus, maxBonus, MAX_UP, LEAVES, leafNeed, UP_CHANCE, STONE_UP_CHANCE, STONE_ADD_CHANCE, SOCKETS, upgradeCost, stoneUpCost, upBonus, expForLevel, STAT_KEYS, STAT_MAX, BASE_STATS, MAIN_STAT, statValues, statPointsFree, statBonus, skillMul, classOf, skillsOf, skillPoints, totals, maxHp, maxMp, defense, attackPower,
   speedMul, attackCooldown, playerDamage, mobDamage, expGain, skillLabel,
 };
