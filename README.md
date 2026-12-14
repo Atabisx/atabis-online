@@ -1785,3 +1785,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.207 Suikastçı hançer zinciri
 - Hançer zinciri sadece Suikastçı: Katana, Lav Kılıcı, Gece Taşı Kılıcı silindi. Zincir Magma Hançeri (ilk, metin taşından düşer) ile başlar: Magma -> Yılan -> Kızıl Çift Uçlu -> Buz Katana -> Dikenli Gölge -> Mor Orkide.
 - Zincirdeki bütün silahlar çift elde taşınır (`dual`). Eski katana/lav/gece taşı eşyaları Magma/Yılan Hançeri olarak değişir; Suikastçı başlangıç silahı Magma Hançeri.
+
+### 9.208 Köy sadeleştirme
+- Meydandaki kardan adam, küçük Türk bayrakları (meydan köşeleri ve kapılar) ve bankalar kaldırıldı. Ortadaki büyük Türk bayrağı duruyor.

@@ -560,13 +560,13 @@ function buildVillage(th, rnd) {
   const corners = [[6.7, 6.7], [13.3, 6.7], [13.3, 13.3], [6.7, 13.3]];
   for (const [x, z] of corners) bunting(u(10), top - 3.4, u(10), u(x), 4.1, u(z), 0.7);          // gönderden fenerlere
   corners.forEach(([x, z], i) => { const [x2, z2] = corners[(i + 1) % 4]; bunting(u(x), 4.1, u(z), u(x2), 4.1, u(z2), 0.8); });
-  for (const [x, z] of corners) { add(new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.6, 6), mat('#c9ccd2')), u(x) + 0.05, 5.0, u(z), false); wavingFlag(u(x) + 0.08, 5.45, u(z), 1.1, Math.atan2(u(z) - u(10), u(x) - u(10)) * -1); }
+
   // ana sokaklar boyunca karşılıklı süs ipleri
   for (const t of [3.5, 16.5]) { bunting(u(9.0), 3.6, u(t), u(11.0), 3.6, u(t), 0.5); bunting(u(t), 3.6, u(9.0), u(t), 3.6, u(11.0), 0.5); }
   // sokak süsleri: fıçılar, sandıklar, araba, banklar
   for (const [x, z] of [[6.2, 5.6], [13.9, 11.6]]) barrel(u(x), u(z), snow);
   for (const [x, z, s2] of [[13.6, 6.0, 0.9]]) crate(u(x), u(z), s2, snow);
-  bench(u(8.0), u(7.2), 0, snow);
+
   // köy içi ağaçlar ve kar yığınları (meydanı boğmadan)
   // (köy içi ağaçlar kaldırıldı)
   if (snow) for (const [x, z, s2] of [[5.6, 6.2, 1.2], [14.6, 14.0, 1.0]]) snowpile(u(x), u(z), s2);
@@ -578,7 +578,7 @@ function buildVillage(th, rnd) {
   for (const [x, z] of [[6.7, 6.7], [13.3, 6.7], [6.7, 13.3], [13.3, 13.3]]) lantern(u(x), u(z));
   if (v.snowRoof) {
     // köy meydanında kardan adamlar ve kar yığınları, evlerin önünde odun yığını
-    snowman(u(8.2), u(9.0));
+
     for (const [x, z] of [[7.6, 5.4], [12.8, 5.8], [3.6, 14.5], [14.6, 16.2]]) logPile(u(x), u(z));
   }
 }
@@ -643,7 +643,7 @@ function buildOuterVillage(th, rnd, R, def = {}) {
     const beam = tbox(gw, 0.7, 0.7, texMat(woodTex(RED, 2)), mx, 6.4, mz); beam.rotation.y = rot;
     const sign = new THREE.Mesh(new THREE.BoxGeometry(Math.min(gw * 0.5, 7), 1.5, 0.2), new THREE.MeshLambertMaterial({ map: signTex('ATABİS KÖYÜ', '#6e1c14', '#ffd977') }));
     if (def.id !== 0) add(sign, mx, 7.3, mz, false).rotation.y = rot;   // 1. köyde kapı yazısı yok
-    for (const sg of [-1, 1]) { const f = wavingFlag(mx + Math.cos(rot) * sg * gw * 0.25, 9.0, mz - Math.sin(rot) * sg * gw * 0.25, 1.8, -g); void f; }
+
   }
   else for (const g of gates) for (const s of [-1, 1]) {
     const a = g + s * gate;
@@ -652,7 +652,7 @@ function buildOuterVillage(th, rnd, R, def = {}) {
     tbox(2.2, 3.8, 2.2, texMat(woodTex(dark, 4)), tx, 4.3, tz);
     for (const sg of [1, -1]) { const sl = tbox(3.0, 0.16, 1.9, texMat(roofTex(v.roofs[0], !!v.snowRoof)), tx, 6.75, tz + sg * 0.7); sl.rotation.x = sg * 0.75; }
     add(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 3.2, 6), mat('#c9ccd2')), tx, 7.8, tz, false);
-    wavingFlag(tx + 0.07, 8.6, tz, 1.8, -a);
+
     circles.push({ x: tx, z: tz, r: 1.6 });
   }
 }
@@ -1269,7 +1269,7 @@ function buildJapanese(rnd, def = {}) {
   // dört yolda torii kapısı (kuzey/güney yolu Z boyunca, doğu/batı yolu X boyunca)
   P('j_tori_gate', 25, -16, 0); P('j_tori_gate', 25, 66, 0); P('j_tori_gate', 66, 25, H); P('j_tori_gate', -16, 25, H);
   // meydan: bankları ve fenerler
-  P('j_bench', 18.5, 31, 0.3); P('j_bench', 32, 19, Math.PI + 0.3);
+  // bankalar kaldırıldı
   for (const [x, z] of [[21.5, -2], [28.5, -2], [21.5, 52], [28.5, 52], [54, 21.5], [54, 28.5], [-4, 21.5], [-4, 28.5]]) P('j_lamp_1', x, z, 0);
   // küçük tapınak ve çevresi (güney)
   // batı yolunun iki yanında karşılıklı iki han (doğudaki çiftin aynısı, düz hizalı): kuzeydeki Market + Silahçı, güneydeki Kâhin + Simyacı
