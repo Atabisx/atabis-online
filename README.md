@@ -1761,3 +1761,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.202 Yeni NPC'ler ve yürüyen Noel Baba bossu
 - Silahçı = Viking, Depocu = Tamirci (Mechanic), Zırhçı = Barbar. 800 bin üçgenli 30 MB'lık modeller telefon için ~40 bin üçgen / 1,3 MB'a indirildi (köşe kümeleme + 1024 doku).
 - Haritadaki Noel Baba bossu artık iskeletli, yürüme animasyonlu model (30 bin üçgen); köydeki Noel Baba da aynı hafif modeli kullanıyor (13 MB → 1,4 MB).
+
+### 9.203 Köyde yürüyen Noel Baba, "Ho ho ho!", yılbaşı gösterisi
+- Köydeki Noel Baba yeni (atölye) modelle, oyuncu yaklaşsa da durmadan yürür; başında "Ho ho ho!" yazısı çıkar.
+- Köyde her 6 dakikada 50 sn yılbaşı gösterisi (Aralık-Ocak başı): hava kararır, havai fişekler patlar.
+- Havai fişekler kameranın baktığı yönde, uzakta patlar ve kamera biraz yukarı kalkar (eskiden kamera aşağı baktığı için gökteki patlamalar ekran dışında kalıyordu). Yılbaşı etkinliği fişekleri de aynı yolu kullanır.

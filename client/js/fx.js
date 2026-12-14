@@ -1628,9 +1628,9 @@ function bladeAnim(sk, c, f, face, follow, T, K, caster) {
   for (const t of T) later(() => spriteAnim('hit', t, 2.4 * Math.min(1.4, K), 0.5, { y: 1.1, tint: c }), 200);
 }
 // yılbaşı havai fişeği: yükselen iz, sonra küre/halka/söğüt biçiminde patlama
-export function fireworks(x, z, kind) {
+export function fireworks(x, z, kind, hOver) {
   const pal = [['#ff4d4d', '#ffd23f'], ['#4dd2ff', '#ffffff'], ['#b44dff', '#ff7ad9'], ['#5dff7a', '#ffe94d'], ['#ffd23f', '#ff8a1a'], ['#ffffff', '#ff4d4d']];
-  const cols = pal[(Math.random() * pal.length) | 0], H = rnd(11, 17), style = kind || ['peony', 'ring', 'willow'][(Math.random() * 3) | 0];
+  const cols = pal[(Math.random() * pal.length) | 0], H = hOver || rnd(11, 17), style = kind || ['peony', 'ring', 'willow'][(Math.random() * 3) | 0];
   repeat(14, 0.055, (i) => emit(x + rnd(-0.1, 0.1), 0.5 + (H - 1) * (i / 14), z + rnd(-0.1, 0.1), { color: '#ffd9a0', size: 0.26, life: 0.45, drag: 2 }));
   later(() => {
     flash(x, H, z, cols[0], 80, 0.5);

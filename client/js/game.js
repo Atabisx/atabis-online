@@ -662,7 +662,7 @@ const NPC_MODELS = {
   armor: { url: 'models/npc/barbarian.glb', height: 1.88, still: true },   // Zırhçı: Barbar
   cosmetics: { url: 'models/mobs/solgun_elf.glb', height: 1.95, still: true },
   // Noel Baba: iskeletli, köy meydanında yürür (kış etkinliği)
-  santa: { url: 'models/npc/noelbaba.glb', height: 1.9, scale: 1.055, anim: 'walk', still: true, wander: 14 },
+  santa: { url: 'models/npc/noelbaba.glb', height: 1.9, scale: 1.065, anim: 'walk', still: true, wander: 16 },
 };
 const npcModel = {};          // kind -> yüklenen sahne
 const npcWaiting = {};        // kind -> modeli bekleyen NPC'ler
@@ -1486,10 +1486,10 @@ function applyCosmetics(p) {
   }
 }
 // Yılbaşı gecesi: açık hava haritalarında gökyüzü, sis ve ışıklar kararır
-let nightOn = false, nightSaved = null;
+let nightOn = false, nightSaved = null, showNight = false, camLift = 0, fwUntil = 0;
 function applyNight() {
   const th = currentMap && currentMap.theme, indoor = !currentMap || ['crimson_arena', 'dungeon', 'kabak'].includes(th) || currentMap.hidden;
-  const want = nightOn && !indoor;
+  const want = (nightOn || showNight) && !indoor;
   if (want && !nightSaved) {
     nightSaved = { bg: scene.background.clone(), fog: scene.fog ? scene.fog.color.clone() : null, hc: hemi.color.clone(), hg: hemi.groundColor.clone(), hi: hemi.intensity, sc: sun.color.clone(), si: sun.intensity };
     const sky = new THREE.Color('#070b22');
@@ -1503,6 +1503,14 @@ function applyNight() {
   }
   fx.setBright(!nightSaved && scene.background && (0.299 * scene.background.r + 0.587 * scene.background.g + 0.114 * scene.background.b) > 0.62);
 }
+// Köyde her 6 dakikada bir 50 sn'lik yılbaşı gösterisi: hava kararır, gökte havai fişekler patlar (Aralık - Ocak başı)
+let showWas = false, showNext = 0;
+setInterval(() => {
+  const d = new Date(), seasonal = d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 7);
+  const on = seasonal && !!currentMap && !!currentMap.village && !currentMap.hidden && !document.hidden && (Date.now() % 360000) < 50000;
+  if (on !== showWas) { showWas = on; showNight = on; try { applyNight(); } catch (e) {} if (on) { try { toast('🎆 Yılbaşı gösterisi başladı!'); } catch (e) {} } }
+  if (on && performance.now() > showNext && window.__fwBurst) { showNext = performance.now() + 2600; window.__fwBurst(3); }
+}, 1000);
 function elfWings(p, dur) {
   if (p.tempWings) { p.group.remove(p.tempWings.holder); p.tempWings = null; }
   const w = buildWings({ model: 'kanat_karanlik', scale: 1, glow: '#d81e1e' });
@@ -3654,10 +3662,22 @@ export function startGame(sock, opts = {}) {
     if (on !== nightOn) { nightOn = on; try { applyNight(); } catch (e) {} }
     try { sfx.setEventTrack(on ? 'yilbasi' : null); if (currentMap) sfx.music(sfx.musicForMap(currentMap.theme, currentMap.id)); } catch (e) {}
   });
+  // havai fişekler kameranın baktığı yönde, uzakta patlar (kamera aşağı baktığı için eskiden ekran dışında kalıyordu); bu sırada kamera biraz yukarı kalkar
+  function fwBurst(n) {
+    const me = players[myId]; if (!me) return;
+    fwUntil = performance.now() + 4500 + n * 600;
+    for (let i = 0; i < n; i++) setTimeout(() => { try {
+      const m2 = players[myId]; if (!m2) return;
+      const d = 26 + Math.random() * 16, l = (Math.random() - 0.5) * 34;
+      const fxp = m2.group.position.x + camFwd.x * d + camRight.x * l, fzp = m2.group.position.z + camFwd.z * d + camRight.z * l;
+      fx.fireworks(fxp, fzp, undefined, 7 + Math.random() * 5); sfx.firework({ x: fxp, z: fzp });
+    } catch (e) {} }, i * 450);
+  }
+  window.__fwBurst = fwBurst;
   socket.on('fireworks', ({ n }) => {
     const me = players[myId]; if (!me || document.hidden) return;
     const gx = me.group.position.x, gz = me.group.position.z;
-    for (let i = 0; i < (n || 2); i++) setTimeout(() => { try { const fxp = gx + (Math.random() - 0.5) * 36, fzp = gz + (Math.random() - 0.5) * 36 - 6; fx.fireworks(fxp, fzp); sfx.firework({ x: fxp, z: fzp }); } catch (e) {} }, i * 600);
+    fwBurst(n || 2);
   });
   socket.on('announce', (t) => { toast(t); log(`<b style="color:#ffb347">Duyuru:</b> ${esc(t)}`); });
   socket.on('look', ({ id, look }) => { const p = players[id]; if (p) applyLook(p, look); });
@@ -4535,7 +4555,8 @@ function loop() {
       if (hasGround()) camPos.y = Math.max(camPos.y, groundH(camPos.x, camPos.z) + 1.6);
     }
     camera.position.lerp(camPos, 1 - Math.exp(-8 * dt));
-    camera.lookAt(camera.position.x - camOffset.x + camFwd.x * CAM_AHEAD * camZoom, me.group.position.y + 1.2 + Math.max(0, 1 - camZoom) * 0.9, camera.position.z - camOffset.z + camFwd.z * CAM_AHEAD * camZoom);
+    camLift += ((performance.now() < fwUntil ? 2.6 : 0) - camLift) * Math.min(1, dt * 2.5);
+    camera.lookAt(camera.position.x - camOffset.x + camFwd.x * CAM_AHEAD * camZoom, me.group.position.y + 1.2 + camLift + Math.max(0, 1 - camZoom) * 0.9, camera.position.z - camOffset.z + camFwd.z * CAM_AHEAD * camZoom);
     if (shake.t > 0) { shake.t = Math.max(0, shake.t - dt); const a = shake.amp * (shake.t / shake.dur); camera.position.x += (Math.random() - 0.5) * a; camera.position.y += (Math.random() - 0.5) * a; }
     sun.position.set(me.group.position.x + 12, 25, me.group.position.z + 6);
     sun.target.position.copy(me.group.position);
@@ -4589,7 +4610,7 @@ function loop() {
       if (p.wander) {
         // Noel Baba: meydanda rastgele noktalara yürür, oyuncu yaklaşınca durup ona döner
         const w = p.wander, pos = p.group.position;
-        const near = me && Math.hypot(me.group.position.x - pos.x, me.group.position.z - pos.z) < 4.5;
+        const near = false;   // Noel Baba oyuncu yaklaşsa da durmaz, sürekli yürür
         const free = (x, z) => !blockedAt(x, z) && !circles.some((c) => Math.hypot(x - c.x, z - c.z) < c.r + 0.6);
         let moving = false;
         if (!near) {
@@ -4598,15 +4619,17 @@ function loop() {
             const dx = w.tx - pos.x, dz = w.tz - pos.z, d = Math.hypot(dx, dz);
             if (d < 0.3) {
               for (let i = 0; i < 8; i++) { const a = Math.random() * 6.283, r = 1.5 + Math.random() * (w.r - 1.5), x = w.cx + Math.cos(a) * r, z = w.cz + Math.sin(a) * r; if (free(x, z)) { w.tx = x; w.tz = z; break; } }
-              w.wait = 0.8 + Math.random() * 2;
+              w.wait = 0.05;
             } else {
-              const st = Math.min(d, 1.7 * dt), nx = pos.x + dx / d * st, nz = pos.z + dz / d * st;
+              const st = Math.min(d, 2.1 * dt), nx = pos.x + dx / d * st, nz = pos.z + dz / d * st;
               if (free(nx, nz)) { pos.x = nx; pos.z = nz; pos.y = groundH(nx, nz) || 0; moving = true; p.ry = Math.atan2(dx, dz); }
-              else { w.tx = pos.x; w.tz = pos.z; w.wait = 0.5; }
+              else { w.tx = pos.x; w.tz = pos.z; w.wait = 0.05; }
             }
           }
         }
-        if (p.npcMixer) p.npcMixer.timeScale = moving ? 1 : 0;
+        if (p.npcMixer) p.npcMixer.timeScale = moving ? 1.15 : 0;
+        w.hoT = (w.hoT === undefined ? 2 : w.hoT) - dt;   // "Ho ho ho!" yazısı başında belirir
+        if (w.hoT <= 0) { w.hoT = 4.5 + Math.random() * 3; if (me && Math.hypot(me.group.position.x - pos.x, me.group.position.z - pos.z) < 40) floatText(['Ho ho ho!', 'Ho ho ho! 🎅', 'Mutlu yıllar!'][(Math.random() * 3) | 0], pos.x, (pos.y || 0) + 2.6, pos.z, true); }
       }
     }
     if (p.slashT > 0) {
