@@ -1861,3 +1861,7 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Saldırı animasyonu: kılıç geriye kalkar, sertçe aşağı iner (öne atılma + mor kıvılcım), yerine döner (eski hâli sadece tek yönlü sallanıyordu).
 - Ejder Muhafızı (kurbağa) 1.4 → 2.6 kat büyütüldü.
 - Test sahnesinde (animasyon kareleri) ve gerçek istemci açılışında kontrol edildi; telefonda ve gerçek sunucu verisiyle denenmedi.
+
+### 9.223 Yaratıklar vuruş animasyonu bitmeden hasar vermesin
+- Yaratık saldırısında can/ses/kıvılcım/"-hasar" yazısı sunucu mesajıyla aynı anda geliyordu; savurma animasyonu daha başlamadan can gidiyordu. Artık yaratık önce hedefe döner ve savurmaya başlar, hasar efekti vuruşun temas anında (~0.2 sn sonra) gösterilir.
+- Gerçek hasar hesabı sunucuda aynı kaldı (yalnızca görüntü/ses zamanlaması değişti). Telefonda denenmedi.

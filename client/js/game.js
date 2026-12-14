@@ -3906,7 +3906,12 @@ export function startGame(sock, opts = {}) {
     else if (boss) log(`<b>${esc(name)}</b> ${esc(mobName)} adlı boss'u yendi!`);
   });
   socket.on('mobAttack', ({ id, target, dmg, miss }) => {
-    const m = mobs[id]; if (m) m.atkT = 0.4;
+    const m = mobs[id];
+    if (m) { m.atkT = 0.4; const tp = players[target]; if (tp) { const mp0 = m.v.root.position; m.ry = Math.atan2(tp.group.position.x - mp0.x, tp.group.position.z - mp0.z); } }
+    // hasar/ses/kıvılcım, vuruş animasyonunun temas anında (~0.2 sn sonra) gelir: yaratık önce savurur, sonra can gider
+    setTimeout(() => mobImpact(m, target, dmg, miss), m ? 200 : 0);
+  });
+  const mobImpact = (m, target, dmg, miss) => {
     if (miss) { const p = players[target]; if (p) floatText('ISKA', p.group.position.x, 2.4, p.group.position.z, false); return; }
     if (target === myId) sfx.hurt(); else if (m) sfx.mobAttack(m.v.root.position);
     const p = players[target];
@@ -3941,7 +3946,7 @@ export function startGame(sock, opts = {}) {
     }
     if (p) floatText('-' + fmtK(dmg), p.group.position.x, 2.4, p.group.position.z, false);
     if (target === myId) document.body.classList.add('hurt'), setTimeout(() => document.body.classList.remove('hurt'), 180);
-  });
+  };
   socket.on('mobHeal', ({ id, hp, max }) => { const m = mobs[id]; if (m) { m.hp = hp; if (max) m.max = max; m.label.hp.style.width = (100 * hp / (m.max || hp)) + '%'; } });
   socket.on('wbCast', (c) => wbCastFx(c));
   socket.on('stoneSpawn', (s) => createStone(s));
