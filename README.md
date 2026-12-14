@@ -1833,3 +1833,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.217 Yeni VFX: alev, ateş topu, iksir, mavi +9 sütunu
 - Unity "Free Game VFX" dokuları (`client/fx/vt_*.webp`) ile Three.js'te yeniden yazılan efektler: `vtFlameJet` (ejder ve Ateş Kertenkelesi nefesi, Ejder Muhafızı'nda hedefi saran yanma), `vtGroundFlame` (Şövalye Kasırga yere vurunca çatlak alev + lav + alev dilleri), `vtFireball` (Şövalye Kartal Pençesi'nde ileri uçan ateş topu), `vtPotion` (iksirde pembe ışık sütunu, halka, yıldızlar), `makeBeam` (+9 silah ucunda mavi ışık sütunu), `vtStar` (bütün sınıfların beceri vuruş noktasında yıldız parıltısı).
 - Efektler headless Chrome'da test sahnesinde render edilip görsel olarak kontrol edildi.
+
+### 9.218 Siyah ekran düzeltmesi
+- 9.215'te eklenen Rehber penceresi, oyundaki mevcut `openGuide` ile aynı adı taşıyordu (modül açılışta hata verip oyun siyah kalıyordu). Kendi penceremi sildim; Rehber NPC artık oyunun mevcut rehber penceresini (`openGuide(0)`) açar.

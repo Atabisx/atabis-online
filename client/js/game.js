@@ -4022,30 +4022,6 @@ function updateArrows(dt) {
 }
 
 
-// ---------- Rehber NPC: oyun hakkında bilgi penceresi ----------
-const GUIDE_TOPICS = [
-  ['Başlangıç', 'Köy güvenli bölgedir; PvP yoktur. Sağ alttaki kılıç düğmesi saldırır, yanındaki daireler becerilerdir. OTO AV yakındaki yaratıkları kendiliğinden avlar. Seviye atlayınca karakter ekranından Güç/Can/Zekâ/Çeviklik, beceri ekranından beceri puanı dağıt.'],
-  ['Sınıflar', 'Şövalye (kılıç, dayanıklı), Suikastçı (çift hançer, hızlı ve kritik), İmparatorice (büyücü, yıldırım ve gölge becerileri). Karakter seçerken sınıfını beğendiğini seç; silah ve zırhlar sınıfa göre çalışır.'],
-  ['Yükseltme (+9)', 'Demirci eşyayı +1\'den +9\'a yükseltir. +7, +8, +9\'da silah ve zırh parlar. Kutsama kağıdı kırılmayı önler. +9 olan eşya demircide bir üst kademeye evrimleşebilir (yapraklar ve inciler gerekir).'],
-  ['Efsun', 'Eşyalara efsun eklenir; efsun değiştirme ile yeniden çevrilir. Kritik, delici vuruş, can, savunma gibi etkiler verir. Kolye ve silah en güçlü efsunları taşır.'],
-  ['Taşlar (soket)', 'Silah ve zırhta 3, kolye / küpe / bilezik / miğferde 1 taş yuvası var. Ruh taşları metin taşlarından düşer, demircide +4\'e yükselir. Yakut (kolye) kritik+delici, Safir (küpe) mana, Zümrüt (bilezik) can, Ametist (miğfer) tecrübe verir. Değerli taşlar balıklardan çıkar.'],
-  ['Metin taşları', 'Volkan, Kale, Lanetli Harabe, Kış Ovası, Taş Ocağı ve Ejder Çukuru bölgelerinde taşlar vardır. Taşı kırınca ganimet düşer. Ganimetin sahibi ilk 30 saniye sensin; sonra herkes alabilir.'],
-  ['Bosslar', 'Boss Vadisi\'nde Hiçlik Yozlaştırıcısı (kılıçlı, ağır vurur) ve Ejder Muhafızı (yakan alev) vardır; ölenler 1 dakikada geri gelir. Kadim Boss Vadisi daha güçlüdür; gruba katılmadan girme.'],
-  ['Evcil hayvan ve at', 'Pet yumurtası evcil hayvan verir; tecrübe bonusu sağlar. At Mührü ile ata binersin (%60 hızlı).'],
-  ['Etkinlik', 'Köyde yılbaşı gösterisi birkaç dakikada bir başlar. Etkinlikler menüden takip edilir.'],
-];
-function openGuide() {
-  let w = document.getElementById('guideWin');
-  if (!w) {
-    w = document.createElement('div'); w.id = 'guideWin';
-    w.style.cssText = 'position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:10px';
-    w.innerHTML = '<div style="background:#14110d;border:2px solid #7a5a22;border-radius:12px;max-width:560px;width:100%;max-height:88vh;overflow:auto;padding:14px 16px;color:#eadfc8;font:15px/1.45 inherit"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font-size:18px;color:#e8b54a;letter-spacing:1px">REHBER</b><button id="guideX" style="background:#2a2118;color:#fff;border:1px solid #7a5a22;border-radius:8px;font-size:18px;padding:2px 12px">✕</button></div>'
-      + GUIDE_TOPICS.map(([h, t]) => `<div style="margin:10px 0"><div style="color:#e8b54a;font-weight:700">${esc(h)}</div><div style="opacity:.92">${esc(t)}</div></div>`).join('') + '</div>';
-    w.addEventListener('click', (e) => { if (e.target === w || e.target.id === 'guideX') w.style.display = 'none'; });
-    document.body.appendChild(w);
-  }
-  w.style.display = 'flex';
-}
 // ---------- yakındaki NPC ve geçitler ----------
 function findNearAction(pos) {
   for (const p of Object.values(players)) {
@@ -4058,7 +4034,7 @@ function findNearAction(pos) {
     if (p.npcKind === 'dungeon') return { label: 'Zindan Bekçisi', run: () => social.openDungeon() };
     if (p.npcKind === 'alchemist') return { label: 'Simyacı', run: () => { profTab = 'alch'; profWin.classList.add('open'); renderProf(); if (socket) socket.emit('profGet'); } };
     if (p.npcKind === 'santa') return { label: 'Noel Baba', run: () => toast('Noel Baba: Ho ho ho! Yakında burada hediyeler dağıtacağım, meydandan ayrılma!') };
-    if (p.npcKind === 'guide') return { label: 'Rehber', run: () => openGuide() };
+    if (p.npcKind === 'guide') return { label: 'Rehber', run: () => openGuide(0) };
     if (p.npcKind === 'oracle') return { label: 'Kâhin', run: () => toast(FORTUNES[(Math.random() * FORTUNES.length) | 0]) };
     return { label: p.name, run: () => openShop(p.npcKind, p.name.toLocaleUpperCase('tr-TR')) };
   }
