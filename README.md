@@ -1812,3 +1812,9 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Yakut → Kolye (kritik +%4, delici +%4), Safir → Küpe (mana +300, mana çalma +%4), Zümrüt → Bilezik (can +400, can yenileme +%8), Ametist → Miğfer (tecrübe +%4, savunma +20).
 - Yuvalar: kolye/küpe/bilezik/miğfer 1'er. Taşlar sabit güçte, yükseltilmez; takma şansı %95, başarısızsa kırılır. Taşlar balıklardan düşer.
 - Takılı taşlar eşya açıklamasında renkli ◆ olarak görünür (karakter üzerinde 3D mücevher yok).
+
+### 9.214 Yeni müzikler
+- Giriş ekranı: `giris2.mp3` (Ikoliks). Karakter seçme: birinci köy müziği (`koy1`).
+- Boss haritaları (Boss Vadisi, Kadim Boss Vadisi, Gölge Ejder Mağarası): `boss1.mp3`.
+- Metin taşı bölgeleri: Volkan + Kış Ovası `metin1`, Kale + Taş Ocağı `metin2`, Lanetli Harabe + Ejder Çukuru `metin3`.
+- Parçalar 96 kbps'e sıkıştırıldı (toplam ~10 MB).

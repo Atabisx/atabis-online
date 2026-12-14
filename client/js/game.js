@@ -4255,7 +4255,7 @@ const lobby = { st: null, mode: 'off', char: null, charKey: null, show: [], t: 0
 export function lobbyMode(mode) {
   setGroundEnabled(mode === 'off');   // karakter seçme sahnesi düz platformda
   if (mode === lobby.mode) return;
-  if (mode !== 'off') sfx.music('giris');   // giriş ve karakter seçme müziği
+  if (mode !== 'off') sfx.music(mode === 'login' ? 'giris2' : 'koy1');   // giriş: epik parça; karakter seçme: birinci köy müziği
   if (mode === 'off') {
     if (lobby.st) { scene.remove(lobby.st.group); }
     lobbyShowChar(null);

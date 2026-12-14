@@ -104,7 +104,9 @@ const MAP_MUSIC = { village_winter: 'koy', ada: 'koy', lake: 'koy', pine_forest:
 // Yılbaşı Şenliği sürerken köyde Jingle Bells çalar
 let eventTrack = null;
 export function setEventTrack(t) { eventTrack = t; }
-export function musicForMap(theme, id) { return id === 0 ? (eventTrack || 'koy1') : (MAP_MUSIC[theme] || 'karanlik'); }
+// boss haritaları tek parça; metin taşı bölgeleri 3 parça arasında dağıtılır
+const ID_MUSIC = { 12: 'boss1', 13: 'boss1', 24: 'boss1', 9: 'metin1', 21: 'metin1', 10: 'metin2', 26: 'metin2', 11: 'metin3', 27: 'metin3' };
+export function musicForMap(theme, id) { return id === 0 ? (eventTrack || 'koy1') : (ID_MUSIC[id] || MAP_MUSIC[theme] || 'karanlik'); }
 
 export function unlock() {
   const c = init();
