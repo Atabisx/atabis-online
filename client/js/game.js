@@ -3711,6 +3711,13 @@ export function startGame(sock, opts = {}) {
     if (key === 'e_kilic' && p) p.elfFire = clock.elapsedTime + 60;
   });
   // sersemleme / donma: yaratık yerinde kalır, üstünde yıldızlar ya da buz kalıbı
+  socket.on('mobTp', ({ id, fx: ox, fz: oz, x, z }) => {   // Noel Baba ışınlanması: eski ve yeni yerde kıvılcım, hemen yeni yerde belirir
+    const m = mobs[id]; if (!m) return;
+    const burst = (px, pz) => { for (let i = 0; i < 26; i++) { const a = Math.random() * 6.283, r = Math.random() * 1.2;
+      fx.emit(px + Math.cos(a) * r, 0.3 + Math.random() * 2.4, pz + Math.sin(a) * r, { vx: (Math.random() - 0.5) * 1.2, vy: 0.6 + Math.random() * 1.6, vz: (Math.random() - 0.5) * 1.2, color: XMAS_SPARK[(Math.random() * 4) | 0], size: 0.22 + Math.random() * 0.16, life: 1.1, drag: 0.4 }); } };
+    try { burst(ox, oz); burst(x, z); } catch (e) { /* efekt yoksa sorun değil */ }
+    m.v.root.position.set(x, m.v.root.position.y, z); m.target.set(x, 0, z); m.moving = false;
+  });
   socket.on('mobStun', ({ id, sec, kind }) => {
     const m = mobs[id]; if (!m) return;
     m.frozenUntil = performance.now() + sec * 1000;

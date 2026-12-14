@@ -607,7 +607,7 @@ LEVEL_MAPS = {
         ('lb_sirtlan', 'Sırtlan Reisi Kahkaha', 87, 'wolf', '#c9a36a', 2.6, {'model': 'sirtlan', 'aura': '#ffb347', 'hitR': 2.6, 'n': 3}),
         ('lb_uzayli', 'Uzaylı Avcı', 88, 'humanoid', '#7fd1a8', 2.4, {'model': 'uzayli', 'aura': '#7fffd4', 'hitR': 3.0, 'n': 3})]),
 }
-ALLOWED_BOSSES = {'lb_uzayli', 'lb_sirtlan', 'lb_ates', 'zej_golge', 'zkralice', 'dunyaboss'}   # oyunda kalan tüm boss'lar
+ALLOWED_BOSSES = {'noel_boss', 'lb_uzayli', 'lb_sirtlan', 'lb_ates', 'zej_golge', 'zkralice', 'dunyaboss'}   # oyunda kalan tüm boss'lar
 KEEP_BOSSES = {'zkralice', 'dunyaboss'}   # olay sistemleri buna bağlı: zindan ve dünya boss'u
 # metin haritalarının dev boss'ları: para ve level kasılır (her harita farklı, 3'er tane, çok büyük)
 GIANT_BOSSES = {
@@ -915,6 +915,21 @@ def build(items):
                  'bounds': [-15, 105], 'spawns': [], 'bosses': ['ej_demon', 'ej_cadi'], 'bossSpots': [[45, 25], [85, 25]], 'stoneDrops': [], 'stones': 0,
                  'spawn': [-5, 25], 'portals': [{'to': 11, 'x': -12, 'z': 25}]})
     maps[11]['portals'].append({'to': ecid, 'x': WILD_BOUNDS[1] - 3, 'z': 55, 'label': 'Ejder Çukuru'})
+    # Noel Baba Diyarı: sadece Noel Baba Avı etkinliğinde açılır; 3 Noel Baba aynı haritada rastgele yerlere ışınlanır, ganimetleri ot ve hediyedir
+    nb = mob_stats(52, boss=True)
+    nb_own = [k for k, v in items.items() if v.get('tier') == 6 and not v.get('evolved') and not k.endswith('_L')]
+    nb.update({'name': 'Noel Baba', 'shape': 'golem', 'color': '#d8332b', 'scale': 1.0, 'aggro': 0, 'speed': 5.0, 'range': 3.4, 'cd': 1900, 'boss': True,
+               'respawn': 90, 'hitR': 2.4, 'teleport': 9000, 'hp': int(nb['hp'] * 3), 'exp': int(nb['exp'] * 2),
+               'drops': [[k, 0.9] for k in ('ot_sifa', 'ot_guc', 'ot_ruh')] + [[k, 0.5] for k in ('ot_zumrut', 'ot_altin', 'ot_alev', 'ot_kaya', 'ot_kan', 'ot_bulut')]
+                        + [[k, 0.15] for k in nb_own] + [['sandik_orman', 0.25], ['sandik_ay', 0.05]],
+               'potions': [['p_hp3', 1.0], ['p_mp3', 1.0], ['p_green', 0.3], ['efsun_degis', 0.15]],
+               'style': {'model': 'noelbaba_figur', 'aura': '#ff4a4a'}})
+    mobs['noel_boss'] = nb
+    maps.append({'id': len(maps), 'name': 'Noel Baba Diyarı', 'minLevel': 25, 'theme': 'kis_ovasi', 'village': False, 'hidden': True, 'noel': True, 'tier': 6,
+                 'seed': 8182, 'levelMap': True, 'bounds': [-35, 85], 'spawns': [], 'bosses': ['noel_boss'] * 3, 'stoneDrops': [], 'stones': 0,
+                 'bossSpots': [[64.5, 22.6], [-14.5, 29.1], [27.5, 64.6], [14.0, -13.4], [32.5, 14.1], [54.5, 51.1], [14.0, 37.6], [41.5, -11.4], [6.0, 12.1], [4.5, 59.1]],
+                 'spawn': [25, 25], 'portals': [{'to': 0, 'x': 5, 'z': 25}],
+                 'model': {'file': 'kis_ovasi', 'lod': 'kis_ovasi_lod', 'scale': 1, 'x': 25, 'z': 25}, 'decor': []})
     return mobs, maps
 
 

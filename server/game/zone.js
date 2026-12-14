@@ -225,7 +225,7 @@ class Zone {
 
   // ---------- ganimet ----------
   publicDrop(d) { return { id: d.id, x: d.x, z: d.z, owner: d.owner, key: d.item ? d.item.key : null, n: d.item ? d.item.n || 1 : 0, yang: d.yang }; }
-  makeDrop(x, z, owner, item, yang, ownerMs = 15000) {
+  makeDrop(x, z, owner, item, yang, ownerMs = 30000) {
     const id = this.nextId++;
     const a = Math.random() * Math.PI * 2, r = 1.8 + Math.random() * 1.8;
     const d = { id, x: x + Math.cos(a) * r, z: z + Math.sin(a) * r, owner, ownerUntil: Date.now() + ownerMs,
@@ -560,6 +560,19 @@ class Zone {
       let tx = null, tz = null, speed = d.speed;
       if (m.slowUntil && now < m.slowUntil) speed *= 0.5;      // Yavaşlatma efsunu
       if (m.stunUntil && now < m.stunUntil) { if (m.moving) { m.moving = false; } continue; }
+      if (d.teleport) {   // Noel Baba: belli aralıkla aynı haritada başka bir noktaya ışınlanır
+        if (!m.nextTp) m.nextTp = now + d.teleport * (0.6 + Math.random() * 0.8);
+        if (now >= m.nextTp) {
+          m.nextTp = now + d.teleport * (0.7 + Math.random() * 0.7);
+          const spots = this.bossSpots.filter((s) => Math.hypot(s[0] - m.x, s[1] - m.z) > 12);
+          const sp = spots[Math.floor(Math.random() * spots.length)];
+          if (sp) {
+            this.emit('mobTp', { id: m.id, fx: m.x, fz: m.z, x: sp[0], z: sp[1] });
+            m.x = m.wx = m.homeX = sp[0]; m.z = m.wz = m.homeZ = sp[1]; m.moving = false;
+            if (m.state !== 'idle') { m.state = 'idle'; m.target = null; }
+          }
+        }
+      }
       if (d.worldBoss) continue;   // dünya boss'unun yapay zekâsı worldboss.js'te
       // saldırgan yaratık yakındaki oyuncuyu fark eder
       if (m.state === 'idle' && d.aggro > 0) {

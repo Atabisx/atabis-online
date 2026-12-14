@@ -766,7 +766,7 @@ function createWorld(io) {
       const d = z.drops.get(Number(dropId));
       if (!d || Math.hypot(d.x - p.x, d.z - p.z) > 3) return;
       const owner = d.owner != null ? players[d.owner] : null;
-      if (d.owner !== p.id && Date.now() < d.ownerUntil && !social.sameParty(owner, p)) { notice(p, 'Bu ganimet başkasına ait. Biraz bekle.'); return; }
+      if (d.owner !== p.id && Date.now() < d.ownerUntil && !social.sameParty(owner, p)) { notice(p, `Bu ganimet başkasına ait. ${Math.ceil((d.ownerUntil - Date.now()) / 1000)} sn sonra herkes alabilir.`); return; }
       if (d.item && !freeSlotsFor(p, d.item.key, d.item.n || 1)) { notice(p, 'Envanterin dolu!'); return; }
       z.drops.delete(d.id);
       z.emit('dropGone', { id: d.id });

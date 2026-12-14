@@ -1747,3 +1747,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - 9.199b: Çan, Yelpaze, Pençe savunmaları kaldırıldı; oyundaki silah türlerine (Kılıç, Hançer, Asa, Yay, Balta/Çekiç, Mızrak) göre yeniden yapıldı. Katana ve Pala Kılıç sayılır.
 - 9.199c: Yay savunması kaldırıldı (oyunda yay silahı yok); "Yayı" adlı 2 eşya Kılıç sayılır.
 - 9.199d: Ayaz Yayı ve Magma Yayı silindi (oyunda yay yok); elinde olanlar Ayaz Kılıcı ve Alev Kılıcı'na çevrilir.
+
+
+### 9.200 Ganimet sahipliği (Metin2 tarzı) + Noel Baba Avı
+- Boss, metin taşı ve yaratık ganimetleri düşünce **30 saniye** sadece en çok hasar vuran oyuncunun (ve grubunun) olur; sonra herkes alabilir. Başkasının ganimetine basınca kalan süre yazılır.
+- Yeni etkinlik **Noel Baba Avı** (Cmt/Paz 21:30, 30 dk; `/etkinlik noel`): "Noel Baba Diyarı" haritası açılır. 3 Noel Baba boss'u 9 sn'de bir haritada başka bir yere ışınlanır (kıvılcım efekti). Ganimet: bol ot (Şifa/Güç/Ruh + nadir otlar), sandık, iksir, 6. kademe eşya. Model hafif (20 bin üçgen).
