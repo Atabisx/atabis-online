@@ -608,7 +608,7 @@ LEVEL_MAPS = {
         ('lb_sirtlan', 'Sırtlan Reisi Kahkaha', 87, 'wolf', '#c9a36a', 2.6, {'model': 'sirtlan', 'aura': '#ffb347', 'hitR': 2.6, 'n': 3}),
         ('lb_uzayli', 'Uzaylı Avcı', 88, 'humanoid', '#7fd1a8', 2.4, {'model': 'uzayli', 'aura': '#7fffd4', 'hitR': 3.0, 'n': 3})]),
 }
-ALLOWED_BOSSES = {'noel_boss', 'lb_uzayli', 'lb_sirtlan', 'lb_ates', 'zej_golge', 'zkralice', 'dunyaboss'}   # oyunda kalan tüm boss'lar
+ALLOWED_BOSSES = {'hiclik', 'ejdermuhafiz', 'noel_boss', 'lb_uzayli', 'lb_sirtlan', 'lb_ates', 'zej_golge', 'zkralice', 'dunyaboss'}   # oyunda kalan tüm boss'lar
 KEEP_BOSSES = {'zkralice', 'dunyaboss'}   # olay sistemleri buna bağlı: zindan ve dünya boss'u
 # metin haritalarının dev boss'ları: para ve level kasılır (her harita farklı, 3'er tane, çok büyük)
 GIANT_BOSSES = {
@@ -1006,6 +1006,13 @@ if __name__ == '__main__':
     for d in mobs.values():
         if d.get('drops'):
             d['drops'] = [x for x in d['drops'] if (items.get(x[0]) or {}).get('slot') != 'weapon']
+    # Boss Vadisi: Hiçlik Yozlaştırıcısı (kılıçlı, ağır vuruşlu) ve Ejder Muhafızı (alev püskürtür), her birinden 5; ölen 1 dk sonra geri gelir
+    if 'hiclik' in mobs and 'ejdermuhafiz' in mobs:
+        mobs['hiclik']['respawn'] = 60; mobs['hiclik']['style'].update({'sword': '#b48aff', 'heavy': True})
+        mobs['ejdermuhafiz']['respawn'] = 60; mobs['ejdermuhafiz']['range'] = 9.0; mobs['ejdermuhafiz']['style']['breath'] = '#ff6a3d'
+        for m in maps:
+            if m['name'] == 'Boss Vadisi':
+                m['bosses'] = list(m['bosses']) + ['hiclik'] * 5 + ['ejdermuhafiz'] * 5
     for m in maps:   # izin verilmeyen boss'lar her haritadan kalktı
         bs = m.get('bosses') or []
         if bs and isinstance(bs[0], str):

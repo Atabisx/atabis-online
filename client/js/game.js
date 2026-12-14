@@ -2229,7 +2229,12 @@ function createMob(m) {
   const label = makeLabel(`${def.name} · Sv. ${def.lv}`, def.boss ? '#ff6a3d' : (def.aggro ? '#ffb4a3' : '#f4f1e8'), true);
   if (def.boss) label.el.classList.add('boss');
   label.hp.style.width = (100 * m.hp / m.max) + '%';
-  mobs[m.id] = { id: m.id, key: m.key, def, v, label, hp: m.hp, max: m.max, target: new THREE.Vector3(m.x, 0, m.z),
+  let sword = null;   // style.sword: yaratığın eline kılıç verilir (ör. Hiçlik Yozlaştırıcısı); saldırıda aşağı doğru savrulur
+  if (def.style && def.style.sword) {
+    sword = new THREE.Group(); sword.position.set(-0.62 * (def.scale || 1), 1.2 * (def.scale || 1), 0.15);
+    const sm = swordMesh({ color: def.style.sword, len: 1.7 * (def.scale || 1), glow: true }); sword.add(sm); sword.rotation.x = 0.7; v.root.add(sword);
+  }
+  mobs[m.id] = { id: m.id, key: m.key, def, v, label, sword, hp: m.hp, max: m.max, target: new THREE.Vector3(m.x, 0, m.z),
                  ry: m.ry || 0, moving: false, atkT: 0, t: Math.random() * 10, height: v.height ? v.height + 0.25 : (def.shape === 'flyer' ? 3.2 : 2.2) * (def.scale || 1) };
 }
 function removeMob(id) {
@@ -2284,6 +2289,7 @@ function updateMobs(dt) {
     m.v.root.rotation.y = angleLerp(m.v.root.rotation.y, m.ry, 1 - Math.exp(-10 * dt));
     if (m.atkT > 0) m.atkT = Math.max(0, m.atkT - dt);
     const atk = m.atkT > 0 ? Math.sin((1 - m.atkT / 0.4) * Math.PI) : 0;
+    if (m.sword) m.sword.rotation.x = 0.7 + atk * 1.9 + Math.sin(m.t * 2) * 0.03;
     if (!(m.frozenUntil > performance.now())) m.v.update(m.t, m.moving, atk, dt);
     placeLabel(m.label, m.v.root.position.x, m.height + 0.4 + m.v.root.position.y, m.v.root.position.z);
     // Gölge Ejder: kanat kemikleri boyunca kırmızı alev yanar
@@ -3152,6 +3158,22 @@ function skillHint() {
 }
 document.getElementById('skillBtn').addEventListener('click', () => { const h = document.getElementById('skillHint'); if (h) h.remove(); btn_hintOff(); renderSkillWin(); skillwinEl.classList.add('open'); });
 document.getElementById('skillClose').addEventListener('click', () => skillwinEl.classList.remove('open'));
+// girişte boş özellik (STR/VIT...) veya beceri puanı varsa ilgili ekranlar zorla açılır: önce özellik, sonra beceri (her girişte bir kez)
+let forceDone = false, forceTries = 0;
+function forceStartScreens() {
+  if (forceDone) return;
+  if (!attrs && forceTries++ < 14) { setTimeout(forceStartScreens, 700); return; }
+  forceDone = true;
+  const needStat = !!attrs && attrs.free > 0, needSkill = skillState.points > 0 && myLevel >= skillState.unlock;
+  if (!needStat && !needSkill) return;
+  const openSkill = () => { if (needSkill) { const h = document.getElementById('skillHint'); if (h) h.remove(); btn_hintOff(); renderSkillWin(); skillwinEl.classList.add('open'); } };
+  toast(needStat ? 'Boş puanların var: önce özelliklerini (GÜÇ, CAN...) dağıt!' : 'Beceri puanların var: becerilerini geliştir!');
+  if (needStat) {
+    charwinEl.classList.add('open'); renderChar();
+    document.getElementById('charClose').addEventListener('click', () => setTimeout(openSkill, 250), { once: true });
+  } else openSkill();
+}
+
 document.getElementById('skillList').addEventListener('click', (e) => {
   const b = e.target.closest('[data-up]'); if (b && socket) socket.emit('skillUp', b.dataset.up);
 });
@@ -3603,6 +3625,7 @@ export function startGame(sock, opts = {}) {
     if (!myEmpire && !myGm) setTimeout(() => social.askEmpire(), 1500);
     if (data.guide) setTimeout(() => openGuide(0), 900);     // ilk giriş: başlangıç rehberi
     setTimeout(skillHint, 3500);
+    forceDone = false; forceTries = 0; setTimeout(forceStartScreens, 2500);   // boş puan varsa özellik ve beceri ekranını zorla göster
     if (opts.onWelcome) opts.onWelcome();
   });
   // büyük (parçalı) haritada ilk parçalar inene kadar indirme ekranı gösterilir, sonra harita kurulur
@@ -3827,6 +3850,12 @@ export function startGame(sock, opts = {}) {
       const mp = m.v.root.position;
       m.ry = Math.atan2(p.group.position.x - mp.x, p.group.position.z - mp.z);
       fx.hitSpark({ x: p.group.position.x, y: 1.2, z: p.group.position.z }, true, 'blade');
+    }
+    // ağır vuruşlu yaratıklar (style.heavy): güçlü temas kıvılcımı, kamera sarsıntısı
+    if (m && p && m.def && m.def.style && m.def.style.heavy) {
+      const mp = m.v.root.position; m.ry = Math.atan2(p.group.position.x - mp.x, p.group.position.z - mp.z);
+      fx.hitSpark({ x: p.group.position.x, y: 1.2, z: p.group.position.z }, true, 'blade');
+      if (target === myId) { shake.amp = Math.max(shake.t > 0 ? shake.amp : 0, 0.5); shake.t = shake.dur = 0.35; }
     }
     // ateş püskürten yaratıklar (ör. Ateş Kertenkelesi)
     if (m && p && m.def && m.def.style && m.def.style.breath) {

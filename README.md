@@ -1795,3 +1795,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.210 Çift hançer efekti hafifletildi
 - Çift elde taşınan hançerlerde parlama, kıvılcım ve yıldırım efekti hafifletildi (en fazla 2. kademe parlama, kıvılcım %35, +9 halka ve yıldırım yok).
+
+### 9.211 Boss Vadisi'ne Hiçlik Yozlaştırıcısı + Ejder Muhafızı, girişte zorunlu puan ekranları
+- Boss Vadisi'ne 5 Hiçlik Yozlaştırıcısı ve 5 Ejder Muhafızı eklendi; ölen 60 sn sonra geri gelir.
+- Hiçlik Yozlaştırıcısı eline kılıç aldı (saldırıda aşağı savurur), ağır vurur: güçlü temas kıvılcımı ve kamera sarsıntısı. Ejder Muhafızı 9 m'den alev püskürtür.
+- Girişte boş özellik puanı (GÜÇ/CAN/ZEKA/ÇEVİKLİK) varsa karakter ekranı, ardından beceri puanı varsa beceri ekranı otomatik açılır (her girişte bir kez).
