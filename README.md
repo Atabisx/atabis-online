@@ -1766,3 +1766,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Köydeki Noel Baba yeni (atölye) modelle, oyuncu yaklaşsa da durmadan yürür; başında "Ho ho ho!" yazısı çıkar.
 - Köyde her 6 dakikada 50 sn yılbaşı gösterisi (Aralık-Ocak başı): hava kararır, havai fişekler patlar.
 - Havai fişekler kameranın baktığı yönde, uzakta patlar ve kamera biraz yukarı kalkar (eskiden kamera aşağı baktığı için gökteki patlamalar ekran dışında kalıyordu). Yılbaşı etkinliği fişekleri de aynı yolu kullanır.
+
+### 9.204 Kostümcü NPC kaldırıldı
+- Köydeki Kostümcü (Zırhçı hanının önü) silindi.

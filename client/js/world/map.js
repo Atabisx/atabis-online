@@ -512,7 +512,6 @@ export const NPC_SPOTS = {
   market: { x: 14.8, z: 16.8, name: 'Market (İksir)', kind: 'potions' },
   weapons: { x: 18.2, z: 16.8, name: 'Silahçı', kind: 'weapons' },
   armor: { x: 46.8, z: 16.8, name: 'Zırhçı', kind: 'armor' },
-  cosmetic: { x: 50.2, z: 16.8, name: 'Kostümcü', kind: 'cosmetics' },
   teleport: { x: 28.5, z: 33.8, name: 'Işınlayıcı', kind: 'teleport' },
   stable: { x: 50.2, z: 33.2, name: 'Silahçı', kind: 'stable' },
   blacksmith: { x: 46.8, z: 33.2, name: 'Demirci', kind: 'blacksmith' },
