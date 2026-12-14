@@ -1776,3 +1776,5 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.206 Sınıflar kaldırıldı
 - Suikastçı, Ejder Fatihi ve Solgun Elf Suikastçısı yeni karakterde seçilemez (retired). Bu sınıflardaki mevcut karakterler oynanmaya devam eder.
+
+- Mevcut karakterleri toplu silmek için: `node scripts/sinif-sil.js` (liste), `--evet` ile siler. GM karakterleri atlanır.
