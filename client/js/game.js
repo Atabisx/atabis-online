@@ -1034,13 +1034,14 @@ function setupAuras(p, wMesh, w, a) {
   void auraOf;   // silah: +4'ten itibaren sınıf renkleriyle kademeli parlar
   if (wa && wMesh) {
     p.weaponAura = { ...wa, mesh: wMesh, len: (w.len || 1.0) + 0.1, acc: 0 };
-    if (wa.stage) { const pa = p.weaponAura; pa.shellMats = []; pa.cA = new THREE.Color(wa.color); pa.cB = new THREE.Color(wa.color2); }   // kopya olan p.weaponAura'ya yazılır (updateAuras onu okur)
-    const go = () => addGlowShell(wMesh, wa.color, wa.stage ? p.weaponAura.shellMats : p.auraMats, wa.plus9);
+    if (w.dual) { const pa = p.weaponAura; pa.stage = Math.min(pa.stage || 0, 2); pa.plus9 = false; pa.k = (pa.k || 1) * 0.35; pa.rainbow = false; }   // çift hançer: iki elde de daha hafif efekt
+    if (wa.stage || w.dual) { const pa = p.weaponAura; pa.stage = pa.stage || 1; pa.shellMats = []; pa.cA = new THREE.Color(wa.color); pa.cB = new THREE.Color(wa.color2); }   // kopya olan p.weaponAura'ya yazılır (updateAuras onu okur)
+    const go = () => addGlowShell(wMesh, wa.color, p.weaponAura.stage ? p.weaponAura.shellMats : p.auraMats, p.weaponAura.plus9);
     let ready = null;
     wMesh.traverse((o) => { if (o.userData && o.userData.ready) ready = o.userData.ready; });
     if (ready) ready.then(go); else go();
-    if (wa.plus9) addLightning(p.weaponAura, wMesh);
-    if (wa.stage >= 3) addWeaponExtras(p.weaponAura, wMesh, p.weaponAura.len);
+    if (p.weaponAura.plus9) addLightning(p.weaponAura, wMesh);
+    if (p.weaponAura.stage >= 3) addWeaponExtras(p.weaponAura, wMesh, p.weaponAura.len);
   }
   if (aa) {
     p.armorAura = { ...aa, acc: 0, ph: Math.random() * 6 };

@@ -1792,3 +1792,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.209 Köyde PvP yok, süs sadeleştirme
 - Köy merkezinde (köy yarıçapı içinde) oyuncular birbirine vuramaz ve düello başlatılamaz.
 - Meydandaki 3 renkli tezgâh (kırmızı, mavi, altın) ve kütük yığınları kaldırıldı; tek bayrak (ortadaki büyük Türk bayrağı) kaldı.
+
+### 9.210 Çift hançer efekti hafifletildi
+- Çift elde taşınan hançerlerde parlama, kıvılcım ve yıldırım efekti hafifletildi (en fazla 2. kademe parlama, kıvılcım %35, +9 halka ve yıldırım yok).
