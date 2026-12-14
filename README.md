@@ -1745,3 +1745,4 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Direnç efsunları yalnız ilgili elementteki yaratıklara karşı, silah savunması yalnız oyunculara karşı etki eder.
 
 - 9.199b: Çan, Yelpaze, Pençe savunmaları kaldırıldı; oyundaki silah türlerine (Kılıç, Hançer, Asa, Yay, Balta/Çekiç, Mızrak) göre yeniden yapıldı. Katana ve Pala Kılıç sayılır.
+- 9.199c: Yay savunması kaldırıldı (oyunda yay silahı yok); "Yayı" adlı 2 eşya Kılıç sayılır.

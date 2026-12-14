@@ -82,7 +82,6 @@ const BONUS_TYPES = {
   def_kilic:   { name: 'Kılıç Savunması', unit: '%', grades: W5(2, 4, 6, 10, 15), slots: ['armor', 'earring', 'necklace', 'shoes'] },
   def_hancer:  { name: 'Hançer Savunması', unit: '%', grades: W5(2, 4, 6, 10, 15), slots: ['armor', 'earring', 'necklace', 'shoes'] },
   def_asa:     { name: 'Asa Savunması', unit: '%', grades: W5(2, 4, 6, 10, 15), slots: ['armor', 'earring', 'necklace', 'shoes'] },
-  def_yay:     { name: 'Yay Savunması', unit: '%', grades: W5(2, 4, 6, 10, 15), slots: ['armor', 'earring', 'necklace', 'shoes'] },
   def_agir:    { name: 'Balta ve Çekiç Savunması', unit: '%', grades: W5(2, 4, 6, 10, 15), slots: ['armor', 'earring', 'necklace', 'shoes'] },
   def_mizrak:  { name: 'Mızrak Savunması', unit: '%', grades: W5(2, 4, 6, 10, 15), slots: ['armor', 'earring', 'necklace', 'shoes'] },
   hpregen:   { name: 'Can Yenileme', unit: '%', grades: W5(4, 8, 12, 20, 30), slots: ['armor', 'helmet', 'bracelet', 'shield', 'necklace'] },
@@ -111,15 +110,14 @@ const raceOf = {}, elemOf = {};
 for (const [r, l] of Object.entries(MOB_RACE)) for (const k of l) raceOf[k] = r;
 for (const [r, l] of Object.entries(MOB_ELEM)) for (const k of l) elemOf[k] = r;
 // silah türleri (oyundaki silah adlarından): PvP'de rakibin "… Savunması" efsunu saldıranın eline aldığı silaha göre çalışır
-const WEAPON_KEYS = ['kilic', 'hancer', 'asa', 'yay', 'agir', 'mizrak'];
-const CLASS_WEAPON = { saman: 'asa', okcu: 'yay', ninja: 'hancer', elf: 'hancer' };      // silahsızken sınıfa göre
+const WEAPON_KEYS = ['kilic', 'hancer', 'asa', 'agir', 'mizrak'];
+const CLASS_WEAPON = { saman: 'asa', ninja: 'hancer', elf: 'hancer' };      // silahsızken sınıfa göre
 function weaponTypeOf(p) {
   const it = p.equip && p.equip.weapon, def = it && ITEMS[it.key];
   if (def) {
     const n = String(def.name || '').toLocaleLowerCase('tr');
     if (def.type === 'staff' || /\basas[ıi]?\b|\basa\b/.test(n)) return 'asa';
     if (/hançer/.test(n)) return 'hancer';
-    if (/\byay/.test(n)) return 'yay';
     if (/balta|çekiç/.test(n)) return 'agir';
     if (/mızrak/.test(n)) return 'mizrak';
     return 'kilic';
