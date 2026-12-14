@@ -1,10 +1,10 @@
-// Kaldırılan sınıfların (Suikastçı, Ejder Fatihi, Solgun Elf) karakterlerini siler. Sunucuda, proje klasöründe:
+// Kaldırılan sınıfların (Ejder Fatihi, Solgun Elf) karakterlerini siler. Sunucuda, proje klasöründe:
 //   node scripts/sinif-sil.js           -> sadece listeler (hiçbir şey silmez)
 //   node scripts/sinif-sil.js --evet    -> listelenen karakterleri SİLER (geri alınamaz; önce: bash scripts/backup.sh)
 // GM karakterleri (.env GM_NAMES) asla silinmez. Aynı hesabın başka sınıftaki karakterlerine dokunulmaz.
 const config = require('../server/config');
 const db = require('../server/db');
-const CLASSES = ['ninja', 'okcu', 'elf'];
+const CLASSES = ['okcu', 'elf'];
 (async () => {
   try {
     const gm = (config.gmNames || []).map((n) => n.toLowerCase());
