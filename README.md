@@ -1877,3 +1877,7 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Sol üst HUD: isim ile sınıf adı birbirine giriyordu; iki satıra ayrıldı.
 - Karakter seçme ekranındaki sol liste de aynı altın cam çerçeveye alındı (arka plan 9.221'deki tapınak sahnesi).
 - Telefonda denenmedi; pencere statik test sayfasında görüntülendi.
+
+### 9.226 +9 silahtaki uzun ışık sütunu kaldırıldı
+- +9 silahların ucundan yükselen uzun mavi ışık çubuğu (9.220'de hançere de eklenmişti) kaldırıldı; parlama kabuğu, şimşekler ve halkalar duruyor.
+- Telefonda denenmedi.

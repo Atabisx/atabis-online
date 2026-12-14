@@ -1041,7 +1041,7 @@ function setupAuras(p, wMesh, w, a) {
     mesh.traverse((o) => { if (o.userData && o.userData.ready) ready = o.userData.ready; });
     if (ready) ready.then(go); else go();
     if (A.plus9) addLightning(A, mesh);
-    if (A.plus9) { const sm = A.len < 0.8; const bm = fx.makeBeam('#3aa0ff', sm ? 1.5 : 2.8, sm ? 0.4 : 0.75); const ws = mesh.scale.x || 1; bm.scale.setScalar(1 / ws); bm.position.y = A.len * 0.55; mesh.add(bm); }   // +9: ucundan yükselen mavi ışık sütunu
+    // (+9 uzun mavi ışık sütunu kaldırıldı: kılıcın üstünde uzun çubuk gibi duruyordu; parlama kabuğu + şimşek + halkalar kaldı)
     if (A.stage >= 3) addWeaponExtras(A, mesh, A.len);
     return A;
   };
