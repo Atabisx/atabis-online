@@ -15,7 +15,7 @@ import * as sfx from './audio.js';
 import * as fx from './fx.js';
 import { startStoneDeath } from './stonedeath.js';
 import * as icons from './icons.js';
-import { buildStage, updateStage } from './lobby.js';
+import { buildStage, updateStage, setPlaza, floorTexture } from './lobby.js';
 import * as social from './social.js';
 import * as settings from './settings.js';
 import { buildWings, buildPet, buildCloudMount } from './entities/cosmetics.js';
@@ -4437,7 +4437,7 @@ function flareTexture() {
   flareTex = new THREE.CanvasTexture(c); return flareTex;
 }
 function clearLine() {
-  if (lobby.st) { for (const m of lobby.st.altar) m.visible = true; for (const m of lobby.st.lamps) m.visible = true; lobby.st.ground.material.color.set('#ffffff'); }
+  if (lobby.st) { setPlaza(lobby.st, false); if (scene.fog) { scene.fog.near = 22; scene.fog.far = 95; } for (const m of lobby.st.altar) m.visible = true; for (const m of lobby.st.lamps) m.visible = true; lobby.st.ground.material.color.set('#ffffff'); }
   for (const e of lobby.line || []) removePlayer(e.o.id);
   if (lobby.fxg) { scene.remove(lobby.fxg); lobby.fxg.traverse((m) => { if (m.geometry) m.geometry.dispose(); }); }
   lobby.line = []; lobby.fxg = null; lobby.lineOn = false; lobby.lineKey = ''; lobby.sel = null; lobby.char = null; lobby.charKey = null; lobby.show = [];
@@ -4445,15 +4445,23 @@ function clearLine() {
 }
 export function lobbyOnLayout(fn) { lobby.onLayout = fn; }
 function lineXs(n) { const portrait = camera.aspect < 1, sp = portrait ? 1.1 : 2.1; return Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * sp); }
-function makePed() {
+function pedFade() {   // ışık sütunu yukarı doğru silinir
+  if (pedFade.t) return pedFade.t;
+  const cv = document.createElement('canvas'); cv.width = 4; cv.height = 64; const cx = cv.getContext('2d'), g = cx.createLinearGradient(0, 64, 0, 0); g.addColorStop(0, '#fff'); g.addColorStop(1, '#000'); cx.fillStyle = g; cx.fillRect(0, 0, 4, 64);
+  return (pedFade.t = new THREE.CanvasTexture(cv));
+}
+const PED_COL = { savasci: '#ff9a2a', ninja: '#ff3030', imparatorice: '#ffe08a', saman: '#4aff6a', sura: '#b46bff', okcu: '#ff7a2a', elf: '#9a5cff' };
+function makePed(col = '#ff3a1a') {
   const g = new THREE.Group();
   const stone = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.2, 0.9, 20), new THREE.MeshStandardMaterial({ color: '#241a18', roughness: 0.7, metalness: 0.3 }));
   stone.position.y = 0.45; g.add(stone);
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.06, 0.05, 8, 40), new THREE.MeshBasicMaterial({ color: '#7a1612' }));
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.06, 0.05, 8, 40), new THREE.MeshBasicMaterial({ color: col }));
   ring.rotation.x = Math.PI / 2; ring.position.y = 0.9; g.add(ring);
-  const glowd = new THREE.Mesh(new THREE.CircleGeometry(1.4, 28), new THREE.MeshBasicMaterial({ color: '#ff3a1a', transparent: true, opacity: 0.12, blending: THREE.AdditiveBlending, depthWrite: false }));
+  const glowd = new THREE.Mesh(new THREE.CircleGeometry(1.4, 28), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.12, blending: THREE.AdditiveBlending, depthWrite: false }));
   glowd.rotation.x = -Math.PI / 2; glowd.position.y = 0.04; g.add(glowd);
-  g.scale.setScalar(0.82); g.userData = { ring, glowd };
+  const col2 = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.05, 3.6, 24, 1, true), new THREE.MeshBasicMaterial({ color: col, alphaMap: pedFade(), transparent: true, opacity: 0.12, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));   // podyumdan yükselen renkli ışık sütunu
+  col2.position.y = 2.5; g.add(col2);
+  g.scale.setScalar(0.82); g.userData = { ring, glowd, col, col2 };
   return g;
 }
 // list: [{id,name,class,level,equip}], selId: seçili karakter (yoksa null)
@@ -4464,16 +4472,16 @@ export async function lobbyLineup(list, selId) {
     if (lobby.char) { removePlayer(lobby.char.id); lobby.char = null; lobby.charKey = null; }
     lobby.lineOn = true; lobby.lineKey = key; lobby.show = [];
     lobby.fxg = new THREE.Group(); scene.add(lobby.fxg);
-    const floor = new THREE.Mesh(new THREE.CircleGeometry(15, 48), new THREE.MeshStandardMaterial({ color: '#1a0f0e', roughness: 0.55, metalness: 0.35 }));
+    const ftex = floorTexture(), floor = new THREE.Mesh(new THREE.CircleGeometry(15, 64), new THREE.MeshStandardMaterial({ color: '#ffffff', map: ftex, roughness: 0.42, metalness: 0.3, emissive: '#2a1208', emissiveMap: ftex }));
     floor.rotation.x = -Math.PI / 2; floor.position.y = 0.02; floor.receiveShadow = true; lobby.fxg.add(floor);
-    for (const [r, w, col] of [[14.8, 0.08, '#8a6a2a'], [9.5, 0.04, '#5a1c1c']]) { const rg = new THREE.Mesh(new THREE.RingGeometry(r - w, r, 64), new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide })); rg.rotation.x = -Math.PI / 2; rg.position.y = 0.04; lobby.fxg.add(rg); }
+    for (const [r, w, col] of [[14.8, 0.08, '#8a6a2a']]) { const rg = new THREE.Mesh(new THREE.RingGeometry(r - w, r, 64), new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide })); rg.rotation.x = -Math.PI / 2; rg.position.y = 0.04; lobby.fxg.add(rg); }
     const total = list.length + (list.length < 4 ? 1 : 0), xs = lineXs(total);
     lobby.beam = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.1, 9, 24, 1, true), new THREE.MeshBasicMaterial({ color: '#ffd36b', transparent: true, opacity: 0.0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
     lobby.beam.position.y = 4.5; lobby.fxg.add(lobby.beam);
     lobby.selLight = new THREE.PointLight('#ffcf70', 0, 11, 1.6); lobby.fxg.add(lobby.selLight);
     lobby.neu = { ped: makePed(), x: 0, z: -0.6 };
     for (let i = 0; i < total; i++) {
-      const ped = makePed(); ped.position.set(xs[i], 0, -0.6); lobby.fxg.add(ped);
+      const cc = i < list.length ? list[i] : null, ped = makePed(cc ? PED_COL[cc.skin || cc.class] || '#ff5a2a' : '#4a3a1c'); ped.position.set(xs[i], 0, -0.6); lobby.fxg.add(ped);
       if (i < list.length) lobby.line.push({ c: list[i], ped, x: xs[i], z: -0.6, o: null });
       else { lobby.neu = { ped, x: xs[i], z: -0.6, plus: true }; ped.userData.ring.material.color.set('#4a3a1c'); }
     }
@@ -4499,6 +4507,7 @@ export function lobbySelect(id) {
 }
 function lineUpdate(dt) {
   for (const m of lobby.st.altar) m.visible = false; for (const m of lobby.st.lamps) m.visible = false; lobby.st.ground.material.color.set('#3a2e2a');
+  setPlaza(lobby.st, true); if (scene.fog) { scene.fog.near = 34; scene.fog.far = 170; }
   const t = lobby.t, portrait = camera.aspect < 1, far = portrait ? 1.35 : 1, sel = lobby.sel;
   // karakterler: seçilen öne çıkar ve büyür; diğerleri yavaşça sağa-sola döner
   lobby.line.forEach((e, i) => {
@@ -4510,8 +4519,10 @@ function lineUpdate(dt) {
     const sway = on ? (busy ? 0 : Math.sin(t * 0.6) * 0.5) : Math.sin(t * 0.35 + e.ph) * 0.55;
     o.ry = FACE_OFFSET + (on ? lobby.yaw : 0) + sway + (on ? 0 : (e.x > 0 ? -0.18 : 0.18));
     const { ring, glowd } = e.ped.userData, pulse = 0.5 + 0.5 * Math.sin(t * 3);
-    ring.material.color.set(on ? '#ffd36b' : '#7a1612'); ring.scale.setScalar(on ? 1 + pulse * 0.04 : 1);
-    glowd.material.color.set(on ? '#ffc04a' : '#ff3a1a'); glowd.material.opacity = on ? 0.3 + pulse * 0.2 : 0.1;
+    const pc = e.ped.userData.col;
+    ring.material.color.set(on ? '#ffd36b' : pc); ring.scale.setScalar(on ? 1 + pulse * 0.04 : 1);
+    glowd.material.color.set(on ? '#ffc04a' : pc); glowd.material.opacity = on ? 0.35 + pulse * 0.2 : 0.16;
+    e.ped.userData.col2.material.color.set(on ? '#ffd36b' : pc); e.ped.userData.col2.material.opacity = on ? 0.2 + pulse * 0.06 : 0.11;
     for (const f of e.flares) { const tw = Math.pow(Math.max(0, Math.sin(t * 1.9 + f.ph)), 8); f.sp.scale.setScalar((on ? 0.35 : 0.2) + tw * (on ? 1.4 : 0.8)); f.sp.material.opacity = 0.35 + tw * 0.65; }
     if (Math.random() < (on ? 0.5 : 0.12)) fx.emit(e.x + (Math.random() - 0.5) * 1.6, 1, e.z + (Math.random() - 0.5) * 1.2, { vy: 0.8 + Math.random(), vx: (Math.random() - 0.5) * 0.3, vz: 0, color: on ? '#ffd36b' : '#ff5a1f', size: on ? 0.2 : 0.14, life: 1.4, drag: 0.4, grow: -0.1 });
   });

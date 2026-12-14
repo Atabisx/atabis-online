@@ -1848,3 +1848,10 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.220 Suikastçı hançerleri +9 parlaması
 - Çift hançerde +9 efekti kasten zayıflatılmıştı (en fazla +6 kademesi, şimşek ve ışık sütunu yok) ve sol hançere hiç efekt gelmiyordu. İkisi de kaldırıldı: iki hançer de silahın +9 seviyesine göre tam parlıyor (parlama kabuğu, çatırdayan şimşek, dönen halkalar, mavi ışık sütunu; sütun kısa hançere göre küçültüldü).
 - Gerçek istemci headless Chrome'da hatasız açıldı; gerçek telefonda ve hançerli karakterle test edilmedi.
+
+### 9.221 Karakter seçim ekranı yenilendi (tapınak meydanı)
+- Seçim ekranı arka planı yeni 3D "meydan" sahnesine geçti (`lobby.js` `buildPlaza`): uzakta ışıklı kırmızı kapılı üç katlı tapınak, tepesinde dev ay, iki yanda uzun ejder sancaklı direkler, büyük alev tası kaideleri, kenarlarda pagodalar ve şelaleli kayalıklar, üst köşelerden sarkan pembe sakura öbekleri, iki yanda büyütülmüş ejder heykelleri. Eski yarım daire kırmızı sütunlar sadece seçim ekranında gizlenir; giriş ekranı aynen kalır.
+- Zemin: taş levhalı, altın halkalı, rünlü büyük daire (canvas ile çizilen yeni doku).
+- Podyumlar sınıfa göre renkli (Suikastçı kırmızı, Şövalye turuncu, İmparatoriçe altın, ...) ve yukarı silinen ışık sütunu var; seçili olan altın yanar.
+- İsim levhaları altın çerçeveli, seçilen levhanın altında oynayan ok işareti; alttaki butonlar ikonlu (Çıkış koyu, Sil kırmızı + çöp kutusu, OYUNA BAŞLA geniş altın + kılıçlar).
+- Headless Chrome'da 4 karakterli sahte hesapla render edilip kontrol edildi; telefonda denenmedi. Tasarım görselindeki gibi birebir resim kalitesi değil: Three.js ile sıfırdan yazılmış düşük poligonlu bir yorum.
