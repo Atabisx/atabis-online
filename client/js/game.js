@@ -1058,6 +1058,41 @@ function setupAuras(p, wMesh, w, a) {
     }
   }
 }
+// +9 zırh: Hologram Dissolve tarzı efekt — zırhın üstünde yukarı süpüren parlak kenar, tarama çizgileri ve titreyen bloklar
+const holoU = { uT: { value: 0 } };
+function holoMat(y0, y1) {
+  const m = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.FrontSide });
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uT = holoU.uT; sh.uniforms.uY0 = { value: y0 }; sh.uniforms.uY1 = { value: y1 };
+    sh.vertexShader = 'varying vec3 vHP;\n' + sh.vertexShader.replace('#include <skinning_vertex>', '#include <skinning_vertex>\n vHP = transformed;');
+    sh.fragmentShader = 'varying vec3 vHP; uniform float uT; uniform float uY0; uniform float uY1;\nfloat hh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\n' + sh.fragmentShader.replace('#include <dithering_fragment>', `
+      float h = clamp((vHP.y - uY0) / max(0.0001, uY1 - uY0), 0.0, 1.0);
+      float sw = fract(uT * 0.32) * 1.5 - 0.25;                     // aşağıdan yukarı süpüren dalga
+      float edge = smoothstep(0.07, 0.0, abs(h - sw));
+      float trail = smoothstep(0.0, 0.45, sw - h) * smoothstep(0.7, 0.0, sw - h) * 0.45;
+      float scan = step(0.55, fract(h * 55.0 - uT * 1.8)) * 0.1;
+      vec2 bl = floor(vec2(vHP.x + vHP.z, h) * vec2(14.0, 20.0) + floor(uT * 7.0));
+      float flick = step(0.9, hh(bl)) * 0.35;                        // titreyen bloklar
+      float k = 0.04 + scan + trail * 0.8 + flick + edge * 1.4;
+      vec3 col = mix(vec3(0.08, 0.7, 1.0), vec3(0.75, 1.0, 1.0), clamp(edge + flick, 0.0, 1.0));
+      gl_FragColor = vec4(col * k, 1.0);
+      #include <dithering_fragment>`);
+  };
+  return m;
+}
+function updateHolo(p, t) {
+  const up = (p.look && p.look.up && p.look.up.armor) || 0;
+  const src = up >= 9 && p.worn && p.worn.mesh ? p.worn.mesh : null;
+  if (p.holo && p.holo.userData.src !== src) { p.holo.removeFromParent(); p.holo.material.dispose(); p.holo = null; }
+  if (src && !p.holo) {
+    const g = src.geometry; if (!g.boundingBox) g.computeBoundingBox();
+    const h = new THREE.SkinnedMesh(g, holoMat(g.boundingBox.min.y, g.boundingBox.max.y));
+    h.position.copy(src.position); h.quaternion.copy(src.quaternion); h.scale.copy(src.scale);
+    h.bind(src.skeleton, src.bindMatrix); h.frustumCulled = false; h.renderOrder = 6; h.userData.src = src;
+    src.parent.add(h); p.holo = h;
+  }
+  holoU.uT.value = t;
+}
 function updateAuras(p, dt, t) {
   if (!p.weaponAura && !p.armorAura) return;
   const me = players[myId];
@@ -1211,6 +1246,7 @@ function dressWorn(p, key) {
   const body = p.bodyMesh;
   if (p.worn) {
     if (p.worn.mesh) p.worn.mesh.removeFromParent();
+    if (p.holo) { p.holo.removeFromParent(); p.holo = null; }
     if (p.worn.tubes) p.worn.tubes.forEach((t) => t.removeFromParent());
     if (body) body.geometry = body.userData.baseGeo;
     p.worn = null;
@@ -4651,6 +4687,7 @@ function loop() {
     applyIdlePose(p, dt, clock.elapsedTime);
     updateCapes(p, clock.elapsedTime);
     updateAuras(p, dt, clock.elapsedTime);
+    updateHolo(p, clock.elapsedTime);
     try { updateWeaponTrail(p, dt); } catch (e) { p.trail = null; }
     if (p.model) { if (p.id === myId ? amDead : p.dead) p.model.parent.rotation.x = -Math.PI / 2; else if (!p.move) p.model.parent.rotation.x = 0; }
     if (p.spirit) {

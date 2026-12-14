@@ -1825,3 +1825,7 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - +9 silah parlaması ~%25 kısıldı.
 - Suikastçı Kaçış Adımı: hareket hızı + saldırı hızı +%10 + saldırı gücü +40 (30 sn).
 - Karlı köy kaldırım dokusu yenilendi (beyaz ızgara yerine taş taş, koyu derz, seyrek kar).
+
+### 9.216 +9 zırh hologram efekti
+- Unity "Free Dissolve Shader Pack" (Hologram Dissolve) taklit edildi: +9 zırhın üstünde aşağıdan yukarı süpüren parlak cyan kenar, tarama çizgileri ve titreyen bloklar (`updateHolo`, ek bir SkinnedMesh; zırh iskeletine bağlı, animasyonla hareket eder).
+- Unity shader'ları Three.js'te doğrudan çalışmaz; efekt sıfırdan yazıldı. Headless Chrome'da shader derlemesi test edildi.
