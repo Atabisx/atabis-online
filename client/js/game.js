@@ -1033,17 +1033,22 @@ function setupAuras(p, wMesh, w, a) {
   const wcol = w && w.color && w.color !== '#ffffff' ? w.color : null;
   const wa = weaponAuraOf(w, ups.weapon || 0, p.cls, auraOf(w, ups.weapon || 0, wcol)), aa = null;   // zırh parlamaz: yalnız silahlar parlar
   void auraOf;   // silah: +4'ten itibaren sınıf renkleriyle kademeli parlar
-  if (wa && wMesh) {
-    p.weaponAura = { ...wa, mesh: wMesh, len: (w.len || 1.0) + 0.1, acc: 0 };
-    if (w.dual) { const pa = p.weaponAura; pa.stage = Math.min(pa.stage || 0, 2); pa.plus9 = false; pa.k = (pa.k || 1) * 0.35; pa.rainbow = false; }   // çift hançer: iki elde de daha hafif efekt
-    if (wa.stage || w.dual) { const pa = p.weaponAura; pa.stage = pa.stage || 1; pa.shellMats = []; pa.cA = new THREE.Color(wa.color); pa.cB = new THREE.Color(wa.color2); }   // kopya olan p.weaponAura'ya yazılır (updateAuras onu okur)
-    const go = () => addGlowShell(wMesh, wa.color, p.weaponAura.stage ? p.weaponAura.shellMats : p.auraMats, p.weaponAura.plus9);
+  const mkAura = (mesh) => {   // bir silah (çift hançerde iki el için ayrı) parlama nesnesi
+    const A = { ...wa, mesh, len: (w.len || 1.0) + 0.1, acc: 0 };
+    if (wa.stage || w.dual) { A.stage = A.stage || 1; A.shellMats = []; A.cA = new THREE.Color(wa.color); A.cB = new THREE.Color(wa.color2); }
+    const go = () => addGlowShell(mesh, wa.color, A.stage ? A.shellMats : p.auraMats, A.plus9);
     let ready = null;
-    wMesh.traverse((o) => { if (o.userData && o.userData.ready) ready = o.userData.ready; });
+    mesh.traverse((o) => { if (o.userData && o.userData.ready) ready = o.userData.ready; });
     if (ready) ready.then(go); else go();
-    if (p.weaponAura.plus9) addLightning(p.weaponAura, wMesh);
-    if (p.weaponAura.plus9) { const bm = fx.makeBeam('#3aa0ff', 2.8, 0.75); const ws = wMesh.scale.x || 1; bm.scale.setScalar(1 / ws); bm.position.y = p.weaponAura.len * 0.55; wMesh.add(bm); }   // +9: ucundan yükselen mavi ışık sütunu
-    if (p.weaponAura.stage >= 3) addWeaponExtras(p.weaponAura, wMesh, p.weaponAura.len);
+    if (A.plus9) addLightning(A, mesh);
+    if (A.plus9) { const sm = A.len < 0.8; const bm = fx.makeBeam('#3aa0ff', sm ? 1.5 : 2.8, sm ? 0.4 : 0.75); const ws = mesh.scale.x || 1; bm.scale.setScalar(1 / ws); bm.position.y = A.len * 0.55; mesh.add(bm); }   // +9: ucundan yükselen mavi ışık sütunu
+    if (A.stage >= 3) addWeaponExtras(A, mesh, A.len);
+    return A;
+  };
+  p.weaponAuraL = null;
+  if (wa && wMesh) {
+    p.weaponAura = mkAura(wMesh);
+    if (p.wMeshL) p.weaponAuraL = mkAura(p.wMeshL);   // çift hançer: sol hançer de aynı +9 parlamasıyla
   }
   if (aa) {
     p.armorAura = { ...aa, acc: 0, ph: Math.random() * 6 };
@@ -1102,7 +1107,8 @@ function updateAuras(p, dt, t) {
   const pulse = 0.5 + 0.5 * Math.sin(t * 3.2 + (p.armorAura ? p.armorAura.ph : 0));
   for (const m of p.auraMats || []) m.opacity = m.userData.cyl ? 0.12 + pulse * 0.16 : m.userData.p9 ? 0.5 + pulse * 0.4 : (m.type === 'MeshBasicMaterial' && m.side === THREE.BackSide ? 0.22 : 0.18) + pulse * 0.22;
   if (!near || p.dead) return;
-  const wa = p.weaponAura;
+  for (const wa of [p.weaponAura, p.weaponAuraL]) {
+    if (!wa) continue;
   if (wa && wa.stage && wa.shellMats && !p.dead) {
     // nefes alır gibi yavaşça artıp azalan parlama; +6'dan itibaren iki renk arasında akan ışık
     const st = wa.stage, br = 0.5 + 0.5 * Math.sin(t * 1.7 + (p.armorAura ? p.armorAura.ph : 0)), fl = 0.5 + 0.5 * Math.sin(t * (st === 2 ? 6.5 : 4));
@@ -1127,6 +1133,7 @@ function updateAuras(p, dt, t) {
       const up2 = wa.stage >= 3;   // +8/+9: kenarlardan yukarı yükselen enerji parçacıkları, iki renk
       fx.emit(_av.x, _av.y, _av.z, { vx: (Math.random() - 0.5) * 0.4, vy: (up2 ? 0.8 : 0.3) + Math.random() * (up2 ? 1.0 : 0.5), vz: (Math.random() - 0.5) * 0.4, color: wa.rainbow ? RAINBOW[Math.floor(t * 8) % 6] : (wa.color2 && Math.random() < 0.4 ? wa.color2 : wa.color), size: 0.13 * wa.k + 0.05, life: up2 ? 0.8 : 0.5, drag: 1.5 });
     }
+  }
   }
   const bb = p.bodyBolt;
   if (bb) { bb.boltT -= dt; if (bb.boltT <= 0) { bb.boltT = 0.06 + Math.random() * 0.08; zapBolts(bb); } }

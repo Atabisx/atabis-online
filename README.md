@@ -1844,3 +1844,7 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Suikastçı Darbe, Gölge Klonu ve Sonsuz Kesiş: asa kuşanıldığında üstüne büyü katmanı biner (asa ucunda ışık patlaması, dönen rün halkası, yükselen kıvılcımlar, hedeflerde yıldız).
 - Yüklenen `p.FBX` bir Phoenix FD/VRay sahnesi (kullanılabilir mesh yok), `Fire-ring.blend` ise Blender olmadan okunamadı; bu yüzden alev halkası mevcut Unity dokularıyla yazıldı.
 - Efektler headless Chrome'da test sahnesinde görsel olarak kontrol edildi, gerçek istemci hatasız açılıyor. Gerçek telefonda test edilmedi; sunucu kodu çalıştırılamadı (veri sadece `gen_data.py` ile yeniden üretildi).
+
+### 9.220 Suikastçı hançerleri +9 parlaması
+- Çift hançerde +9 efekti kasten zayıflatılmıştı (en fazla +6 kademesi, şimşek ve ışık sütunu yok) ve sol hançere hiç efekt gelmiyordu. İkisi de kaldırıldı: iki hançer de silahın +9 seviyesine göre tam parlıyor (parlama kabuğu, çatırdayan şimşek, dönen halkalar, mavi ışık sütunu; sütun kısa hançere göre küçültüldü).
+- Gerçek istemci headless Chrome'da hatasız açıldı; gerçek telefonda ve hançerli karakterle test edilmedi.
