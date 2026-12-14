@@ -1730,3 +1730,9 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Yılbaşı Şenliği sırasında her vahşi haritada 5 Yılbaşı Metini belirir (etkinlik bitince kalkar, kırılınca yeniden çıkmaz). Taş yerine süslü çam ağacı, dibinde renkli hediye kutuları ve tepede dönen altın yıldız görünür; ağaçtan altın, kırmızı ve yeşil ışıltılar yağar.
 - Ganimet Kabak Metini gibi: bol iksir, zor düşen Kutsama, Efsun ve Efsun Değiştirme; ek olarak %6 (büyükte %12) Pet Yumurtası, altın ve tecrübe.
 - GM ile denemek için: `/etkinlik yilbasi 30`, bitirmek için `/etkinlik bitir yilbasi`.
+
+### 9.198 Seyis → Silahçı, admin: yeni/sil, nesne yükleme
+- Seyis NPC'si artık ikinci Silahçı (silah dükkânını açar). At görevi bu NPC'den kalktı.
+- Admin → Oyun Ayarları → Yaratıklar / Eşyalar: **+ Yeni** (var olan bir kaydın kopyasından yeni eşya, yaratık ya da boss yapar), her kayıtta **Sil** (dükkân, düşme, doğma ve boss listelerinden çıkarır; oyuncuların elindeki kopyalar bozulmaz, tanım "silindi" diye işaretlenir). Boss'u haritada çıkarmak için Haritalar → boss listesine eklenir.
+- Admin → Oyun Ayarları → **Nesneler**: .glb / .fbx yükleme (en çok 60 MB, `client/models/custom/`), haritaya yerleştirme (X, Z, yükseklik, dönüş, boy metre, çarpışma). Oyuncular haritaya yeniden girince görür; yüklenen modeller açılış indirmesine girmez.
+- Veriler `overrides` kaydında tutulur (custom/deleted); sunucu açılınca yeniden uygulanır.

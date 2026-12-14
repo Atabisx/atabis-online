@@ -454,9 +454,15 @@ function closeModal() {
 $('modal').addEventListener('click', (e) => { if (e.target.id === 'modal') closeModal(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
 
-import { editorPage } from './admin-edit.js?v=8';
+import { editorPage } from './admin-edit.js?v=9';
 PAGES.ayar = () => editorPage({
   api, run, esc, toast, openModal, closeModal,
+  upload: async (name, file) => {
+    const r = await fetch('/api/admin/upload-model?name=' + encodeURIComponent(name), { method: 'POST', headers: { 'content-type': 'application/octet-stream', authorization: 'Bearer ' + token }, body: file });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || 'Yükleme başarısız.');
+    return j;
+  },
   data: () => ({ ITEMS, MOBS, MAPS, SKILLS, CLASSES }),
   icon, has3D, viewer, itemObject, buildMob, MOB_MODELS,
   reload: async () => { [ITEMS, MOBS, MAPS, SKILLS, CLASSES] = await Promise.all(['items', 'mobs', 'maps', 'skills', 'classes'].map((n) => fetch(`/shared/${n}.json`, { cache: 'no-store' }).then((r) => r.json()))); },

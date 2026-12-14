@@ -80,6 +80,35 @@ function routes(app, world) {
     const n = b.section === 'mobs' ? A.respawn(String(b.key)) : b.section === 'maps' ? A.respawn(null, b.key) : 0;
     return { ok: true, msg: 'Özgün değerlere döndürüldü.' + (n ? ` ${n} harita yeniden dolduruldu.` : '') };
   }));
+  // yeni eşya / yaratık / boss: var olan bir kaydın kopyasından başlar, sonra düzenlenir
+  app.post('/api/admin/create', ...guard, act(async (b) => { const key = await OV.createCustom(db, String(b.section), String(b.base), b.name, { boss: b.boss }); return { ok: true, msg: 'Eklendi.', key }; }));
+  app.post('/api/admin/delete', ...guard, act(async (b) => {
+    await OV.remove(db, String(b.section), String(b.key));
+    const n = b.section === 'mobs' ? A.respawn(null, undefined) : 0;
+    return { ok: true, msg: 'Silindi; dükkân, düşme ve doğma listelerinden çıkarıldı.' + (n ? ' Haritalar yeniden dolduruldu.' : '') };
+  }));
+  // haritaya konacak GLB / FBX nesneler (client/models/custom/)
+  const fs = require('fs'), path = require('path'), express = require('express');
+  const MDIR = path.join(__dirname, '..', 'client', 'models', 'custom');
+  app.get('/api/admin/models', ...guard, act(async () => ({ ok: true, files: fs.existsSync(MDIR) ? fs.readdirSync(MDIR).filter((f) => /\.(glb|fbx)$/i.test(f)).map((f) => ({ file: 'models/custom/' + f, size: fs.statSync(path.join(MDIR, f)).size })) : [] })));
+  app.post('/api/admin/upload-model', ...guard, express.raw({ type: '*/*', limit: '60mb' }), act(async (b, req) => {
+    const name = String(req.query.name || '').toLowerCase().replace(/[^a-z0-9_.\-]/g, '_').slice(-60);
+    const ext = (name.match(/\.(glb|fbx)$/) || [])[1];
+    if (!ext) throw new Error('Sadece .glb veya .fbx yüklenebilir.');
+    const buf = req.body;
+    if (!Buffer.isBuffer(buf) || buf.length < 100) throw new Error('Dosya boş.');
+    const head = buf.slice(0, 20).toString('latin1');
+    if (ext === 'glb' ? !head.startsWith('glTF') : !(head.startsWith('Kaydara FBX Binary') || head.startsWith('; FBX'))) throw new Error('Dosya içeriği ' + ext.toUpperCase() + ' gibi görünmüyor.');
+    fs.mkdirSync(MDIR, { recursive: true });
+    fs.writeFileSync(path.join(MDIR, name), buf);
+    return { ok: true, msg: 'Yüklendi.', file: 'models/custom/' + name };
+  }));
+  app.post('/api/admin/delete-model', ...guard, act(async (b) => {
+    const f = String(b.file || ''); if (!/^models\/custom\/[\w.\-]+\.(glb|fbx)$/i.test(f)) throw new Error('Geçersiz dosya.');
+    const used = require('../shared/maps.json').filter((m) => (m.props || []).some((p) => p.model === f)).map((m) => m.name);
+    if (used.length) throw new Error('Şu haritalarda kullanılıyor, önce oradan kaldır: ' + used.join(', '));
+    fs.rmSync(path.join(__dirname, '..', 'client', f), { force: true }); return { ok: true, msg: 'Silindi.' };
+  }));
   app.post('/api/admin/tune', ...guard, act(async (b) => { await OV.setTune(db, b); return { ok: true, msg: 'Kaydedildi.' }; }));
   app.post('/api/admin/global', ...guard, act(async (b) => { await OV.setGlobal(db, b); return { ok: true, msg: 'Kaydedildi.' }; }));
   app.post('/api/admin/respawn', ...guard, act(async (b) => ({ ok: true, msg: `${A.respawn(null, b.map)} harita yeniden dolduruldu.` })));

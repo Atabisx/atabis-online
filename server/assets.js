@@ -6,7 +6,7 @@ const crypto = require('crypto');
 
 const ROOT = path.join(__dirname, '..', 'client');
 const WANT = /\.(glb|png|jpg|jpeg|webp|woff2?|wav|gz)$/i;
-const SKIP = /^(models\/maps\/|site\/|video\/|_|admin)/;
+const SKIP = /^(models\/maps\/|models\/custom\/|site\/|video\/|_|admin)/;
 
 let cache = null, at = 0;
 function walk(dir, rel, out) {

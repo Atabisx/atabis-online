@@ -514,7 +514,7 @@ export const NPC_SPOTS = {
   armor: { x: 46.8, z: 16.8, name: 'Zırhçı', kind: 'armor' },
   cosmetic: { x: 50.2, z: 16.8, name: 'Kostümcü', kind: 'cosmetics' },
   teleport: { x: 28.5, z: 33.8, name: 'Işınlayıcı', kind: 'teleport' },
-  stable: { x: 50.2, z: 33.2, name: 'Seyis', kind: 'stable' },
+  stable: { x: 50.2, z: 33.2, name: 'Silahçı', kind: 'stable' },
   blacksmith: { x: 46.8, z: 33.2, name: 'Demirci', kind: 'blacksmith' },
   depot: { x: 43.2, z: 33.2, name: 'Depo', kind: 'depot' },
   oracle: { x: 33.0, z: 21.5, name: 'Kâhin', kind: 'oracle' },
@@ -2030,6 +2030,34 @@ function crimsonFx(model, holder, M) {
     }
   };
 }
+// yönetim panelinden haritaya konan GLB / FBX nesneler (def.props); model boyu "scale" metre olacak şekilde ayarlanır, ayakları yere oturur
+const propCache = {};
+function loadProp(url) {
+  if (!propCache[url]) {
+    propCache[url] = /\.fbx$/i.test(url)
+      ? import('three/addons/loaders/FBXLoader.js').then(({ FBXLoader }) => new Promise((ok, no) => new FBXLoader().load('/' + url, ok, undefined, no)))
+      : loadModel('/' + url);
+  }
+  return propCache[url];
+}
+async function addCustomProps(def, grp) {
+  for (const p of def.props || []) {
+    try {
+      const src = await loadProp(p.model);
+      if (group !== grp) return;          // harita değişti
+      const m = src.clone(true), bb = new THREE.Box3().setFromObject(m), h = Math.max(1e-3, bb.max.y - bb.min.y), k = (p.scale || 1) / h;
+      m.scale.setScalar(k);
+      m.position.set(-(bb.min.x + bb.max.x) / 2 * k, -bb.min.y * k, -(bb.min.z + bb.max.z) / 2 * k);
+      m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; } });
+      const holder = new THREE.Group(); holder.add(m);
+      holder.rotation.y = p.ry || 0;
+      holder.position.set(p.x, (hasGround() ? groundH(p.x, p.z) : 0) + (p.y || 0), p.z);
+      grp.add(holder);
+      if (p.solid) circles.push({ x: p.x, z: p.z, r: Math.max(0.3, Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z) * k / 2 * 0.85) });
+    } catch (e) { console.warn('Nesne yüklenemedi', p.model, e); }
+  }
+}
+
 export function loadMap(scene, def) {
   if (group) {
     scene.remove(group);
@@ -2187,5 +2215,6 @@ export function loadMap(scene, def) {
 
   const portals = def.portals.map((p) => ({ ...p, ...portalMesh(p.x, p.z, '#7fb3ff') }));
   scene.add(group);
+  addCustomProps(def, group);
   return { portals, npcs, weather: th.snow ? 'snow' : null };
 }

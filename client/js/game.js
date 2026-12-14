@@ -3930,7 +3930,7 @@ function findNearAction(pos) {
   for (const p of Object.values(players)) {
     if (!p.npcKind || Math.hypot(p.group.position.x - pos.x, p.group.position.z - pos.z) > 4) continue;
     if (p.npcKind === 'teleport') return { label: 'Işınlayıcı', run: () => openShop('teleport', 'IŞINLAYICI') };
-    if (p.npcKind === 'stable') return { label: 'Seyis', run: () => openShop('stable', 'SEYİS · AT GÖREVİ') };
+    if (p.npcKind === 'stable') return { label: 'Silahçı', run: () => openShop('weapons', 'SİLAHÇI') };   // eski Seyis artık ikinci Silahçı
     if (p.npcKind === 'fisher') return { label: 'Balıkçı', run: () => openShop('potions', 'BALIKÇI') };
     if (p.npcKind === 'blacksmith') return { label: 'Demirci', run: () => openSmith() };
     if (p.npcKind === 'depot') return { label: 'Depo', run: () => { if (socket) socket.emit('depotOpen'); } };

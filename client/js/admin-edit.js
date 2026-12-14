@@ -1,7 +1,7 @@
 // Yönetim paneli: oyun verisi düzenleme (düşme oranları, yaratıklar, eşyalar, haritalar).
 // Değişiklikler sunucuda saklanır ve anında oyuna yansır.
 export function editorPage(ctx) {
-  const { api, run, esc, openModal, closeModal, data, reload, icon, has3D, viewer, itemObject, buildMob, MOB_MODELS } = ctx;
+  const { api, run, upload, esc, openModal, closeModal, data, reload, icon, has3D, viewer, itemObject, buildMob, MOB_MODELS } = ctx;
   const mobIcon = (d) => { const m = d.style && d.style.model; const sp = m && MOB_MODELS[m]; return `<div class="ic" style="border-color:${esc(d.color)}">${d.boss ? '👑' : '🐾'}${m ? `<i>${sp && sp.kind === 'skel' ? 'ANİM' : '3D'}</i>` : ''}</div>`; };
   const main = document.getElementById('main');
   let tab = 'genel', q = '', cat = 'hepsi', mcat = 'hepsi', info = null;
@@ -17,12 +17,12 @@ export function editorPage(ctx) {
 
   async function render() {
     info = await api('/api/admin/data');
-    const chips = [['genel', 'Genel'], ['mobs', 'Yaratıklar'], ['items', 'Eşyalar'], ['maps', 'Haritalar'], ['skills', 'Beceriler'], ['classes', 'Sınıflar'], ['shops', 'Dükkânlar'], ['rules', 'Kurallar']]
+    const chips = [['genel', 'Genel'], ['mobs', 'Yaratıklar'], ['items', 'Eşyalar'], ['maps', 'Haritalar'], ['skills', 'Beceriler'], ['classes', 'Sınıflar'], ['shops', 'Dükkânlar'], ['objects', 'Nesneler'], ['rules', 'Kurallar']]
       .map(([k, l]) => `<button data-k="${k}" class="${tab === k ? 'on' : ''}">${l}</button>`).join('');
     main.innerHTML = `<h2>Oyun Ayarları</h2><div class="chips" id="ech">${chips}</div><div id="ebody" style="margin-top:10px"></div>
       <datalist id="dlItems">${itemOptions()}</datalist><datalist id="dlMobs">${mobOptions()}</datalist>`;
     main.querySelectorAll('#ech button').forEach((b) => (b.onclick = () => { tab = b.dataset.k; q = ''; render(); }));
-    ({ genel, mobs: listMobs, items: listItems, maps: listMaps, skills: listSkills, classes: listClasses, shops: listShops, rules })[tab]();
+    ({ genel, mobs: listMobs, items: listItems, maps: listMaps, skills: listSkills, classes: listClasses, shops: listShops, objects: listObjects, rules })[tab]();
   }
 
   // ---------- genel ----------
@@ -221,21 +221,23 @@ export function editorPage(ctx) {
   let fill = () => {};
   const lc = (s) => String(s || '').toLocaleLowerCase('tr');
   function listMobs() {
-    listShell('Yaratık ara…', `<select class="in" id="emc" style="width:auto"><option value="hepsi" ${mcat === 'hepsi' ? 'selected' : ''}>Hepsi</option><option value="boss" ${mcat === 'boss' ? 'selected' : ''}>Sadece boss</option><option value="normal" ${mcat === 'normal' ? 'selected' : ''}>Sadece normal</option></select>`);
+    listShell('Yaratık ara…', `<button class="btn gold" id="eNew">+ Yeni</button><select class="in" id="emc" style="width:auto"><option value="hepsi" ${mcat === 'hepsi' ? 'selected' : ''}>Hepsi</option><option value="boss" ${mcat === 'boss' ? 'selected' : ''}>Sadece boss</option><option value="normal" ${mcat === 'normal' ? 'selected' : ''}>Sadece normal</option></select>`);
     document.getElementById('emc').onchange = (e) => { mcat = e.target.value; fill(); };
+    document.getElementById('eNew').onclick = () => newEntry('mobs');
     fill = () => {
-      const rows = Object.entries(data().MOBS).filter(([k, d]) => (mcat === 'hepsi' || (mcat === 'boss') === !!d.boss) && (!q || lc(d.name).includes(lc(q)) || k.includes(lc(q)))).sort((a, b) => a[1].lv - b[1].lv);
+      const rows = Object.entries(data().MOBS).filter(([k, d]) => !d.deleted && (mcat === 'hepsi' || (mcat === 'boss') === !!d.boss) && (!q || lc(d.name).includes(lc(q)) || k.includes(lc(q)))).sort((a, b) => a[1].lv - b[1].lv);
       document.getElementById('elist').innerHTML = rows.map(([k, d]) => `<div class="it" data-k="${esc(k)}">${mobIcon(d)}<div class="t"><b>${esc(d.name)}</b><span>Sv.${d.lv} · ${d.boss ? 'boss · ' : ''}${changed('mobs', k) ? '✎ değişti' : 'özgün'}</span></div></div>`).join('') || '<div class="muted">Bulunamadı.</div>';
       document.querySelectorAll('#elist .it').forEach((e) => (e.onclick = () => openMob(e.dataset.k)));
     }; fill();
   }
   function listItems() {
     const cats = [['hepsi', 'Hepsi', () => true], ['weapon', 'Silah', (d) => d.slot === 'weapon'], ['armor', 'Zırh/Kask/Kalkan', (d) => ['armor', 'helmet', 'shield'].includes(d.slot)], ['taki', 'Takı', (d) => ['shoes', 'bracelet', 'earring', 'necklace'].includes(d.slot)], ['pet', 'Evcil hayvan (pet)', (d) => d.slot === 'pet'], ['koz', 'Kanat/Kostüm', (d) => ['wings', 'costume'].includes(d.slot)], ['use', 'İksir/Diğer', (d) => !['weapon', 'armor', 'helmet', 'shield', 'shoes', 'bracelet', 'earring', 'necklace', 'wings', 'costume', 'pet'].includes(d.slot)]];
-    listShell('Eşya ara…', `<select class="in" id="ecat" style="width:auto">${cats.map(([k, l]) => `<option value="${k}" ${k === cat ? 'selected' : ''}>${l}</option>`).join('')}</select>`);
+    listShell('Eşya ara…', `<button class="btn gold" id="eNew">+ Yeni</button><select class="in" id="ecat" style="width:auto">${cats.map(([k, l]) => `<option value="${k}" ${k === cat ? 'selected' : ''}>${l}</option>`).join('')}</select>`);
     document.getElementById('ecat').onchange = (e) => { cat = e.target.value; fill(); };
+    document.getElementById('eNew').onclick = () => newEntry('items');
     fill = () => {
       const f = cats.find((c) => c[0] === cat)[2];
-      const rows = Object.entries(data().ITEMS).filter(([k, d]) => f(d) && (!q || lc(d.name).includes(lc(q)) || k.includes(lc(q)))).sort((a, b) => a[1].lv - b[1].lv).slice(0, 300);
+      const rows = Object.entries(data().ITEMS).filter(([k, d]) => !d.deleted && f(d) && (!q || lc(d.name).includes(lc(q)) || k.includes(lc(q)))).sort((a, b) => a[1].lv - b[1].lv).slice(0, 300);
       document.getElementById('elist').innerHTML = rows.map(([k, d]) => `<div class="it" data-k="${esc(k)}">${icon(d)}<div class="t"><b>${esc(d.name)}</b><span>Sv.${d.lv} · ${changed('items', k) ? '✎ değişti' : 'özgün'}</span></div></div>`).join('') || '<div class="muted">Bulunamadı.</div>';
       document.querySelectorAll('#elist .it').forEach((e) => (e.onclick = () => openItem(e.dataset.k)));
     }; fill();
@@ -293,7 +295,7 @@ export function editorPage(ctx) {
     const r = await run('/api/admin/reset', { section, key });
     if (r) { await reload(); closeModal(); render(); }
   }
-  const foot = (section, key) => `<div class="row" style="margin-top:16px"><button class="btn gold" id="fSave">Kaydet</button><button class="btn" data-close>Kapat</button><span style="flex:1"></span>${changed(section, key) ? '<button class="btn red" id="fReset">Özgün değerlere dön</button>' : ''}</div>`;
+  const foot = (section, key) => `<div class="row" style="margin-top:16px"><button class="btn gold" id="fSave">Kaydet</button><button class="btn" data-close>Kapat</button><span style="flex:1"></span>${section === 'items' || section === 'mobs' ? `<button class="btn red" data-del="${section}:${key}">Sil</button>` : ''}${changed(section, key) ? '<button class="btn red" id="fReset">Özgün değerlere dön</button>' : ''}</div>`;
 
   // ---------- yaratık ----------
   function openMob(key) {
@@ -388,6 +390,73 @@ export function editorPage(ctx) {
       } catch (e) { ctx.toast(e.message, true); }
     };
     const rs = box.querySelector('#fReset'); if (rs) rs.onclick = () => resetBtn('maps', id);
+  }
+
+  // ---------- yeni eşya / yaratık / boss ekle, sil ----------
+  document.addEventListener('click', async (e) => {
+    const b = e.target.closest && e.target.closest('[data-del]'); if (!b) return;
+    const [sec, key] = b.dataset.del.split(':');
+    if (!confirm('Bu kayıt silinsin mi? Dükkânlardan, düşme listelerinden ve haritalardan çıkarılır. (Oyuncuların elindeki kopyalar bozulmaz.)')) return;
+    const r = await run('/api/admin/delete', { section: sec, key });
+    if (r) { await reload(); closeModal(); render(); }
+  });
+  function newEntry(sec) {
+    const mob = sec === 'mobs', dict = mob ? data().MOBS : data().ITEMS;
+    const opts = Object.entries(dict).filter(([, d]) => !d.deleted).sort((a, b) => (a[1].lv || 0) - (b[1].lv || 0)).map(([k, d]) => `<option value="${esc(k)}">${esc(d.name)} (Sv.${d.lv || 1})</option>`).join('');
+    openModal(`<div class="mhead"><h2>${mob ? 'Yeni yaratık / boss' : 'Yeni eşya'}</h2><button class="btn sm" data-close>✕</button></div>
+      <p class="muted">Var olan bir ${mob ? 'yaratığın' : 'eşyanın'} kopyasıyla başlar (görünüşü ve değerleri oradan gelir); sonra açılan ekranda istediğin gibi düzenlersin.</p>
+      <label class="f">Örnek alınacak ${mob ? 'yaratık' : 'eşya'}<select class="in" id="nBase">${opts}</select></label>
+      <label class="f" style="margin-top:8px">Yeni ad<input class="in" id="nName" maxlength="40"></label>
+      ${mob ? '<label class="f" style="margin-top:8px"><span><input type="checkbox" id="nBoss"> Boss olsun</span></label><p class="muted">Boss\'u bir haritada çıkarmak için Haritalar → o harita → boss listesine ekle.</p>' : ''}
+      <div class="row" style="margin-top:12px"><button class="btn gold" id="nOk">Ekle</button><button class="btn" data-close>Vazgeç</button></div>`);
+    document.getElementById('nOk').onclick = async () => {
+      const r = await run('/api/admin/create', { section: sec, base: document.getElementById('nBase').value, name: document.getElementById('nName').value, boss: mob ? document.getElementById('nBoss').checked : undefined });
+      if (!r) return;
+      await reload(); closeModal(); render(); setTimeout(() => (mob ? openMob : openItem)(r.key), 50);
+    };
+  }
+
+  // ---------- nesneler: GLB / FBX yükle, haritaya yerleştir ----------
+  let objMap = null, objProps = null;
+  async function listObjects() {
+    const { files } = await api('/api/admin/models');
+    const maps = data().MAPS;
+    if (objMap === null) objMap = maps[0].id;
+    const mp = maps.find((m) => m.id === objMap) || maps[0];
+    if (!objProps || objProps.id !== mp.id) objProps = { id: mp.id, list: JSON.parse(JSON.stringify(mp.props || [])).map((p) => ({ ...p, deg: Math.round((p.ry || 0) * 180 / Math.PI) })) };
+    const fopts = (sel) => files.map((f) => `<option value="${esc(f.file)}" ${f.file === sel ? 'selected' : ''}>${esc(f.file.replace('models/custom/', ''))}</option>`).join('');
+    const rows = objProps.list.map((p, i) => `<div class="card" style="margin-top:6px" data-i="${i}">
+      <label class="f">Model<select class="in" data-p="model">${fopts(p.model)}</select></label>
+      <div class="kv" style="grid-template-columns:repeat(auto-fill,minmax(110px,1fr))">${numField('x', 'X', p.x, 0.5)}${numField('z', 'Z', p.z, 0.5)}${numField('y', 'Yükseklik', p.y || 0, 0.1)}${numField('deg', 'Dönüş (°)', p.deg || 0, 5)}${numField('scale', 'Boy (metre)', p.scale ?? 1, 0.1)}</div>
+      <label class="f"><span><input type="checkbox" data-p="solid" ${p.solid ? 'checked' : ''}> Çarpışma olsun (içinden geçilmesin)</span></label>
+      <button class="btn red sm" data-rm="${i}">Kaldır</button></div>`).join('');
+    document.getElementById('ebody').innerHTML = `<div class="card"><h3 style="margin-top:0">Model yükle (.glb / .fbx)</h3>
+      <div class="row"><input type="file" id="oFile" accept=".glb,.fbx" class="in" style="flex:1"><button class="btn gold" id="oUp">Yükle</button></div>
+      <p class="muted">En çok 60 MB. Büyük ve ağır modeller telefonlarda oyunu yavaşlatır; mümkünse GLB kullan. Yüklenen dosyalar oyun açılışında indirilmez, o haritaya girilince inen nesnelerle birlikte yüklenir.</p>
+      ${files.length ? files.map((f) => `<div class="row" style="margin-top:4px"><span style="flex:1">${esc(f.file.replace('models/custom/', ''))} · ${(f.size / 1048576).toFixed(1)} MB</span><button class="btn red sm" data-mdel="${esc(f.file)}">Sil</button></div>`).join('') : '<p class="muted">Henüz model yüklenmedi.</p>'}</div>
+      <div class="card" style="margin-top:10px"><h3 style="margin-top:0">Haritaya yerleştir</h3>
+      <label class="f">Harita<select class="in" id="oMap">${maps.filter((m) => !m.deleted).map((m) => `<option value="${m.id}" ${m.id === mp.id ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select></label>
+      <p class="muted">Harita sınırları: ${esc(JSON.stringify(mp.bounds || [-15, 65]))} (X ve Z bu aralıkta). Oyuncular haritaya yeniden girince görür.</p>
+      <div id="oRows">${rows || '<p class="muted">Bu haritada yüklenmiş nesne yok.</p>'}</div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="oAdd" ${files.length ? '' : 'disabled'}>+ Nesne ekle</button><button class="btn gold" id="oSave">Kaydet</button><button class="btn red" id="oReset">Hepsini kaldır</button></div></div>`;
+    const readRows = () => [...document.querySelectorAll('#oRows [data-i]')].map((el) => {
+      const g = (f) => el.querySelector(`[data-f="${f}"]`).value;
+      return { model: el.querySelector('[data-p="model"]').value, x: Number(g('x')), z: Number(g('z')), y: Number(g('y')), deg: Number(g('deg')), scale: Number(g('scale')), solid: el.querySelector('[data-p="solid"]').checked };
+    });
+    document.getElementById('oMap').onchange = (e) => { objMap = Number(e.target.value); objProps = null; listObjects(); };
+    document.getElementById('oUp').onclick = async () => {
+      const f = document.getElementById('oFile').files[0]; if (!f) return ctx.toast('Önce bir dosya seç.', true);
+      try { ctx.toast('Yükleniyor…'); const r = await upload(f.name, f); ctx.toast('Yüklendi: ' + r.file.replace('models/custom/', '')); listObjects(); } catch (e2) { ctx.toast(e2.message, true); }
+    };
+    document.querySelectorAll('[data-mdel]').forEach((b) => (b.onclick = async () => { if (confirm('Dosya silinsin mi?') && await run('/api/admin/delete-model', { file: b.dataset.mdel })) listObjects(); }));
+    document.getElementById('oAdd').onclick = () => { objProps.list = readRows(); const mid = ((mp.bounds || [-15, 65])[0] + (mp.bounds || [-15, 65])[1]) / 2; objProps.list.push({ model: files[0].file, x: mid, z: mid, y: 0, deg: 0, scale: 2, solid: true }); listObjects(); };
+    document.querySelectorAll('[data-rm]').forEach((b) => (b.onclick = () => { objProps.list = readRows(); objProps.list.splice(Number(b.dataset.rm), 1); listObjects(); }));
+    document.getElementById('oSave').onclick = async () => {
+      const list = readRows().map((p) => ({ model: p.model, x: p.x, z: p.z, y: p.y, ry: p.deg * Math.PI / 180, scale: p.scale, solid: p.solid }));
+      const r = await run('/api/admin/set', { section: 'maps', key: String(mp.id), patch: { props: list } });
+      if (r) { await reload(); objProps = null; listObjects(); }
+    };
+    document.getElementById('oReset').onclick = async () => { if (!confirm('Bu haritadaki bütün yüklenmiş nesneler kaldırılsın mı?')) return; const r = await run('/api/admin/set', { section: 'maps', key: String(mp.id), patch: { props: [] } }); if (r) { await reload(); objProps = null; listObjects(); } };
   }
 
   return render();
