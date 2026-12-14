@@ -1807,3 +1807,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Hiçlik vuruşu daha sert (güçlü sarsıntı + şok dalgası).
 - Yaratık saldırılarındaki sarı/turuncu hilal efekti kaldırıldı.
 - `demon` temalı haritalarda tepe yüksekliği 5→8 (Boss Vadisi daha engebeli).
+
+### 9.213 Değerli taşlar soketlenebilir
+- Yakut → Kolye (kritik +%4, delici +%4), Safir → Küpe (mana +300, mana çalma +%4), Zümrüt → Bilezik (can +400, can yenileme +%8), Ametist → Miğfer (tecrübe +%4, savunma +20).
+- Yuvalar: kolye/küpe/bilezik/miğfer 1'er. Taşlar sabit güçte, yükseltilmez; takma şansı %95, başarısızsa kırılır. Taşlar balıklardan düşer.
+- Takılı taşlar eşya açıklamasında renkli ◆ olarak görünür (karakter üzerinde 3D mücevher yok).

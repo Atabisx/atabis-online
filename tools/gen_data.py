@@ -248,8 +248,13 @@ def build_items():
     # değerli taşlar: tek modelin renklendirilmiş hâlleri; balıklardan nadiren çıkar, satılır
     for key, name, value, color in [('tas_yakut', 'Yakut', 20000, '#e0243c'), ('tas_safir', 'Safir', 20000, '#2a6bff'),
                                      ('tas_zumrut', 'Zümrüt', 20000, '#22c55e'), ('tas_ametist', 'Ametist', 20000, '#a55bff')]:
+        GEM = {'yakut': ('necklace', 'Kolye', 'crit', 4, 'pierce', 4, 'Kritik vuruş şansı +%4 ve delici vuruş +%4.'),
+               'safir': ('earring', 'Küpe', 'mp', 300, 'mpsteal', 4, 'Maks. Mana +300 ve hasardan mana çalma +%4.'),
+               'zumrut': ('bracelet', 'Bilezik', 'hp', 400, 'hpregen', 8, 'Maks. Can +400 ve can yenileme +%8.'),
+               'ametist': ('helmet', 'Miğfer', 'exp', 4, 'def', 20, 'Tecrübe bonusu +%4 ve savunma +20.')}[key[4:]]
         items[key] = {'name': name, 'slot': 'gem', 'model': 'mucevher_' + key[4:], 'lv': 1, 'price': value * 4, 'rarity': 3, 'color': color, 'stack': 200,
-                      'desc': 'Nadir değerli taş. Balıklardan (%5) çıkar; tüccara satılır.'}
+                      'stone': {'type': key[4:], 'for': GEM[0], 'stat': GEM[2], 'value': GEM[3], 'stat2': GEM[4], 'value2': GEM[5], 'grade': 0, 'fixed': True},
+                      'desc': 'Nadir değerli taş. ' + GEM[1] + ' yuvasına takılır: ' + GEM[6] + ' Balıklardan (%5) çıkar; tüccara da satılır.'}
     # at
     # Işınlanma Yüzüğü: her yerden ışınlanma penceresi; kullanınca bitmez, pahalı
     items['isin_yuzugu'] = {'name': 'Işınlanma Yüzüğü', 'slot': 'use', 'desc': 'Her yerden ışınlanma penceresini açar. Kullanınca bitmez.',

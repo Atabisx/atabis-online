@@ -2671,8 +2671,8 @@ function renderDetail() {
   else if (def.slot === 'potion' || def.slot === 'use') buttons = '<button data-act="use">Kullan</button><button class="alt" data-act="drop">Yere at</button>';
   else if (def.slot === 'fish' && def.open) buttons = `<button data-act="use">Aç</button>${(it.n || 1) > 1 ? `<button data-act="openall">Hepsini aç (${Math.min(50, it.n)})</button>` : ''}<button class="alt" data-act="drop">Yere at</button>`;
   else if (PEARL_KEYS.includes(it.key)) buttons = (countItem(it.key) >= 5 ? `<button data-act="pearl" style="background:${def.color};color:#111">Dönüştür (5 → ${it.key === 'inci_kirmizi' ? 'Kutsama x3 + Değiştirme x2' : ITEMS[PEARL_KEYS[PEARL_KEYS.indexOf(it.key) + 1]].name})</button>` : `<button disabled>Dönüştürmek için 5 gerekir (${countItem(it.key)}/5)</button>`) + '<button class="alt" data-act="drop">Yere at</button>';
-  else if (def.slot === 'fish' || def.slot === 'gem' || def.slot === 'material') buttons = '<button class="alt" data-act="drop">Yere at</button>';
-  else if (def.slot === 'stone') buttons = `<button data-act="socket" style="background:${def.color};color:#111">${def.stone.for === 'weapon' ? 'Silaha tak' : 'Zırha tak'}</button><button class="alt" data-act="drop">Yere at</button>`;
+  else if (!def.stone && (def.slot === 'fish' || def.slot === 'gem' || def.slot === 'material')) buttons = '<button class="alt" data-act="drop">Yere at</button>';
+  else if (def.stone) buttons = `<button data-act="socket" style="background:${def.color};color:#111">${({ weapon: 'silaha', armor: 'zırha', necklace: 'kolyeye', earring: 'küpeye', bracelet: 'bileziğe', helmet: 'miğfere' })[def.stone.for] ? 'Tak' : 'Tak'} · ${({ weapon: 'silaha', armor: 'zırha', necklace: 'kolyeye', earring: 'küpeye', bracelet: 'bileziğe', helmet: 'miğfere' })[def.stone.for]}</button><button class="alt" data-act="drop">Yere at</button>`;
   else buttons = '<button data-act="equip">Giy</button><button class="alt" data-act="drop">Yere at</button>';
   buttons += (EQUIP.includes(def.slot) && inv.inventory.some((x) => x.key === 'efsun') && (it.bon || []).length < 5 ? '<button class="alt" data-act="enchant" style="color:#c86bff">Efsunla</button>' : '') +
     (EQUIP.includes(def.slot) && inv.inventory.some((x) => x.key === 'efsun_degis') && (it.bon || []).length ? '<button class="alt" data-act="reroll" style="color:#4fd1c5">Efsun Değiştir</button>' : '');
@@ -2702,7 +2702,7 @@ document.getElementById('equipcol').addEventListener('click', (e) => {
 // ---------- sürükle-bırak: taş, efsun, değiştirme ve kutsama kâğıdını silaha/zırha sürükleyip bırak ----------
 const DRAG_KEYS = ['efsun', 'efsun_degis', 'kutsama'];
 let drag = null, dragBlock = 0, dragHot = null;
-function dragKind(it) { const d = ITEMS[it.key]; if (!d) return null; if (d.slot === 'stone') return 'stone'; return DRAG_KEYS.includes(it.key) ? it.key : null; }
+function dragKind(it) { const d = ITEMS[it.key]; if (!d) return null; if (d.slot === 'stone' || d.stone) return 'stone'; return DRAG_KEYS.includes(it.key) ? it.key : null; }
 function dragTarget(x, y) {
   const el = document.elementFromPoint(x, y); if (!el) return null;
   // tam üstüne denk gelmese de silah/zırh yuvasına yakınsa onu say (parmak payı)
@@ -2765,7 +2765,7 @@ window.addEventListener('pointerup', (e) => {
   else if (k === 'kutsama') { socket.emit('upgrade', { ...t.ref, scroll: true }); sfx.click(); }
   else if (k === 'stone') {
     const sd = ITEMS[it.key].stone;
-    if (t.def.slot !== sd.for) { toast(sd.for === 'weapon' ? 'Bu taş silaha takılır.' : 'Bu taş zırha takılır.'); return; }
+    if (t.def.slot !== sd.for) { toast('Bu taş sadece '+({ weapon: 'silaha', armor: 'zırha', necklace: 'kolyeye', earring: 'küpeye', bracelet: 'bileziğe', helmet: 'miğfere' })[sd.for]+' takılır.'); return; }
     if (t.loose) { toast('Taşı kuşandığın eşyaya sürükle.'); return; }
     socket.emit('socketStone', { stone: it.uid, slot: sd.for }); sfx.click();
   }
@@ -2784,7 +2784,7 @@ detailEl.addEventListener('click', (e) => {
   if (b.dataset.act === 'reroll') { socket.emit('reroll', selected.slot ? { slot: selected.slot } : { uid: selected.uid }); return; }
   if (b.dataset.act === 'socket' && it) {
     const sd = ITEMS[it.key].stone, slot = sd.for;
-    if (!inv.equip[slot]) { toast(slot === 'weapon' ? 'Önce bir silah kuşan.' : 'Önce bir zırh kuşan.'); return; }
+    if (!inv.equip[slot]) { toast('Önce takılacağı eşyayı kuşan.'); return; }
     socket.emit('socketStone', { stone: it.uid, slot }); return;
   }
   selected = null;

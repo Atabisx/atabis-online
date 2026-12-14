@@ -179,12 +179,12 @@ const UP_CHANCE = [95, 90, 85, 75, 65, 55, 45, 35, 25, 20, 15, 12, 9, 6, 4];   /
 const maxUpOf = (def) => (!def.evolve && (def.lv || 1) >= 70 ? MAX_UP_PLUS : MAX_UP);
 const STONE_UP_CHANCE = [70, 60, 50, 40];                         // taş +1 ... +4
 const STONE_ADD_CHANCE = [95, 85, 75, 65, 55];                    // taş takma (+0 ... +4); başarısızsa taş kırılır
-const SOCKETS = { weapon: 3, armor: 3 };
+const SOCKETS = { weapon: 3, armor: 3, necklace: 1, earring: 1, bracelet: 1, helmet: 1 };
 function upgradeCost(def, up) { return Math.round((2000 + (def.lv || 1) * 300) * (up + 1) * (1 + up * 0.35) * TUNE.upgradeCostMul); }
 function stoneUpCost(g) { return 5000 * (g + 1) * (g + 1); }
 // 30. seviye ve üstü eşyalarda +6'dan sonra her yükseltme üç renk yapraktan istenir: +6→+7 7'şer, +7→+8 8'er, +8→+9 9'ar
 // metin taşlarından düşen ruh taşı türleri (items.json'daki tüm taşlar)
-const STONE_TYPES = [...new Set(Object.values(ITEMS).filter((d) => d.stone).map((d) => d.stone.type))];
+const STONE_TYPES = [...new Set(Object.values(ITEMS).filter((d) => d.stone && !d.stone.fixed).map((d) => d.stone.type))];
 const LEAVES = ['yaprak_mor', 'yaprak_mavi', 'yaprak_kirmizi'];
 const LEAF_N = 3;              // yapraklar her renkten 3'er istenir
 function leafNeed(def, up) { if (up >= 9 && (def.lv || 1) >= 30) return 5; if (def.leaves) return LEAF_N; return (def.lv || 1) >= 30 && up >= 6 ? LEAF_N : 0; }   // +10 ve üstü her renkten 5   // özel eşyalar her basamakta
@@ -303,7 +303,7 @@ function totals(p) {
     s.atk += ub.atk; s.def += ub.def; s.hp += ub.hp;
     for (const sk of it.sock || []) {
       const st = ITEMS[sk] && ITEMS[sk].stone;
-      if (st) s[st.stat] = (s[st.stat] || 0) + st.value;
+      if (st) { s[st.stat] = (s[st.stat] || 0) + st.value; if (st.stat2) s[st.stat2] = (s[st.stat2] || 0) + st.value2; }
     }
     for (const [type, v] of it.bon || []) {
       if (type === 'maxhp') s.hp += v; else if (type === 'maxmp') s.mp += v; else s[type] = (s[type] || 0) + v;

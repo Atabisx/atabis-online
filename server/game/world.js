@@ -1246,6 +1246,7 @@ function createWorld(io) {
       // ruh taşı: +0..+4, başarısızsa taş kırılır
       if (def.stone) {
         const g = def.stone.grade;
+        if (def.stone.fixed) { notice(p, 'Bu değerli taş yükseltilemez, doğrudan takılır.'); return; }
         if (g >= 4) { notice(p, 'Bu taş zaten en yüksek derecede (+4).'); return; }
         const cost = R.stoneUpCost(g);
         if (p.yang < cost) { notice(p, `Yeterli Yang yok (${cost.toLocaleString('tr-TR')} gerekli).`); return; }
@@ -1324,11 +1325,11 @@ function createWorld(io) {
       if (data.slot && R.EQUIP_SLOTS.includes(data.slot)) target = p.equip[data.slot];
       else if (data.uid != null) target = p.inventory.find((i) => i.uid === Number(data.uid));
       const def = target && R.ITEMS[target.key];
-      if (!def || def.slot !== sd.for) { notice(p, sd.for === 'weapon' ? 'Bu taş sadece silaha takılır.' : 'Bu taş sadece zırha takılır.'); return; }
+      if (!def || def.slot !== sd.for) { notice(p, 'Bu taş sadece ' + ({ weapon: 'silaha', armor: 'zırha', necklace: 'kolyeye', earring: 'küpeye', bracelet: 'bileziğe', helmet: 'miğfere' }[sd.for] || 'uygun eşyaya') + ' takılır.'); return; }
       target.sock = target.sock || [];
       if (target.sock.length >= (R.SOCKETS[def.slot] || 0)) { notice(p, 'Bu eşyanın taş yuvaları dolu.'); return; }
       if (target.sock.some((k) => R.ITEMS[k] && R.ITEMS[k].stone.type === sd.type)) { notice(p, 'Aynı türden taş bir eşyaya bir kez takılır.'); return; }
-      const ok = Math.random() * 100 < R.STONE_ADD_CHANCE[sd.grade];
+      const ok = Math.random() * 100 < R.STONE_ADD_CHANCE[sd.fixed ? 0 : sd.grade];
       const name = R.ITEMS[st.key].name;
       if (ok) target.sock.push(st.key);
       consume(st);
