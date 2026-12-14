@@ -1829,3 +1829,7 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.216 +9 zırh hologram efekti
 - Unity "Free Dissolve Shader Pack" (Hologram Dissolve) taklit edildi: +9 zırhın üstünde aşağıdan yukarı süpüren parlak cyan kenar, tarama çizgileri ve titreyen bloklar (`updateHolo`, ek bir SkinnedMesh; zırh iskeletine bağlı, animasyonla hareket eder).
 - Unity shader'ları Three.js'te doğrudan çalışmaz; efekt sıfırdan yazıldı. Headless Chrome'da shader derlemesi test edildi.
+
+### 9.217 Yeni VFX: alev, ateş topu, iksir, mavi +9 sütunu
+- Unity "Free Game VFX" dokuları (`client/fx/vt_*.webp`) ile Three.js'te yeniden yazılan efektler: `vtFlameJet` (ejder ve Ateş Kertenkelesi nefesi, Ejder Muhafızı'nda hedefi saran yanma), `vtGroundFlame` (Şövalye Kasırga yere vurunca çatlak alev + lav + alev dilleri), `vtFireball` (Şövalye Kartal Pençesi'nde ileri uçan ateş topu), `vtPotion` (iksirde pembe ışık sütunu, halka, yıldızlar), `makeBeam` (+9 silah ucunda mavi ışık sütunu), `vtStar` (bütün sınıfların beceri vuruş noktasında yıldız parıltısı).
+- Efektler headless Chrome'da test sahnesinde render edilip görsel olarak kontrol edildi.

@@ -615,6 +615,7 @@ export function stoneWisp(pos, color) {
 }
 // yaratık ateş püskürtmesi (ör. Ateş Kertenkelesi)
 export function breath(from, to, color) {
+  vtFlameJet(from, to, color, 8, 0.1);
   const dx = to.x - from.x, dz = to.z - from.z, d = Math.max(0.1, Math.hypot(dx, dz));
   for (let i = 0; i < 40; i++) {
     const s = rnd(6, 11);
@@ -626,6 +627,8 @@ export function breath(from, to, color) {
 // yüksek alev: hedefin üstünde yükselen alev sütunu + hedefi saran yanma (≈3 sn)
 export function inferno(from, to, color) {
   color = tc(color);
+  vtFlameJet({ x: from.x, y: from.y + 0.3, z: from.z }, to, color, 9, 0.8);
+  for (let i = 0; i < 10; i++) later(() => vtQuad('flameband', i % 3 ? '#ff8a2a' : '#ffd23f', 1.9, to.x + rnd(-0.4, 0.4), 0.4, to.z + rnd(-0.4, 0.4), 0.9, { rise: 2.4, g0: 0.5, swell: 0.8 }), 250 + i * 260);   // hedefi saran yanma
   const dx = to.x - from.x, dz = to.z - from.z, d = Math.max(0.1, Math.hypot(dx, dz)), nx = dx / d, nz = dz / d;
   flash(to.x, 2.2, to.z, color, 55, 1.2);
   addFx(null, 0.8, (k) => {
@@ -642,6 +645,7 @@ export function inferno(from, to, color) {
 // ejderin ağzından uzayan alev: ~0.9 sn süren koni; çekirdek parlak, uç koyu renkli, duman ve ışık
 export function dragonBreath(from, to, color, len = 9) {
   color = tc(color);
+  vtFlameJet(from, to, color, len, 0.15);
   const dx = to.x - from.x, dz = to.z - from.z, d = Math.max(0.1, Math.hypot(dx, dz)), nx = dx / d, nz = dz / d;
   const ty = 1.1, ny = (ty - from.y) / Math.max(d, 4);
   flash(from.x + nx * 1.5, from.y, from.z + nz * 1.5, color, 35, 0.9);
@@ -907,6 +911,7 @@ function orbit(follow, color, dur, n = 6, r = 1.1, h = 1.2) {
 }
 // hedefe çarpma ışığı
 function impact(t, color, big = 1) {
+  vtStar(t.x, 1.2, t.z, color, 2.4 * big);
   burst(t.x, 1.1, t.z, [color, '#ffffff'], Math.round(16 * big), 5 * big, { size: 0.26, life: 0.4 });
   shockwave(t.x, t.z, 1.6 * big, color, 0.35, { y: 0.9 });
   shockwave(t.x, t.z, 2.2 * big, color, 0.45);
@@ -1121,6 +1126,7 @@ function signature(sk, ctx, K, tier) {
         floorArc(f.x, f.z, face, R * 1.5, cols[1], 0.7, { len: 2.4, sparks: true }); floorArc(f.x, f.z, face, R * 1.1, cols[0], 0.55, { len: 2.0 });
         for (let i = 1; i <= 4; i++) later(() => { const p = fwd(i * R / 3); flames(p.x, p.z, cols, qn(10), { r: 0.8, power: 1.3 }); }, i * 50);
         shakeCam(0.5 * S, 0.35, f.x, f.z);
+        { const q = fwd(R * 1.6); vtFireball({ x: f.x, y: 1.3, z: f.z }, q, cols[0]); }
       }, 260);
       hits((t) => { if (Math.random() < 0.35) critBlast(t, cols, 0.7); }, 300);
       end(750, fwd(R * 0.6).x, fwd(R * 0.6).z, { r: R * 0.6, smoke: '#3a2018' });
@@ -1132,6 +1138,7 @@ function signature(sk, ctx, K, tier) {
         floorArc(f.x, f.z, 0, R * 1.3, cols[0], 0.8, { sparks: true }); later(() => floorArc(f.x, f.z, 0, R * 1.6, cols[1], 0.7), 160);
         for (let i = 0; i < 8; i++) { const a = i * 0.785; flames(f.x + Math.sin(a) * R * 0.8, f.z + Math.cos(a) * R * 0.8, cols, qn(8), { r: 0.6, power: 1.6, size: 1.2 }); }
         flash(f.x, 2, f.z, cols[0], 110, 0.6); shakeCam(0.65 * S, 0.45, f.x, f.z);
+        vtGroundFlame(f.x, f.z, R * 1.1, 2.4);
       }, 780);
       repeat(3, 0.18, (i) => { const e = follow || f; emit(e.x, 1.2, e.z, { color: cols[i], size: 0.6, life: 0.3 }); floorArc(e.x, e.z, 0, R * (0.5 + i * 0.3), cols[i % 2], 0.5); });
       hits(null, 800); end(1250, f.x, f.z, { r: R, smoke: '#3a2018', n: 30 });
@@ -2423,4 +2430,115 @@ export function bossStrike(from, to, color, shape, scale = 1, hasBreath = false)
     burst(to.x, 1.0, to.z, [color, '#ffffff'], 22, 6, { size: 0.28, life: 0.45 });
     flash(to.x, 1.0, to.z, color, 30, 0.3);
   }
+}
+
+// ======================================================================
+// Unity "Free Game VFX" dokularıyla yapılan efektler (dokular fx/vt_*.webp)
+// ======================================================================
+const VT = {};
+function vt(name) {
+  if (VT[name]) return VT[name];
+  const t = new THREE.TextureLoader().load(`fx/vt_${name}.webp`);
+  t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return (VT[name] = t);
+}
+// dokulu tek kare: kameraya dönük (ya da yere yatık), büyür ve söner
+function vtQuad(name, color, size, x, y, z, dur, o = {}) {
+  if (!scene || !camera) return;
+  const mat = new THREE.MeshBasicMaterial({ map: vt(name), color, ...add(), opacity: 1 });
+  const m = new THREE.Mesh(qiGeo, mat), roll = o.roll != null ? o.roll : 0, g0 = o.g0 == null ? 0.6 : o.g0, bright = o.bright || 1;
+  m.position.set(x, y, z);
+  addFx(m, dur, (k) => {
+    if (o.flat) { m.rotation.set(-Math.PI / 2, 0, 0); m.rotateZ(roll + (o.spin || 0) * k); }
+    else { m.quaternion.copy(camera.quaternion); m.rotateZ(roll + (o.spin || 0) * k); }
+    m.scale.setScalar(size * (g0 + (1 - g0) * Math.min(1, k * 3.5)) * (o.swell ? 1 + o.swell * k : 1));
+    if (o.rise) m.position.y = y + o.rise * k;
+    if (o.vx || o.vz) { m.position.x = x + (o.vx || 0) * k * dur; m.position.z = z + (o.vz || 0) * k * dur; }
+    mat.opacity = Math.min(1, k * 8) * Math.pow(1 - k, o.fade || 1.3) * bright;
+  });
+}
+// yıldız parıltısı (tüm becerilerin vuruş noktasında)
+export function vtStar(x, y, z, color, size = 2, dur = 0.38) {
+  vtQuad('star', color, size, x, y, z, dur, { roll: Math.random() * 6, spin: 1.2, g0: 0.5, fade: 1.6 });
+}
+// dikey ışık sütunu (kılıç +9'da mavi, iksirde pembe): iki çapraz düzlem, yukarı akan çizgiler
+const BEAM_U = { value: 0 }, beamCache = {};
+export const beamTick = (t) => { BEAM_U.value = t; };
+export function makeBeam(color, h = 2.6, w = 0.7) {
+  const key = color + (BRIGHT ? 'b' : 'a');
+  const mat = beamCache[key] || (beamCache[key] = new THREE.ShaderMaterial({
+    uniforms: { uT: BEAM_U, uC: { value: new THREE.Color(color) } }, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    blending: BRIGHT ? THREE.NormalBlending : THREE.AdditiveBlending,
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `varying vec2 vUv; uniform float uT; uniform vec3 uC;
+      void main(){
+        float x = abs(vUv.x - 0.5) * 2.0;
+        float core = pow(1.0 - x, 2.4);
+        float streak = 0.55 + 0.45 * sin(vUv.x * 46.0 + vUv.y * 9.0 - uT * 7.0) * sin(vUv.x * 21.0 - uT * 2.3);
+        float up = pow(1.0 - vUv.y, 1.25) * smoothstep(0.0, 0.05, vUv.y);
+        float a = core * up * streak;
+        gl_FragColor = vec4(mix(uC, vec3(1.0), core * 0.55), a);
+      }` }));
+  mat.userData.shared = true;
+  const geo = new THREE.PlaneGeometry(w, h); geo.translate(0, h / 2, 0); geo.userData.shared = true;
+  const g = new THREE.Group(), a = new THREE.Mesh(geo, mat), b = new THREE.Mesh(geo, mat);
+  b.rotation.y = Math.PI / 2; a.renderOrder = b.renderOrder = 7;
+  g.add(a, b); return g;
+}
+// yere vurunca açılan alev: çatlak alev izi + dönen lav + kenarda yükselen alev dilleri
+export function vtGroundFlame(x, z, size = 5, dur = 2.2) {
+  if (!scene) return;
+  vtQuad('decal', '#ffffff', size * 1.5, x, 0.07, z, dur, { flat: true, roll: Math.random() * 6, g0: 0.35, fade: 1.8, bright: 1.1 });
+  vtQuad('lava', '#ff8a3a', size * 1.1, x, 0.1, z, dur * 0.8, { flat: true, spin: 1.4, g0: 0.3, fade: 1.5, bright: 0.7 });
+  vtQuad('glow', '#ff7a2a', size * 1.6, x, 0.5, z, dur * 0.6, { g0: 0.4, fade: 1.2, bright: 0.9 });
+  for (let i = 0; i < 9; i++) later(() => {
+    const a = (i / 9) * 6.283 + Math.random() * 0.4, r = size * (0.35 + Math.random() * 0.25);
+    vtQuad('flameband', i % 2 ? '#ff8a2a' : '#ffb347', size * 0.55, x + Math.sin(a) * r, 0.9, z + Math.cos(a) * r, 1.0 + Math.random() * 0.5, { rise: 0.7, g0: 0.4, roll: Math.random() * 0.3 - 0.15 });
+  }, i * 70);
+}
+// ateş topu: dönen lav küresi, parlama ve kuyruk; hedefte yer alevi
+export function vtFireball(from, to, color = '#ff7a2a', onHit) {
+  if (!scene || !camera) return;
+  const dx = to.x - from.x, dz = to.z - from.z, d = Math.max(0.5, Math.hypot(dx, dz)), dur = Math.max(0.3, d / 17);
+  const g = new THREE.Group();
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.42, 14, 10), new THREE.MeshBasicMaterial({ map: vt('lava'), color: '#ffb060', ...add() }));
+  const gl = new THREE.Mesh(qiGeo, new THREE.MeshBasicMaterial({ map: vt('glow'), color, ...add(), opacity: 0.9 }));
+  gl.scale.setScalar(2.4); g.add(ball, gl);
+  g.position.set(from.x, from.y || 1.3, from.z);
+  const y0 = from.y || 1.3;
+  addFx(g, dur, (k, dt) => {
+    g.position.x = from.x + dx * k; g.position.z = from.z + dz * k; g.position.y = y0 + Math.sin(k * Math.PI) * 0.4 - k * (y0 - 1.0);
+    ball.rotation.x += dt * 7; ball.rotation.y += dt * 4; gl.quaternion.copy(camera.quaternion); gl.scale.setScalar(2.2 + Math.sin(k * 40) * 0.25);
+    for (let i = 0; i < 3; i++) emit(g.position.x - dx / d * i * 0.2, g.position.y - 0.05, g.position.z - dz / d * i * 0.2, { vx: rnd(-0.6, 0.6) - dx / d * 2, vy: rnd(0.2, 1.2), vz: rnd(-0.6, 0.6) - dz / d * 2, color: i % 2 ? color : '#ffd23f', size: rnd(0.3, 0.6), life: rnd(0.3, 0.5), drag: 2, grow: 0.8 });
+  }, { onEnd: () => {
+    vtGroundFlame(to.x, to.z, 3.6, 1.8);
+    burst(to.x, 1.0, to.z, [color, '#ffd23f', '#ffffff'], 30, 8, { size: 0.34, life: 0.6, gravity: 5 });
+    shockwave(to.x, to.z, 3.2, color, 0.5); flash(to.x, 1.2, to.z, color, 70, 0.4);
+    shakeFn && shakeFn(0.3, 0.3, to.x, to.z);
+    onHit && onHit();
+  } });
+}
+// ağızdan uzanan alev dilleri (ejder/kurbağa nefesi): dokulu alev şeritleri ileri akar
+export function vtFlameJet(from, to, color = '#ff7a2a', len = 8, rise = 0.3) {
+  if (!scene || !camera) return;
+  const dx = to.x - from.x, dz = to.z - from.z, d = Math.max(0.1, Math.hypot(dx, dz)), nx = dx / d, nz = dz / d;
+  let acc = 0;
+  addFx(null, 0.8, (k, dt) => {
+    acc += dt;
+    while (acc > 0.045) {
+      acc -= 0.045;
+      const L = len * (0.5 + Math.random() * 0.6);
+      vtQuad('flameband', Math.random() < 0.35 ? '#ffd23f' : color, 1.4 + Math.random() * 0.8, from.x + nx * 0.8, from.y, from.z + nz * 0.8, 0.55,
+        { rise: rise * 6 + 1.2, vx: nx * L / 0.55, vz: nz * L / 0.55, swell: 2.4, g0: 0.4, roll: Math.random() * 0.5 - 0.25, fade: 1.1 });
+    }
+  });
+}
+// iksir içince: pembe ışık sütunu, yükselen yıldızlar ve halka
+export function vtPotion(pos, color = '#ff6ad8') {
+  if (!scene) return;
+  const b = makeBeam(color, 3.4, 1.7); b.position.set(pos.x, 0, pos.z);
+  addFx(b, 1.1, (k) => { b.scale.set(1 - k * 0.35, 1, 1 - k * 0.35); b.position.x = pos.x; b.position.z = pos.z; });
+  vtQuad('ring', color, 2.6, pos.x, 0.08, pos.z, 0.9, { flat: true, g0: 0.2, fade: 1.2 });
+  vtQuad('glow', color, 2.2, pos.x, 0.9, pos.z, 0.7, { g0: 0.5 });
+  for (let i = 0; i < 6; i++) later(() => vtQuad('star', i % 2 ? '#ffffff' : color, 0.7 + Math.random() * 0.5, pos.x + rnd(-0.5, 0.5), 0.3, pos.z + rnd(-0.5, 0.5), 0.8, { rise: 2.2 + Math.random(), g0: 0.6, spin: 2, roll: Math.random() * 6 }), i * 90);
 }
