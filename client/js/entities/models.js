@@ -74,7 +74,7 @@ export const MOB_MODELS = {
   iblis_mor:   { kind: 'skel', size: 2.3, clips: { idle: 'Idle', walk: 'Walk', run: 'Run', atk: 'Atk', die: 'Death' } },
   // Kara Taht boss'u: kullanıcının getirdiği demon ejder (FBX'ten GLB'ye çevrildi, 10 animasyon)
   // Karanlık Kraliçe Ejderi: dik duran, iskeletsiz ejder heykeli (FBX'ten); ayakları y=0, kuyruk zeminin altında kalır
-  noelbaba_figur: { kind: 'statue', size: 2.1, noMetal: true, walkBob: true, freq: 7 },   // Noel Baba Diyarı bosu (hafif, 20 bin üçgen)
+  noelbaba_yuru: { kind: 'skel', size: 2.1, fixScale: 1.166, clips: { idle: 'walk', walk: 'walk' }, freezeIdle: true, walkRate: 1.1 },   // Noel Baba Diyarı bosu (hafif, 20 bin üçgen)
   cadi_ejder:  { kind: 'statue', size: 20, keepY: true },
   demon_ejder: { kind: 'skel', size: 4.6, clips: { idle: ['Idle', 'Idle2'], walk: 'Walk', run: 'Run', atk: ['Atk', 'Atk2'], hit: 'Hit', die: 'Death', roar: 'Roar' }, walkRate: 1.1 },
 };
@@ -368,9 +368,9 @@ export function skelInstance(gltf, spec) {
   // boşta duruşta boyu ölç, ayakları yere bas
   mixer.update(0); model.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(model, true);
-  const k = spec.size / Math.max(0.001, box.max.y - box.min.y);
+  const k = spec.fixScale || spec.size / Math.max(0.001, box.max.y - box.min.y);   // fixScale: cm kemikli modellerde kutu yanlış ölçülür
   model.scale.multiplyScalar(k);
-  if (!spec.keepY) model.position.y -= box.min.y * k;
+  if (!spec.keepY && !spec.fixScale) model.position.y -= box.min.y * k;
   holder.add(model);
   mixer.update(Math.random() * 2);   // sürüdekiler aynı anda kıpırdamasın
   let oneShot = null, dead = false, lastAtk = 0, still = 0, nextRoar = 8 + Math.random() * 12;
@@ -415,6 +415,7 @@ export function skelInstance(gltf, spec) {
       if (!oneShot) {
         const want = moving ? walk : idle;
         if (want && moving) want.timeScale = spec.walkRate || 1;
+        else if (want && spec.freezeIdle) want.timeScale = 0;   // boşta ayrı animasyonu olmayan model: yürüme karesinde durur
         fadeTo(want, 0.25);
       }
     }

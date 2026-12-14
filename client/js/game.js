@@ -654,12 +654,12 @@ const NPC_MODELS = {
   blacksmith: { url: 'models/npc/demirci.glb', height: 1.85, anim: 'idle', still: true },
   potions: { url: 'models/npc/bilge.glb', height: 1.8, still: true },
   stable: { url: 'models/npc/ciftci.glb', height: 1.7, still: true },
-  depot: { url: 'models/npc/kasa.glb', height: 0.85, still: true, ring: '#ffd36b' },
+  depot: { url: 'models/npc/mechanic.glb', height: 1.8, still: true },   // Depocu: tamirci
   oracle: { url: 'models/npc/kure.glb', height: 1.5, hover: 0.55, glow: '#8a5cff' },
   // Silahçı, Zırhçı, Kostümcü: oyundan kalkan insansı boss modelleri (her biri farklı)
   alchemist: { url: 'models/npc/simyaci.glb', height: 1.9, still: true },
-  weapons: { url: 'models/mobs/kaplan_adam.glb', height: 2.0, still: true },
-  armor: { url: 'models/mobs/cehennem_sovalyesi.glb', height: 2.1, still: true },
+  weapons: { url: 'models/npc/viking.glb', height: 1.85, still: true },   // Silahçı: Viking
+  armor: { url: 'models/npc/barbarian.glb', height: 1.88, still: true },   // Zırhçı: Barbar
   cosmetics: { url: 'models/mobs/solgun_elf.glb', height: 1.95, still: true },
   // Noel Baba: iskeletli, köy meydanında yürür (kış etkinliği)
   santa: { url: 'models/npc/noelbaba.glb', height: 1.9, scale: 1.055, anim: 'walk', still: true, wander: 14 },

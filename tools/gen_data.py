@@ -922,7 +922,7 @@ def build(items):
                'drops': [[k, 0.9] for k in ('ot_sifa', 'ot_guc', 'ot_ruh')] + [[k, 0.5] for k in ('ot_zumrut', 'ot_altin', 'ot_alev', 'ot_kaya', 'ot_kan', 'ot_bulut')]
                         + [[k, 0.15] for k in nb_own] + [['sandik_orman', 0.25], ['sandik_ay', 0.05]],
                'potions': [['p_hp3', 1.0], ['p_mp3', 1.0], ['p_green', 0.3], ['efsun_degis', 0.15]],
-               'style': {'model': 'noelbaba_figur', 'aura': '#ff4a4a'}})
+               'style': {'model': 'noelbaba_yuru', 'aura': '#ff4a4a'}})
     mobs['noel_boss'] = nb
     maps.append({'id': len(maps), 'name': 'Noel Baba Diyarı', 'minLevel': 25, 'theme': 'kis_ovasi', 'village': False, 'hidden': True, 'noel': True, 'tier': 6,
                  'seed': 8182, 'levelMap': True, 'bounds': [-35, 85], 'spawns': [], 'bosses': ['noel_boss'] * 3, 'stoneDrops': [], 'stones': 0,

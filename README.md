@@ -1757,3 +1757,7 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Pet Sandığı kaldırıldı; balık, dünya boss'u ödülü ve eski sandıklar (envanterde kalanlar) Pet Yumurtası'na dönüştü.
 - Kum Denizi ve Çöl Ovası kapatıldı (girilemez, yaratık doğmaz; harita numaraları kaymasın diye kayıt duruyor).
 - Köyde çapraz duran büyük ev ve tapınak kalktı; batı yolunda iki han karşılıklı, düz hizalı (doğudaki çiftin aynısı). Market + Silahçı kuzey hanın, Kâhin + Simyacı güney hanın önünde.
+
+### 9.202 Yeni NPC'ler ve yürüyen Noel Baba bossu
+- Silahçı = Viking, Depocu = Tamirci (Mechanic), Zırhçı = Barbar. 800 bin üçgenli 30 MB'lık modeller telefon için ~40 bin üçgen / 1,3 MB'a indirildi (köşe kümeleme + 1024 doku).
+- Haritadaki Noel Baba bossu artık iskeletli, yürüme animasyonlu model (30 bin üçgen); köydeki Noel Baba da aynı hafif modeli kullanıyor (13 MB → 1,4 MB).
