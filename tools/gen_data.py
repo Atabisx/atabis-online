@@ -392,7 +392,7 @@ def build_items():
     SW5 = ['savasci', 'sura', 'ninja', 'okcu', 'saman', 'elf']
     EVO_WEAPON_CHAINS = [
         ('sword', SW5, '#c9d1d9', [('gumus_kilic', 'Gümüş Kılıç', 40, 140), ('kivrik_kilic', 'Kıvrık Kılıç', 55, 195), ('alev_kilic', 'Alev Kılıcı', 70, 260), ('kanatli_kilic', 'Kanatlı Kılıç', 85, 335), ('zumrut_dalga_b', 'Zümrüt Dalga Kılıcı', 95, 385), ('isik_kilic', 'Işık Kılıcı', 99, 440), ('yesim_pala', 'Yeşim Pala', 100, 475)]),
-        ('sword', ['ninja', 'elf'], '#8a7dff', [('katana', 'Katana', 55, 205), ('magma_hancer', 'Magma Hançeri', 70, 270), ('lav_kilic', 'Lav Kılıcı', 85, 345), ('gece_tasi_b', 'Gece Taşı Kılıcı', 95, 390), ('yilan_hancer', 'Yılan Hançeri', 99, 430), ('fantezi_hancer', 'Kızıl Çift Uçlu Hançer', 100, 445), ('buz_katana', 'Buz Katana', 100, 460), ('dikenli_hancer', 'Dikenli Gölge Hançeri', 100, 485), ('orkide_hancer', 'Mor Orkide Hançeri', 100, 505)]),
+        ('sword', ['ninja'], '#8a7dff', [('magma_hancer', 'Magma Hançeri', 70, 270), ('yilan_hancer', 'Yılan Hançeri', 99, 430), ('fantezi_hancer', 'Kızıl Çift Uçlu Hançer', 100, 445), ('buz_katana', 'Buz Katana', 100, 460), ('dikenli_hancer', 'Dikenli Gölge Hançeri', 100, 485), ('orkide_hancer', 'Mor Orkide Hançeri', 100, 505)]),
         ('staff', ['saman'], '#5fd35a', [('kok_asa', 'Kök Asa', 35, 135), ('buz_mizrak', 'Ayaz Üçlü Mızrak Asası', 50, 185), ('ejderbuz_asa', 'Ejder Buz Asası', 65, 245), ('zumrut_asa', 'Zümrüt Küre Asası', 80, 310), ('magma_asa', 'Magma Asası', 95, 380), ('buzlu_asa', 'Buzlu Kristal Asa', 100, 440), ('mistik_asa', 'Mistik Kristal Asa', 100, 480)]),
         ('sword', ['savasci', 'sura', 'elf'], '#e8b54a', [('ayaz_balta', 'Ayaz Baltası', 50, 195), ('kor_pala_agir', 'Kor Pala', 88, 350), ('ejder_cekic', 'Ejderarması Savaş Çekici', 95, 385), ('magma_balta', 'Magma Baltası', 100, 420), ('kan_kilic', 'Kan Büyük Kılıcı', 100, 470), ('obsidyen_kilic', 'Obsidyen Diş Kılıcı', 100, 500)]),
         ('sword', SW5, '#ff8fc0', [('kristal_kilic', 'Kristal Kılıç', 30, 130), ('ayaz_buyukkilic', 'Ayaz Büyük Kılıcı', 60, 230), ('kizil_kilic', 'Kızıl Kılıç', 75, 290), ('mor_kilic', 'Mor Kılıç', 90, 360), ('orman_kilic_b', 'Orman Kılıcı', 100, 440), ('mavi_kristal_b', 'Mavi Kristal Kılıç', 100, 465)]),
@@ -416,6 +416,8 @@ def build_items():
             where = 'Metin taşlarından nadiren düşer.' if first else 'Sadece evrimle elde edilir.'
             nxt = f" +9'da {steps[n + 1][1]} olur." if n + 1 < len(steps) else ' Zincirin son silahı.'
             it['desc'] = f"{', '.join(CLS_TR[c] for c in classes)} kullanır. {where}{nxt} Her yükseltme 5'er Mor, Yeşil ve Kırmızı Yaprak ister."
+    for k in ('magma_hancer', 'yilan_hancer', 'fantezi_hancer', 'buz_katana', 'dikenli_hancer', 'orkide_hancer'):   # Suikastçı hançerleri çift elde taşınır
+        if k in items: items[k]['dual'] = True
     # evrim zinciri: kademe i (+9) -> kademe i+1 (+0); efsanevi (_L) olanlar efsanevi olana
     for k, v in list(items.items()):
         t = v.get('tier')

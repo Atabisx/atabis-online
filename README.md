@@ -1781,3 +1781,7 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.206c Suikastçı geri geldi
 - Suikastçı (ninja) yeniden seçilebilir; sinif-sil.js artık onu silmez (sadece Ejder Fatihi ve Solgun Elf).
+
+### 9.207 Suikastçı hançer zinciri
+- Hançer zinciri sadece Suikastçı: Katana, Lav Kılıcı, Gece Taşı Kılıcı silindi. Zincir Magma Hançeri (ilk, metin taşından düşer) ile başlar: Magma -> Yılan -> Kızıl Çift Uçlu -> Buz Katana -> Dikenli Gölge -> Mor Orkide.
+- Zincirdeki bütün silahlar çift elde taşınır (`dual`). Eski katana/lav/gece taşı eşyaları Magma/Yılan Hançeri olarak değişir; Suikastçı başlangıç silahı Magma Hançeri.

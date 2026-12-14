@@ -1155,7 +1155,7 @@ function applyLook(p, look) {
   let wMesh = null;
   if (w) { wMesh = weaponMesh(w); attach(p, calib.sword, wMesh); wMesh.visible = !p.rod; }
   p.wMesh = wMesh; p.wMeshL = null;
-  if (w && /Hançer/i.test(w.name || '') && calib.swordL) { const l = weaponMesh(w); attach(p, calib.swordL, l); l.visible = !p.rod; p.wMeshL = l; }   // Kızıl Çift Uçlu Hançer iki elde
+  if (w && (w.dual || /Hançer/i.test(w.name || '')) && calib.swordL) { const l = weaponMesh(w); attach(p, calib.swordL, l); l.visible = !p.rod; p.wMeshL = l; }   // Kızıl Çift Uçlu Hançer iki elde
   const cos = null;   // kostümler kaldırıldı: takılı olsa da görünmez
   if (p.custom) {
     // giyilebilir kostüm/zırh karakterin üstünde görünür (kostüm zırhı örter); öbür kostümler kıyafeti boyar
