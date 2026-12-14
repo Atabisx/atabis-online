@@ -194,7 +194,7 @@ function burst(x, y, z, color, n, speed, o = {}) {
   }
 }
 // yere yayılan şok dalgası (iki halka + parlama)
-function shockwave(x, z, r, color, dur = 0.55, o = {}) {
+export function shockwave(x, z, r, color, dur = 0.55, o = {}) {
   color = tc(color);
   const g = new THREE.Group(); g.position.set(x, o.y || 0.12, z);
   const m1 = new THREE.Mesh(new THREE.RingGeometry(0.82, 1, 48), new THREE.MeshBasicMaterial({ color, ...add() }));
@@ -623,6 +623,22 @@ export function breath(from, to, color) {
   }
 }
 
+// yüksek alev: hedefin üstünde yükselen alev sütunu + hedefi saran yanma (≈3 sn)
+export function inferno(from, to, color) {
+  color = tc(color);
+  const dx = to.x - from.x, dz = to.z - from.z, d = Math.max(0.1, Math.hypot(dx, dz)), nx = dx / d, nz = dz / d;
+  flash(to.x, 2.2, to.z, color, 55, 1.2);
+  addFx(null, 0.8, (k) => {
+    for (let i = 0; i < 26; i++) {
+      const t = Math.random();
+      emit(from.x + nx * (0.8 + t * (d - 0.8)) + rnd(-0.4, 0.4), from.y + 0.2, from.z + nz * (0.8 + t * (d - 0.8)) + rnd(-0.4, 0.4), { vx: nx * 2 + rnd(-0.6, 0.6), vy: rnd(5, 9), vz: nz * 2 + rnd(-0.6, 0.6), color: i % 4 === 0 ? '#ffd23f' : i % 3 === 0 ? '#ff8a1a' : color, size: rnd(0.35, 0.8), life: rnd(0.5, 0.9), drag: 1.2, grow: 1.4 });
+    }
+  });
+  addFx(null, 3, (k) => {
+    for (let i = 0; i < 6; i++) emit(to.x + rnd(-0.5, 0.5), 0.2 + rnd(0, 1.2), to.z + rnd(-0.5, 0.5), { vx: rnd(-0.4, 0.4), vy: rnd(2.5, 4.5), vz: rnd(-0.4, 0.4), color: i % 3 ? '#ff6a1a' : '#ffd23f', size: rnd(0.25, 0.5), life: rnd(0.4, 0.7), drag: 0.8, grow: 0.8 });
+  });
+  shockwave(to.x, to.z, 3, color, 0.5);
+}
 // ejderin ağzından uzayan alev: ~0.9 sn süren koni; çekirdek parlak, uç koyu renkli, duman ve ışık
 export function dragonBreath(from, to, color, len = 9) {
   color = tc(color);
@@ -2398,13 +2414,11 @@ export function bossStrike(from, to, color, shape, scale = 1, hasBreath = false)
   } else if (shape === 'dragon') {
     // ejder: (alev nefesi ayrıca) pençe dalgası ve hedefte patlama
     if (!hasBreath) for (let i = 0; i < 30; i++) emit(from.x + dx / d, from.y, from.z + dz / d, { vx: dx / d * rnd(7, 11) + rnd(-1.4, 1.4), vy: rnd(-0.4, 1), vz: dz / d * rnd(7, 11) + rnd(-1.4, 1.4), color: i % 3 ? color : '#ffd23f', size: rnd(0.35, 0.65), life: rnd(0.3, 0.5), drag: 2, grow: 1.2 });
-    crescentWave(from.x, from.z, dir, color, { r: 1.8 * s, dist: d, speed: 18, tilt: 0.5 });
     shockwave(to.x, to.z, 2.6 * s, color, 0.55);
     burst(to.x, 0.6, to.z, [color, '#ffd23f', '#ffffff'], 34, 7, { up: 2, size: 0.35, life: 0.6, gravity: 6 });
     flash(to.x, 1.0, to.z, color, 45, 0.35);
   } else {
     // savaşçı/yırtıcı: hedefe uçan kılıç/pençe dalgası, çarpınca kıvılcım ve halka
-    crescentWave(from.x, from.z, dir, color, { r: 1.5 * s, dist: d, speed: 16, tilt: shape === 'humanoid' ? 0.35 : -0.6 });
     shockwave(to.x, to.z, 1.8 * s, color, 0.45);
     burst(to.x, 1.0, to.z, [color, '#ffffff'], 22, 6, { size: 0.28, life: 0.45 });
     flash(to.x, 1.0, to.z, color, 30, 0.3);

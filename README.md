@@ -1800,3 +1800,10 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Boss Vadisi'ne 5 Hiçlik Yozlaştırıcısı ve 5 Ejder Muhafızı eklendi; ölen 60 sn sonra geri gelir.
 - Hiçlik Yozlaştırıcısı eline kılıç aldı (saldırıda aşağı savurur), ağır vurur: güçlü temas kıvılcımı ve kamera sarsıntısı. Ejder Muhafızı 9 m'den alev püskürtür.
 - Girişte boş özellik puanı (GÜÇ/CAN/ZEKA/ÇEVİKLİK) varsa karakter ekranı, ardından beceri puanı varsa beceri ekranı otomatik açılır (her girişte bir kez).
+
+### 9.212 Boss Vadisi: 10+10 boss, yüksek alev, daha 3D arazi
+- Hiçlik Yozlaştırıcısı ve Ejder Muhafızı artık 10'ar tane (60 sn respawn).
+- Ejder Muhafızı yüksek alev sütunu + hedefi saran yanma efekti (`fx.inferno`, görsel; gerçek yanma hasarı yok).
+- Hiçlik vuruşu daha sert (güçlü sarsıntı + şok dalgası).
+- Yaratık saldırılarındaki sarı/turuncu hilal efekti kaldırıldı.
+- `demon` temalı haritalarda tepe yüksekliği 5→8 (Boss Vadisi daha engebeli).

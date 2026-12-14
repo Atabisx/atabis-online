@@ -1810,7 +1810,7 @@ function mergeStatic(root) {
 }
 // ---------- vahşi haritalarda tepeler (3D arazi) ----------
 // tohumdan her açılışta aynı çıkan yumuşak tepeler; yol, geçit, doğuş ve harita kenarı düz kalır
-const HILL_AMP = { rocky: 6, snow: 6.5, volcanic: 6, dragon_valley: 7, dark_throne: 5, demon: 5, castle: 4, ruins: 4, desert_dunes: 3.5, desert_realm: 4.6,
+const HILL_AMP = { rocky: 6, snow: 6.5, volcanic: 6, dragon_valley: 7, dark_throne: 5, demon: 8, castle: 4, ruins: 4, desert_dunes: 3.5, desert_realm: 4.6,
   desert_canyon: 5, pine_forest: 3.5, forest_mist: 3, swamp: 1.2, ice_cave: 2.5 };
 function makeHills(def, rnd, bmin, bmax) {
   const amp = (HILL_AMP[def.theme] || 0) * 2.0; if (!amp) return null;

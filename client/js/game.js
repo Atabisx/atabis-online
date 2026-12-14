@@ -3855,7 +3855,8 @@ export function startGame(sock, opts = {}) {
     if (m && p && m.def && m.def.style && m.def.style.heavy) {
       const mp = m.v.root.position; m.ry = Math.atan2(p.group.position.x - mp.x, p.group.position.z - mp.z);
       fx.hitSpark({ x: p.group.position.x, y: 1.2, z: p.group.position.z }, true, 'blade');
-      if (target === myId) { shake.amp = Math.max(shake.t > 0 ? shake.amp : 0, 0.5); shake.t = shake.dur = 0.35; }
+      if (target === myId) { shake.amp = Math.max(shake.t > 0 ? shake.amp : 0, 0.8); shake.t = shake.dur = 0.45; }
+      fx.shockwave(p.group.position.x, p.group.position.z, 3.2, m.def.style.sword || '#b48aff', 0.5);
     }
     // ateş püskürten yaratıklar (ör. Ateş Kertenkelesi)
     if (m && p && m.def && m.def.style && m.def.style.breath) {
@@ -3870,7 +3871,8 @@ export function startGame(sock, opts = {}) {
         else mouth.set(mp.x + dx / dd * h * 0.6, h * 0.78, mp.z + dz / dd * h * 0.6);
         fx.dragonBreath({ x: mouth.x, y: mouth.y + 0.4 - groundH(mouth.x, mouth.z), z: mouth.z }, p.group.position, m.def.style.breath || '#ff3a10', 12);
         sfx.mobAttack(mp);
-      } else fx.breath({ x: mp.x, y: (m.height || 2) * 0.45, z: mp.z }, p.group.position, m.def.style.breath);
+      } else if (m.def.style.inferno) fx.inferno({ x: mp.x, y: (m.height || 2) * 0.45, z: mp.z }, p.group.position, m.def.style.breath);
+      else fx.breath({ x: mp.x, y: (m.height || 2) * 0.45, z: mp.z }, p.group.position, m.def.style.breath);
     }
     if (p) floatText('-' + fmtK(dmg), p.group.position.x, 2.4, p.group.position.z, false);
     if (target === myId) document.body.classList.add('hurt'), setTimeout(() => document.body.classList.remove('hurt'), 180);

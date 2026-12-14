@@ -1009,10 +1009,10 @@ if __name__ == '__main__':
     # Boss Vadisi: Hiçlik Yozlaştırıcısı (kılıçlı, ağır vuruşlu) ve Ejder Muhafızı (alev püskürtür), her birinden 5; ölen 1 dk sonra geri gelir
     if 'hiclik' in mobs and 'ejdermuhafiz' in mobs:
         mobs['hiclik']['respawn'] = 60; mobs['hiclik']['style'].update({'sword': '#b48aff', 'heavy': True})
-        mobs['ejdermuhafiz']['respawn'] = 60; mobs['ejdermuhafiz']['range'] = 9.0; mobs['ejdermuhafiz']['style']['breath'] = '#ff6a3d'
+        mobs['ejdermuhafiz']['respawn'] = 60; mobs['ejdermuhafiz']['range'] = 9.0; mobs['ejdermuhafiz']['style']['breath'] = '#ff6a3d'; mobs['ejdermuhafiz']['style']['inferno'] = True
         for m in maps:
             if m['name'] == 'Boss Vadisi':
-                m['bosses'] = list(m['bosses']) + ['hiclik'] * 5 + ['ejdermuhafiz'] * 5
+                m['bosses'] = list(m['bosses']) + ['hiclik'] * 10 + ['ejdermuhafiz'] * 10
     for m in maps:   # izin verilmeyen boss'lar her haritadan kalktı
         bs = m.get('bosses') or []
         if bs and isinstance(bs[0], str):
