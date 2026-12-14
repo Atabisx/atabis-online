@@ -322,7 +322,6 @@ def build_items():
             (f'{pre}_balta', f'{setname} Baltası', 'sword', ['savasci'], lv, color, atk + 14),
             (f'{pre}_gurz', f'{setname} Gürzü', 'sword', ['savasci', 'sura', 'saman', 'elf'], lv, color, atk + 8),
             (f'{pre}_hancer', f'{setname} Hançeri', 'sword', ['ninja', 'elf'], lv, color, atk + 10),
-            (f'{pre}_yay', f'{setname} Yayı', 'sword', ['okcu'], lv, color, atk + 10),
             (f'{pre}_asa', f'{setname} Asası', 'staff', ['saman'], lv, color, atk + 10)]
     # kullanıcının getirdiği 4 yeni silah (metin taşlarından nadiren düşer)
     SPECIAL_WEAPONS += [
