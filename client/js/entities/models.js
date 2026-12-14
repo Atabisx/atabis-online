@@ -74,7 +74,7 @@ export const MOB_MODELS = {
   iblis_mor:   { kind: 'skel', size: 2.3, clips: { idle: 'Idle', walk: 'Walk', run: 'Run', atk: 'Atk', die: 'Death' } },
   // Kara Taht boss'u: kullanıcının getirdiği demon ejder (FBX'ten GLB'ye çevrildi, 10 animasyon)
   // Karanlık Kraliçe Ejderi: dik duran, iskeletsiz ejder heykeli (FBX'ten); ayakları y=0, kuyruk zeminin altında kalır
-  noelbaba_figur: { kind: 'statue', size: 2.1 },   // Noel Baba Diyarı bosu (hafif, 20 bin üçgen)
+  noelbaba_figur: { kind: 'statue', size: 2.1, noMetal: true },   // Noel Baba Diyarı bosu (hafif, 20 bin üçgen)
   cadi_ejder:  { kind: 'statue', size: 20, keepY: true },
   demon_ejder: { kind: 'skel', size: 4.6, clips: { idle: ['Idle', 'Idle2'], walk: 'Walk', run: 'Run', atk: ['Atk', 'Atk2'], hit: 'Hit', die: 'Death', roar: 'Roar' }, walkRate: 1.1 },
 };
@@ -457,6 +457,7 @@ export function attachMobModel(v, def) {
     return;
   }
   loadModel(`models/mobs/${name}.glb`).then((scene) => {
+    if (spec.noMetal) scene.traverse((o) => { if (o.isMesh && o.material) { o.material.metalness = 0; o.material.metalnessMap = null; o.material.roughness = 0.9; o.material.roughnessMap = null; o.material.needsUpdate = true; } });   // ortam haritası yok: metalik malzeme simsiyah görünür
     for (const c of [...v.root.children]) if (!c.userData.keep) v.root.remove(c);
     const inst = animatedInstance(scene, spec);
     tintModel(inst.holder, def.style.tint, false);
