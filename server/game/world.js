@@ -30,6 +30,8 @@ const PET_BOX = [['pet_kurt', 20], ['pet_tilki', 20], ['pet_fantazi_tilki', 8], 
 
 const HERBS = ['ot_zumrut', 'ot_altin', 'ot_alev', 'ot_kaya', 'ot_kan', 'ot_bulut'];
 const PEARLS = [['inci_beyaz', 70], ['inci_mavi', 25], ['inci_kirmizi', 5]];
+// köy merkezi (meydan ve çevresi): burada oyuncular birbirine vuramaz, düello yapılamaz
+function inVillageArea(q) { const d = q && q.zone && q.zone.def; return !!(d && d.village && Math.hypot(q.x - 25, q.z - 25) < (d.villageR || 22)); }
 function z0announce(p, msg) { if (p.zone) p.zone.emit('announce', msg); }
 function roll(table) {
   const total = table.reduce((a, [, w]) => a + w, 0);
@@ -473,6 +475,7 @@ function createWorld(io) {
     },
     pvpDamage(p, t, dmg, crit) {
       if (t.dead) return;
+      if (inVillageArea(p) || inVillageArea(t)) return;   // köy merkezinde oyuncular birbirine vuramaz
       const inDuel = p.duel && p.duel.with === t;
       const inArena = !inDuel && arena.isEnemy(p, t);
       if (!inDuel && !inArena && !realm.isEnemy(p, t)) return;
@@ -1390,7 +1393,7 @@ function createWorld(io) {
       const o = other(id);
       if (!o) { notice(p, 'Oyuncu bulunamadı.'); return; }
       if (p.dead || o.dead) return;
-      if (p.zone.def.safe) { notice(p, 'Burada düello yapılamaz.'); return; }
+      if (p.zone.def.safe || inVillageArea(p) || inVillageArea(o)) { notice(p, 'Köyde düello yapılamaz.'); return; }
       if (p.duel || o.duel) { notice(p, 'Biriniz zaten düelloda.'); return; }
       if (Math.hypot(o.x - p.x, o.z - p.z) > 20) { notice(p, 'Düello için yakın olmalısınız.'); return; }
       o.duelAsk = { from: p.id, at: Date.now() };

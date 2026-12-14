@@ -570,16 +570,12 @@ function buildVillage(th, rnd) {
   // köy içi ağaçlar ve kar yığınları (meydanı boğmadan)
   // (köy içi ağaçlar kaldırıldı)
   if (snow) for (const [x, z, s2] of [[5.6, 6.2, 1.2], [14.6, 14.0, 1.0]]) snowpile(u(x), u(z), s2);
-  stall(u(7.2), u(12.6), '#d9534f', '#f4efe4', ['#e5533d', '#e5533d', '#ff8a7a']);
-  stall(u(13.8), u(7.3), '#3d7fc4', '#f4efe4', ['#c9d1d9', '#b08a5a', '#c9d1d9']);
-  stall(18, 14.5, '#6b4a2e', '#e8b54a', ['#9aa3ad', '#e8b54a', '#8a5a34']);
   obelisk(u(11.4), u(12.6));
   forge(10.2, 17.2);
   for (const [x, z] of [[6.7, 6.7], [13.3, 6.7], [6.7, 13.3], [13.3, 13.3]]) lantern(u(x), u(z));
   if (v.snowRoof) {
     // köy meydanında kardan adamlar ve kar yığınları, evlerin önünde odun yığını
 
-    for (const [x, z] of [[7.6, 5.4], [12.8, 5.8], [3.6, 14.5], [14.6, 16.2]]) logPile(u(x), u(z));
   }
 }
 
@@ -604,7 +600,6 @@ function buildOuterVillage(th, rnd, R, def = {}) {
   // tarlalar ve çit içi süsler
   for (const [deg, rad] of [[10, 50], [170, 52], [260, 50], [350, 52]]) {
     const a = deg * Math.PI / 180;
-    for (let k = 0; k < 2; k++) logPile(VC + Math.cos(a) * rad + k * 3, VC + Math.sin(a) * rad);
   }
   for (const [deg, rad] of [[60, 28], [120, 30], [240, 28], [300, 30], [9, 33], [189, 33]]) {
     const a = deg * Math.PI / 180; lantern(VC + Math.cos(a) * rad, VC + Math.sin(a) * rad);

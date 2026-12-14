@@ -1788,3 +1788,7 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.208 Köy sadeleştirme
 - Meydandaki kardan adam, küçük Türk bayrakları (meydan köşeleri ve kapılar) ve bankalar kaldırıldı. Ortadaki büyük Türk bayrağı duruyor.
+
+### 9.209 Köyde PvP yok, süs sadeleştirme
+- Köy merkezinde (köy yarıçapı içinde) oyuncular birbirine vuramaz ve düello başlatılamaz.
+- Meydandaki 3 renkli tezgâh (kırmızı, mavi, altın) ve kütük yığınları kaldırıldı; tek bayrak (ortadaki büyük Türk bayrağı) kaldı.
