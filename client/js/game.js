@@ -2284,8 +2284,10 @@ function createMob(m) {
   label.hp.style.width = (100 * m.hp / m.max) + '%';
   let sword = null;   // style.sword: yaratığın eline kılıç verilir (ör. Hiçlik Yozlaştırıcısı); saldırıda aşağı doğru savrulur
   if (def.style && def.style.sword) {
-    sword = new THREE.Group(); sword.position.set(-0.62 * (def.scale || 1), 1.2 * (def.scale || 1), 0.15);
-    const sm = swordMesh({ color: def.style.sword, len: 1.7 * (def.scale || 1), glow: true }); sword.add(sm); sword.rotation.x = 0.7; v.root.add(sword);
+    sword = new THREE.Group(); sword.position.set(-0.5, 1.22, 0.25);   // v.root zaten def.scale ile büyütüldü: konum ve boyut kök uzayında
+    const sm = def.style.swordModel && ITEM_MODELS[def.style.swordModel] ? itemModel(def.style.swordModel, swordMesh({ color: def.style.sword, len: 1.7, glow: true })) : swordMesh({ color: def.style.sword, len: 1.7, glow: true });
+    if (def.style.swordModel) sm.scale.setScalar(1.5);
+    sword.add(sm); sword.rotation.x = 0.7; v.root.add(sword);
   }
   mobs[m.id] = { id: m.id, key: m.key, def, v, label, sword, hp: m.hp, max: m.max, target: new THREE.Vector3(m.x, 0, m.z),
                  ry: m.ry || 0, moving: false, atkT: 0, t: Math.random() * 10, height: v.height ? v.height + 0.25 : (def.shape === 'flyer' ? 3.2 : 2.2) * (def.scale || 1) };
@@ -2342,7 +2344,17 @@ function updateMobs(dt) {
     m.v.root.rotation.y = angleLerp(m.v.root.rotation.y, m.ry, 1 - Math.exp(-10 * dt));
     if (m.atkT > 0) m.atkT = Math.max(0, m.atkT - dt);
     const atk = m.atkT > 0 ? Math.sin((1 - m.atkT / 0.4) * Math.PI) : 0;
-    if (m.sword) m.sword.rotation.x = 0.7 + atk * 1.9 + Math.sin(m.t * 2) * 0.03;
+    if (m.sword) {   // vuruş: kılıç geriye kalkar, sertçe aşağı iner, yerine döner (0 → 1 ilerleme)
+      const u = m.atkT > 0 ? 1 - m.atkT / 0.4 : -1, sw = m.sword;
+      let rx = 0.7 + Math.sin(m.t * 2) * 0.03, pz = 0.25;
+      if (u >= 0) {
+        if (u < 0.3) rx = 0.7 + (-0.7 - 0.7) * (u / 0.3);
+        else if (u < 0.6) { const k = (u - 0.3) / 0.3; rx = -0.7 + (2.5 + 0.7) * k * k; pz = 0.25 + 0.5 * k; }
+        else { const k = (u - 0.6) / 0.4; rx = 2.5 + (0.7 - 2.5) * k; pz = 0.75 - 0.5 * k; }
+        if (u > 0.4 && u < 0.62 && Math.random() < 0.9) { sw.updateWorldMatrix(true, false); _wv.set(0, 1.5, 0); sw.localToWorld(_wv); fx.emit(_wv.x, _wv.y, _wv.z, { vx: (Math.random() - 0.5) * 2, vy: Math.random() * 1.5, vz: (Math.random() - 0.5) * 2, color: m.def.style.sword || '#b48aff', size: 0.4, life: 0.4, drag: 2 }); }
+      }
+      sw.rotation.x = rx; sw.position.z = pz;
+    }
     if (!(m.frozenUntil > performance.now())) m.v.update(m.t, m.moving, atk, dt);
     placeLabel(m.label, m.v.root.position.x, m.height + 0.4 + m.v.root.position.y, m.v.root.position.z);
     // Gölge Ejder: kanat kemikleri boyunca kırmızı alev yanar

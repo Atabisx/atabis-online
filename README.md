@@ -1855,3 +1855,9 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Podyumlar sınıfa göre renkli (Suikastçı kırmızı, Şövalye turuncu, İmparatoriçe altın, ...) ve yukarı silinen ışık sütunu var; seçili olan altın yanar.
 - İsim levhaları altın çerçeveli, seçilen levhanın altında oynayan ok işareti; alttaki butonlar ikonlu (Çıkış koyu, Sil kırmızı + çöp kutusu, OYUNA BAŞLA geniş altın + kılıçlar).
 - Headless Chrome'da 4 karakterli sahte hesapla render edilip kontrol edildi; telefonda denenmedi. Tasarım görselindeki gibi birebir resim kalitesi değil: Three.js ile sıfırdan yazılmış düşük poligonlu bir yorum.
+
+### 9.222 Hiçlik Yozlaştırıcısı kılıcı eline geçti, Ejder Muhafızı (kurbağa) büyüdü
+- Hiçlik Yozlaştırıcısı'nın kılıcı yanlış yerdeydi: kök zaten `def.scale` ile büyütüldüğü için konum ve boyut iki kez ölçekleniyor, kılıç vücuttan uzakta havada duruyordu. Artık elin hizasında (kök uzayında), gerçek `mor_kilic` modeliyle tutuluyor.
+- Saldırı animasyonu: kılıç geriye kalkar, sertçe aşağı iner (öne atılma + mor kıvılcım), yerine döner (eski hâli sadece tek yönlü sallanıyordu).
+- Ejder Muhafızı (kurbağa) 1.4 → 2.6 kat büyütüldü.
+- Test sahnesinde (animasyon kareleri) ve gerçek istemci açılışında kontrol edildi; telefonda ve gerçek sunucu verisiyle denenmedi.

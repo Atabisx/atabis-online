@@ -586,7 +586,7 @@ MAPS = [
      'bosses': [('iblislord', 'Mor İblis Lordu', 96, 'humanoid', '#6a3a9a', 1.8, {'model': 'iblis_mor', 'aura': '#b06bff', 'hitR': 2.4, 'n': 2})]},
     {'name': 'Ejder Vadisi', 'lv': 99, 'theme': 'dragon_valley',
      'mobs': [('gencejder', 'Genç Ejder', 99, 'dragon', '#3f7535', 0.7, 12, 6.0, {'model': 'ejder', 'tint': '#7fcf6a'}),
-              ('ejdermuhafiz', 'Ejder Muhafızı', 101, 'frog', '#ffb347', 1.4, 11, 5.4, {'model': 'kertenkele', 'tint': '#ffc870'}),
+              ('ejdermuhafiz', 'Ejder Muhafızı', 101, 'frog', '#ffb347', 2.6, 11, 5.4, {'model': 'kertenkele', 'tint': '#ffc870'}),
               ('ejderbuyucu', 'Ejder Büyücüsü', 103, 'ghost', '#ffb347', 1.1, 13, 5.6, {'model': 'buyucu', 'tint': '#ffc870'})],
      'bosses': [('gokejder', 'Gök Ejderi', 103, 'dragon', '#7fb3ff', 1.9, {'model': 'ejder', 'aura': '#7fb3ff', 'tint': '#1f6fff', 'breath': '#7fb3ff', 'hitR': 3.0, 'n': 2})]},
     {'name': 'Kara Taht', 'lv': 106, 'theme': 'dark_throne',
@@ -1014,7 +1014,7 @@ if __name__ == '__main__':
             d['drops'] = [x for x in d['drops'] if (items.get(x[0]) or {}).get('slot') != 'weapon']
     # Boss Vadisi: Hiçlik Yozlaştırıcısı (kılıçlı, ağır vuruşlu) ve Ejder Muhafızı (alev püskürtür), her birinden 5; ölen 1 dk sonra geri gelir
     if 'hiclik' in mobs and 'ejdermuhafiz' in mobs:
-        mobs['hiclik']['respawn'] = 60; mobs['hiclik']['style'].update({'sword': '#b48aff', 'heavy': True})
+        mobs['hiclik']['respawn'] = 60; mobs['hiclik']['style'].update({'sword': '#b48aff', 'swordModel': 'mor_kilic', 'heavy': True})
         mobs['ejdermuhafiz']['respawn'] = 60; mobs['ejdermuhafiz']['range'] = 9.0; mobs['ejdermuhafiz']['style']['breath'] = '#ff6a3d'; mobs['ejdermuhafiz']['style']['inferno'] = True
         for m in maps:
             if m['name'] == 'Boss Vadisi':
