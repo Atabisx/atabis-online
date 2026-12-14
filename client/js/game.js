@@ -661,8 +661,6 @@ const NPC_MODELS = {
   weapons: { url: 'models/npc/viking.glb', height: 1.85, still: true },   // Silahçı: Viking
   armor: { url: 'models/npc/barbarian.glb', height: 1.88, still: true },   // Zırhçı: Barbar
   cosmetics: { url: 'models/mobs/solgun_elf.glb', height: 1.95, still: true },
-  // Noel Baba: iskeletli, köy meydanında yürür (kış etkinliği)
-  santa: { url: 'models/npc/noelbaba.glb', height: 1.9, scale: 1.065, anim: 'walk', still: true, wander: 16 },
 };
 const npcModel = {};          // kind -> yüklenen sahne
 const npcWaiting = {};        // kind -> modeli bekleyen NPC'ler
@@ -811,7 +809,7 @@ const CLASS_LOOK = {
   sura: { bulk: 1.0, tint: '#3e2c4e' },
   saman: { bulk: 0.97, tint: '#d8cfa8' },
   okcu: { bulk: 1.0, tint: '#3a2a30' },
-  elf: { bulk: 0.92, tint: '#2a1a40' },
+  elf: { bulk: 0.92, tint: '#26242c' },
 };
 // ---------- ekipman görselleri (metre cinsinden) ----------
 function swordMesh(def) {
@@ -1110,13 +1108,13 @@ function updateAuras(p, dt, t) {
 // ---------- Solgun Elf görünümü: mor-siyah zırh boyası, ışıklı mor gözler, sivri kulaklar, karanlık aura ----------
 const _ev = new THREE.Vector3();
 function elfLook(p) {
-  const dark = new THREE.Color('#2a1448'), glow = new THREE.Color('#5a1fb0');
+  const dark = new THREE.Color('#1f1d24'), glow = new THREE.Color('#000000');   // mor boya azaltıldı: model kendi rengiyle görünür
   p.model.traverse((o) => {
     if (!o.isMesh || o.userData.outline) return;
     for (const m of [].concat(o.material)) {
       if (!m.userData.base) continue;
-      m.color.copy(m.userData.base).lerp(dark, 0.12);
-      if (m.emissive) { m.emissive.copy(glow); m.emissiveIntensity = 0.08; }
+      m.color.copy(m.userData.base).lerp(dark, 0.05);
+      if (m.emissive) { m.emissive.copy(glow); m.emissiveIntensity = 0; }
     }
   });
   return;   // kendi modelinin kulak/gözü var (mobs/solgun_elf.glb); ek parça gerekmez

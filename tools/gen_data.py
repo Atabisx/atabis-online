@@ -930,7 +930,7 @@ def build(items):
                  'spawn': [25, 25], 'portals': [{'to': 0, 'x': 5, 'z': 25}],
                  'model': {'file': 'kis_ovasi', 'lod': 'kis_ovasi_lod', 'scale': 1, 'x': 25, 'z': 25}, 'decor': []})
     for m in maps:   # silinen haritalar: kimse giremez, yaratık doğmaz (harita numaraları kaymasın diye kayıt kalır)
-        if m['name'] in ('Kum Denizi', 'Çöl Ovası'):
+        if m['name'] in ('Kum Denizi', 'Çöl Ovası', 'Noel Baba Diyarı'):
             m.update({'hidden': True, 'spawns': [], 'bosses': [], 'bossSpots': [], 'portals': [], 'stones': 0, 'removed': True})
     return mobs, maps
 

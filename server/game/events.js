@@ -14,8 +14,6 @@ const TYPES = {
     schedule: [{ days: [5, 6, 0], hour: 20, minute: 30 }] },
   yilbasi: { name: 'Yılbaşı Şenliği', icon: '🎆', min: 120, desc: 'Köyde havai fişek şöleni! Canavarlardan 2 kat tecrübe kazanılır; vahşi haritalarda süslü Yılbaşı Metinleri belirir: bol iksir, nadir Kutsama, Efsun ve Pet Yumurtası. Mutlu yıllar!',
     schedule: [{ date: [12, 31], hour: 22, minute: 30 }, { date: [1, 1], hour: 20, minute: 0 }] },
-  noel: { name: 'Noel Baba Avı', icon: '🎅', min: 30, desc: 'Noel Baba Diyarı açılır! 3 Noel Baba haritada ışınlanıp durur; yakala, öldür. Düşenler: bol ot, sandık, iksir ve eşya. Sv. 25+',
-    schedule: [{ days: [6, 0], hour: 21, minute: 30 }] },
   drop: { name: 'Ganimet Bereketi', icon: '💰', min: 60, desc: 'Canavarlardan eşya düşme şansı 2 katına çıkar.',
     schedule: [{ days: [2, 4], hour: 20, minute: 30 }] },
 };
@@ -91,13 +89,6 @@ function createEvents(W) {
     socket.on('kabakJoin', () => {
       const z = kabakZone();
       if (!z || !active.kabak) { W.notice(p, 'Kabak Şenliği şu an açık değil.'); return; }
-      if (p.level < z.def.minLevel && !p.gm) { W.notice(p, `Katılmak için ${z.def.minLevel}. seviye olmalısın.`); return; }
-      if (p.dead || p.trade || p.duel || (p.zone && (p.zone.def.dungeon || p.zone.def.war || p.zone.def.pvp || p.zone.def.worldBoss))) { W.notice(p, 'Önce bulunduğun yerden çık.'); return; }
-      W.moveToZone(p, z.id);
-    });
-    socket.on('noelJoin', () => {
-      const z = zones.find((q) => q.def.noel);
-      if (!z || !active.noel) { W.notice(p, 'Noel Baba Avı şu an açık değil.'); return; }
       if (p.level < z.def.minLevel && !p.gm) { W.notice(p, `Katılmak için ${z.def.minLevel}. seviye olmalısın.`); return; }
       if (p.dead || p.trade || p.duel || (p.zone && (p.zone.def.dungeon || p.zone.def.war || p.zone.def.pvp || p.zone.def.worldBoss))) { W.notice(p, 'Önce bulunduğun yerden çık.'); return; }
       W.moveToZone(p, z.id);

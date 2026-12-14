@@ -518,7 +518,6 @@ export const NPC_SPOTS = {
   depot: { x: 43.2, z: 33.2, name: 'Depo', kind: 'depot' },
   oracle: { x: 14.8, z: 33.2, name: 'Kâhin', kind: 'oracle' },
   alchemist: { x: 18.2, z: 33.2, name: 'Simyacı', kind: 'alchemist' },
-  santa: { x: 25.0, z: 26.5, name: 'Noel Baba', kind: 'santa' },
 };
 const LAKE_NPCS = [
   { x: 31, z: 21, name: 'Işınlayıcı', kind: 'teleport' },

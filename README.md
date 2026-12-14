@@ -1769,3 +1769,7 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.204 Kostümcü NPC kaldırıldı
 - Köydeki Kostümcü (Zırhçı hanının önü) silindi.
+
+### 9.205 Noel Baba kaldirildi, Solgun Elf daha az mor
+- Köydeki Noel Baba NPC, Noel Baba Avı etkinliği ve Noel Baba Diyarı haritası kaldırıldı (harita kaydı numaralar kaymasın diye kapalı duruyor). Yılbaşı gösterisi (gece + havai fişek) duruyor.
+- Solgun Elf (Suikastçı) karakterinin mor boya ve mor parlaması azaltıldı; model kendi rengiyle görünür.
