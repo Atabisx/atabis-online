@@ -1881,3 +1881,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.226 +9 silahtaki uzun ışık sütunu kaldırıldı
 - +9 silahların ucundan yükselen uzun mavi ışık çubuğu (9.220'de hançere de eklenmişti) kaldırıldı; parlama kabuğu, şimşekler ve halkalar duruyor.
 - Telefonda denenmedi.
+
+### 9.227 Silah parlaması azaltıldı, küçük ışık kanatları çizilmiyor
+- Silah parlama kabuğu, orta ışık ve kıvılcım yoğunluğu yaklaşık yarıya indirildi (silah artık ışıktan seçilmez oluyordu).
+- Herkese hediye "Işık Kanadı" (halo türü) karakterde artık çizilmiyor; eşya ve statları envanterde/ekipmanda duruyor. Diğer (model) kanatlar aynen görünür.
+- Telefonda denenmedi.

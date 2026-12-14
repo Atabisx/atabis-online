@@ -960,7 +960,7 @@ const WPAL_DEF = ['#7fc8ff', '#ffffff'];   // normal silah: mavi-beyaz
 function weaponAuraOf(def, up, cls, base) {
   if (!def || up < 4) return base;
   const [c1, c2] = WPAL[cls] || WPAL_DEF, stage = up >= 9 ? 4 : up >= 8 ? 3 : up >= 6 ? 2 : 1;
-  return { color: c1, color2: c2, stage, plus9: stage === 4, k: [0, 0.3, 0.5, 0.8, 1.1][stage], lightCol: c1, boltDots: c2 };
+  return { color: c1, color2: c2, stage, plus9: stage === 4, k: [0, 0.18, 0.3, 0.46, 0.62][stage], lightCol: c1, boltDots: c2 };
 }
 function glowTex() {
   if (glowTex.t) return glowTex.t;
@@ -1021,7 +1021,7 @@ function addGlowShell(root, color, list, p9) {
     const m = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.BackSide });
     m.userData.p9 = !!p9;
     const sh = new THREE.Mesh(o.geometry, m);
-    sh.userData.shell = true; sh.scale.setScalar(p9 ? 1.22 : 1.12); sh.renderOrder = 5;
+    sh.userData.shell = true; sh.scale.setScalar(p9 ? 1.14 : 1.08); sh.renderOrder = 5;
     o.add(sh);
     list.push(m);
   }
@@ -1105,17 +1105,17 @@ function updateAuras(p, dt, t) {
   const me = players[myId];
   const near = !me || p === me || Math.hypot(me.group.position.x - p.group.position.x, me.group.position.z - p.group.position.z) < 45;
   const pulse = 0.5 + 0.5 * Math.sin(t * 3.2 + (p.armorAura ? p.armorAura.ph : 0));
-  for (const m of p.auraMats || []) m.opacity = m.userData.cyl ? 0.12 + pulse * 0.16 : m.userData.p9 ? 0.5 + pulse * 0.4 : (m.type === 'MeshBasicMaterial' && m.side === THREE.BackSide ? 0.22 : 0.18) + pulse * 0.22;
+  for (const m of p.auraMats || []) m.opacity = m.userData.cyl ? 0.12 + pulse * 0.16 : m.userData.p9 ? 0.22 + pulse * 0.2 : (m.type === 'MeshBasicMaterial' && m.side === THREE.BackSide ? 0.22 : 0.18) + pulse * 0.22;
   if (!near || p.dead) return;
   for (const wa of [p.weaponAura, p.weaponAuraL]) {
     if (!wa) continue;
   if (wa && wa.stage && wa.shellMats && !p.dead) {
     // nefes alır gibi yavaşça artıp azalan parlama; +6'dan itibaren iki renk arasında akan ışık
     const st = wa.stage, br = 0.5 + 0.5 * Math.sin(t * 1.7 + (p.armorAura ? p.armorAura.ph : 0)), fl = 0.5 + 0.5 * Math.sin(t * (st === 2 ? 6.5 : 4));
-    const base = [0, 0.14, 0.22, 0.32, 0.37][st], amp = [0, 0.06, 0.1, 0.16, 0.21][st];
+    const base = [0, 0.08, 0.12, 0.17, 0.2][st], amp = [0, 0.03, 0.05, 0.08, 0.1][st];
     for (const m of wa.shellMats) { m.opacity = base + amp * br; if (st >= 2) m.color.copy(wa.cA).lerp(wa.cB, fl * (st >= 4 ? 0.7 : 0.45)); }
     if (wa.glow) {
-      wa.glow.material.opacity = 0.18 + 0.32 * br * (st >= 4 ? 0.95 : 0.8); wa.glow.scale.setScalar(wa.len * (0.55 + 0.25 * br)); wa.glow.material.color.copy(wa.cA).lerp(wa.cB, fl * 0.4);
+      wa.glow.material.opacity = 0.08 + 0.17 * br * (st >= 4 ? 0.95 : 0.8); wa.glow.scale.setScalar(wa.len * (0.55 + 0.25 * br)); wa.glow.material.color.copy(wa.cA).lerp(wa.cB, fl * 0.4);
       for (const r of wa.rings) {   // +9: bıçak boyunca yükselen, genişleyip sönen enerji dalgaları
         const u = ((t * 0.7 + r.userData.ph) % 1 + 1) % 1;
         r.position.y = 0.08 + u * wa.len * 0.9; r.scale.setScalar(1 + u * 0.7); r.material.opacity = 0.85 * Math.sin(u * Math.PI);
@@ -1495,7 +1495,7 @@ function applyCosmetics(p) {
     if (p.wings) p.group.remove(p.wings);
     p.wings = null; p.wingKey = wk;
     const d = ITEMS[wk0];
-    if (d && d.wing) {
+    if (d && d.wing && d.wing.kind !== 'halo') {   // 'halo' (herkese hediye Işık Kanadı) küçük kanatları artık çizilmez; eşya ve statları durur
       const w = buildWings(d.wing);
       // kanat sırtta: karakterin baktığı yönün tersine, omuz hizasında
       const holder = new THREE.Group();
