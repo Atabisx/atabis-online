@@ -39,27 +39,80 @@ const FLAT_K = [0.6, 0.8, 1.0, 1.25, 1.5];              // sayı efsunlarında k
 const flat = (base, per) => (t) => FLAT_K.map((k) => Math.round((base + per * t) * k));
 const pct = (...v) => () => v;                           // yüzde efsunları sabit kademeler
 const CLS_NAMES = { savasci: 'Şövalyelere', ninja: 'Suikastçılara', sura: 'Lanetlilere', saman: 'Büyücülere', okcu: 'Fatihlere', elf: 'Solgun Elf Suikastçılarına' };
+const ALLSL = ['weapon', 'armor', 'helmet', 'shield', 'shoes', 'bracelet', 'earring', 'necklace'];
+const W5 = (a, b, c, d, e) => pct(a, b, c, d, e);
+// Metin2 efsun tablosu (kademe 1-5): yüzde efsunları Metin2 değerleriyle; can/mana/savunma eşya kademesine göre büyür
 const BONUS_TYPES = {
   maxhp:     { name: 'Maks. Can', unit: '', grades: flat(40, 35), slots: ['armor', 'helmet', 'shoes', 'bracelet', 'earring', 'shield', 'necklace', 'weapon'] },
-  maxmp:     { name: 'Maks. Mana', unit: '', grades: flat(20, 15), slots: ['armor', 'helmet', 'shoes', 'earring', 'necklace'] },
-  atk:       { name: 'Saldırı Değeri', unit: '', grades: flat(2, 3), slots: ['weapon', 'bracelet'] },
+  maxmp:     { name: 'Maks. Mana', unit: '', grades: flat(20, 15), slots: ['armor', 'helmet', 'shoes', 'earring', 'necklace', 'bracelet'] },
+  atk:       { name: 'Saldırı Değeri', unit: '', grades: W5(5, 10, 15, 30, 50), slots: ['weapon', 'bracelet', 'armor'] },
   def:       { name: 'Savunma', unit: '', grades: flat(2, 3), slots: ['armor', 'helmet', 'shoes', 'bracelet', 'shield', 'necklace'] },
-  avgdmg:    { name: 'Ortalama Hasar', unit: '%', grades: pct(3, 6, 9, 12, 15), slots: ['weapon'] },
-  skill:     { name: 'Beceri Hasarı', unit: '%', grades: pct(3, 6, 9, 12, 15), slots: ['weapon', 'earring', 'necklace'] },
-  pierce:    { name: 'Delici Vuruş', unit: '%', grades: pct(2, 4, 6, 8, 10), slots: ['weapon'] },
-  crit:      { name: 'Kritik Vuruş Şansı', unit: '%', grades: pct(2, 4, 6, 8, 10), slots: ['weapon', 'bracelet', 'earring', 'necklace'] },
-  atkspeed:  { name: 'Saldırı Hızı', unit: '%', grades: pct(2, 4, 6, 8, 10), slots: ['weapon', 'earring'] },
-  monster:   { name: 'Canavarlara Karşı Güç', unit: '%', grades: pct(3, 6, 9, 12, 15), slots: ['weapon'] },
-  hpsteal:   { name: 'Can Çalma', unit: '%', grades: pct(1, 2, 3, 4, 5), slots: ['weapon'] },
+  b_str:     { name: 'Güç', unit: '', grades: W5(2, 4, 6, 8, 12), slots: ['weapon', 'shield'] },
+  b_dex:     { name: 'Çeviklik', unit: '', grades: W5(2, 4, 6, 8, 12), slots: ['weapon', 'shield'] },
+  b_int:     { name: 'Zekâ', unit: '', grades: W5(2, 4, 6, 8, 12), slots: ['weapon', 'shield'] },
+  b_vit:     { name: 'Can (Dayanıklılık)', unit: '', grades: W5(2, 4, 6, 8, 12), slots: ['weapon', 'shield'] },
+  avgdmg:    { name: 'Ortalama Hasar', unit: '%', grades: W5(12, 24, 36, 48, 60), slots: ['weapon'] },
+  skill:     { name: 'Beceri Hasarı', unit: '%', grades: W5(6, 12, 18, 24, 28), slots: ['weapon'] },
+  pierce:    { name: 'Delici Vuruş', unit: '%', grades: W5(1, 2, 3, 5, 10), slots: ['weapon', 'bracelet', 'necklace'] },
+  crit:      { name: 'Kritik Vuruş Şansı', unit: '%', grades: W5(1, 2, 3, 5, 10), slots: ['weapon', 'necklace', 'shoes'] },
+  atkspeed:  { name: 'Saldırı Hızı', unit: '%', grades: W5(1, 2, 3, 5, 8), slots: ['helmet', 'shoes'] },
+  cast:      { name: 'Beceri Kullanma Hızı', unit: '%', grades: W5(2, 4, 6, 10, 20), slots: ['weapon', 'armor'] },
+  monster:   { name: 'Canavarlara Karşı Güç', unit: '%', grades: pct(3, 6, 9, 12, 15), slots: [] },      // eski efsun: artık çıkmaz, var olanlar çalışır
+  vs_hayvan:   { name: 'Hayvanlara Karşı Güç', unit: '%', grades: W5(2, 4, 6, 10, 20), slots: ['weapon', 'helmet', 'shield', 'bracelet', 'earring'] },
+  vs_seytan:   { name: 'Şeytanlara Karşı Güç', unit: '%', grades: W5(2, 4, 6, 10, 20), slots: ['weapon', 'helmet', 'shield', 'bracelet', 'earring'] },
+  vs_mistik:   { name: 'Mistiklere Karşı Güç', unit: '%', grades: W5(2, 4, 6, 10, 20), slots: ['weapon', 'helmet', 'shield', 'bracelet', 'earring'] },
+  vs_ork:      { name: 'Orklara Karşı Güç', unit: '%', grades: W5(2, 4, 6, 10, 20), slots: ['weapon', 'helmet', 'shield', 'bracelet', 'earring'] },
+  vs_olumsuz:  { name: 'Ölümsüzlere Karşı Güç', unit: '%', grades: W5(2, 4, 6, 10, 20), slots: ['weapon', 'helmet', 'shield', 'bracelet', 'earring'] },
+  vs_insan:    { name: 'Yarı İnsanlara (Oyunculara) Karşı Güç', unit: '%', grades: W5(1, 2, 3, 5, 10), slots: ['weapon', 'helmet', 'shield', 'bracelet', 'earring'] },
+  poison:    { name: 'Zehirleme Şansı', unit: '%', grades: W5(1, 2, 3, 5, 8), slots: ['weapon', 'helmet'] },
+  bleed:     { name: 'Kanatma Şansı', unit: '%', grades: W5(1, 2, 3, 5, 8), slots: ['weapon', 'helmet'] },
+  faint:     { name: 'Sersemletme Şansı', unit: '%', grades: W5(1, 2, 3, 5, 8), slots: ['weapon', 'necklace', 'shoes'] },
+  slow:      { name: 'Yavaşlatma Şansı', unit: '%', grades: W5(1, 2, 3, 5, 8), slots: ['weapon', 'shoes'] },
+  hpsteal:   { name: 'Hasardan Can Çalma', unit: '%', grades: W5(1, 2, 3, 5, 10), slots: ['weapon', 'armor', 'bracelet'] },
+  mpsteal:   { name: 'Hasardan Mana Çalma', unit: '%', grades: W5(1, 2, 3, 5, 10), slots: ['helmet', 'bracelet', 'earring', 'necklace'] },
+  reflect:   { name: 'Yakın Dövüş Hasarını Yansıtma', unit: '%', grades: W5(1, 2, 3, 6, 10), slots: ['armor', 'shield'] },
+  block:     { name: 'Yakın Dövüş Vuruşunu Engelleme', unit: '%', grades: W5(2, 4, 6, 8, 15), slots: ['shield'] },
+  blockpierce: { name: 'Engellemeyi Delme', unit: '%', grades: W5(1, 2, 3, 5, 10), slots: ['bracelet'] },
   avgdef:    { name: 'Ortalama Hasara Dayanıklılık', unit: '%', grades: pct(2, 4, 6, 8, 10), slots: ['armor', 'helmet', 'shield'] },
-  dodge:     { name: 'Kaçınma', unit: '%', grades: pct(2, 4, 6, 8, 10), slots: ['armor', 'shoes', 'shield'] },
-  hpregen:   { name: 'Can Yenileme', unit: '%', grades: pct(1, 2, 3, 4, 5), slots: ['armor', 'helmet', 'bracelet', 'shield', 'necklace'] },
-  movespeed: { name: 'Hareket Hızı', unit: '%', grades: pct(2, 3, 4, 5, 6), slots: ['shoes'] },
-  exp:       { name: 'Tecrübe Bonusu', unit: '%', grades: pct(3, 5, 8, 10, 12), slots: ['helmet', 'earring', 'necklace'] },
-  yang:      { name: 'Yang Bonusu', unit: '%', grades: pct(5, 10, 15, 20, 25), slots: ['bracelet', 'earring', 'shoes', 'necklace'] },
-  drop:      { name: 'Eşya Düşme Şansı', unit: '%', grades: pct(3, 6, 9, 12, 15), slots: ['shoes', 'earring'] },
+  dodge:     { name: 'Okları Savuşturma', unit: '%', grades: W5(2, 4, 6, 10, 15), slots: ['armor', 'helmet', 'shoes'] },
+  res_ates:    { name: 'Ateş Direnci', unit: '%', grades: W5(2, 4, 6, 10, 15), slots: ['armor', 'helmet', 'bracelet'] },
+  res_simsek:  { name: 'Şimşek Direnci', unit: '%', grades: W5(2, 4, 6, 10, 15), slots: ['armor', 'helmet', 'bracelet'] },
+  res_ruzgar:  { name: 'Rüzgâr Direnci', unit: '%', grades: W5(2, 4, 6, 10, 15), slots: ['armor', 'helmet', 'bracelet'] },
+  res_buyu:    { name: 'Büyü Direnci', unit: '%', grades: W5(2, 4, 6, 10, 15), slots: ['armor', 'helmet', 'bracelet'] },
+  def_kilic:   { name: 'Kılıç Savunması', unit: '%', grades: W5(2, 4, 6, 10, 15), slots: ['armor', 'earring', 'necklace', 'shoes'] },
+  def_ikiel:   { name: 'İki Elli Savunması', unit: '%', grades: W5(2, 4, 6, 10, 15), slots: ['armor', 'earring', 'necklace', 'shoes'] },
+  def_hancer:  { name: 'Hançer Savunması', unit: '%', grades: W5(2, 4, 6, 10, 15), slots: ['armor', 'earring', 'necklace', 'shoes'] },
+  def_ok:      { name: 'Ok Savunması', unit: '%', grades: W5(2, 4, 6, 10, 15), slots: ['armor', 'earring', 'necklace', 'shoes'] },
+  def_can:     { name: 'Çan Savunması', unit: '%', grades: W5(2, 4, 6, 10, 15), slots: ['armor', 'earring', 'necklace', 'shoes'] },
+  def_yelpaze: { name: 'Yelpaze Savunması', unit: '%', grades: W5(2, 4, 6, 10, 15), slots: ['armor', 'earring', 'necklace', 'shoes'] },
+  def_pence:   { name: 'Pençe Savunması', unit: '%', grades: W5(2, 4, 6, 10, 15), slots: ['armor', 'earring', 'necklace', 'shoes'] },
+  hpregen:   { name: 'Can Yenileme', unit: '%', grades: W5(4, 8, 12, 20, 30), slots: ['armor', 'helmet', 'bracelet', 'shield', 'necklace'] },
+  movespeed: { name: 'Hareket Hızı', unit: '%', grades: W5(2, 4, 6, 10, 20), slots: ['earring'] },
+  exp:       { name: 'Tecrübe Bonusu', unit: '%', grades: W5(2, 4, 6, 8, 20), slots: ['helmet', 'shield', 'necklace'] },
+  yang:      { name: 'Yang Bonusu', unit: '%', grades: W5(2, 4, 6, 8, 20), slots: ['bracelet', 'shield', 'necklace', 'shoes'] },
+  drop:      { name: 'Eşya Düşme Şansı', unit: '%', grades: W5(2, 4, 6, 8, 20), slots: ['bracelet', 'earring', 'shoes'] },
 };
-for (const c of CLASS_KEYS_BONUS()) BONUS_TYPES['vs_' + c] = { name: CLS_NAMES[c] + ' Karşı Güç', unit: '%', grades: pct(3, 6, 9, 12, 15), slots: ['weapon'] };
+// eski sürümde çıkmış sınıfa özel güç efsunları: artık yeni çıkmaz, var olanlar çalışır
+for (const c of CLASS_KEYS_BONUS()) BONUS_TYPES['vs_' + c] = { name: CLS_NAMES[c] + ' Karşı Güç', unit: '%', grades: pct(3, 6, 9, 12, 15), slots: [] };
+// yaratık türleri ve elementleri (Metin2'deki hayvan / şeytan / mistik / ork / ölümsüz ayrımı)
+const MOB_RACE = {
+  hayvan: ['kkaplan', 'kertyavru', 'sisorumcek', 'golgekurt', 'kayaakrep', 'kumakrep', 'colkurt', 'kurbaga', 'karkurt', 'buzayi', 'mastodont', 'atesbocek', 'korkurt', 'lb_ates', 'lb_sirtlan', 'kb_leopar', 'kb_mamut', 'col_kurbaga', 'col_kaplumbaga', 'yeti'],
+  olumsuz: ['mumya', 'karasovalye', 'iskelet', 'hayalet', 'karaasker', 'karakomutan', 'ayazruhu'],
+  seytan: ['iblismuhafiz', 'alevib', 'ej_demon', 'zej_golge', 'ej_cadi', 'buyucu', 'hiclik', 'gargoyl', 'dunyaboss'],
+  mistik: ['tasgolem', 'camur', 'kristalgolem', 'lavgolem', 'kb_golem', 'zkralice', 'kb_buz', 'gencejder', 'ejdermuhafiz', 'ejderbuyucu'],
+  ork: ['haydut', 'lb_uzayli'],
+};
+const MOB_ELEM = {
+  ates: ['kertyavru', 'atesbocek', 'lavgolem', 'korkurt', 'alevib', 'lb_ates', 'dunyaboss', 'ej_demon', 'iblismuhafiz', 'gencejder'],
+  ruzgar: ['karkurt', 'buzayi', 'yeti', 'kb_buz', 'kb_leopar', 'kb_mamut', 'kb_golem', 'kristalgolem', 'sisorumcek'],
+  simsek: ['ejdermuhafiz', 'gargoyl', 'lb_uzayli', 'karakomutan'],
+  buyu: ['buyucu', 'ejderbuyucu', 'hayalet', 'hiclik', 'ej_cadi', 'zej_golge', 'ayazruhu', 'zkralice'],
+};
+const raceOf = {}, elemOf = {};
+for (const [r, l] of Object.entries(MOB_RACE)) for (const k of l) raceOf[k] = r;
+for (const [r, l] of Object.entries(MOB_ELEM)) for (const k of l) elemOf[k] = r;
+// sınıfların silah türü (PvP'de rakibin "… Savunması" efsunu buna göre çalışır)
+const WEAPON_TYPE = { savasci: 'kilic', sura: 'kilic', ninja: 'hancer', elf: 'hancer', okcu: 'ok', saman: 'can', imparatorice: 'ikiel', iblis: 'ok' };
 function CLASS_KEYS_BONUS() { return Object.keys(CLS_NAMES); }
 // bu ekipman türünde çıkabilecek efsunlar
 function bonusPool(slot) { return Object.keys(BONUS_TYPES).filter((k) => BONUS_TYPES[k].slots.includes(slot)); }
@@ -83,7 +136,11 @@ const BASE_STATS = {
 const MAIN_STAT = { savasci: 'str', sura: 'str', ninja: 'dex', okcu: 'dex', saman: 'int', elf: 'dex' };
 function statValues(p) {
   const base = BASE_STATS[p.class] || BASE_STATS.savasci, spent = p.stats || {}, out = {};
-  for (const k of STAT_KEYS) out[k] = Math.min(STAT_MAX, base[k] + (spent[k] || 0));
+  for (const k of STAT_KEYS) {
+    let eq = 0;   // efsunlu eşyalardan gelen Güç / Can / Zekâ / Çeviklik (üst sınır yok)
+    for (const slot of EQUIP_SLOTS) { const it = p.equip && p.equip[slot]; if (it && it.bon) for (const [t, v] of it.bon) if (t === 'b_' + k) eq += v; }
+    out[k] = Math.min(STAT_MAX, base[k] + (spent[k] || 0)) + eq;
+  }
   return out;
 }
 function statPointsFree(p) {
@@ -215,8 +272,11 @@ const TF_LEVEL = 30, TF_RAGE = 100, TF_BASE_SEC = 20;
 const TF_FORMS = { savasci: 'Kızıl Dev', ninja: 'Gölge Hayalet', sura: 'Karanlık Lord', saman: 'Ejder Ruhu', okcu: 'Kızıl Ejder', elf: 'Gölge Lordu' };
 const tfOn = (p, now = Date.now()) => !!(p.tf && p.tf.until > now);
 function totals(p) {
-  const s = { atk: 0, def: 0, hp: 0, mp: 0, crit: 0, atkspeed: 0, movespeed: 0, monster: 0, hpsteal: 0, skill: 0, pierce: 0, dodge: 0, avgdmg: 0, avgdef: 0, hpregen: 0, exp: 0, yang: 0, drop: 0 };
+  const s = { atk: 0, def: 0, hp: 0, mp: 0, crit: 0, atkspeed: 0, movespeed: 0, monster: 0, hpsteal: 0, skill: 0, pierce: 0, dodge: 0, avgdmg: 0, avgdef: 0, hpregen: 0, exp: 0, yang: 0, drop: 0, mpsteal: 0, reflect: 0, cast: 0, block: 0, blockpierce: 0, poison: 0, bleed: 0, faint: 0, slow: 0, vs_insan: 0 };
   for (const c of CLASS_KEYS) s['vs_' + c] = 0;
+  for (const r of Object.keys(MOB_RACE)) s['vs_' + r] = 0;
+  for (const e of Object.keys(MOB_ELEM)) s['res_' + e] = 0;
+  for (const w of new Set(Object.values(WEAPON_TYPE))) s['def_' + w] = 0;
   const sb = statBonus(p);
   for (const k of Object.keys(sb)) s[k] += sb[k];
   for (const slot of EQUIP_SLOTS) {
@@ -265,18 +325,20 @@ function attackCooldown(p) {
 
 // oyuncunun vurduğu hasar (mult: beceri çarpanı)
 // vsClass: rakip oyuncunun sınıfı (düello) — o sınıfa karşı taş/efsun gücü uygulanır, canavar gücü uygulanmaz
-function playerDamage(p, targetDef, combo, mult = 1, forceCrit = false, vsClass = null) {
+function playerDamage(p, targetDef, combo, mult = 1, forceCrit = false, vsClass = null, mobKey = null) {
   const c = classOf(p), t = totals(p);
   const crit = forceCrit || Math.random() < (c.crit || 0.12) + t.crit / 100;
   const base = 40 + p.level * 15 + t.atk * 4 + Math.random() * (20 + p.level * 2);
   if (t.pierce && Math.random() * 100 < t.pierce) targetDef = 0;          // delici vuruş
-  const vs = vsClass ? 1 + (t['vs_' + vsClass] || 0) / 100 : 1 + t.monster / 100;
+  const race = mobKey && raceOf[mobKey];
+  const vs = vsClass ? 1 + ((t['vs_' + vsClass] || 0) + (t.vs_insan || 0)) / 100 : 1 + (t.monster + (race ? t['vs_' + race] || 0 : 0)) / 100;
   let dmg = base * (c.atk || 1) * (combo === 2 ? 1.3 : 1) * mult * vs * (1 + (t.avgdmg || 0) / 100) - targetDef;
   dmg = Math.max(1, Math.round(dmg * (crit ? 2 : 1)));
-  return { dmg, crit, steal: t.hpsteal };
+  return { dmg, crit, steal: t.hpsteal, mpsteal: t.mpsteal };
 }
-function mobDamage(mob, p) {
-  const raw = mob.atk * (0.9 + Math.random() * 0.2) * (1 - Math.min(60, totals(p).avgdef || 0) / 100) - defense(p);
+function mobDamage(mob, p, mobKey = null) {
+  const tt = totals(p), el = mobKey && elemOf[mobKey];
+  const raw = mob.atk * (0.9 + Math.random() * 0.2) * (1 - Math.min(60, tt.avgdef || 0) / 100) * (el ? 1 - Math.min(60, tt['res_' + el] || 0) / 100 : 1) - defense(p);
   return Math.max(1, Math.round(raw));
 }
 function expGain(mobLv, playerLv, base) {
@@ -374,6 +436,6 @@ const skillLabel = (lv) => (lv > 17 ? 'M' + (lv - 17) : String(lv));
 
 module.exports = { WING_STAGES, wingEvo, wingMul, TF_LEVEL, TF_RAGE, TF_BASE_SEC, TF_FORMS, tfOn, get EXP_GAIN_MUL() { return TUNE.expGainMul; }, get EVOLVE_CHANCE() { return TUNE.evolveChance; }, get STAT_PER_LEVEL() { return TUNE.statPerLevel; }, TUNE, TUNE_DEFAULT, setTune, LEAF_N, EVOLVE_PEARLS, PEARL_KEYS, START_LEVEL, EVOLVE_LEAVES, evolveCost, startKit, STONE_TYPES, STONE_SPECIALS, CLASS_KEYS, fixKey, fixItems, fixEquip,
   ITEMS, CLASSES, MOBS, MAPS, SKILLS, MAX_LEVEL, INV_SIZE, invSize, EQUIP_SLOTS, GEAR_SLOTS, BASE_SPEED, MELEE_RANGE, SKILL_UNLOCK, SKILL_MAX,
-  BONUS_TYPES, bonusPool, PET_MAX, PET_STAGES, PET_QUALITY, PET_SKILLS, petExpFor, petLv, petEvo, petInfo, rollPetQuality, MAX_UP_PLUS, maxUpOf, setInfo, setBonusAt, rollBonus, maxBonus, MAX_UP, LEAVES, leafNeed, UP_CHANCE, STONE_UP_CHANCE, STONE_ADD_CHANCE, SOCKETS, upgradeCost, stoneUpCost, upBonus, expForLevel, STAT_KEYS, STAT_MAX, BASE_STATS, MAIN_STAT, statValues, statPointsFree, statBonus, skillMul, classOf, skillsOf, skillPoints, totals, maxHp, maxMp, defense, attackPower,
+  BONUS_TYPES, WEAPON_TYPE, raceOf, elemOf, bonusPool, PET_MAX, PET_STAGES, PET_QUALITY, PET_SKILLS, petExpFor, petLv, petEvo, petInfo, rollPetQuality, MAX_UP_PLUS, maxUpOf, setInfo, setBonusAt, rollBonus, maxBonus, MAX_UP, LEAVES, leafNeed, UP_CHANCE, STONE_UP_CHANCE, STONE_ADD_CHANCE, SOCKETS, upgradeCost, stoneUpCost, upBonus, expForLevel, STAT_KEYS, STAT_MAX, BASE_STATS, MAIN_STAT, statValues, statPointsFree, statBonus, skillMul, classOf, skillsOf, skillPoints, totals, maxHp, maxMp, defense, attackPower,
   speedMul, attackCooldown, playerDamage, mobDamage, expGain, skillLabel,
 };

@@ -299,9 +299,10 @@ class Zone {
     this.emit('swing', { id: p.id, combo, target: best ? best.id : null });
     if (!best) return;
     if (kind === 'player') { this.pvpHit(p, best, combo, 1, false); return; }
-    const { dmg, crit, steal } = R.playerDamage(p, kind === 'mob' ? best.d.def : 0, combo);
+    const { dmg, crit, steal, mpsteal } = R.playerDamage(p, kind === 'mob' ? best.d.def : 0, combo, 1, false, null, kind === 'mob' ? best.key : null);
     if (steal) this.hooks.heal(p, Math.round(dmg * steal / 100));
-    if (kind === 'mob') this.damageMob(best, p, dmg, crit);
+    if (mpsteal && this.hooks.mana) this.hooks.mana(p, Math.round(dmg * mpsteal / 100));
+    if (kind === 'mob') { this.damageMob(best, p, dmg, crit); this.procEffects(p, best, dmg); }
     else this.damageStone(best, p, dmg, crit, true);
   }
 
@@ -309,8 +310,22 @@ class Zone {
   pvpHit(p, t, combo, mult, forceCrit) {
     const tt = R.totals(t);
     if (tt.dodge && Math.random() * 100 < tt.dodge) { this.emit('hit', { id: t.id, kind: 'player', dmg: 0, miss: true, hp: t.hp, max: t.maxHp, by: p.id }); return; }
-    const { dmg, crit } = R.playerDamage(p, R.defense(t) * 2, combo, mult * 0.55, forceCrit, t.class);
+    const tp = R.totals(p);
+    if (tt.block && Math.random() * 100 < Math.max(0, tt.block - (tp.blockpierce || 0))) { this.emit('hit', { id: t.id, kind: 'player', dmg: 0, miss: true, hp: t.hp, max: t.maxHp, by: p.id }); return; }   // kalkanla engelleme
+    let { dmg, crit } = R.playerDamage(p, R.defense(t) * 2, combo, mult * 0.55, forceCrit, t.class);
+    const wd = Math.min(60, tt['def_' + (R.WEAPON_TYPE[p.skin || p.class] || 'kilic')] || 0);   // rakibin "… Savunması" efsunu
+    if (wd) dmg = Math.max(1, Math.round(dmg * (1 - wd / 100)));
     this.hooks.pvpDamage(p, t, dmg, crit);
+  }
+
+  // zehir, kanama, sersemletme, yavaşlatma efsunları (vuruşta şansla)
+  procEffects(p, m, dmg) {
+    if (!this.mobs.has(m.id)) return;
+    const t = R.totals(p), now = Date.now(), roll = (v) => v && Math.random() * 100 < v;
+    if (roll(t.poison)) { m.dots = m.dots.filter((d) => d.key !== '_poison'); m.dots.push({ key: '_poison', owner: p, per: Math.max(1, Math.round(dmg * 0.35)), until: now + 6000, next: now + 1000 }); }
+    if (roll(t.bleed)) { m.dots = m.dots.filter((d) => d.key !== '_bleed'); m.dots.push({ key: '_bleed', owner: p, per: Math.max(1, Math.round(dmg * 0.25)), until: now + 8000, next: now + 1000 }); }
+    if (roll(t.faint)) { const sec = 2 * (m.d.boss ? 0.5 : 1); m.stunUntil = now + sec * 1000; this.emit('mobStun', { id: m.id, sec, kind: 'stun' }); }
+    if (roll(t.slow)) m.slowUntil = now + 4000;
   }
 
   damageMob(m, p, dmg, crit) {
@@ -497,9 +512,10 @@ class Zone {
     }
     for (const [kind, t] of targets) {
       if (kind === 'player') { this.pvpHit(p, t, 0, mult * R.skillMul(p), !!sk.crit); continue; }
-      const { dmg, crit, steal } = R.playerDamage(p, kind === 'mob' ? t.d.def : 0, 0, mult * R.skillMul(p), !!sk.crit);
+      const { dmg, crit, steal, mpsteal } = R.playerDamage(p, kind === 'mob' ? t.d.def : 0, 0, mult * R.skillMul(p), !!sk.crit, null, kind === 'mob' ? t.key : null);
       const heal = Math.round(dmg * ((sk.lifesteal || 0) + (steal || 0) / 100));
       if (heal) this.hooks.heal(p, heal);
+      if (mpsteal && this.hooks.mana) this.hooks.mana(p, Math.round(dmg * mpsteal / 100));
       if (kind === 'mob') {
         // sersemletme / dondurma: yaratık kısa süre kıpırdayamaz (boss'larda yarı süre)
         if (sk.stun && this.mobs.has(t.id)) {
@@ -517,6 +533,7 @@ class Zone {
           t.x = this.clampX(t.x + dx / d * sk.knock); t.z = this.clampX(t.z + dz / d * sk.knock);
         }
         this.damageMob(t, p, dmg, crit);
+        this.procEffects(p, t, dmg);
       } else this.damageStone(t, p, dmg, crit);
     }
     return targets.map(([, t]) => t.id);
@@ -541,6 +558,7 @@ class Zone {
         if (!this.mobs.has(m.id)) continue;
       }
       let tx = null, tz = null, speed = d.speed;
+      if (m.slowUntil && now < m.slowUntil) speed *= 0.5;      // Yavaşlatma efsunu
       if (m.stunUntil && now < m.stunUntil) { if (m.moving) { m.moving = false; } continue; }
       if (d.worldBoss) continue;   // dünya boss'unun yapay zekâsı worldboss.js'te
       // saldırgan yaratık yakındaki oyuncuyu fark eder
@@ -562,7 +580,9 @@ class Zone {
               m.lastAttack = now;
               const dodge = R.totals(t).dodge;
               if (dodge && Math.random() * 100 < dodge) { this.emit('mobAttack', { id: m.id, target: t.id, dmg: 0, miss: true }); continue; }
-              const dmg = R.mobDamage(d, t);
+              const tt2 = R.totals(t);
+              if (tt2.block && Math.random() * 100 < tt2.block) { this.emit('mobAttack', { id: m.id, target: t.id, dmg: 0, miss: true }); continue; }   // kalkan engelledi
+              const dmg = R.mobDamage(d, t, m.key);
               this.emit('mobAttack', { id: m.id, target: t.id, dmg });
               this.hooks.damagePlayer(t, dmg, m);
               const refl = Math.min(60, R.totals(t).reflect || 0);          // Yansıtma: hasarın bir kısmı saldırana döner

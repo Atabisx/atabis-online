@@ -83,7 +83,7 @@ function createWorld(io) {
       main: R.MAIN_STAT[p.class], bonus: R.statBonus(p), set: R.setInfo(p),
       atk: R.attackPower(p), def: R.defense(p), maxHp: p.maxHp, maxMp: p.maxMp,
       crit: Math.round(((R.classOf(p).crit || 0.12) * 100) + t.crit), skill: t.skill, atkspeed: t.atkspeed, movespeed: t.movespeed,
-      pierce: t.pierce, dodge: t.dodge, monster: t.monster, hpsteal: t.hpsteal, avgdmg: t.avgdmg, avgdef: t.avgdef, hpregen: t.hpregen, exp: t.exp, yang: t.yang, drop: t.drop, vs: Object.fromEntries(R.CLASS_KEYS.map((c) => [c, t['vs_' + c] || 0])) });
+      pierce: t.pierce, dodge: t.dodge, cast: t.cast, mpsteal: t.mpsteal, reflect: t.reflect, block: t.block, monster: t.monster, hpsteal: t.hpsteal, avgdmg: t.avgdmg, avgdef: t.avgdef, hpregen: t.hpregen, exp: t.exp, yang: t.yang, drop: t.drop, vs: Object.fromEntries(R.CLASS_KEYS.map((c) => [c, t['vs_' + c] || 0])) });
   }
   function sendSkills(p) {
     // kaldırılmış becerilere harcanan puanlar iade edilir (kayıttan silinir)
@@ -422,6 +422,11 @@ function createWorld(io) {
       if (p.dead || p.hp >= p.maxHp) return;
       p.hp = Math.min(p.maxHp, p.hp + amount);
       sendHp(p);
+    },
+    mana(p, amount) {
+      if (p.dead || p.mp == null || p.mp >= p.maxMp || amount <= 0) return;
+      p.mp = Math.min(p.maxMp, p.mp + amount);
+      sendMp(p);
     },
     onMobKilled(p, m) {
       const pi = p.equip.pet;
@@ -1011,7 +1016,8 @@ function createWorld(io) {
       if (isFinite(Number(data.f))) p.facing = Number(data.f);
       setMounted(p, false);
       p.mp -= cost; sendMp(p);
-      p.skillCd[key] = now + sk.cd * 1000;
+      const cdv = sk.cd / (1 + Math.min(100, R.totals(p).cast || 0) / 100);   // Beceri Kullanma Hızı efsunu bekleme süresini kısaltır
+      p.skillCd[key] = now + cdv * 1000;
       let targets = [];
       if (sk.target === 'self' || sk.target === 'heal') {
         const radius = sk.radius || 0;
@@ -1032,7 +1038,7 @@ function createWorld(io) {
         targets = p.zone.useSkill(p, sk, lv);
       }
       p.zone.emit('skillFx', { id: p.id, key, targets, x: p.x, z: p.z, lv });
-      socket.emit('skillCd', { key, until: sk.cd });
+      socket.emit('skillCd', { key, until: sk.cd / (1 + Math.min(100, R.totals(p).cast || 0) / 100) });
     });
 
     // ---------- balık tutma ----------

@@ -1736,3 +1736,10 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Admin → Oyun Ayarları → Yaratıklar / Eşyalar: **+ Yeni** (var olan bir kaydın kopyasından yeni eşya, yaratık ya da boss yapar), her kayıtta **Sil** (dükkân, düşme, doğma ve boss listelerinden çıkarır; oyuncuların elindeki kopyalar bozulmaz, tanım "silindi" diye işaretlenir). Boss'u haritada çıkarmak için Haritalar → boss listesine eklenir.
 - Admin → Oyun Ayarları → **Nesneler**: .glb / .fbx yükleme (en çok 60 MB, `client/models/custom/`), haritaya yerleştirme (X, Z, yükseklik, dönüş, boy metre, çarpışma). Oyuncular haritaya yeniden girince görür; yüklenen modeller açılış indirmesine girmez.
 - Veriler `overrides` kaydında tutulur (custom/deleted); sunucu açılınca yeniden uygulanır.
+
+### 9.199 Metin2 efsun sistemi
+- Efsun tablosu Metin2'nin gerçek tablosuna göre yenilendi (kademe 1-5): yüzdeli efsunlar Metin2 değerlerinde (örn. 2-4-6-10-20, kritik/delici 1-2-3-5-10, ortalama hasar en çok %60, beceri hasarı en çok %28). Bir eşyada yine en çok 5 efsun.
+- Yeni efsunlar ve etkileri (savaşta çalışır): Hayvan / Şeytan / Mistik / Ork / Ölümsüz'e karşı güç, Yarı İnsan (oyuncu) karşı güç, Güç / Çeviklik / Zekâ / Can, Zehirleme, Kanatma, Sersemletme, Yavaşlatma şansı, Mana çalma, Yansıtma, Engelleme (kalkan) ve Engellemeyi delme, Beceri Kullanma Hızı (bekleme süresi kısalır), Ateş / Şimşek / Rüzgâr / Büyü direnci, Kılıç / İki Elli / Hançer / Ok / Çan / Yelpaze / Pençe savunması (oyunculara karşı), Okları savuşturma.
+- Yaratıkların türü (hayvan, ölümsüz…) ve elementi `server/game/rules.js` içindeki MOB_RACE ve MOB_ELEM listelerinden gelir; yeni yaratık eklenirse oraya yazılmalı.
+- Eskiden çıkmış efsunlar (Canavarlara karşı güç, sınıfa karşı güç) artık yeni çıkmaz ama eşyadakiler çalışmaya devam eder; var olan efsun değerleri değişmez, yalnız yeni çevirmeler yeni tabloya göre olur.
+- Direnç efsunları yalnız ilgili elementteki yaratıklara karşı, silah savunması yalnız oyunculara karşı etki eder.
