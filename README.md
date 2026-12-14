@@ -1865,3 +1865,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.223 Yaratıklar vuruş animasyonu bitmeden hasar vermesin
 - Yaratık saldırısında can/ses/kıvılcım/"-hasar" yazısı sunucu mesajıyla aynı anda geliyordu; savurma animasyonu daha başlamadan can gidiyordu. Artık yaratık önce hedefe döner ve savurmaya başlar, hasar efekti vuruşun temas anında (~0.2 sn sonra) gösterilir.
 - Gerçek hasar hesabı sunucuda aynı kaldı (yalnızca görüntü/ses zamanlaması değişti). Telefonda denenmedi.
+
+### 9.224 Boss'lar kendiliğinden saldırmaz, Ejder Muhafızı çok büyüdü
+- Hiçlik Yozlaştırıcısı ve Ejder Muhafızı artık yaklaşınca saldırmaz (aggro 0); karakter önce vurmalı.
+- Ejder Muhafızı ölçeği 2.6 → 4.2.
+- Sunucu verisi (`shared/mobs.json`) değiştiği için sunucu güncellenmeli; telefonda denenmedi.

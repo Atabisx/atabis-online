@@ -1014,6 +1014,7 @@ if __name__ == '__main__':
             d['drops'] = [x for x in d['drops'] if (items.get(x[0]) or {}).get('slot') != 'weapon']
     # Boss Vadisi: Hiçlik Yozlaştırıcısı (kılıçlı, ağır vuruşlu) ve Ejder Muhafızı (alev püskürtür), her birinden 5; ölen 1 dk sonra geri gelir
     if 'hiclik' in mobs and 'ejdermuhafiz' in mobs:
+        mobs['hiclik']['aggro'] = 0; mobs['ejdermuhafiz']['aggro'] = 0; mobs['ejdermuhafiz']['scale'] = 4.2   # boss'lar kendiliğinden saldırmaz: önce vurulmalı
         mobs['hiclik']['respawn'] = 60; mobs['hiclik']['style'].update({'sword': '#b48aff', 'swordModel': 'mor_kilic', 'heavy': True})
         mobs['ejdermuhafiz']['respawn'] = 60; mobs['ejdermuhafiz']['range'] = 9.0; mobs['ejdermuhafiz']['style']['breath'] = '#ff6a3d'; mobs['ejdermuhafiz']['style']['inferno'] = True
         for m in maps:
