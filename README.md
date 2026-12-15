@@ -2004,3 +2004,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Demirci Köyü artık gizli değil: Işınlanma Yüzüğü / köy ışınlayıcısı ile herkes gider (Sv. 1+), köye dönüş portalı var.
 - Haritaya sonbahar huş ağacı (10) ve ayakta ölü ağaç (4) eklendi (dokular 512'ye küçültüldü).
 - Slavica Köyü (Test): kulübeler, kule, ağaç, çalı, eşya kaldırıldı; yalnız zemin (ot, çiçek) ve kayalar kaldı. NPC'ler yerinde.
+
+### 9.247 Demirci Köyü: 3 kat büyük, golem ve kurbağa; demirci ocağı köye taşındı
+- Demirci Köyü sınırları -95..145 (kenar 3 kat). Kapı (portal), ev ve ölü ağaç kaldırıldı. Zemin: kuru ot, tarla çiçeği, sonbahar huş.
+- Yaratıklar: **Ateş Vuruşlu Taş Golem** (14, eliyle yere çakar, yerden alev sütunları/çatlaklar çıkar: `fx.golemFireSlam`) ve **Boynuzlu Bataklık Kurbağası** (18).
+- Demirci ocağı Atabis Köyü'nde demircinin arkasına (51, 34.8) konuldu.

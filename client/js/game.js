@@ -4051,6 +4051,8 @@ export function startGame(sock, opts = {}) {
       m.ry = Math.atan2(p.group.position.x - mp.x, p.group.position.z - mp.z);
       fx.hitSpark({ x: p.group.position.x, y: 1.2, z: p.group.position.z }, true, 'blade');
     }
+    // ateş vuruşlu golem: eliyle yere çakar, hedefin bulunduğu yerden alev çıkar
+    if (m && p && m.def && m.def.style && m.def.style.fireSlam) { fx.golemFireSlam(p.group.position.x, p.group.position.z); sfx.hit('stone', true, { x: p.group.position.x, z: p.group.position.z }); if (target === myId) { shake.amp = Math.max(shake.t > 0 ? shake.amp : 0, 0.7); shake.t = shake.dur = 0.4; } }
     // ağır vuruşlu yaratıklar (style.heavy): güçlü temas kıvılcımı, kamera sarsıntısı
     if (m && p && m.def && m.def.style && m.def.style.heavy) {
       const mp = m.v.root.position; m.ry = Math.atan2(p.group.position.x - mp.x, p.group.position.z - mp.z);

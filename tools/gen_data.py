@@ -753,6 +753,9 @@ def build(items):
             entry['market'] = {'x': MKX, 'z': MKZ, 'r': 10,
                                'slots': [[MKX - 7.5 + k * 3, MKZ + sz] for sz in (-7, 7) for k in range(6)]}
             entry['shrine'] = [4, 10]
+        if i == 0:
+            # Demirci malzemesi (ocak): köydeki demircinin (46.8, 33.2) arkasında, meydana sırtı dönük
+            entry['decor'] = [['demirci_ocagi', 51.0, 34.8, -1.93]]
         if i == 1:
             # Kızılçam Ormanı: ortasında kullanıcının getirdiği Uyanış Adası modeli (tools/takiglb.py + tools/mapglb.py)
             entry['model'] = {'file': 'ada_koy', 'scale': 70, 'x': 25, 'z': 25}
@@ -938,10 +941,14 @@ def build(items):
                  'spawn': [25, 25], 'portals': [{'to': 0, 'x': 5, 'z': 25}],
                  'model': {'file': 'kis_ovasi', 'lod': 'kis_ovasi_lod', 'scale': 1, 'x': 25, 'z': 25}, 'decor': []})
     # Demirci Köyü (herkes Işınlanma Yüzüğü ile gider): kuru çimen zemin, demirci evi ve arkasında ayrı demirci ocağı
-    maps.append({'id': len(maps), 'name': 'Demirci Köyü', 'minLevel': 1, 'theme': 'forge_village', 'village': False, 'safe': True,
-                 'tier': 0, 'seed': 8181, 'bounds': [-15, 65], 'spawns': [], 'bosses': [], 'stoneDrops': [], 'stones': 0,
-                 'spawn': [25, 14], 'portals': [{'to': 0, 'x': -12, 'z': 25}],
-                 'decor': [['koy_evi', 25, 28, 3.1416], ['demirci_ocagi', 25, 42, 3.1416]]})
+    # ateş vuruşlu taş golem: yere eliyle sertçe vurur, yerden ateş çıkar (istemci style.fireSlam)
+    fg = dict(mobs['tasgolem']); fg['name'] = 'Ateş Vuruşlu Taş Golem'; fg['style'] = {'model': 'golem', 'fireSlam': True, 'tint': '#d8b090'}; fg['scale'] = 1.25
+    fg['range'] = 3.2; fg['cd'] = 2400; fg['hp'] = int(fg['hp'] * 1.4)
+    mobs['ateskolem'] = fg
+    maps.append({'id': len(maps), 'name': 'Demirci Köyü', 'minLevel': 1, 'theme': 'forge_village', 'village': False,
+                 'tier': 0, 'seed': 8181, 'bounds': [-95, 145], 'spawns': [{'mob': 'ateskolem', 'count': 14}, {'mob': 'kurbaga', 'count': 18}],
+                 'bosses': [], 'stoneDrops': [], 'stones': 0, 'noSpawn': [[25, 14, 22]],
+                 'spawn': [25, 14], 'portals': [], 'decor': []})
     for m in maps:   # silinen haritalar: kimse giremez, yaratık doğmaz (harita numaraları kaymasın diye kayıt kalır)
         if m['name'] in ('Kum Denizi', 'Çöl Ovası', 'Noel Baba Diyarı'):
             m.update({'hidden': True, 'spawns': [], 'bosses': [], 'bossSpots': [], 'portals': [], 'stones': 0, 'removed': True})

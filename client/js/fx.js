@@ -3308,3 +3308,12 @@ function ejderDiz(sk, ctx, f, face, follow, T) {
     }
   }, { onEnd: () => { if (sf) sf.dispose(); if (rib) rib.dispose(); } });
 }
+
+// ateş vuruşlu taş golem: eliyle yere çakar; yerden halka halinde alev sütunları, çatlaklar ve kor çıkar
+export function golemFireSlam(x, z) {
+  groundSlam(x, z, '#ff6a2a', 3.4, 1.4); shockwave(x, z, 4.2, '#ff8a3a', 0.6);
+  for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; fissure(x, z, a, 3.2, i % 2 ? '#ff7a2a' : '#ffb04a', { n: 1, spread: 0 }); }
+  fireColumn(x, z, 0.9, 0.3, 4.5, 1.2, { grow: 0.25 });
+  for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2 + 0.3; later(() => fireColumn(x + Math.cos(a) * 1.9, z + Math.sin(a) * 1.9, 0.6, 0.2, 3.4, 1.0, { grow: 0.2 }), 80 + i * 50); }
+  fireBurst(x, 0.5, z, 36, 10, { up: 4, gravity: 4 }); scorch(x, z, 2.6, 2.5); shakeCam(0.35, 0.3, x, z);
+}
