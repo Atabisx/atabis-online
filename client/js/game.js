@@ -1698,6 +1698,12 @@ function seatRider(p) {
 // lunge: öne (eksi: geriye) kayma, lean: öne eğilme, combos: [zaman oranı, kombo] kılıç vuruşları, cast: büyü pozu
 // yere çakılma sarsıntısı (yakında olursa)
 const shake = { t: 0, dur: 0, amp: 0 };
+const cine = { t: -1 };
+const CINE_KF = [[0, 0], [0.3, -6], [1.0, -4], [1.9, -1], [2.2, -6], [2.5, -9], [2.55, -9.5], [2.65, 12], [3.0, 3], [3.5, 0]];   // saniye, görüş açısı farkı
+function cineStart() {
+  cine.t = 0;
+  for (const c of ['kf-vig', 'kf-flash']) { const d = document.createElement('div'); d.className = c; document.body.appendChild(d); setTimeout(() => d.remove(), 3600); }
+}
 fx.onShake((amp, dur, x, z) => {
   const me = players[myId]; if (!me) return;
   const d = x == null ? 0 : Math.hypot(me.group.position.x - x, me.group.position.z - z);
@@ -1720,6 +1726,18 @@ const MOVES = {
   i_klon: { dur: 1.0, jump: 0.5, jumpAt: [0.1, 0.7], spin: 1.5, lunge: 0.5, combos: [[0.2, 0], [0.45, 1], [0.7, 2]] },
   i_hilal: { dur: 0.7, lean: 0.35, lunge: 0.7, combos: [[0.12, 1], [0.3, 2]] },
   i_hilal_s: { dur: 1.1, jump: 1.0, jumpAt: [0.08, 0.5], lunge: 0.35, cast: 'slam' },   // asa: havaya sıçrayıp asayı yere sert vurur
+  // Daelithra - Kızıl Fırtına: fn(saniye) -> {yaw,y,pitch,fwd}: 0.3-2.05 sn arası hızlanan 7 tur dönüş, 2.0-2.55 sıçrayıp yere çakılma
+  d_firtina: { dur: 2.905, cast: 'storm', fn: (t) => {
+    const c01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x), sm = (x) => x * x * (3 - 2 * x);
+    let yaw = 0, y = 0, pitch = 0, fwd = 0;
+    if (t >= 0.3) yaw = Math.PI * 2 * 7 * Math.pow(c01((t - 0.3) / 1.75), 1.35);
+    y = -0.14 * sm(c01(t / 0.3)) * (1 - sm(c01((t - 1.85) / 0.15)));                      // dönmeden önce çömelir
+    if (t >= 2.0 && t < 2.55) { if (t < 2.32) y = -0.0 + 2.7 * Math.sin(c01((t - 2.0) / 0.32) * Math.PI / 2); else y = 2.7 * (1 - Math.pow(c01((t - 2.32) / 0.23), 2)); }
+    if (t >= 2.55) y = -0.28 * Math.sin(Math.PI * c01((t - 2.55) / 0.4));                  // çarpma sonrası çökme
+    pitch = 0.6 * sm(c01((t - 2.3) / 0.25)) * (1 - sm(c01((t - 2.62) / 0.3)));              // inerken öne eğilir
+    fwd = 1.0 * Math.sin(c01((t - 2.0) / 0.9) * Math.PI);                                    // sıçrarken öne atılır, sonra geri
+    return { yaw, y, pitch, fwd };
+  } },
   i_kesis: { dur: 1.6, jump: 1.0, jumpAt: [0.05, 1.3], spin: 5, lunge: 0.4, combos: [[0.15, 0], [0.3, 1], [0.45, 2], [0.6, 0], [0.75, 1], [0.9, 2], [1.15, 2]] },
   e_kilic: { dur: 0.85, jump: 0.7, jumpAt: [0.1, 0.75], cast: 'raise', combos: [[0.7, 2]] },
   e_ruh: { dur: 0.8, lean: -0.25, cast: 'push', combos: [[0.3, 1]] },
@@ -1784,12 +1802,13 @@ function skillPoseUpdate(p, dt) {
     }
   }
   const [ja, jb] = s.jumpAt || [0, 1], u = clamp01((k - ja) / (jb - ja));
-  const y = s.jump && u > 0 && u < 1 ? Math.sin(u * Math.PI) * s.jump : 0;
-  const yaw = s.spin ? ease(k) * s.spin * Math.PI * 2 : 0;
+  let y = s.jump && u > 0 && u < 1 ? Math.sin(u * Math.PI) * s.jump : 0;
+  let yaw = s.spin ? ease(k) * s.spin * Math.PI * 2 : 0;
   let pitch = s.flip ? s.flip * ease(u) * Math.PI * 2 : 0;
   if (s.lean) pitch += s.lean * Math.sin(k * Math.PI);
   let fwd = 0;
   if (s.lunge) fwd = s.wave ? s.lunge * Math.abs(Math.sin(k * Math.PI * s.wave)) * (1 - k * 0.3) : s.lunge * Math.sin(k * Math.PI);
+  if (s.fn) { const o = s.fn(mv.t); yaw = o.yaw; y = o.y; pitch = o.pitch; fwd = o.fwd; }   // özel hareket eğrisi (Kızıl Fırtına)
   // takla gövdenin ortası etrafında döner (ayak değil)
   const fz = Math.cos(-FACE_OFFSET), fxs = Math.sin(-FACE_OFFSET), cH = 0.95;   // (fx adı efekt modülüyle çakışmasın)
   wrap.rotation.y = yaw;
@@ -2199,7 +2218,13 @@ function applyCast(p, dt) {
   _f.set(Math.sin(a), 0, Math.cos(a));
   _r.crossVectors(_f, _u);
   p.model.updateMatrixWorld(true);
-  if (p.castKind === 'slam') {   // asa yere vurma: kollar başın üstüne kalkar, sonra sert iner
+  if (p.castKind === 'storm') {   // Kızıl Fırtına: iki kol yana açık dönüş, sıçrarken başın üstüne, çarpmada sert iner
+    const sp = seg(t, 0.02, 0.1) * (1 - seg(t, 0.66, 0.72)), up = seg(t, 0.66, 0.77) * (1 - seg(t, 0.79, 0.85)), dn = seg(t, 0.79, 0.85) * (1 - seg(t, 0.94, 1));
+    rotWorld(p.bones.arm, _f, -1.45 * sp); rotWorld(p.bones.armL, _f, 1.45 * sp);
+    rotWorld(p.bones.fore, _r, -0.15 * sp); rotWorld(p.bones.spine, _r, 0.1 * sp);
+    rotWorld(p.bones.arm, _r, 2.7 * up + 1.2 * dn); rotWorld(p.bones.armL, _r, 2.7 * up + 1.2 * dn);
+    rotWorld(p.bones.spine, _r, 0.25 * up - 0.5 * dn); rotWorld(p.bones.neck, _r, 0.2 * up - 0.2 * dn);
+  } else if (p.castKind === 'slam') {   // asa yere vurma: kollar başın üstüne kalkar, sonra sert iner
     const up = seg(t, 0, 0.4) * (1 - seg(t, 0.45, 0.56)), dn = seg(t, 0.45, 0.56) * (1 - seg(t, 0.8, 1));
     rotWorld(p.bones.arm, _r, 2.6 * up + 1.1 * dn); rotWorld(p.bones.armL, _r, 2.4 * up + 1.0 * dn);
     rotWorld(p.bones.spine, _r, 0.25 * up - 0.45 * dn); rotWorld(p.bones.neck, _r, 0.2 * up - 0.2 * dn);
@@ -3132,6 +3157,7 @@ const SKILL_ICONS = {
   i_darbe: '<path d="m4 4 16 16"/><path d="M20 4 4 20"/><path d="M12 2v3M12 19v3"/>',
   i_klon: '<circle cx="12" cy="8" r="3"/><path d="M6 21v-5a6 6 0 0 1 12 0v5"/><path d="M3 12v6M21 12v6"/>',
   i_hilal: '<path d="M5 4a10 10 0 0 0 0 16 7 7 0 0 1 0-16z"/><path d="m12 8 8 4-8 4"/>',
+  d_firtina: '<path d="M12 3a9 9 0 1 1-8.5 6"/><path d="M12 7a5 5 0 1 1-4.7 3.3"/><path d="m4 20 16-4"/><path d="m4 4 16 4"/><circle cx="12" cy="12" r="1.6"/>',
   i_kesis: '<circle cx="12" cy="12" r="8"/><path d="m5 5 14 14"/><path d="m19 5-14 14"/><path d="M12 4v16"/>',
   e_golge: '<path d="M3 12h9"/><path d="m9 7 5 5-5 5"/><path d="M15 4l6 16"/><path d="M19 4l-3 8"/>',
   e_kilic: '<path d="M14 3 5 12l2 2 9-9V3z"/><path d="M15 21c3 0 5-2 5-5-1 1-2 1-3 0 0-2 1-3 0-5-1 2-3 3-3 5-1-1-1-2-1-3-1 2-2 3-2 5 0 2 2 3 4 3z"/>',
@@ -3816,6 +3842,7 @@ export function startGame(sock, opts = {}) {
     for (const t of targets) { const tp = targetPos(t); if (tp) tl.push({ x: tp.x, y: 0, z: tp.z, obj: players[t] || null }); }
     const facing = p ? p.group.rotation.y - FACE_OFFSET : 0;
     try { fx.playSkill(sk, { caster: p || null, from: { x: from.x, z: from.z }, facing, targets: tl, lv: lv || 0 }); } catch (e) { console.warn('Beceri efekti', key, e); }
+    if (key === 'd_firtina' && id === myId) cineStart();
     if (key === 'e_kiyamet' && p && p.custom) elfWings(p, 5.5);
     if (key === 'e_kilic' && p) p.elfFire = clock.elapsedTime + 60;
   });
@@ -4427,7 +4454,7 @@ export async function lobbyShowChar(c) {
   lobbyFlourish(true);
 }
 // seçilen karakter gösteri yapar (Metin2 gibi): ışık sütununda belirir, selam, vuruşlar, sınıfına özel beceriler; durunca kendi kendine devam eder
-const LOBBY_SKILLS = { savasci: [1, 0, 3], ninja: [2, 0, 1], sura: [2, 0, 3], saman: [2, 1, 3], okcu: [2, 0, 3], elf: [0, 1, 2, 3], imparatorice: [0, 2, 1, 3] };
+const LOBBY_SKILLS = { daelithra: [4, 0, 2, 1], savasci: [1, 0, 3], ninja: [2, 0, 1], sura: [2, 0, 3], saman: [2, 1, 3], okcu: [2, 0, 3], elf: [0, 1, 2, 3], imparatorice: [0, 2, 1, 3] };
 function lobbyFlourish(appear) {
   const o = lobby.char; if (!o) return;
   const lk = (o.look && o.look.skin) || o.cls, list = SKILLS[lk] || SKILLS[o.cls] || [], order = LOBBY_SKILLS[lk] || LOBBY_SKILLS[o.cls] || [1, 0];
@@ -4681,6 +4708,13 @@ function loop() {
     camLift += ((performance.now() < fwUntil ? 2.6 : 0) - camLift) * Math.min(1, dt * 2.5);
     camera.lookAt(camera.position.x - camOffset.x + camFwd.x * CAM_AHEAD * camZoom, me.group.position.y + 1.2 + camLift + Math.max(0, 1 - camZoom) * 0.9, camera.position.z - camOffset.z + camFwd.z * CAM_AHEAD * camZoom);
     if (shake.t > 0) { shake.t = Math.max(0, shake.t - dt); const a = shake.amp * (shake.t / shake.dur); camera.position.x += (Math.random() - 0.5) * a; camera.position.y += (Math.random() - 0.5) * a; }
+    if (cine.t >= 0) {   // sinematik kamera (Kızıl Fırtına): hazırlıkta yaklaşır, dönüşte genişler, çarpmada vurur
+      cine.t += dt;
+      let d = 0; const K = CINE_KF;
+      for (let i = 0; i < K.length - 1; i++) if (cine.t >= K[i][0] && cine.t < K[i + 1][0]) { const u = (cine.t - K[i][0]) / (K[i + 1][0] - K[i][0]); d = K[i][1] + (K[i + 1][1] - K[i][1]) * u * u * (3 - 2 * u); break; }
+      if (cine.t >= K[K.length - 1][0]) { cine.t = -1; d = 0; }
+      camera.fov = 45 + d; camera.updateProjectionMatrix();
+    }
     sun.position.set(me.group.position.x + 12, 25, me.group.position.z + 6);
     sun.target.position.copy(me.group.position);
     faceLight.position.set(camera.position.x, me.group.position.y + 4, camera.position.z);

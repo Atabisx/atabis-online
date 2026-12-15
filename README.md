@@ -1922,3 +1922,11 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Yeni karakter oluşturmada **Daelithra** seçilebilir (Suikastçı tabanlı görünüm, imparatorice gibi `skin`): aynı beceriler, hançer/kılıç, hızlı ve kritik odaklı. Eski karakterler etkilenmez.
 - Model: `tools/objatlas2glb.py` (çok dokulu OBJ → tek atlas GLB, T-pose kolları indirir, kılıcı ayırır) + `tools/glbrig.py` (`tools/rig/daelithra.json` ile mixamo iskeleti). Hazır, orta ve düşük kalite sürümleri `chars`, `chars_hq`, `chars_lq` içinde.
 - Gözün parıltı katmanı çıkarıldı; saçın saydamlığı yok. Telefonda yürüme/saldırı/ boy ölçüsü denenmedi.
+
+### 9.234 Daelithra: KIZIL FIRTINA (sinematik beceri)
+- Daelithra artık kendi beceri listesine sahip (`SKILLS.daelithra`): Suikastçı'nın 4 becerisi + 5. beceri **Kızıl Fırtına** (60 MP, 30 sn bekleme, yarıçap 9, hasar 3.8x +0.25x/seviye, 1.5 sn sersemletme, 5 m savurma; patronlar savrulmaz).
+- Sunucu: beceri `hits` ile çok vuruşludur; 4 dönüş dalgası (%13'er) + yere çarpış (%48) animasyon anlarında (0.75/1.15/1.55/1.95/2.58 sn) o anki alana (`targetsAround`) hasar verir. Sersemletme/savurma yalnız son vuruşta. Karakter ölür ya da harita değiştirirse kalan vuruşlar iptal olur. Bekleme ve mana kontrolü mevcut beceri sistemindedir.
+- İstemci animasyon (`MOVES.d_firtina`, `castKind 'storm'`): çömelme, kollar yana açık hızlanan 7 tur dönüş, sıçrayıp başın üstünden yere çakılma; kemikler Daelithra iskeletinde.
+- Efekt (`fx.js kizilFirtina`): ayak altında kızıl-siyah dönen 4 halka; iki silahta şerit izi (motion blur) ve kıvılcım (sol elde silah yoksa sağ silahın gövde düzlemine göre aynası çizilir); her dönüşte 4 yöne kızıl hilal dalgaları, şok halkaları ve nabız ışığı; çarpışmada kızıl enerji küresi, yer çatlakları, balistik uçuşan taşlar, dikenler, kıvılcım, şimşek, ışık sütunu, kamera sarsıntısı. Sinematik kamera (FOV yaklaşma/genişleme/çarpma vuruşu) ve ekranda kızıl kararma + çarpma parlaması yalnız beceriyi kullanan oyuncuda.
+- Mobil: parçacık sayıları `qn()` ile cihaza göre kısılır, FPS düşerse otomatik azalır; ayna silah ve dördüncü dalga yönü düşük kalitede kapanır. Ses: `stormSound` (3 sn).
+- Test: gerçek oyun istemcisi açılış testinde hata yok, efektler ve poz ayrı sahnede çalıştırılıp görüntülendi. Telefonda ve gerçek sunucuda denenmedi.

@@ -365,6 +365,17 @@ function shamanSound(key, v) {
     default: return false;
   }
 }
+// Daelithra - Kızıl Fırtına: yükselen dönüş uğultusu, her dönüşte dalga gümbürtüsü, sıçrayış ve yere çarpma patlaması (3 sn)
+function stormSound(v) {
+  tone({ type: 'sawtooth', f0: 80, f1: 300, dur: 0.3, vol: 0.12 * v, filter: 1200 }); noise({ dur: 0.3, vol: 0.14 * v, f0: 500, f1: 4000, q: 3 });
+  tone({ type: 'sawtooth', f0: 120, f1: 560, t: 0.3, dur: 1.75, vol: 0.08 * v, filter: 1500 });
+  for (let i = 0; i < 14; i++) { const t = 0.3 + 1.75 * Math.pow(i / 14, 0.75); noise({ t, dur: 0.2, vol: 0.2 * v, f0: 600 + i * 220, f1: 3200 + i * 250, q: 2 }); noise({ t: t + 0.03, dur: 0.1, vol: 0.14 * v, type: 'highpass', f0: 8000, f1: 3000, q: 1 }); }
+  [0.75, 1.15, 1.55, 1.95].forEach((t, i) => { tone({ type: 'sine', f0: 170 - i * 12, f1: 50, t, dur: 0.4, vol: 0.3 * v }); noise({ t, dur: 0.35, vol: 0.22 * v, f0: 3500, f1: 500, q: 1.5 }); });
+  noise({ t: 2.0, dur: 0.5, vol: 0.3 * v, f0: 400, f1: 5000, q: 2 }); tone({ type: 'triangle', f0: 200, f1: 900, t: 2.0, dur: 0.5, vol: 0.1 * v });
+  tone({ type: 'sine', f0: 95, f1: 26, t: 2.55, dur: 1.3, vol: 0.62 * v }); tone({ type: 'square', f0: 62, f1: 30, t: 2.55, dur: 0.9, vol: 0.2 * v, filter: 420 });
+  noise({ t: 2.55, dur: 1.0, vol: 0.5 * v, f0: 3200, f1: 80, q: 1 });
+  for (let i = 0; i < 8; i++) noise({ t: 2.62 + i * 0.07, dur: 0.1, vol: 0.14 * v, type: 'highpass', f0: 6000, f1: 2500, q: 1 });
+}
 // Uçurum İmparatoriçesi: bıçak sesleri (her beceri ayrı)
 function bladeSound(key, v) {
   const sh = (t, f1 = 7000, f2 = 1500) => noise({ t, dur: 0.14, vol: 0.3 * v, type: 'highpass', f0: f1, f1: f2, q: 1 });
@@ -378,6 +389,7 @@ export function skill(sk, pos) {
   if (!ready() || !sk) return;
   const v = near(pos); if (v <= 0) return;
   if (sk.target !== 'self' && sk.target !== 'heal') play(pick('qi', 3), 0.42 * v, 0.06, sk.target === 'aoe' ? 0.85 : 1);   // Qi katmanı: asıl beceri sesinin üstüne
+  if (sk.key === 'd_firtina') { stormSound(v); return; }
   if (sk.key[0] === 'i' && bladeSound(sk.key, v)) return;
   if (shamanSound(sk.key, v)) return;
   if (sk.target === 'heal') { [0, 4, 7, 12].forEach((n, i) => tone({ type: 'sine', f0: NOTE(72 + n), t: i * 0.07, dur: 0.35, vol: 0.12 * v })); return; }

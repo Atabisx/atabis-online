@@ -471,8 +471,9 @@ class Zone {
     return best;
   }
   // beceriyi uygula; vurulan hedeflerin listesini döndürür
-  useSkill(p, sk, lv) {
-    const mult = (sk.mult || 0) + (sk.multLv || 0) * (lv - 1);
+  // frac: çok vuruşlu becerilerde (sk.hits) bu vuruşun hasar payı; last: son vuruş (sersemletme, savurma, zehir yalnız bunda)
+  useSkill(p, sk, lv, frac = 1, last = true) {
+    const mult = ((sk.mult || 0) + (sk.multLv || 0) * (lv - 1)) * frac;
     let targets = [];
     if (sk.target === 'aoe') targets = this.targetsAround(p.x, p.z, sk.radius, p);
     else if (sk.target === 'front') {
@@ -520,17 +521,17 @@ class Zone {
       if (mpsteal && this.hooks.mana) this.hooks.mana(p, Math.round(dmg * mpsteal / 100));
       if (kind === 'mob') {
         // sersemletme / dondurma: yaratık kısa süre kıpırdayamaz (boss'larda yarı süre)
-        if (sk.stun && this.mobs.has(t.id)) {
+        if (sk.stun && last && this.mobs.has(t.id)) {
           const sec = sk.stun * (t.d.boss ? 0.5 : 1);
           t.stunUntil = Date.now() + sec * 1000;
           this.emit('mobStun', { id: t.id, sec, kind: sk.freeze ? 'freeze' : 'stun' });
         }
-        if (sk.dot && this.mobs.has(t.id)) {
+        if (sk.dot && last && this.mobs.has(t.id)) {
           const per = Math.max(1, Math.round(dmg * ((sk.dot.mult || 0) + (sk.dot.multLv || 0) * (lv - 1)) / (crit ? 2 : 1)));
           t.dots = t.dots.filter((d) => d.key !== sk.key);
           t.dots.push({ key: sk.key, owner: p, per, until: Date.now() + sk.dot.sec * 1000, next: Date.now() + 1000 });
         }
-        if (sk.knock && !t.d.boss && this.mobs.has(t.id)) {
+        if (sk.knock && last && !t.d.boss && this.mobs.has(t.id)) {
           const dx = t.x - p.x, dz = t.z - p.z, d = Math.hypot(dx, dz) || 1;
           t.x = this.clampX(t.x + dx / d * sk.knock); t.z = this.clampX(t.z + dz / d * sk.knock);
         }

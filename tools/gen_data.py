@@ -996,6 +996,12 @@ SKILLS = {
     ],
 }
 
+# Daelithra (Suikastçı tabanlı görünüm): Suikastçı becerileri + kendine özel sinematik beceri
+SKILLS['daelithra'] = [dict(x) for x in SKILLS['ninja']] + [
+    sk('d_firtina', 'Kızıl Fırtına', 'İki silahını yana açıp hızla döner; her dönüşte kızıl enerji dalgaları saçar. Son dönüşte havaya sıçrayıp silahlarını yere şiddetle indirir; devasa kızıl patlama zemini çatlatır, yakındaki düşmanları savurur ve sersemletir.', 'aoe', 60, 5, 30, '#ff1a2a', radius=9, mult=3.8, multLv=0.25, knock=5, stun=1.5, combo=2,
+       hits=[[0.75, 0.13], [1.15, 0.13], [1.55, 0.13], [1.95, 0.13], [2.58, 0.48]]),
+]
+
 if __name__ == '__main__':
     items = build_items()
     mobs, maps = build(items)

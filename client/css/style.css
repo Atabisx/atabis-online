@@ -1161,3 +1161,10 @@ body.desk #mineBtn { bottom: 100px; }
 .slots.panel { background: linear-gradient(180deg, rgba(34,28,16,.82), rgba(12,10,6,.86)); border: 1.5px solid #b8893a; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); box-shadow: 0 10px 34px rgba(0,0,0,.6), inset 0 0 26px rgba(232,181,74,.07); }
 .slotlist .charcard { border: 1px solid #6a5226; border-radius: 12px; }
 .slotlist .charcard.sel { background: linear-gradient(90deg, rgba(110,78,22,.9), rgba(40,28,10,.9)); }
+
+/* Kızıl Fırtına sinematiği: kenarlarda kızıl kararma, çarpma anında kızıl-beyaz parlama */
+.kf-vig,.kf-flash{position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0}
+.kf-vig{background:radial-gradient(ellipse at center,rgba(0,0,0,0) 40%,rgba(130,0,12,.5) 76%,rgba(12,0,3,.85) 100%);animation:kfvig 3.4s ease-out forwards}
+.kf-flash{background:radial-gradient(circle at center,rgba(255,235,230,.9) 0%,rgba(255,40,50,.55) 55%,rgba(255,0,20,0) 100%);animation:kfflash 3.4s linear forwards}
+@keyframes kfvig{0%{opacity:0}10%{opacity:.85}74%{opacity:.85}78%{opacity:1}100%{opacity:0}}
+@keyframes kfflash{0%,74%{opacity:0}75.5%{opacity:.8}86%{opacity:0}100%{opacity:0}}

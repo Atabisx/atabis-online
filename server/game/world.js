@@ -1037,6 +1037,14 @@ function createWorld(io) {
           for (const o of group) hooks.heal(o, amount);
         }
         targets = group.map((o) => o.id);
+      } else if (sk.hits) {
+        // çok vuruşlu sinematik beceri (Kızıl Fırtına): hasar animasyonun vuruş anlarında, o andaki alanda uygulanır
+        const zone = p.zone;
+        targets = zone.targetsAround(p.x, p.z, sk.radius, p).map(([, t]) => t.id);
+        sk.hits.forEach(([sec, frac], i) => setTimeout(() => {
+          if (p.dead || p.zone !== zone || !zone.players.has(p.id)) return;
+          zone.useSkill(p, sk, lv, frac, i === sk.hits.length - 1);
+        }, sec * 1000));
       } else {
         targets = p.zone.useSkill(p, sk, lv);
       }
