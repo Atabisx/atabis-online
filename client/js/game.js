@@ -1739,21 +1739,27 @@ const MOVES = {
     fwd = 1.0 * Math.sin(c01((t - 2.0) / 0.9) * Math.PI);                                    // sıçrarken öne atılır, sonra geri
     return { yaw, y, pitch, fwd };
   } },
-  // Paladin kutsal becerileri (fx.js p_* ile aynı zamanlama)
-  p_kasirga: { dur: 2.0, cast: 'storm', fn: (t) => {
+  // Paladin savaşçı becerileri (fx.js f_* ve sunucu hits ile aynı zamanlama; fn saniye cinsinden)
+  f_dans: { dur: 1.85, cast: 'fdans', fn: (t) => {
     const c01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x), sm = (x) => x * x * (3 - 2 * x);
-    const yaw = Math.PI * 8 * sm(c01((t - 0.2) / 1.45));                                   // 4 tam tur
-    const y = 0.35 * Math.sin(c01((t - 0.15) / 1.6) * Math.PI) - 0.1 * sm(c01(t / 0.2)) * (1 - sm(c01((t - 0.3) / 0.2)));
-    const pitch = 0;
-    return { yaw, y, pitch, fwd: 0 };
+    return { yaw: Math.PI * 2 * 5 * sm(c01((t - 0.1) / 1.6)), y: 0.25 * Math.sin(c01((t - 0.1) / 1.7) * Math.PI) - 0.08 * sm(c01(t / 0.1)) * (1 - sm(c01((t - 0.2) / 0.1))), pitch: 0, fwd: 0 };
   } },
-  p_gazap: { dur: 2.86, cast: 'gazap', fn: (t) => {
+  f_ay: { dur: 1.95, cast: 'fay', fn: (t) => {
     const c01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x), sm = (x) => x * x * (3 - 2 * x);
-    const y = 0.55 * sm(c01((t - 0.3) / 0.9)) * (1 - sm(c01((t - 2.0) / 0.2))) - 0.18 * sm(c01((t - 2.0) / 0.12)) * (1 - sm(c01((t - 2.3) / 0.35)));   // süzülür, mühür patlarken çöker
-    return { yaw: 0, y, pitch: 0, fwd: 0 };
+    const y = t < 0.1 ? -0.15 * c01(t / 0.1) : t < 0.6 ? -0.15 + 4.35 * Math.sin(c01((t - 0.1) / 0.5) * Math.PI / 2) : t < 1.3 ? 4.2 + 0.2 * Math.sin((t - 0.6) * 4) : t < 1.52 ? 4.2 * (1 - Math.pow(c01((t - 1.3) / 0.22), 2)) : 0;
+    const fwd = 2.5 * sm(c01((t - 1.25) / 0.27)) * (1 - sm(c01((t - 1.75) / 0.3)));
+    return { yaw: 0, y, pitch: 0.25 * sm(c01((t - 1.3) / 0.2)) * (1 - sm(c01((t - 1.6) / 0.2))), fwd };
   } },
-  p_mizrak: { dur: 1.15, cast: 'spear', lean: 0.1 },
-  p_koruma: { dur: 0.95, cast: 'guard' },
+  f_ejder: { dur: 1.55, cast: 'fejder', fn: (t) => {
+    const c01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x), sm = (x) => x * x * (3 - 2 * x);
+    const rush = t < 1.1 ? sm(c01((t - 0.6) / 0.5)) * 9 : 0;   // 1.1 sn'de sunucu oyuncuyu 9 m ileri taşır (correct), görsel kayma o anda sıfırlanır
+    return { yaw: 0, y: -0.14 * sm(c01(t / 0.4)) * (1 - sm(c01((t - 0.55) / 0.1))) + (t > 0.6 && t < 1.1 ? 0.15 : 0), pitch: 0.25 * sm(c01((t - 0.55) / 0.1)) * (t < 1.1 ? 1 : 0), fwd: rush };
+  } },
+  f_idam: { dur: 2.85, cast: 'fidam', fn: (t) => {
+    const c01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x), sm = (x) => x * x * (3 - 2 * x);
+    const y = t < 0.2 ? 0 : t < 0.8 ? 3.2 * sm(c01((t - 0.2) / 0.6)) : t < 2.35 ? 3.2 + 0.12 * Math.sin(t * 3) : t < 2.5 ? 3.2 * (1 - Math.pow(c01((t - 2.35) / 0.15), 2)) : 0;
+    return { yaw: t > 0.8 && t < 1.6 ? 0.6 * Math.sin((t - 0.8) * Math.PI / 0.8) : 0, y, pitch: 0, fwd: 0 };
+  } },
   i_kesis: { dur: 1.6, jump: 1.0, jumpAt: [0.05, 1.3], spin: 5, lunge: 0.4, combos: [[0.15, 0], [0.3, 1], [0.45, 2], [0.6, 0], [0.75, 1], [0.9, 2], [1.15, 2]] },
   e_kilic: { dur: 0.85, jump: 0.7, jumpAt: [0.1, 0.75], cast: 'raise', combos: [[0.7, 2]] },
   e_ruh: { dur: 0.8, lean: -0.25, cast: 'push', combos: [[0.3, 1]] },
@@ -2234,20 +2240,22 @@ function applyCast(p, dt) {
   _f.set(Math.sin(a), 0, Math.cos(a));
   _r.crossVectors(_f, _u);
   p.model.updateMatrixWorld(true);
-  if (p.castKind === 'gazap') {   // kollar iki yana ve yukarı açılır (kanatlar), 1.3 sn'de sütun için yukarı, mühür patlarken ileri indirir
-    const op = seg(t, 0.1, 0.4) * (1 - seg(t, 0.62, 0.72)), up = seg(t, 0.4, 0.5) * (1 - seg(t, 0.62, 0.7)), dn = seg(t, 0.68, 0.74) * (1 - seg(t, 0.9, 1));
-    rotWorld(p.bones.arm, _f, -1.2 * op); rotWorld(p.bones.armL, _f, 1.2 * op); rotWorld(p.bones.arm, _r, 1.3 * op + 1.3 * up + 1.4 * dn); rotWorld(p.bones.armL, _r, 1.3 * op + 1.3 * up + 1.4 * dn);
-    rotWorld(p.bones.spine, _r, -0.22 * op + 0.1 * up - 0.2 * dn); rotWorld(p.bones.neck, _r, 0.2 * op + 0.1 * up + 0.25 * dn);
-  } else if (p.castKind === 'spear') {   // sağ el geri-yukarı toplanır, 0.6 sn'den sonra ileri fırlatır
-    const wd = seg(t, 0, 0.6) * (1 - seg(t, 0.6, 0.68)), th = seg(t, 0.6, 0.7) * (1 - seg(t, 0.8, 1));
-    rotWorld(p.bones.arm, _r, 2.4 * wd - 1.3 * wd * 0 + 1.0 * th); rotWorld(p.bones.fore, _r, -0.5 * wd);
-    rotWorld(p.bones.armL, _r, 1.0 * wd + 0.8 * th); rotWorld(p.bones.armL, _f, 0.5 * wd);
-    rotWorld(p.bones.spine, _u, 0.35 * wd - 0.5 * th); rotWorld(p.bones.spine, _r, -0.18 * wd + 0.3 * th);
-  } else if (p.castKind === 'guard') {   // savunma duruşu: kollar çapraz önde, sonra göğüs açılır
-    const gd = seg(t, 0, 0.3) * (1 - seg(t, 0.6, 0.75)), op = seg(t, 0.55, 0.75) * (1 - seg(t, 0.9, 1));
-    rotWorld(p.bones.arm, _r, 1.5 * gd + 0.4 * op); rotWorld(p.bones.armL, _r, 1.5 * gd + 0.4 * op);
-    rotWorld(p.bones.arm, _f, 0.5 * gd - 1.0 * op); rotWorld(p.bones.armL, _f, -0.5 * gd + 1.0 * op);
-    rotWorld(p.bones.fore, _r, 0.9 * gd); rotWorld(p.bones.spine, _r, 0.1 * gd - 0.12 * op);
+  const TS = t * (p.castDur || 1);   // saniye
+  if (p.castKind === 'fdans') {   // kollar yana açık hızlı dönüş
+    const sp = seg(TS, 0.05, 0.2) * (1 - seg(TS, 1.65, 1.85));
+    rotWorld(p.bones.arm, _f, -1.4 * sp); rotWorld(p.bones.armL, _f, 1.4 * sp); rotWorld(p.bones.fore, _r, -0.15 * sp); rotWorld(p.bones.spine, _r, 0.08 * sp);
+  } else if (p.castKind === 'fay') {   // kılıç başın üstüne kalkar, dalışta sert iner
+    const up = seg(TS, 0.25, 0.55) * (1 - seg(TS, 1.28, 1.34)), dn = seg(TS, 1.3, 1.38) * (1 - seg(TS, 1.75, 1.95));
+    rotWorld(p.bones.arm, _r, 2.6 * up + 1.1 * dn); rotWorld(p.bones.armL, _r, 1.4 * up + 0.8 * dn);
+    rotWorld(p.bones.spine, _r, 0.2 * up - 0.2 * dn); rotWorld(p.bones.neck, _r, 0.2 * up + 0.25 * dn);
+  } else if (p.castKind === 'fejder') {   // kılıç geri çekilir, atılırken öne uzanır
+    const wd = seg(TS, 0, 0.5) * (1 - seg(TS, 0.55, 0.65)), th = seg(TS, 0.6, 0.72) * (1 - seg(TS, 1.15, 1.45));
+    rotWorld(p.bones.arm, _r, -0.5 * wd + 1.5 * th); rotWorld(p.bones.fore, _r, 0.3 * th); rotWorld(p.bones.armL, _f, 0.8 * wd + 0.6 * th);
+    rotWorld(p.bones.spine, _r, -0.1 * wd + 0.1 * th); rotWorld(p.bones.neck, _r, 0.1 * th);
+  } else if (p.castKind === 'fidam') {   // kollar açılarak yükselir, fırlatışta ileri uzanır, inişte kılıç yere iner
+    const op = seg(TS, 0.2, 0.7) * (1 - seg(TS, 1.45, 1.55)), th = seg(TS, 1.5, 1.6) * (1 - seg(TS, 2.3, 2.4)), sl = seg(TS, 2.35, 2.45) * (1 - seg(TS, 2.7, 2.95));
+    rotWorld(p.bones.arm, _f, -1.1 * op); rotWorld(p.bones.armL, _f, 1.1 * op); rotWorld(p.bones.arm, _r, 1.2 * op + 1.5 * th + 1.2 * sl); rotWorld(p.bones.armL, _r, 1.0 * op + 1.2 * th + 1.0 * sl);
+    rotWorld(p.bones.spine, _r, -0.1 * op - 0.1 * sl); rotWorld(p.bones.neck, _r, 0.1 * op + 0.2 * sl);
   } else if (p.castKind === 'storm') {   // Kızıl Fırtına: iki kol yana açık dönüş, sıçrarken başın üstüne, çarpmada sert iner
     const sp = seg(t, 0.02, 0.1) * (1 - seg(t, 0.66, 0.72)), up = seg(t, 0.66, 0.77) * (1 - seg(t, 0.79, 0.85)), dn = seg(t, 0.79, 0.85) * (1 - seg(t, 0.94, 1));
     rotWorld(p.bones.arm, _f, -1.45 * sp); rotWorld(p.bones.armL, _f, 1.45 * sp);
@@ -3187,10 +3195,10 @@ const SKILL_ICONS = {
   i_darbe: '<path d="m4 4 16 16"/><path d="M20 4 4 20"/><path d="M12 2v3M12 19v3"/>',
   i_klon: '<circle cx="12" cy="8" r="3"/><path d="M6 21v-5a6 6 0 0 1 12 0v5"/><path d="M3 12v6M21 12v6"/>',
   i_hilal: '<path d="M5 4a10 10 0 0 0 0 16 7 7 0 0 1 0-16z"/><path d="m12 8 8 4-8 4"/>',
-  p_kasirga: '<circle cx="12" cy="12" r="3"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/>',
-  p_gazap: '<path d="M12 21V9"/><path d="M12 11C9 9 5 8 2 4c1 6 4 9 10 10"/><path d="M12 11c3-2 7-3 10-7-1 6-4 9-10 10"/><path d="M12 3v3"/>',
-  p_mizrak: '<path d="M4 20 17 7"/><path d="m14 4 6-1-1 6z"/><path d="m6 14 4 4"/>',
-  p_koruma: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="M12 8v8M8 12h8"/>',
+  f_dans: '<circle cx="12" cy="5" r="2"/><circle cx="5" cy="16" r="2"/><circle cx="19" cy="16" r="2"/><path d="m8 6 8 12M16 6 8 18"/>',
+  f_ay: '<path d="M16 3a9 9 0 1 0 5 13 7 7 0 0 1-5-13z"/><path d="m4 20 4-4"/>',
+  f_ejder: '<path d="M4 18c4 1 6-3 8-5s5-1 8-5"/><path d="m16 5 4 3-1 4"/><path d="M4 12c3 0 4-2 6-3"/>',
+  f_idam: '<path d="m12 2 2 5-2 4-2-4z"/><path d="m5 9 2 4-3 2z"/><path d="m19 9-2 4 3 2z"/><path d="M12 13v9"/>',
   d_firtina: '<path d="M12 3a9 9 0 1 1-8.5 6"/><path d="M12 7a5 5 0 1 1-4.7 3.3"/><path d="m4 20 16-4"/><path d="m4 4 16 4"/><circle cx="12" cy="12" r="1.6"/>',
   i_kesis: '<circle cx="12" cy="12" r="8"/><path d="m5 5 14 14"/><path d="m19 5-14 14"/><path d="M12 4v16"/>',
   e_golge: '<path d="M3 12h9"/><path d="m9 7 5 5-5 5"/><path d="M15 4l6 16"/><path d="M19 4l-3 8"/>',
@@ -4488,7 +4496,7 @@ export async function lobbyShowChar(c) {
   lobbyFlourish(true);
 }
 // seçilen karakter gösteri yapar (Metin2 gibi): ışık sütununda belirir, selam, vuruşlar, sınıfına özel beceriler; durunca kendi kendine devam eder
-const LOBBY_SKILLS = { paladin: [5, 4, 6, 7], daelithra: [4, 0, 2, 1], savasci: [1, 0, 3], ninja: [2, 0, 1], sura: [2, 0, 3], saman: [2, 1, 3], okcu: [2, 0, 3], elf: [0, 1, 2, 3], imparatorice: [0, 2, 1, 3] };
+const LOBBY_SKILLS = { paladin: [0, 1, 2, 3], daelithra: [4, 0, 2, 1], savasci: [1, 0, 3], ninja: [2, 0, 1], sura: [2, 0, 3], saman: [2, 1, 3], okcu: [2, 0, 3], elf: [0, 1, 2, 3], imparatorice: [0, 2, 1, 3] };
 function lobbyFlourish(appear) {
   const o = lobby.char; if (!o) return;
   const lk = (o.look && o.look.skin) || o.cls, list = SKILLS[lk] || SKILLS[o.cls] || [], order = LOBBY_SKILLS[lk] || LOBBY_SKILLS[o.cls] || [1, 0];

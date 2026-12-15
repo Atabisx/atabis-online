@@ -376,26 +376,30 @@ function stormSound(v) {
   noise({ t: 2.55, dur: 1.0, vol: 0.5 * v, f0: 3200, f1: 80, q: 1 });
   for (let i = 0; i < 8; i++) noise({ t: 2.62 + i * 0.07, dur: 0.1, vol: 0.14 * v, type: 'highpass', f0: 6000, f1: 2500, q: 1 });
 }
-// Paladin: kutsal sesler (çan/koro tınısı + parlak süpürmeler)
-function holySound(key, v) {
-  const bell = (t, n, vol = 0.14, d = 1.2) => { tone({ type: 'sine', f0: NOTE(n), t, dur: d, vol: vol * v }); tone({ type: 'sine', f0: NOTE(n + 12), t, dur: d * 0.7, vol: vol * 0.45 * v }); tone({ type: 'triangle', f0: NOTE(n + 19), t, dur: d * 0.4, vol: vol * 0.25 * v }); };
-  if (key === 'p_kasirga') {
-    noise({ t: 0, dur: 0.25, vol: 0.14 * v, f0: 800, f1: 5000, q: 2 }); tone({ type: 'sawtooth', f0: 220, f1: 700, t: 0.2, dur: 1.5, vol: 0.06 * v, filter: 2200 });
-    [0.6, 0.95, 1.3, 1.7].forEach((t, i) => { noise({ t, dur: 0.3, vol: 0.2 * v, f0: 5000, f1: 900, q: 1.5 }); tone({ type: 'sine', f0: 520 + i * 90, f1: 180, t, dur: 0.35, vol: 0.18 * v }); bell(t, 72 + i * 2, 0.07, 0.6); });
-    noise({ t: 1.7, dur: 0.7, vol: 0.3 * v, f0: 3000, f1: 200, q: 1 }); tone({ type: 'sine', f0: 130, f1: 40, t: 1.7, dur: 0.9, vol: 0.4 * v }); bell(1.7, 76, 0.16, 1.6);
-  } else if (key === 'p_gazap') {
-    [0, 4, 7, 12].forEach((n, i) => bell(0.1 + i * 0.12, 60 + n, 0.1, 1.6)); noise({ t: 0.35, dur: 0.7, vol: 0.12 * v, f0: 500, f1: 3500, q: 2 });
-    tone({ type: 'sawtooth', f0: 100, f1: 400, t: 0.9, dur: 0.5, vol: 0.07 * v, filter: 1500 });
-    [1.3, 1.4, 1.5, 1.6].forEach((t) => { noise({ t, dur: 0.18, vol: 0.22 * v, f0: 6000, f1: 800, q: 1 }); tone({ type: 'sine', f0: 300, f1: 60, t, dur: 0.3, vol: 0.2 * v }); });
-    tone({ type: 'sine', f0: 100, f1: 26, t: 2.1, dur: 1.4, vol: 0.6 * v }); noise({ t: 2.1, dur: 1.0, vol: 0.5 * v, f0: 4000, f1: 80, q: 1 });
-    [0, 4, 7, 12, 16].forEach((n, i) => bell(2.1 + i * 0.05, 64 + n, 0.13, 2.0));
-  } else if (key === 'p_mizrak') {
-    tone({ type: 'sine', f0: 300, f1: 1400, dur: 0.7, vol: 0.1 * v }); noise({ dur: 0.7, vol: 0.1 * v, f0: 2000, f1: 8000, q: 3 }); bell(0.25, 79, 0.08, 0.5);
-    noise({ t: 0.7, dur: 0.5, vol: 0.3 * v, type: 'highpass', f0: 9000, f1: 1500, q: 1 }); tone({ type: 'sawtooth', f0: 900, f1: 200, t: 0.7, dur: 0.5, vol: 0.1 * v, filter: 3000 });
-    const t = 0.7 + 0.45; tone({ type: 'sine', f0: 140, f1: 30, t, dur: 1.0, vol: 0.55 * v }); noise({ t, dur: 0.7, vol: 0.45 * v, f0: 4500, f1: 100, q: 1 }); bell(t, 67, 0.14, 1.4); bell(t + 0.08, 74, 0.1, 1.4);
-  } else if (key === 'p_koruma') {
-    [0, 7, 12, 16, 19].forEach((n, i) => bell(i * 0.1, 65 + n, 0.11, 1.8)); noise({ dur: 0.6, vol: 0.1 * v, f0: 400, f1: 4000, q: 2 });
-    tone({ type: 'sine', f0: 150, f1: 70, t: 0.1, dur: 0.8, vol: 0.3 * v }); tone({ type: 'sine', f0: NOTE(48), t: 0.3, dur: 2.2, vol: 0.1 * v });
+// Paladin savaşçı becerileri
+function warriorSound(key, v) {
+  const sh = (t, f1 = 8000, f2 = 1200, vol = 0.22) => noise({ t, dur: 0.16, vol: vol * v, type: 'highpass', f0: f1, f1: f2, q: 1 });
+  const boom = (t, f0 = 110, vol = 0.55) => { tone({ type: 'sine', f0, f1: 26, t, dur: 1.3, vol: vol * v }); noise({ t, dur: 0.9, vol: 0.45 * v, f0: 4000, f1: 80, q: 1 }); };
+  const bell = (t, n, vol = 0.1, d = 1.4) => { tone({ type: 'sine', f0: NOTE(n), t, dur: d, vol: vol * v }); tone({ type: 'sine', f0: NOTE(n + 12), t, dur: d * 0.6, vol: vol * 0.4 * v }); };
+  if (key === 'f_dans') {
+    for (let i = 0; i < 14; i++) sh(0.12 + i * 0.11, 9000 - i * 250, 2000, 0.16); tone({ type: 'sawtooth', f0: 260, f1: 900, t: 0.1, dur: 1.5, vol: 0.05 * v, filter: 2500 });
+    [0.35, 0.7, 1.05].forEach((t, i) => { sh(t, 9000, 900, 0.3); tone({ type: 'sine', f0: 700 + i * 150, f1: 200, t, dur: 0.3, vol: 0.18 * v }); bell(t, 76 + i * 3, 0.07, 0.6); });
+    boom(1.7, 120, 0.5); bell(1.7, 79, 0.14, 1.8); noise({ t: 1.7, dur: 0.8, vol: 0.3 * v, f0: 600, f1: 7000, q: 2 });
+  } else if (key === 'f_ay') {
+    tone({ type: 'sawtooth', f0: 80, f1: 220, t: 0.1, dur: 0.5, vol: 0.1 * v, filter: 1200 }); noise({ t: 0.1, dur: 0.5, vol: 0.18 * v, f0: 500, f1: 4000, q: 2 });
+    tone({ type: 'sine', f0: 110, f1: 330, t: 0.45, dur: 0.9, vol: 0.14 * v }); tone({ type: 'triangle', f0: 220, f1: 660, t: 0.5, dur: 0.8, vol: 0.08 * v }); bell(0.6, 57, 0.12, 1.6);
+    noise({ t: 1.3, dur: 0.3, vol: 0.4 * v, type: 'highpass', f0: 3000, f1: 9000, q: 1 }); tone({ type: 'sawtooth', f0: 1200, f1: 150, t: 1.3, dur: 0.25, vol: 0.14 * v, filter: 3000 });
+    boom(1.52, 95, 0.7); tone({ type: 'square', f0: 62, f1: 28, t: 1.52, dur: 0.9, vol: 0.18 * v, filter: 400 }); sh(1.55, 6000, 800, 0.3);
+  } else if (key === 'f_ejder') {
+    tone({ type: 'sine', f0: 90, f1: 260, t: 0.05, dur: 0.6, vol: 0.2 * v }); noise({ t: 0.1, dur: 0.5, vol: 0.14 * v, f0: 400, f1: 3000, q: 2 });
+    tone({ type: 'sawtooth', f0: 70, f1: 150, t: 0.5, dur: 0.6, vol: 0.2 * v, filter: 700 }); tone({ type: 'sawtooth', f0: 75, f1: 40, t: 0.55, dur: 0.55, vol: 0.12 * v, filter: 500 });   // ejder kükremesi
+    noise({ t: 0.6, dur: 0.5, vol: 0.28 * v, f0: 1500, f1: 6000, q: 3 }); bell(0.6, 72, 0.08, 0.6);
+    boom(1.1, 100, 0.65); bell(1.1, 67, 0.12, 1.6); bell(1.15, 79, 0.09, 1.4);
+  } else if (key === 'f_idam') {
+    [0, 4, 7, 12, 16].forEach((n, i) => bell(0.1 + i * 0.12, 64 + n, 0.1, 1.8)); noise({ t: 0.2, dur: 0.8, vol: 0.12 * v, f0: 500, f1: 4500, q: 2 });
+    for (let i = 0; i < 20; i++) { const t = 0.4 + i * 0.05; tone({ type: 'sine', f0: NOTE(84 + (i % 5) * 2), t, dur: 0.25, vol: 0.05 * v }); }
+    for (let i = 0; i < 24; i++) { const t = 1.55 + i * 0.033; sh(t, 9500, 1500, 0.18); if (i % 4 === 0) tone({ type: 'sine', f0: 200, f1: 60, t: t + 0.18, dur: 0.2, vol: 0.12 * v }); }
+    boom(2.5, 90, 0.8); bell(2.5, 55, 0.16, 2.2); bell(2.52, 67, 0.12, 2.0); bell(2.55, 79, 0.1, 2.0); noise({ t: 2.5, dur: 1.2, vol: 0.35 * v, f0: 800, f1: 8000, q: 1 });
   }
 }
 // Uçurum İmparatoriçesi: bıçak sesleri (her beceri ayrı)
@@ -412,7 +416,7 @@ export function skill(sk, pos) {
   const v = near(pos); if (v <= 0) return;
   if (sk.target !== 'self' && sk.target !== 'heal') play(pick('qi', 3), 0.42 * v, 0.06, sk.target === 'aoe' ? 0.85 : 1);   // Qi katmanı: asıl beceri sesinin üstüne
   if (sk.key === 'd_firtina') { stormSound(v); return; }
-  if (/^p_(kasirga|gazap|mizrak|koruma)$/.test(sk.key)) { holySound(sk.key, v); return; }
+  if (/^f_(dans|ay|ejder|idam)$/.test(sk.key)) { warriorSound(sk.key, v); return; }
   if (sk.key[0] === 'i' && bladeSound(sk.key, v)) return;
   if (shamanSound(sk.key, v)) return;
   if (sk.target === 'heal') { [0, 4, 7, 12].forEach((n, i) => tone({ type: 'sine', f0: NOTE(72 + n), t: i * 0.07, dur: 0.35, vol: 0.12 * v })); return; }
