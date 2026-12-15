@@ -1735,7 +1735,7 @@ const MOVES = {
     y = -0.14 * sm(c01(t / 0.3)) * (1 - sm(c01((t - 1.85) / 0.15)));                      // dönmeden önce çömelir
     if (t >= 2.0 && t < 2.55) { if (t < 2.32) y = -0.0 + 2.7 * Math.sin(c01((t - 2.0) / 0.32) * Math.PI / 2); else y = 2.7 * (1 - Math.pow(c01((t - 2.32) / 0.23), 2)); }
     if (t >= 2.55) y = -0.28 * Math.sin(Math.PI * c01((t - 2.55) / 0.4));                  // çarpma sonrası çökme
-    pitch = 0.6 * sm(c01((t - 2.3) / 0.25)) * (1 - sm(c01((t - 2.62) / 0.3)));              // inerken öne eğilir
+    pitch = 0.2 * sm(c01((t - 2.3) / 0.25)) * (1 - sm(c01((t - 2.62) / 0.3)));              // inerken öne eğilir
     fwd = 1.0 * Math.sin(c01((t - 2.0) / 0.9) * Math.PI);                                    // sıçrarken öne atılır, sonra geri
     return { yaw, y, pitch, fwd };
   } },
@@ -1744,13 +1744,13 @@ const MOVES = {
     const c01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x), sm = (x) => x * x * (3 - 2 * x);
     const yaw = Math.PI * 8 * sm(c01((t - 0.2) / 1.45));                                   // 4 tam tur
     const y = 0.35 * Math.sin(c01((t - 0.15) / 1.6) * Math.PI) - 0.1 * sm(c01(t / 0.2)) * (1 - sm(c01((t - 0.3) / 0.2)));
-    const pitch = 0.4 * sm(c01((t - 1.6) / 0.12)) * (1 - sm(c01((t - 1.85) / 0.3)));      // son dönüşte öne vurur
+    const pitch = 0;
     return { yaw, y, pitch, fwd: 0 };
   } },
   p_gazap: { dur: 2.86, cast: 'gazap', fn: (t) => {
     const c01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x), sm = (x) => x * x * (3 - 2 * x);
     const y = 0.55 * sm(c01((t - 0.3) / 0.9)) * (1 - sm(c01((t - 2.0) / 0.2))) - 0.18 * sm(c01((t - 2.0) / 0.12)) * (1 - sm(c01((t - 2.3) / 0.35)));   // süzülür, mühür patlarken çöker
-    return { yaw: 0, y, pitch: 0.35 * sm(c01((t - 1.95) / 0.15)) * (1 - sm(c01((t - 2.4) / 0.3))), fwd: 0 };
+    return { yaw: 0, y, pitch: 0, fwd: 0 };
   } },
   p_mizrak: { dur: 1.15, cast: 'spear', lean: 0.1 },
   p_koruma: { dur: 0.95, cast: 'guard' },
@@ -2237,7 +2237,7 @@ function applyCast(p, dt) {
   if (p.castKind === 'gazap') {   // kollar iki yana ve yukarı açılır (kanatlar), 1.3 sn'de sütun için yukarı, mühür patlarken ileri indirir
     const op = seg(t, 0.1, 0.4) * (1 - seg(t, 0.62, 0.72)), up = seg(t, 0.4, 0.5) * (1 - seg(t, 0.62, 0.7)), dn = seg(t, 0.68, 0.74) * (1 - seg(t, 0.9, 1));
     rotWorld(p.bones.arm, _f, -1.2 * op); rotWorld(p.bones.armL, _f, 1.2 * op); rotWorld(p.bones.arm, _r, 1.3 * op + 1.3 * up + 1.4 * dn); rotWorld(p.bones.armL, _r, 1.3 * op + 1.3 * up + 1.4 * dn);
-    rotWorld(p.bones.spine, _r, -0.22 * op + 0.1 * up - 0.5 * dn); rotWorld(p.bones.neck, _r, -0.25 * op - 0.1 * dn);
+    rotWorld(p.bones.spine, _r, -0.22 * op + 0.1 * up - 0.2 * dn); rotWorld(p.bones.neck, _r, 0.2 * op + 0.1 * up + 0.25 * dn);
   } else if (p.castKind === 'spear') {   // sağ el geri-yukarı toplanır, 0.6 sn'den sonra ileri fırlatır
     const wd = seg(t, 0, 0.6) * (1 - seg(t, 0.6, 0.68)), th = seg(t, 0.6, 0.7) * (1 - seg(t, 0.8, 1));
     rotWorld(p.bones.arm, _r, 2.4 * wd - 1.3 * wd * 0 + 1.0 * th); rotWorld(p.bones.fore, _r, -0.5 * wd);
@@ -2253,11 +2253,11 @@ function applyCast(p, dt) {
     rotWorld(p.bones.arm, _f, -1.45 * sp); rotWorld(p.bones.armL, _f, 1.45 * sp);
     rotWorld(p.bones.fore, _r, -0.15 * sp); rotWorld(p.bones.spine, _r, 0.1 * sp);
     rotWorld(p.bones.arm, _r, 2.7 * up + 1.2 * dn); rotWorld(p.bones.armL, _r, 2.7 * up + 1.2 * dn);
-    rotWorld(p.bones.spine, _r, 0.25 * up - 0.5 * dn); rotWorld(p.bones.neck, _r, 0.2 * up - 0.2 * dn);
+    rotWorld(p.bones.spine, _r, 0.25 * up - 0.25 * dn); rotWorld(p.bones.neck, _r, 0.2 * up + 0.3 * dn);   // baş öne bakmaya devam eder
   } else if (p.castKind === 'slam') {   // asa yere vurma: kollar başın üstüne kalkar, sonra sert iner
     const up = seg(t, 0, 0.4) * (1 - seg(t, 0.45, 0.56)), dn = seg(t, 0.45, 0.56) * (1 - seg(t, 0.8, 1));
     rotWorld(p.bones.arm, _r, 2.6 * up + 1.1 * dn); rotWorld(p.bones.armL, _r, 2.4 * up + 1.0 * dn);
-    rotWorld(p.bones.spine, _r, 0.25 * up - 0.45 * dn); rotWorld(p.bones.neck, _r, 0.2 * up - 0.2 * dn);
+    rotWorld(p.bones.spine, _r, 0.25 * up - 0.25 * dn); rotWorld(p.bones.neck, _r, 0.2 * up + 0.3 * dn);
   } else if (p.castKind === 'raise') {
     rotWorld(p.bones.arm, _r, 2.5 * k); rotWorld(p.bones.armL, _r, 2.5 * k);
     rotWorld(p.bones.arm, _f, -0.35 * k); rotWorld(p.bones.armL, _f, 0.35 * k);
