@@ -937,10 +937,10 @@ def build(items):
                  'bossSpots': [[64.5, 22.6], [-14.5, 29.1], [27.5, 64.6], [14.0, -13.4], [32.5, 14.1], [54.5, 51.1], [14.0, 37.6], [41.5, -11.4], [6.0, 12.1], [4.5, 59.1]],
                  'spawn': [25, 25], 'portals': [{'to': 0, 'x': 5, 'z': 25}],
                  'model': {'file': 'kis_ovasi', 'lod': 'kis_ovasi_lod', 'scale': 1, 'x': 25, 'z': 25}, 'decor': []})
-    # Demirci Köyü (yapım aşamasında, gizli: sadece GM ışınlanır): kuru çimen zemin, demirci evi ve arkasında ayrı demirci ocağı
-    maps.append({'id': len(maps), 'name': 'Demirci Köyü', 'minLevel': 1, 'theme': 'forge_village', 'village': False, 'hidden': True, 'safe': True,
+    # Demirci Köyü (herkes Işınlanma Yüzüğü ile gider): kuru çimen zemin, demirci evi ve arkasında ayrı demirci ocağı
+    maps.append({'id': len(maps), 'name': 'Demirci Köyü', 'minLevel': 1, 'theme': 'forge_village', 'village': False, 'safe': True,
                  'tier': 0, 'seed': 8181, 'bounds': [-15, 65], 'spawns': [], 'bosses': [], 'stoneDrops': [], 'stones': 0,
-                 'spawn': [25, 14], 'portals': [],
+                 'spawn': [25, 14], 'portals': [{'to': 0, 'x': -12, 'z': 25}],
                  'decor': [['koy_evi', 25, 28, 3.1416], ['demirci_ocagi', 25, 42, 3.1416]]})
     for m in maps:   # silinen haritalar: kimse giremez, yaratık doğmaz (harita numaraları kaymasın diye kayıt kalır)
         if m['name'] in ('Kum Denizi', 'Çöl Ovası', 'Noel Baba Diyarı'):

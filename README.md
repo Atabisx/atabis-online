@@ -1999,3 +1999,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Harita no 29, gizli ve güvenli (sadece GM ışınlanır: Işınlayıcı/GM komutu). Tema `forge_village`: kuru çimen zemin, yalnızca kuru ot öbekleri ve tarla çiçekleri (başka süs yok).
 - Demirci evi (`koy_evi`) ve arkasında ayrı **demirci ocağı** (`demirci_ocagi.glb`, 24 bin köşe). Yeni modeller: `demirci_ocagi`, `cicek_tarla`, `kuru_ot` (dokular 512/256'ya küçültüldü).
 - Mevcut harita numaraları değişmedi (yeni harita en sona eklendi).
+
+### 9.246 Demirci Köyü herkese açık + yüklenen ağaçlar; Slavica sadeleştirildi
+- Demirci Köyü artık gizli değil: Işınlanma Yüzüğü / köy ışınlayıcısı ile herkes gider (Sv. 1+), köye dönüş portalı var.
+- Haritaya sonbahar huş ağacı (10) ve ayakta ölü ağaç (4) eklendi (dokular 512'ye küçültüldü).
+- Slavica Köyü (Test): kulübeler, kule, ağaç, çalı, eşya kaldırıldı; yalnız zemin (ot, çiçek) ve kayalar kaldı. NPC'ler yerinde.

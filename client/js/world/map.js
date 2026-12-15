@@ -31,7 +31,7 @@ const THEMES = {
   dungeon: { ground: '#25211d', ground2: '#221e1a', path: '#2a2622', sky: '#0a0810', fog: [30, 90], props: {} },
   crimson_arena: { ground: '#1a0d0d', ground2: '#160a0a', path: '#2a1210', sky: '#2a0a0c', fog: [70, 320], props: {} },
   arena: { ground: '#5f7a48', ground2: '#5a7444', path: '#9a978e', sky: '#9fb4c8', fog: [60, 140], props: {} },
-  forge_village: { ground: '#a39656', ground2: '#9a8d50', path: '#8a7a5a', sky: '#b4cadc', fog: [45, 100], props: { m_kuru_ot: 30, m_cicek_tarla: 16 } },
+  forge_village: { ground: '#a39656', ground2: '#9a8d50', path: '#8a7a5a', sky: '#b4cadc', fog: [45, 100], props: { m_kuru_ot: 30, m_cicek_tarla: 16, m_sonbahar_hus: 10, m_olu_agac: 4 } },
   village_green: { ground: '#6c9b4b', ground2: '#689748', path: '#b8996a', sky: '#9cc6e4', fog: [45, 95], village: { wall: '#e6d7b6', roofs: ['#3d5a80', '#a8452f'] }, props: { m_kaya_tas: 4, m_kafes_cit: 3, flowers: 14, rockcl: 4, fern: 8, stump: 3, tree: 14, pine: 10, rock: 6 } },
   village_pine: { ground: '#5e8a45', ground2: '#5a8642', path: '#a8895a', sky: '#a8c8dc', fog: [40, 90], village: { wall: '#d9c39a', roofs: ['#7d2f20', '#5a3d24'] }, props: { m_kaya_tas: 4, m_kafes_cit: 3, flowers: 8, rockcl: 4, fern: 12, stump: 4, pine: 30, tree: 6, rock: 8 } },
   forest_mist: { ground: '#4f7a40', ground2: '#4b763c', path: '#7a6a4a', sky: '#b8c4c8', fog: [18, 60], props: { m_kaya_tas: 8, m_kafes_cit: 2, m_orman_hani: 1, rockcl: 6, glowshroom: 16, fern: 18, stump: 7, tree: 45, pine: 25, rock: 10, mushroom: 15, m_kokler: 8, m_diken: 6, m_s_sarmasik: 5, m_c_yesil: 4 } },
@@ -1210,6 +1210,7 @@ function banner(X, Z, rnd) {
 const MODEL_PROPS = {
   col_agac1: { h: 3.2, r: 0.05, v: 0.3 }, col_agac2: { h: 3.8, r: 0.05, v: 0.3 }, col_agac3: { h: 4.0, r: 0.05, v: 0.3 }, col_agac4: { h: 2.7, r: 0.06, v: 0.3 },   // Kum Denizi: kuru çöl ağaçları
   koy_evi: { h: 7.5, r: 0.5, v: 0 },
+  sonbahar_hus: { h: 7, r: 0.03, v: 0.25 }, olu_agac: { h: 8, r: 0.03, v: 0.2 },   // yüklenen ağaçlar: sonbahar huş, ayakta ölü ağaç
   demirci_ocagi: { h: 3.4, r: 0.55, v: 0 }, cicek_tarla: { h: 0.7, r: 0, v: 0.3 }, kuru_ot: { h: 0.55, r: 0, v: 0.3 },   // yeni Demirci Köyü: ocak, tarla çiçeği, kuru ot öbeği
   kafes_cit: { h: 1.6, r: 0.5, v: 0.1 }, kaya_tas: { h: 0.5, r: 0, v: 0.35 },   // Whisperwind köyünden: kafes çit paneli (3.9 m uzun) ve yassı kaya
   kosk_kubbe: { h: 6.5, r: 0, v: 0 }, misir_sutun: { h: 6.0, r: 0.07, v: 0.05 },   // mavi kubbeli köşk (içinden geçilir) ve Mısır sütunları   // iki katlı taş-ahşap köy evi (Blender, 4 doku)
@@ -1349,35 +1350,8 @@ function buildJapanese(rnd, def = {}) {
 
 // Slavica köyü (test haritası): palet dokulu ahşap kütük kulübeler, ağıl, kule ve bol doğa
 function buildSlavica(rnd) {
-  const P = (n, x, z, rot) => modelProp(n, x, z, rnd, rot);
-  const H = Math.PI / 2, PI = Math.PI;
-  // kulübeler: kapı uzun cephede; kuzey sıra güneye (+z), güney sıra kuzeye bakar
-  P('slv_hut_b', 8, 8, 0); P('slv_hut_a', 42, 8, 0); P('slv_hut_a', 8, 42, PI); P('slv_hut_b', 42, 42, PI);
-  P('slv_cubby', 58, 10, -H); P('slv_penthouse', 58, 40, -H); P('slv_shed', -8, 10, H); P('slv_woodroof', -8, 40, H);
-  P('slv_tower', 25, -4, 0); P('slv_tower', 25, 54, PI); P('slv_hovel', 13, 17, 0.4); P('slv_privy', 31, 33, PI + 0.3);
-  // meydan: sahne, bankalar, masa, fıçılar
-  P('slv_platform', 25, 25, H); P('slv_bench', 19, 22, 0); P('slv_bench', 31, 28, PI); P('slv_bench', 22, 31, H); P('slv_bench', 28, 19, -H);
-  P('slv_sign', 33, 21, -0.5); P('slv_wheel', 38, 28, 0.4); P('slv_table', 15, 29, 0.2);
-  // iki yeni karakter: Uçurum İmparatoriçesi ve Cehennem Ejder İblisi sahnenin önünde
-  P('slv_imparatorice', 31, 19, 0); P('slv_iblis', 19, 19, PI);
-  // evlerin önü: fıçı, sandık, sepet, saman
-  for (const [n, x, z, r] of [['slv_barrel', 3, 14, 0], ['slv_barrel', 4.2, 14.4, 0], ['slv_crate1', 12, 14, 0.3], ['slv_crate2', 13.2, 14.6, 0.1], ['slv_basket', 36, 14, 0], ['slv_bale', 47, 14.5, 0.5], ['slv_barrel', 48, 14, 0],
-    ['slv_chest', 45, 36, PI], ['slv_barrel', 5, 36, 0], ['slv_crate1', 11, 36, 0.4], ['slv_basket', 38, 36, 0], ['slv_bale', 52, 33, 1.2], ['slv_forester', 52, 20, 0.7], ['slv_barrel', 52, 31, 0]]) P(n, x, z, r);
-  // doğa: köy alanının dışına ve evlerden uzağa ağaç, çalı, kaya
-  const spots = [[8, 8], [42, 8], [8, 42], [42, 42], [58, 10], [58, 40], [-8, 10], [-8, 40], [25, -4], [25, 54], [25, 25]];
-  const near = (x, z, m) => spots.some(([sx, sz]) => Math.hypot(x - sx, z - sz) < m) || (Math.abs(z - 25) < 6) || (Math.abs(x - 25) < 5 && z > -10 && z < 60);
-  const trees = ['slv_tree1', 'slv_tree2', 'slv_tree5', 'slv_tree6'];
-  for (let t = 0, n = 0; t < 600 && n < 70; t++) {
-    const x = -14 + rnd() * 78, z = -14 + rnd() * 78;
-    if (near(x, z, 11) || Math.hypot(x - 25, z - 25) < 17) continue;
-    P(trees[(rnd() * trees.length) | 0], x, z); n++;
-  }
-  for (let t = 0, n = 0; t < 400 && n < 40; t++) {
-    const x = -14 + rnd() * 78, z = -14 + rnd() * 78;
-    if (near(x, z, 8) || Math.hypot(x - 25, z - 25) < 11) continue;
-    P(rnd() < 0.5 ? 'slv_bush1' : 'slv_bush2', x, z); n++;
-  }
-  for (const [x, z] of [[-4, 52], [62, -2], [60, 54], [-6, -2]]) P('slv_rock', x, z);
+  // sadeleştirildi: köy yapıları, ağaçlar ve çalılar kaldırıldı; yalnız zemin (ot, çiçek) ve kayalar kalır
+  for (const [x, z] of [[-4, 52], [62, -2], [60, 54], [-6, -2], [10, 25], [40, 26], [25, 8], [25, 44]]) modelProp('slv_rock', x, z, rnd);
 }
 
 // ---------- yılbaşı süsü (kış köyü) ----------
