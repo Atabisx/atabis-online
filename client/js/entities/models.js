@@ -23,6 +23,7 @@ export const MOB_MODELS = {
   kobra:       { kind: 'coil', size: 2.0 },
   sakura_ejder: { kind: 'skel', size: 4.6, clips: { idle: 'Idle', walk: 'Walk', run: 'Run', atk: ['Atk', 'Atk2'], hit: 'Beaten', die: 'Die', roar: 'Roar' }, walkRate: 1.0 },   // Sakura Ejderi (Boss Vadisi)
   galiark:     { kind: 'skel', size: 3.2, clips: { idle: 'Idle', walk: 'Idle', run: 'Idle', atk: 'Idle' }, walkRate: 1.0 },   // Galiark Kraliçesi (yalnız Idle hareketi var)
+  daelithra:   { kind: 'coil', size: 3.0 },   // Daelithra (şeytan kız, T-pose sabit model; kod ile sallanır/saldırır)
   dragona:     { kind: 'skel', size: 3.0, clips: { idle: 'Idle', walk: 'Idle', run: 'Idle', atk: 'Idle' }, walkRate: 1.0 },   // Dragona Savaşçısı (Boss Vadisi girişi; yalnız Idle hareketi var, kılıcı kodla savurur)
   gulyabani:   { kind: 'coil', size: 3.0 },   // Gulyabani: derili ama hareketsiz model; kodla sallanır   // Kobra (Boss Vadisi): kıvrık duran tek parça heykel; nefes alır, hedefe doğru atılır
   // köy hayvanları: gerçek boylarında; boşta otlar / yere gagalar
@@ -524,6 +525,7 @@ export function attachMountModel(v, kind = 'at') {
 // grip: tutma yerinin yüksekliği (modelin boyuna oranı); len: oyundaki toplam boy (m)
 export const ITEM_MODELS = {
   lav_kilic: { grip: 0.13, len: 1.2 },
+  daelithra_kilic: { grip: 0.1, len: 1.5, center: true },
   buz_balta: { grip: 0.2, len: 1.05 },
   katana: { grip: 0.13, len: 1.15, center: true },
   runik_kilic: { grip: 0.13, len: 1.15, center: true },

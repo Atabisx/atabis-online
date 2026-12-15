@@ -1912,3 +1912,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - **Hata düzeltmesi:** yaratığın kılıcı, model (glb) yüklenince kökteki eski parçalarla birlikte siliniyordu; Hiçlik Yozlaştırıcısı'nın "elinde silah yok" görünmesinin asıl nedeni buydu. Kılıç artık `keep` işaretli, silinmiyor.
 - Yaratık kılıcının elde konumu/boyu stile göre ayarlanabiliyor (`swordPos`, `swordScale`).
 - Test sahnesinde kılıç + saldırı pozları denendi, gerçek istemci açılışında hata yok; telefonda ve sunucuda denenmedi.
+
+### 9.232 Daelithra (şeytan kız, Boss Vadisi bosu)
+- `daelithra_obj.zip` (T-pose OBJ + PBR dokular): vücut, zırh, saç, göz, kirpik ve kılıç tam olduğu için eklendi. Kollar T-pose'dan aşağı indirildi, kılıç ayrılıp `daelithra_kilic` eşya modeli yapıldı (elde tutulur, saldırıda savrulur). Dokular 1024'e küçültüldü.
+- **Daelithra** (Sv. 110, ~57 bin can, ağır vuruş, kızıl kılıç): iskeleti/animasyonu yok; Kobra gibi `coil` türü (nefes alma sallanması + saldırıda öne atılma). Boss Vadisi'nde 6 adet, kendiliğinden saldırmaz, 60 sn'de doğar. Sunucu verisi değiştiği için sunucu güncellenmeli.
+- `.blend` dosyası okunamadığı için OBJ kullanıldı. Test sahnesinde yüklendi, telefonda ve sunucuda denenmedi.
