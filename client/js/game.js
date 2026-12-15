@@ -2284,9 +2284,10 @@ function createMob(m) {
   label.hp.style.width = (100 * m.hp / m.max) + '%';
   let sword = null;   // style.sword: yaratığın eline kılıç verilir (ör. Hiçlik Yozlaştırıcısı); saldırıda aşağı doğru savrulur
   if (def.style && def.style.sword) {
-    sword = new THREE.Group(); sword.position.set(-0.5, 1.22, 0.25);   // v.root zaten def.scale ile büyütüldü: konum ve boyut kök uzayında
+    sword = new THREE.Group(); const sp0 = def.style.swordPos || [-0.5, 1.22, 0.25]; sword.position.set(sp0[0], sp0[1], sp0[2]);   // v.root zaten def.scale ile büyütüldü: konum ve boyut kök uzayında
     const sm = def.style.swordModel && ITEM_MODELS[def.style.swordModel] ? itemModel(def.style.swordModel, swordMesh({ color: def.style.sword, len: 1.7, glow: true })) : swordMesh({ color: def.style.sword, len: 1.7, glow: true });
-    if (def.style.swordModel) sm.scale.setScalar(1.5);
+    if (def.style.swordModel) sm.scale.setScalar(def.style.swordScale || 1.5);
+    sword.userData.keep = true;   // model (glb) sonradan yüklenince kökteki eski parçalar silinir; kılıç silinmesin
     sword.add(sm); sword.rotation.x = 0.7; v.root.add(sword);
   }
   mobs[m.id] = { id: m.id, key: m.key, def, v, label, sword, hp: m.hp, max: m.max, target: new THREE.Vector3(m.x, 0, m.z),
@@ -2346,11 +2347,11 @@ function updateMobs(dt) {
     const atk = m.atkT > 0 ? Math.sin((1 - m.atkT / 0.4) * Math.PI) : 0;
     if (m.sword) {   // vuruş: kılıç geriye kalkar, sertçe aşağı iner, yerine döner (0 → 1 ilerleme)
       const u = m.atkT > 0 ? 1 - m.atkT / 0.4 : -1, sw = m.sword;
-      let rx = 0.7 + Math.sin(m.t * 2) * 0.03, pz = 0.25;
+      const pz0 = (m.def.style.swordPos || [0, 0, 0.25])[2]; let rx = 0.7 + Math.sin(m.t * 2) * 0.03, pz = pz0;
       if (u >= 0) {
         if (u < 0.3) rx = 0.7 + (-0.7 - 0.7) * (u / 0.3);
-        else if (u < 0.6) { const k = (u - 0.3) / 0.3; rx = -0.7 + (2.5 + 0.7) * k * k; pz = 0.25 + 0.5 * k; }
-        else { const k = (u - 0.6) / 0.4; rx = 2.5 + (0.7 - 2.5) * k; pz = 0.75 - 0.5 * k; }
+        else if (u < 0.6) { const k = (u - 0.3) / 0.3; rx = -0.7 + (2.5 + 0.7) * k * k; pz = pz0 + 0.5 * k; }
+        else { const k = (u - 0.6) / 0.4; rx = 2.5 + (0.7 - 2.5) * k; pz = pz0 + 0.5 - 0.5 * k; }
         if (u > 0.4 && u < 0.62 && Math.random() < 0.9) { sw.updateWorldMatrix(true, false); _wv.set(0, 1.5, 0); sw.localToWorld(_wv); fx.emit(_wv.x, _wv.y, _wv.z, { vx: (Math.random() - 0.5) * 2, vy: Math.random() * 1.5, vz: (Math.random() - 0.5) * 2, color: m.def.style.sword || '#b48aff', size: 0.4, life: 0.4, drag: 2 }); }
       }
       sw.rotation.x = rx; sw.position.z = pz;

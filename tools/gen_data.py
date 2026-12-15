@@ -1030,9 +1030,11 @@ if __name__ == '__main__':
             mobs[key] = b
         _boss('sakura_ejder', 'Sakura Ejderi', 108, 2.2, 1.35, 1.0, 9.0, '#ffb3d0', {'model': 'sakura_ejder', 'breath': '#ff8ac8'})
         _boss('galiark', 'Galiark Kraliçesi', 107, 1.9, 1.3, 1.0, 3.6, '#7a1a2a', {'model': 'galiark'})
+        _boss('dragona', 'Dragona Savaşçısı', 109, 2.0, 1.7, 1.0, 3.6, '#6a3a5a', {'model': 'dragona', 'sword': '#ff5a2a', 'swordModel': 'lav_kilic', 'swordPos': [-0.85, 1.3, 0.3], 'swordScale': 1.7, 'heavy': True})
         _boss('gulyabani', 'Gulyabani', 104, 1.4, 1.15, 1.0, 3.0, '#3f6a3a', {'model': 'gulyabani'})
         for m in maps:
             if m['name'] == 'Boss Vadisi':
+                m['fixedMobs'] = [{'mob': 'dragona', 'x': -46, 'z': zz} for zz in (13, 19, 25, 31, 37)]   # giriş (portal x=-62, doğuş x=-57) önünde 5 nöbetçi
                 m['bosses'] = list(m['bosses']) + ['hiclik'] * 10 + ['ejdermuhafiz'] * 10 + ['kobra'] * 10 + ['sakura_ejder'] * 6 + ['galiark'] * 6 + ['gulyabani'] * 6
     for m in maps:   # izin verilmeyen boss'lar her haritadan kalktı
         bs = m.get('bosses') or []

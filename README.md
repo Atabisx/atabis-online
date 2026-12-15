@@ -1905,3 +1905,10 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Üçü de kendiliğinden saldırmaz (önce vurulmalı), 60 sn'de yeniden doğar. Sunucu verisi değiştiği için sunucu güncellenmeli.
 - `idle_fbx__3_.zip` yalnızca silahları (yay, mızrak, tüfek) içeriyor, gövde yok; kullanılmadı.
 - Test sahnesinde üçü de yüklenip oynatıldı; telefonda denenmedi, Sakura Ejderi'nin yerden yüksekliği ve boyutları oyunda gözden geçirilmeli.
+
+### 9.231 Dragona Savaşçısı (Boss Vadisi girişinde 5 nöbetçi) + yaratık kılıcı kaybolma hatası
+- `idle_fbx__3_` paketindeki ejderha-adam gövdesi (mızrak ve tüfeği çıkarıldı) **Dragona Savaşçısı** olarak eklendi (Sv. 109, ~55 bin can, ağır vuruş: kamera sarsıntısı + şok dalgası). Yalnız Idle hareketi olduğundan elindeki lav kılıcını kodla savurur.
+- Boss Vadisi girişinde (doğuş noktasının ilerisi, x=-46) 5 tane sabit durur; yeni `fixedMobs` harita alanı (sunucu `zone.js`), ölünce aynı yerde 60 sn'de doğar. Kendiliğinden saldırmaz.
+- **Hata düzeltmesi:** yaratığın kılıcı, model (glb) yüklenince kökteki eski parçalarla birlikte siliniyordu; Hiçlik Yozlaştırıcısı'nın "elinde silah yok" görünmesinin asıl nedeni buydu. Kılıç artık `keep` işaretli, silinmiyor.
+- Yaratık kılıcının elde konumu/boyu stile göre ayarlanabiliyor (`swordPos`, `swordScale`).
+- Test sahnesinde kılıç + saldırı pozları denendi, gerçek istemci açılışında hata yok; telefonda ve sunucuda denenmedi.

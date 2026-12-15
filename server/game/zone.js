@@ -85,6 +85,7 @@ class Zone {
     this.stoneSpots = this.makeStoneSpots(Math.max(def.stones ?? 5, def.stoneCount || 0) + 3);
     for (const sp of def.spawns) for (let i = 0; i < sp.count; i++) this.spawnMob(sp.mob, null, sp.zone);
     def.bosses.forEach((key, i) => this.spawnMob(key, this.bossSpots[i % this.bossSpots.length]));
+    for (const f of def.fixedMobs || []) this.spawnMob(f.mob, [f.x, f.z]);   // haritada sabit yerde duran yaratıklar (ör. Boss Vadisi girişi)
     for (let i = 0; i < (def.stones ?? 5); i++) this.spawnStone();
   }
 
@@ -239,6 +240,7 @@ class Zone {
     for (const m of [...this.mobs.values()]) if (!m.event) { this.mobs.delete(m.id); this.emit('mobGone', { id: m.id }); }
     for (const sp of this.def.spawns) for (let i = 0; i < sp.count; i++) this.spawnMob(sp.mob, null, sp.zone);
     this.def.bosses.forEach((key, i) => this.spawnMob(key, this.bossSpots[i % this.bossSpots.length]));
+    for (const f of this.def.fixedMobs || []) this.spawnMob(f.mob, [f.x, f.z]);
   }
   rollLoot(x, z, owner, drops, potions, yangRange, dropM = 1, yangM = 1) {
     const G = OV.global(); yangM *= G.yangMul; dropM *= G.dropMul;

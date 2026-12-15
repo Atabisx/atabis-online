@@ -23,6 +23,7 @@ export const MOB_MODELS = {
   kobra:       { kind: 'coil', size: 2.0 },
   sakura_ejder: { kind: 'skel', size: 4.6, clips: { idle: 'Idle', walk: 'Walk', run: 'Run', atk: ['Atk', 'Atk2'], hit: 'Beaten', die: 'Die', roar: 'Roar' }, walkRate: 1.0 },   // Sakura Ejderi (Boss Vadisi)
   galiark:     { kind: 'skel', size: 3.2, clips: { idle: 'Idle', walk: 'Idle', run: 'Idle', atk: 'Idle' }, walkRate: 1.0 },   // Galiark Kraliçesi (yalnız Idle hareketi var)
+  dragona:     { kind: 'skel', size: 3.0, clips: { idle: 'Idle', walk: 'Idle', run: 'Idle', atk: 'Idle' }, walkRate: 1.0 },   // Dragona Savaşçısı (Boss Vadisi girişi; yalnız Idle hareketi var, kılıcı kodla savurur)
   gulyabani:   { kind: 'coil', size: 3.0 },   // Gulyabani: derili ama hareketsiz model; kodla sallanır   // Kobra (Boss Vadisi): kıvrık duran tek parça heykel; nefes alır, hedefe doğru atılır
   // köy hayvanları: gerçek boylarında; boşta otlar / yere gagalar
   tavuk:       { flutter: true, kind: 'bird', size: 0.45, legTop: 0.24, armX: 0.24, armMin: 0.3, shoulder: 0.62, headY: 0.68, tail: 0.25, freq: 14, amp: 0.55, graze: 0.9, grazeRate: 1.6 },
