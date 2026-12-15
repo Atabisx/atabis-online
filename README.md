@@ -1991,3 +1991,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.243 Karakter seçme arka planı: verilen referans görsel
 - Karakter seçme ekranında arka plan doğrudan `client/img/lobby_bg.jpg` (ekranı kaplayacak şekilde, `cover`); 3B saray/avlu gizlenir, karakterler ve platformları 3B olarak üstünde durur. Dikey telefonda görselin ortası görünür. Giriş ekranı etkilenmez.
+
+### 9.244 Yeni karakter ekranı: aynı arka plan görseli
+- Yeni karakter oluşturma ekranında da `lobby_bg.jpg` arka plan; sahnede yalnız sunak, rün çemberi ve ışıklar kalır, karakter sunakta durur.

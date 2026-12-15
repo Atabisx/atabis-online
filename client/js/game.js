@@ -4475,7 +4475,7 @@ export function lobbyMode(mode) {
   }
   if (!lobby.st) lobby.st = buildStage();
   if (!lobby.st.group.parent) scene.add(lobby.st.group);
-  lobby.st.group.visible = true;
+  stageKeep(false); lobby.st.group.visible = true;
   scene.background = new THREE.Color('#0a0508');
   fx.setBright(false);
   scene.fog = new THREE.Fog('#0a0508', 22, 95);
@@ -4594,6 +4594,7 @@ function flareTexture() {
   flareTex = new THREE.CanvasTexture(c); return flareTex;
 }
 function clearLine() {
+  stageKeep(false);
   if (lobby.st) { lobby.st.group.visible = true; scene.background = new THREE.Color('#0a0508'); scene.fog = new THREE.Fog('#0a0508', 22, 95); }
   if (lobby.st) { setPlaza(lobby.st, false); if (scene.fog) { scene.fog.near = 22; scene.fog.far = 95; } for (const m of lobby.st.altar) m.visible = true; for (const m of lobby.st.lamps) m.visible = true; lobby.st.ground.material.color.set('#ffffff'); }
   for (const e of lobby.line || []) removePlayer(e.o.id);
@@ -4701,6 +4702,16 @@ function lobbyBackdrop() {   // referans görsel: ekranı kaplayacak şekilde (c
   scene.background = t; scene.fog = null;
   if (lobby.st) lobby.st.group.visible = false;
 }
+// yeni karakter ekranı: arka plan görsel, sahnede yalnız sunak/rün/ışıklar kalır (karakter sunakta durur)
+function stageKeep(on) {
+  const st = lobby.st; if (!st) return;
+  if (on) {
+    lobbyBackdrop(); st.group.visible = true;
+    if (!lobby.keepSaved) { lobby.keepSaved = new Map(); const keep = new Set([...st.altar, st.rune, st.rune2, st.pillar, st.spot, st.spot.target, ...st.braziers.map((b) => b.light)]);
+      for (const c of st.group.children) { lobby.keepSaved.set(c, c.visible); if (!keep.has(c) && !c.isLight) c.visible = false; else if (st.altar.includes(c)) c.visible = true; } }
+  } else if (lobby.keepSaved) { for (const [c, v] of lobby.keepSaved) c.visible = v; lobby.keepSaved = null; }
+}
+
 function lineUpdate(dt) {
   lobbyBackdrop();
   for (const m of lobby.st.altar) m.visible = false; for (const m of lobby.st.lamps) m.visible = false; lobby.st.ground.material.color.set('#3a2e2a');
@@ -4767,15 +4778,18 @@ function lobbyUpdate(dt) {
     if (!lobby.show.length && lobby.sel && lobby.t > (lobby.nextShow || 1e9)) lobbyFlourish(false);
     lineUpdate(dt);
   } else if (lobby.mode === 'login' && lobby.char) {
+    stageKeep(false);
     // karakter formun yanında: yatayda solda, dikeyde ekranın üst yarısında
     const portrait = camera.aspect < 1, far = portrait ? 1.5 : 1;
     camera.position.set(Math.sin(lobby.t * 0.2) * 0.6 + (portrait ? 0 : 0.6), 2.2 * far, 6.4 * far);
     camera.lookAt(portrait ? 0 : 2.5, portrait ? 0.2 : 1.55, 0);
   } else if (lobby.mode === 'login') {
+    stageKeep(false);
     const a = lobby.t * 0.08;
     camera.position.set(Math.sin(a) * 13, 4.6 + Math.sin(lobby.t * 0.3) * 0.5, Math.cos(a) * 13);
     camera.lookAt(0, 2.2, 0);
   } else {
+    stageKeep(true);
     // karakter ekranın ortasında; telefon dikeyse biraz daha uzaktan
     const portrait = camera.aspect < 1, far = portrait ? 1.5 : 1;
     camera.position.set(Math.sin(lobby.t * 0.25) * 0.4, 2.3 * far, 6.6 * far);
