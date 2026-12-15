@@ -3941,6 +3941,14 @@ export function startGame(sock, opts = {}) {
         else mouth.set(mp.x + dx / dd * h * 0.6, h * 0.78, mp.z + dz / dd * h * 0.6);
         fx.dragonBreath({ x: mouth.x, y: mouth.y + 0.4 - groundH(mouth.x, mouth.z), z: mouth.z }, p.group.position, m.def.style.breath || '#ff3a10', 12);
         sfx.mobAttack(mp);
+      } else if (m.def.style.model === 'kobra') {
+        // Kobra: zehir ağızdan (başın önünden) hedefe yeşil olarak püskürür
+        const h = m.height || 4, dx = p.group.position.x - mp.x, dz = p.group.position.z - mp.z, dd = Math.max(0.1, Math.hypot(dx, dz));
+        const mx = mp.x + dx / dd * h * 0.3, mz = mp.z + dz / dd * h * 0.3, my = h * 0.66;
+        const col = m.def.style.breath || '#4bff4b';
+        fx.dragonBreath({ x: mx, y: my + 0.2 - groundH(mx, mz), z: mz }, p.group.position, col, 9);
+        for (let i = 0; i < 18; i++) setTimeout(() => fx.emit(p.group.position.x + (Math.random() - 0.5) * 1.6, 0.4 + Math.random() * 1.6, p.group.position.z + (Math.random() - 0.5) * 1.6, { vx: (Math.random() - 0.5) * 1.5, vy: 0.8 + Math.random() * 1.6, vz: (Math.random() - 0.5) * 1.5, color: i % 3 ? col : '#c8ff8a', size: 0.5 + Math.random() * 0.5, life: 0.9, drag: 1.5, grow: 1.4 }), 150 + i * 25);
+        sfx.mobAttack(mp);
       } else if (m.def.style.inferno) fx.inferno({ x: mp.x, y: (m.height || 2) * 0.45, z: mp.z }, p.group.position, m.def.style.breath);
       else fx.breath({ x: mp.x, y: (m.height || 2) * 0.45, z: mp.z }, p.group.position, m.def.style.breath);
     }

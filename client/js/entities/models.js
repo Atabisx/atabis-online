@@ -20,6 +20,7 @@ export const MOB_MODELS = {
   su_elementi: { kind: 'humanoid', size: 1.3, legTop: 0.14, armX: 0.24, armMin: 0.08, shoulder: 0.58, headY: 0.7, freq: 6, amp: 0.35 },
   buyucu:      { kind: 'robe', size: 1.8, legTop: 0, armX: 0.2, armMin: 0.5, shoulder: 0.78, headY: 0.9, freq: 4, amp: 0.3 },
   yilan:       { kind: 'snake', size: 1.0, headY: 0.62, freq: 6, amp: 0.3 },
+  kobra:       { kind: 'coil', size: 2.0 },   // Kobra (Boss Vadisi): kıvrık duran tek parça heykel; nefes alır, hedefe doğru atılır
   // köy hayvanları: gerçek boylarında; boşta otlar / yere gagalar
   tavuk:       { flutter: true, kind: 'bird', size: 0.45, legTop: 0.24, armX: 0.24, armMin: 0.3, shoulder: 0.62, headY: 0.68, tail: 0.25, freq: 14, amp: 0.55, graze: 0.9, grazeRate: 1.6 },
   horoz:       { kind: 'bird', size: 0.55, legTop: 0.22, armX: 9, armMin: 0.3, shoulder: 0.62, headY: 0.7, tail: 0.32, freq: 13, amp: 0.55, graze: 0.8, grazeRate: 1.3 },
@@ -455,6 +456,25 @@ export function attachMobModel(v, def) {
       const extra = v.extraAnim || [];
       v.update = (t, moving, atk, dt) => { inst.update(t, moving, atk, dt); for (const f of extra) f(t, moving); };
       v.hit = inst.hit; v.die = inst.die; v.roar = inst.roar;
+    }).catch((e) => console.warn('Yaratık modeli yüklenemedi:', name, e));
+    return;
+  }
+  if (spec.kind === 'coil') {   // iskeletsiz kıvrık yılan: boy ayarlanır, kodla sallanır / öne atılır
+    loadModel(`models/mobs/${name}.glb`).then((scene) => {
+      for (const c of [...v.root.children]) if (!c.userData.keep) v.root.remove(c);
+      const m = scene.clone(true), bb = new THREE.Box3().setFromObject(m), sz = bb.getSize(new THREE.Vector3()), ct = bb.getCenter(new THREE.Vector3());
+      const k = spec.size / sz.y; m.scale.setScalar(k); m.position.set(-ct.x * k, -bb.min.y * k, -ct.z * k);
+      const pivot = new THREE.Group(); pivot.position.y = 0.25 * spec.size; m.position.y -= pivot.position.y;   // gövdenin altından öne eğilir
+      pivot.add(m); const holder = new THREE.Group(); holder.add(pivot); v.root.add(holder);
+      let ph = Math.random() * 20, lunge = 0;
+      v.update = (t, moving, atk) => {
+        ph += 0.016; const br = Math.sin(ph * 1.8);
+        lunge += ((atk > 0.02 ? 1 : 0) - lunge) * 0.25;
+        pivot.rotation.x = lunge * (0.5 + atk * 0.5) * 0.7 - 0.05 + br * 0.015;
+        pivot.rotation.z = Math.sin(ph * 0.9) * 0.05 + (moving ? Math.sin(ph * 6) * 0.06 : 0);
+        pivot.scale.set(1 + br * 0.012, 1 + br * 0.02, 1 + lunge * 0.12);
+        holder.position.z = lunge * atk * 0.5 * spec.size;
+      };
     }).catch((e) => console.warn('Yaratık modeli yüklenemedi:', name, e));
     return;
   }

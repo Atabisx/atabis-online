@@ -1891,3 +1891,9 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Yüklenen `botle.fbx` (480 bin köşeli, dokusuz) hafif GLB'ye çevrildi (~0.8 MB): cam şişe (yarı saydam), sıvı, mantar tıpa ve sarmaşık dalı.
 - Kırmızı, mavi, mor, yeşil ve diğer tüm iksirler (güçlendirme iksirleri, otomatik iksirler dahil) bu şişeyi kullanır; yalnız sıvının rengi iksirin rengine boyanır.
 - Telefonda ve gerçek envanterde simge boyutu denenmedi; yalnızca test sahnesinde renkler kontrol edildi. `Love_Potion.FBX` (320 MB) ve `potion-bottles.rar` kullanılmadı.
+
+### 9.229 Yeni boss: Kobra (Boss Vadisi)
+- Yüklenen `basilisk-serpent.glb` (kıvrık duran kobra) `client/models/mobs/kobra.glb` olarak eklendi; iskeletsiz olduğu için yeni `coil` türüyle canlandırılıyor: nefes alıp sallanır, saldırıda öne atılır.
+- **Kobra** (Sv. 105, Ejder Muhafızı'ndan ~1,6 kat can): Boss Vadisi'nde 10 tane, 60 sn'de yeniden doğar, kendiliğinden saldırmaz (önce vurulmalı), menzili 9 m.
+- Saldırısında ağzından hedefe yeşil zehir püskürtür (yeşil nefes + hedefte yeşil bulut).
+- Sunucu verisi değiştiği için sunucu güncellenmeli. Kobra'nın zehir efekti ve animasyonu test sahnesinde ve gerçek istemci açılışında yalnızca yüklenme olarak denendi; telefonda ve sunucuda denenmedi.
