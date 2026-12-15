@@ -942,14 +942,14 @@ def build(items):
                  'model': {'file': 'kis_ovasi', 'lod': 'kis_ovasi_lod', 'scale': 1, 'x': 25, 'z': 25}, 'decor': []})
     # Demirci Köyü (herkes Işınlanma Yüzüğü ile gider): kuru çimen zemin, demirci evi ve arkasında ayrı demirci ocağı
     # ateş vuruşlu taş golem: yere eliyle sertçe vurur, yerden ateş çıkar (istemci style.fireSlam)
-    fg = dict(mobs['tasgolem']); fg['name'] = 'Ateş Vuruşlu Taş Golem'; fg['style'] = {'model': 'golem', 'fireSlam': True, 'tint': '#d8b090'}; fg['scale'] = 1.25
+    fg = dict(mobs['tasgolem']); fg['name'] = 'Ateş Vuruşlu Taş Golem'; fg['style'] = {'model': 'golem', 'fireSlam': True, 'tint': '#d8b090'}; fg['scale'] = 1.75
     fg['range'] = 3.2; fg['cd'] = 2400; fg['hp'] = int(fg['hp'] * 1.4)
     mobs['ateskolem'] = fg
     # Boss Vadisi 2: oyuncuların kasıldığı büyük harita (Demirci Köyü'nden dönüştü): ateş golemleri, büyük kurbağalar, iki boss
     fr = dict(mobs['kurbaga']); fr['scale'] = 2.6; fr['range'] = 3.6; fr['hp'] = int(fr['hp'] * 1.3); mobs['kurbaga2'] = fr
-    bg = dict(fg); bg.update({'name': 'Kadim Ateş Golemi', 'scale': 3.2, 'hp': fg['hp'] * 12, 'atk': int(fg['atk'] * 1.4), 'boss': True, 'respawn': 120, 'hitR': 3.4, 'range': 4.4, 'aggro': 9,
+    bg = dict(fg); bg.update({'name': 'Kadim Ateş Golemi', 'scale': 3.6, 'hp': fg['hp'] * 12, 'atk': int(fg['atk'] * 1.4), 'boss': True, 'respawn': 120, 'hitR': 3.4, 'range': 4.4, 'aggro': 9,
                               'style': {'model': 'golem', 'fireSlam': True, 'tint': '#d8b090', 'aura': '#ff6a3d'}}); mobs['b2golem'] = bg
-    bf = dict(mobs['kurbaga']); bf.update({'name': 'Dev Boynuzlu Kurbağa', 'scale': 5.0, 'hp': bf['hp'] * 12, 'atk': int(bf['atk'] * 1.4), 'boss': True, 'respawn': 120, 'hitR': 3.6, 'range': 4.6, 'aggro': 9,
+    bf = dict(mobs['kurbaga']); bf.update({'name': 'Boynuzlu Kurbağa Reisi', 'scale': 2.6, 'hp': bf['hp'] * 12, 'atk': int(bf['atk'] * 1.4), 'boss': True, 'respawn': 120, 'hitR': 2.4, 'range': 3.6, 'aggro': 9,
                                            'style': {'model': 'kurbaga', 'aura': '#9fff7f'}}); mobs['b2kurbaga'] = bf
     maps.append({'id': len(maps), 'name': 'Boss Vadisi 2', 'minLevel': 1, 'theme': 'forge_village', 'village': False,
                  'tier': 0, 'seed': 8181, 'bounds': [-95, 145], 'spawns': [{'mob': 'ateskolem', 'count': 18}, {'mob': 'kurbaga2', 'count': 22}],

@@ -2016,3 +2016,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.249 Boss Vadisi 2 (eski Demirci Köyü), daha sert golem, büyük kurbağa
 - Harita adı **Boss Vadisi 2** (no. 29, herkese açık): 18 Ateş Vuruşlu Taş Golem, 22 büyük Boynuzlu Kurbağa (×2,6), 3 Kadim Ateş Golemi ve 3 Dev Boynuzlu Kurbağa boss'u (kasılma haritası).
 - Golem darbesi: kollar daha yükseğe kalkıp daha sert iner; kubbe patlaması, uçuşan kayalar, iki şok dalgası, 15 alev sütunu, çatlaklar, daha güçlü sarsıntı (boss'ta ×1,5 büyük).
+
+### 9.250 Golem büyüdü, kurbağalar aynı boy
+- Ateş golemi ×1,75 (boss ×3,6); kollar tepeden (başın üstü) yere doğru iner, efekt boyutu golemle orantılı büyür. Kurbağalar (boss dahil) hep ×2,6, dev kurbağa yok.
