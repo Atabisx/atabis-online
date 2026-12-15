@@ -381,17 +381,16 @@ function fireSound(key, v) {
   const roar = (t, d, vol = 0.2, f0 = 300, f1 = 1800) => noise({ t, dur: d, vol: vol * v, f0, f1, q: 1.5 });
   const crack = (t0, d, n) => { for (let i = 0; i < n; i++) noise({ t: t0 + Math.random() * d, dur: 0.05, vol: (0.12 + Math.random() * 0.12) * v, type: 'highpass', f0: 4000 + Math.random() * 3000, f1: 1500, q: 1 }); };
   const boom = (t, f0 = 100, vol = 0.6) => { tone({ type: 'sine', f0, f1: 24, t, dur: 1.4, vol: vol * v }); tone({ type: 'square', f0: 60, f1: 28, t, dur: 0.9, vol: 0.18 * v, filter: 400 }); noise({ t, dur: 1.0, vol: 0.5 * v, f0: 3500, f1: 80, q: 1 }); };
-  if (key === 'd_kasirga') {
-    roar(0.1, 1.9, 0.2, 250, 1600); tone({ type: 'sawtooth', f0: 90, f1: 260, t: 0.2, dur: 1.6, vol: 0.07 * v, filter: 900 }); crack(0.2, 1.8, 24);
-    [0.5, 0.85, 1.2, 1.55].forEach((t, i) => { noise({ t, dur: 0.25, vol: 0.22 * v, f0: 4500, f1: 700, q: 1.5 }); tone({ type: 'sine', f0: 200 - i * 15, f1: 60, t, dur: 0.3, vol: 0.2 * v }); });
-    boom(2.0, 105, 0.6); roar(2.0, 1.0, 0.3, 600, 5000);
-  } else if (key === 'd_anka') {
-    roar(0.1, 0.7, 0.14, 300, 2500); tone({ type: 'sawtooth', f0: 520, f1: 1500, t: 0.25, dur: 0.5, vol: 0.09 * v, filter: 3000 }); tone({ type: 'sawtooth', f0: 1500, f1: 700, t: 0.7, dur: 0.3, vol: 0.09 * v, filter: 3500 });   // anka çığlığı
-    noise({ t: 0.78, dur: 0.25, vol: 0.4 * v, type: 'highpass', f0: 8000, f1: 1500, q: 1 }); roar(0.9, 0.6, 0.3, 500, 4000); crack(0.2, 1.2, 14);
-    boom(1.45, 95, 0.7); tone({ type: 'sawtooth', f0: 1300, f1: 500, t: 1.5, dur: 0.8, vol: 0.1 * v, filter: 3000 }); roar(1.45, 1.1, 0.35, 700, 6000);
-  } else if (key === 'd_meteor') {
+  if (key === 'd_kesis') {
+    [0.3, 0.6, 0.95].forEach((t, i) => { noise({ t: t - 0.05, dur: 0.2, vol: 0.3 * v, type: 'highpass', f0: 9000, f1: 1500, q: 1 }); roar(t - 0.05, 0.3, 0.2, 400, 4000); tone({ type: 'sine', f0: 240 - i * 25, f1: 60, t, dur: 0.3, vol: 0.2 * v }); });
+    crack(0.1, 1.3, 14); boom(1.35, 110, 0.55); noise({ t: 1.3, dur: 0.3, vol: 0.4 * v, type: 'highpass', f0: 9000, f1: 1500, q: 1 }); roar(1.35, 0.9, 0.3, 700, 5000);
+  } else if (key === 'd_magma') {
+    roar(0.1, 0.8, 0.14, 250, 2000); tone({ type: 'sawtooth', f0: 70, f1: 200, t: 0.3, dur: 0.8, vol: 0.12 * v, filter: 900 }); crack(0.3, 0.9, 16);
+    noise({ t: 1.05, dur: 0.4, vol: 0.4 * v, type: 'highpass', f0: 3000, f1: 8000, q: 1 }); tone({ type: 'sawtooth', f0: 1000, f1: 120, t: 1.1, dur: 0.4, vol: 0.12 * v, filter: 2500 });
+    boom(1.45, 85, 0.85); roar(1.45, 1.5, 0.35, 300, 6000); crack(1.5, 1.2, 14);
+  } else if (key === 'd_yagmur') {
     tone({ type: 'sawtooth', f0: 60, f1: 130, t: 0.2, dur: 1.0, vol: 0.12 * v, filter: 600 }); roar(0.3, 2.4, 0.16, 120, 900); crack(0.5, 2.2, 22);
-    for (let i = 0; i < 5; i++) { const t = 1.3 + i * 0.35; noise({ t: t - 0.35, dur: 0.35, vol: 0.14 * v, f0: 3000, f1: 400, q: 2 }); tone({ type: 'sine', f0: 130, f1: 35, t, dur: 0.6, vol: 0.4 * v }); noise({ t, dur: 0.5, vol: 0.3 * v, f0: 3000, f1: 100, q: 1 }); }
+    for (let i = 0; i < 8; i++) { const t = 1.6 + i * 0.16; noise({ t: t - 0.2, dur: 0.2, vol: 0.12 * v, type: 'highpass', f0: 8000, f1: 2000, q: 1 }); tone({ type: 'sine', f0: 150, f1: 40, t, dur: 0.4, vol: 0.28 * v }); noise({ t, dur: 0.35, vol: 0.22 * v, f0: 3500, f1: 100, q: 1 }); }
     boom(2.8, 80, 0.85); roar(2.8, 1.6, 0.35, 300, 6000);
   }
 }
@@ -436,7 +435,7 @@ export function skill(sk, pos) {
   if (sk.target !== 'self' && sk.target !== 'heal') play(pick('qi', 3), 0.42 * v, 0.06, sk.target === 'aoe' ? 0.85 : 1);   // Qi katmanı: asıl beceri sesinin üstüne
   if (sk.key === 'd_firtina') { stormSound(v); return; }
   if (/^f_(dans|ay|ejder|idam)$/.test(sk.key)) { warriorSound(sk.key, v); return; }
-  if (/^d_(kasirga|anka|meteor)$/.test(sk.key)) { fireSound(sk.key, v); return; }
+  if (/^d_(kesis|magma|yagmur)$/.test(sk.key)) { fireSound(sk.key, v); return; }
   if (sk.key[0] === 'i' && bladeSound(sk.key, v)) return;
   if (shamanSound(sk.key, v)) return;
   if (sk.target === 'heal') { [0, 4, 7, 12].forEach((n, i) => tone({ type: 'sine', f0: NOTE(72 + n), t: i * 0.07, dur: 0.35, vol: 0.12 * v })); return; }

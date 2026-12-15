@@ -998,12 +998,12 @@ SKILLS = {
 
 # Daelithra (Suikastçı tabanlı görünüm): Suikastçı becerileri + kendine özel sinematik beceri
 SKILLS['daelithra'] = [
-    sk('d_kasirga', 'Cehennem Kasırgası', 'Kılıcıyla hızla döner; etrafında dev bir ateş kasırgası yükselir, 6 alevli kılıç yörüngeye girer. Çevresindeki düşmanlara dört kez vurur, son dönüşte dairesel ateş şok dalgası patlar. Yananlar 5 saniye yanar.', 'aoe', 45, 5, 16, '#ff4a10', radius=7, mult=3.0, multLv=0.22, knock=3, combo=2, dot={'mult': 0.25, 'multLv': 0.03, 'sec': 5},
-       hits=[[0.5, 0.15], [0.85, 0.15], [1.2, 0.15], [1.55, 0.15], [2.0, 0.4]]),
-    sk('d_anka', 'Anka Kuşu İnfazı', 'Arkasında dev ateşten bir anka kuşu çağırır; güçlü bir kılıç darbesiyle onu düşmanlara fırlatır. Çarpışmada alevli kanatlı anka biçimli dev patlama olur, düşmanları sersemletir ve yakar.', 'aoe', 65, 6, 28, '#ff7a12', radius=6, ahead=6, mult=4.8, multLv=0.3, knock=4, stun=1.5, combo=2, dot={'mult': 0.3, 'multLv': 0.04, 'sec': 6},
+    sk('d_kesis', 'Alev Kesişi', 'Alev saran kılıcıyla öne atılıp 4 ardışık darbe vurur: üç dev alevli hilal ve son darbede alevli X patlaması. Vurulanlar 5 saniye yanar.', 'aoe', 40, 5, 12, '#ff5a10', radius=5.5, ahead=3.5, mult=3.4, multLv=0.24, knock=2, combo=2, dot={'mult': 0.25, 'multLv': 0.03, 'sec': 5},
+       hits=[[0.3, 0.2], [0.6, 0.2], [0.95, 0.2], [1.35, 0.4]]),
+    sk('d_magma', 'Magma Kılıç Darbesi', 'Havaya sıçrayıp başının üstünde dev bir magma kılıcı oluşturur ve onu düşmanların üstüne indirir; yer yarılır, lav fışkırır. Düşmanları sersemletir ve 6 saniye yakar.', 'aoe', 70, 6, 30, '#ff3a10', radius=6, ahead=5, mult=5.2, multLv=0.32, knock=4, stun=1.5, combo=2, dot={'mult': 0.3, 'multLv': 0.04, 'sec': 6},
        hits=[[1.45, 1.0]]),
-    sk('d_meteor', 'Kıyamet Meteoru', 'Kılıcını gökyüzüne kaldırır; savaş alanının üstünde kara-kızıl dev bir ateş kapısı açılır, alevli meteorlar yağar. Sonunda volkanik ateş sütunu ve yer patlaması gelir. Düşmanları sersemletir ve yakar.', 'aoe', 100, 8, 55, '#c4180a', radius=8, ahead=7, mult=6.5, multLv=0.4, stun=2, knock=3, combo=2, dot={'mult': 0.35, 'multLv': 0.04, 'sec': 7},
-       hits=[[1.7, 0.1], [2.05, 0.1], [2.4, 0.1], [2.75, 0.1], [2.9, 0.6]]),
+    sk('d_yagmur', 'Alev Kılıcı Yağmuru', 'Kılıcını gökyüzüne kaldırır; savaş alanının üstünde kara-kızıl bir ateş kapısı açılır ve gökten onlarca alevli kılıç yağar. Sonunda volkanik ateş sütunu patlar. Düşmanları sersemletir ve 7 saniye yakar.', 'aoe', 100, 8, 55, '#c4180a', radius=8, ahead=7, mult=6.5, multLv=0.4, stun=2, knock=3, combo=2, dot={'mult': 0.35, 'multLv': 0.04, 'sec': 7},
+       hits=[[1.8, 0.1], [2.1, 0.1], [2.4, 0.1], [2.7, 0.1], [2.9, 0.6]]),
     sk('d_firtina', 'Kızıl Fırtına', 'İki silahını yana açıp hızla döner; her dönüşte kızıl enerji dalgaları saçar. Son dönüşte havaya sıçrayıp silahlarını yere şiddetle indirir; devasa kızıl patlama zemini çatlatır, yakındaki düşmanları savurur ve sersemletir.', 'aoe', 60, 5, 30, '#ff1a2a', radius=9, mult=3.8, multLv=0.25, knock=5, stun=1.5, combo=2,
        hits=[[0.75, 0.13], [1.15, 0.13], [1.55, 0.13], [1.95, 0.13], [2.58, 0.48]]),
 ]
