@@ -3931,9 +3931,9 @@ export function startGame(sock, opts = {}) {
     // ateş püskürten yaratıklar (ör. Ateş Kertenkelesi)
     if (m && p && m.def && m.def.style && m.def.style.breath) {
       const mp = m.v.root.position;
-      if (m.def.style.model === 'golge_ejder' || m.def.style.model === 'demon_ejder' || m.def.style.model === 'cadi_ejder') {
+      if (m.def.style.model === 'golge_ejder' || m.def.style.model === 'demon_ejder' || m.def.style.model === 'cadi_ejder' || m.def.style.model === 'sakura_ejder') {
         // Ejder boss'ları: alev 'Jaw'/'Head' kemiğinin dünya konumundan (ağız) hedefe doğru püskürür
-        if (m.mouthBone === undefined) { m.mouthBone = null; m.v.root.traverse((o) => { if (o.isBone && /^head1?$/i.test(o.name)) m.mouthBone = o; }); }
+        if (m.mouthBone === undefined) { m.mouthBone = null; m.v.root.traverse((o) => { if (o.isBone && /^(mixamorig)?head1?$/i.test(o.name)) m.mouthBone = o; }); }
         const h = m.height || 4, dx = p.group.position.x - mp.x, dz = p.group.position.z - mp.z, dd = Math.max(0.1, Math.hypot(dx, dz));
         const mouth = new THREE.Vector3();
         if (m.mouthBone) { m.v.root.updateMatrixWorld(true); m.mouthBone.getWorldPosition(mouth); mouth.x += dx / dd * 0.4; mouth.z += dz / dd * 0.4; }

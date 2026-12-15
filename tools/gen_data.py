@@ -614,7 +614,7 @@ LEVEL_MAPS = {
         ('lb_sirtlan', 'Sırtlan Reisi Kahkaha', 87, 'wolf', '#c9a36a', 2.6, {'model': 'sirtlan', 'aura': '#ffb347', 'hitR': 2.6, 'n': 3}),
         ('lb_uzayli', 'Uzaylı Avcı', 88, 'humanoid', '#7fd1a8', 2.4, {'model': 'uzayli', 'aura': '#7fffd4', 'hitR': 3.0, 'n': 3})]),
 }
-ALLOWED_BOSSES = {'kobra', 'hiclik', 'ejdermuhafiz', 'noel_boss', 'lb_uzayli', 'lb_sirtlan', 'lb_ates', 'zej_golge', 'zkralice', 'dunyaboss'}   # oyunda kalan tüm boss'lar
+ALLOWED_BOSSES = {'sakura_ejder', 'galiark', 'gulyabani', 'kobra', 'hiclik', 'ejdermuhafiz', 'noel_boss', 'lb_uzayli', 'lb_sirtlan', 'lb_ates', 'zej_golge', 'zkralice', 'dunyaboss'}   # oyunda kalan tüm boss'lar
 KEEP_BOSSES = {'zkralice', 'dunyaboss'}   # olay sistemleri buna bağlı: zindan ve dünya boss'u
 # metin haritalarının dev boss'ları: para ve level kasılır (her harita farklı, 3'er tane, çok büyük)
 GIANT_BOSSES = {
@@ -1022,9 +1022,18 @@ if __name__ == '__main__':
         kb.update({'name': 'Kobra', 'lv': 105, 'hp': int(kb['hp'] * 1.6), 'atk': int(kb['atk'] * 1.25), 'def': int(kb['def'] * 1.2), 'exp': int(kb['exp'] * 1.8), 'scale': 2.4,
                    'color': '#2f7a3a', 'speed': 5.0, 'range': 9.0, 'aggro': 0, 'respawn': 60, 'style': {'model': 'kobra', 'breath': '#4bff4b'}})
         mobs['kobra'] = kb
+        # Boss Vadisi'ne yeni bosslar: Sakura Ejderi (pembe ateş), Galiark Kraliçesi (tırpan), Gulyabani
+        def _boss(key, name, lv, hpx, atkx, scale, rng, color, style):
+            b = json.loads(json.dumps(mobs['ejdermuhafiz']))
+            b.update({'name': name, 'lv': lv, 'hp': int(b['hp'] * hpx), 'atk': int(b['atk'] * atkx), 'def': int(b['def'] * 1.1), 'exp': int(b['exp'] * hpx), 'scale': scale,
+                      'color': color, 'speed': 5.2, 'range': rng, 'aggro': 0, 'respawn': 60, 'style': style})
+            mobs[key] = b
+        _boss('sakura_ejder', 'Sakura Ejderi', 108, 2.2, 1.35, 1.0, 9.0, '#ffb3d0', {'model': 'sakura_ejder', 'breath': '#ff8ac8'})
+        _boss('galiark', 'Galiark Kraliçesi', 107, 1.9, 1.3, 1.0, 3.6, '#7a1a2a', {'model': 'galiark'})
+        _boss('gulyabani', 'Gulyabani', 104, 1.4, 1.15, 1.0, 3.0, '#3f6a3a', {'model': 'gulyabani'})
         for m in maps:
             if m['name'] == 'Boss Vadisi':
-                m['bosses'] = list(m['bosses']) + ['hiclik'] * 10 + ['ejdermuhafiz'] * 10 + ['kobra'] * 10
+                m['bosses'] = list(m['bosses']) + ['hiclik'] * 10 + ['ejdermuhafiz'] * 10 + ['kobra'] * 10 + ['sakura_ejder'] * 6 + ['galiark'] * 6 + ['gulyabani'] * 6
     for m in maps:   # izin verilmeyen boss'lar her haritadan kalktı
         bs = m.get('bosses') or []
         if bs and isinstance(bs[0], str):

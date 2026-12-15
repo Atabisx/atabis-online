@@ -1897,3 +1897,11 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - **Kobra** (Sv. 105, Ejder Muhafızı'ndan ~1,6 kat can): Boss Vadisi'nde 10 tane, 60 sn'de yeniden doğar, kendiliğinden saldırmaz (önce vurulmalı), menzili 9 m.
 - Saldırısında ağzından hedefe yeşil zehir püskürtür (yeşil nefes + hedefte yeşil bulut).
 - Sunucu verisi değiştiği için sunucu güncellenmeli. Kobra'nın zehir efekti ve animasyonu test sahnesinde ve gerçek istemci açılışında yalnızca yüklenme olarak denendi; telefonda ve sunucuda denenmedi.
+
+### 9.230 Boss Vadisi'ne üç yeni boss: Sakura Ejderi, Galiark Kraliçesi, Gulyabani
+- **Sakura Ejderi** (Sv. 108, pembe ejder; `Dragon_Sakura_FBX`): iskeletli, Idle/Yürü/Atak/Isırık/Vurulma/Ölüm/Kükreme hareketleri var; ağzından pembe alev püskürtür (menzil 9 m). 6 adet.
+- **Galiark Kraliçesi** (Sv. 107, tırpanlı kadın; `idle_fbx_2`): iskeletli, yalnızca Idle hareketi olduğu için her durumda aynı bekleme hareketini oynar. 6 adet.
+- **Gulyabani** (Sv. 104, yeşil canavar; `monster.zip`): iskeleti var ama hareketi yok; Kobra gibi kodla sallanır, saldırıda öne atılır. 6 adet.
+- Üçü de kendiliğinden saldırmaz (önce vurulmalı), 60 sn'de yeniden doğar. Sunucu verisi değiştiği için sunucu güncellenmeli.
+- `idle_fbx__3_.zip` yalnızca silahları (yay, mızrak, tüfek) içeriyor, gövde yok; kullanılmadı.
+- Test sahnesinde üçü de yüklenip oynatıldı; telefonda denenmedi, Sakura Ejderi'nin yerden yüksekliği ve boyutları oyunda gözden geçirilmeli.
