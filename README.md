@@ -1935,3 +1935,12 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Yeni karakter oluşturmada **Paladin** seçilebilir (Şövalye tabanlı görünüm, `skin`): Şövalye becerilerini ve silahlarını kullanır, biraz daha yüksek can/savunma.
 - Model: FBX'in Blender (Rigify) iskeleti oyun iskeletiyle uyumsuz olduğu için sabit gövde çıkarıldı (`tools/fbx2glb.py` `DUMP=`) → `tools/prims2atlas.py` (tek atlas, saç alfa PNG, A-pose kolları 26° indirilmiş) → `tools/glbrig.py` + `tools/rig/paladin.json` ile mixamo iskeleti giydirildi. `glbrig.py` artık PNG atlas ve alfa kesme (saç kartları) destekler.
 - `chars` ve `chars_hq` 1024, `chars_lq` 512 dokulu. `.blend` dosyası kullanılmadı. Kaş/göz detayı ve oyun içi yürüme/saldırı boyu telefonda denenmedi.
+
+### 9.236 Paladin: 4 kutsal beceri
+- Paladin artık kendi beceri listesine sahip (`SKILLS.paladin`): Şövalye'nin 4 becerisi + 4 yeni beceri (beceri çubuğu 6'dan fazlasında sayfalanır).
+- **Kutsal Kasırga** (`p_kasirga`, 40 MP, 14 sn): 4 tur dönüş, altın-beyaz dalgalar ve dönen ışık kılıçları; son turda kılıçlar dışarı fırlayıp saplanır. Alan hasarı 4 vuruşla (`hits`), geri savurma.
+- **Meleklerin Gazabı** (`p_gazap`, 70 MP, 30 sn): arkada ışık kanatları, karakterin 5 m önünde büyülü mühür, gökten ışık sütunları, mühür patlaması. Hasar sütun (1.4 sn) ve patlama (2.1 sn) anlarında, 2 sn sersemletme. Hasar merkezi `sk.ahead` ile öne kayar.
+- **İlahi Mızrak** (`p_mizrak`, 35 MP, 9 sn): elde altın mızrak oluşur, hedefe fırlar, patlar (alan hasarı `splash`). Sunucu hedefi atış anında seçer, hasarı hazırlık + uçuş süresi (`windup`, `speed`) sonunda o hedefe uygular; hedef bu sürede ölmüşse boşa gider.
+- **Tanrıça'nın Koruması** (`p_koruma`, 50 MP, 40 sn): savunma duruşu; kendisi ve 7 m içindeki oyuncular 20 sn boyunca savunma + engelleme kazanır, can yenilenir. Altın yarı saydam kalkan küresi buff süresince karakterlere bağlı kalır.
+- Her becerinin kendi animasyonu (`castKind` gazap/spear/guard, kasırga için `fn`), efekti (`fx.js`), sesi (`audio.js holySound`) ve ikonu vardır. Mobilde parçacık ve tüy sayısı `qn()/FXQ` ile kısılır.
+- Test: efektler ayrı sahnede çalıştırılıp görüntülendi, sözdizimi denetimi geçti. Telefonda, gerçek sunucuda ve model üzerindeki kol pozlarında denenmedi.

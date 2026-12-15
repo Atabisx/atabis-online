@@ -472,10 +472,15 @@ class Zone {
   }
   // beceriyi uygula; vurulan hedeflerin listesini döndürür
   // frac: çok vuruşlu becerilerde (sk.hits) bu vuruşun hasar payı; last: son vuruş (sersemletme, savurma, zehir yalnız bunda)
-  useSkill(p, sk, lv, frac = 1, last = true) {
+  // sk.ahead: vuruş merkezi karakterin önüne kayar (Meleklerin Gazabı mührü); fixed: önceden seçilmiş tek hedef (fırlatılan mızrak)
+  skillCenter(p, sk) {
+    const a = sk.ahead || 0, f = p.facing || 0;
+    return { x: p.x + Math.sin(f) * a, z: p.z + Math.cos(f) * a };
+  }
+  useSkill(p, sk, lv, frac = 1, last = true, fixed = null) {
     const mult = ((sk.mult || 0) + (sk.multLv || 0) * (lv - 1)) * frac;
     let targets = [];
-    if (sk.target === 'aoe') targets = this.targetsAround(p.x, p.z, sk.radius, p);
+    if (sk.target === 'aoe') { const c = this.skillCenter(p, sk); targets = this.targetsAround(c.x, c.z, sk.radius, p); }
     else if (sk.target === 'front') {
       const fx = Math.sin(p.facing || 0), fz = Math.cos(p.facing || 0);
       targets = this.targetsAround(p.x, p.z, sk.radius, p).filter(([, t]) => {
@@ -483,7 +488,7 @@ class Zone {
         return (dx * fx + dz * fz) / d > 0.2;
       });
     } else if (sk.target === 'single') {
-      const t = this.nearestTarget(p, sk.range); if (t) targets = [t];
+      const t = fixed || this.nearestTarget(p, sk.range); if (t) targets = [t];
       if (t && sk.blink) {   // hedefin arkasına ışınlan
         const dx = t[1].x - p.x, dz = t[1].z - p.z, d = Math.hypot(dx, dz) || 1;
         p.x = this.clampX(t[1].x + dx / d * 1.3); p.z = this.clampX(t[1].z + dz / d * 1.3);

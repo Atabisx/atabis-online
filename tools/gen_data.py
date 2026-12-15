@@ -1002,6 +1002,17 @@ SKILLS['daelithra'] = [dict(x) for x in SKILLS['ninja']] + [
        hits=[[0.75, 0.13], [1.15, 0.13], [1.55, 0.13], [1.95, 0.13], [2.58, 0.48]]),
 ]
 
+# Paladin (Şövalye tabanlı görünüm): Şövalye becerileri + 4 kutsal sinematik beceri
+SKILLS['paladin'] = [dict(x) for x in SKILLS['savasci']] + [
+    sk('p_kasirga', 'Kutsal Kasırga', 'Kendi etrafında 360 derece dönerek altın-beyaz enerji dalgaları ve ışık kılıçları saçar; son dönüşte ışık kılıçları dışarı fırlar. Çevredeki düşmanlara dört kez vurur ve savurur.', 'aoe', 40, 5, 14, '#ffd25a', radius=7, mult=3.0, multLv=0.2, knock=3, combo=2,
+       hits=[[0.6, 0.2], [0.95, 0.2], [1.3, 0.2], [1.7, 0.4]]),
+    sk('p_gazap', 'Meleklerin Gazabı', 'Arkasında devasa ışık kanatları açılır; gökyüzünden kutsal ışık sütunları iner ve zeminde büyülü bir mühür patlar. Önündeki geniş alanı vurur, düşmanları sersemletir.', 'aoe', 70, 6, 30, '#fff1b0', radius=7, ahead=5, mult=4.6, multLv=0.3, stun=2, combo=2,
+       hits=[[1.4, 0.25], [2.1, 0.75]]),
+    sk('p_mizrak', 'İlahi Mızrak', 'Elinde altın enerjiden dev bir mızrak oluşturup hedefe fırlatır; çarpışmada kutsal bir patlama çevresindeki düşmanlara da hasar verir.', 'single', 35, 4, 9, '#ffc933', range=17, splash=3.5, windup=0.7, speed=32, mult=4.0, multLv=0.28, knock=2, combo=2),
+    sk('p_koruma', "Tanrıça'nın Koruması", "Savunma duruşuna geçip çevresinde altın renkli kutsal bir kalkan oluşturur. 20 saniye boyunca kendisinin ve yakındaki oyuncuların savunmasını ve engelleme şansını artırır, bir miktar can yeniler.", 'self', 50, 4, 40, '#ffe27a', radius=7,
+       buff={'stat': 'def', 'base': 14, 'perLv': 5, 'dur': 20, 'extra': {'block': 25}}, heal={'base': 60, 'perLv': 25, 'perLevel': 3}),
+]
+
 if __name__ == '__main__':
     items = build_items()
     mobs, maps = build(items)

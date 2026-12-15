@@ -1040,11 +1040,24 @@ function createWorld(io) {
       } else if (sk.hits) {
         // çok vuruşlu sinematik beceri (Kızıl Fırtına): hasar animasyonun vuruş anlarında, o andaki alanda uygulanır
         const zone = p.zone;
-        targets = zone.targetsAround(p.x, p.z, sk.radius, p).map(([, t]) => t.id);
+        const c0 = zone.skillCenter(p, sk);
+        targets = zone.targetsAround(c0.x, c0.z, sk.radius, p).map(([, t]) => t.id);
         sk.hits.forEach(([sec, frac], i) => setTimeout(() => {
           if (p.dead || p.zone !== zone || !zone.players.has(p.id)) return;
           zone.useSkill(p, sk, lv, frac, i === sk.hits.length - 1);
         }, sec * 1000));
+      } else if (sk.windup !== undefined && sk.target === 'single') {
+        // fırlatılan beceri (İlahi Mızrak): hedef şimdi seçilir, hasar hazırlık + uçuş süresi sonunda o hedefe uygulanır
+        const zone = p.zone, t0 = zone.nearestTarget(p, sk.range);
+        targets = t0 ? [t0[1].id] : [];
+        if (t0) {
+          const delay = (sk.windup + Math.hypot(t0[1].x - p.x, t0[1].z - p.z) / (sk.speed || 30)) * 1000;
+          setTimeout(() => {
+            if (p.dead || p.zone !== zone || !zone.players.has(p.id)) return;
+            const alive = t0[0] === 'mob' ? zone.mobs.has(t0[1].id) : !t0[1].dead;
+            if (alive) zone.useSkill(p, sk, lv, 1, true, t0);
+          }, delay);
+        }
       } else {
         targets = p.zone.useSkill(p, sk, lv);
       }
