@@ -537,6 +537,7 @@ const CHAR_MODELS = {
   sura: { url: 'models/chars/sura.glb', k: 1.03 },             // Altın Fırtına İmparatoru (siyah-altın zırhlı erkek)
   saman: { url: 'models/chars/saman.glb' },
   imparatorice: { url: 'models/chars/imparatorice.glb', k: 0.235 },   // Uçurum İmparatoriçesi: Büyücü sınıfının görünümü                    // Boşluk Hükümdarı (mor portal halkalı, dikenli siyah zırhlı kral; kılıcı kesildi)
+  daelithra: { url: 'models/chars/daelithra.glb', k: 1.05 },   // Daelithra (şeytan kız): Suikastçı tabanlı görünüm; tools/objatlas2glb.py + glbrig.py (tools/rig/daelithra.json)
   elf: { url: 'models/chars/elf.glb', k: 1.0 },                // Solgun Elf Suikastçısı: boss/yaratık modeli (mobs/solgun_elf.glb) tools/glbrig.py ile iskeletlendi (tools/rig/elf_suikastci.json)
   okcu: { url: 'models/chars/okcu.glb' },
   iblis: { url: 'models/chars/iblis.glb', k: 0.4 },   // Cehennem Ejder İblisi: Ejder Fatihi sınıfının görünümü                      // Kızıl Ejder Savaş Lordu (beyaz-kızıl zırhlı, kolunda ejder başı; kılıcı kesildi)
@@ -4476,7 +4477,7 @@ function pedFade() {   // ışık sütunu yukarı doğru silinir
   const cv = document.createElement('canvas'); cv.width = 4; cv.height = 64; const cx = cv.getContext('2d'), g = cx.createLinearGradient(0, 64, 0, 0); g.addColorStop(0, '#fff'); g.addColorStop(1, '#000'); cx.fillStyle = g; cx.fillRect(0, 0, 4, 64);
   return (pedFade.t = new THREE.CanvasTexture(cv));
 }
-const PED_COL = { savasci: '#ff9a2a', ninja: '#ff3030', imparatorice: '#ffe08a', saman: '#4aff6a', sura: '#b46bff', okcu: '#ff7a2a', elf: '#9a5cff' };
+const PED_COL = { savasci: '#ff9a2a', ninja: '#ff3030', imparatorice: '#ffe08a', daelithra: '#ff3a6a', saman: '#4aff6a', sura: '#b46bff', okcu: '#ff7a2a', elf: '#9a5cff' };
 function makePed(col = '#ff3a1a') {
   const g = new THREE.Group();
   const stone = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.2, 0.9, 20), new THREE.MeshStandardMaterial({ color: '#241a18', roughness: 0.7, metalness: 0.3 }));

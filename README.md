@@ -1917,3 +1917,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - `daelithra_obj.zip` (T-pose OBJ + PBR dokular): vücut, zırh, saç, göz, kirpik ve kılıç tam olduğu için eklendi. Kollar T-pose'dan aşağı indirildi, kılıç ayrılıp `daelithra_kilic` eşya modeli yapıldı (elde tutulur, saldırıda savrulur). Dokular 1024'e küçültüldü.
 - **Daelithra** (Sv. 110, ~57 bin can, ağır vuruş, kızıl kılıç): iskeleti/animasyonu yok; Kobra gibi `coil` türü (nefes alma sallanması + saldırıda öne atılma). Boss Vadisi'nde 6 adet, kendiliğinden saldırmaz, 60 sn'de doğar. Sunucu verisi değiştiği için sunucu güncellenmeli.
 - `.blend` dosyası okunamadığı için OBJ kullanıldı. Test sahnesinde yüklendi, telefonda ve sunucuda denenmedi.
+
+### 9.233 Daelithra seçilebilir karakter
+- Yeni karakter oluşturmada **Daelithra** seçilebilir (Suikastçı tabanlı görünüm, imparatorice gibi `skin`): aynı beceriler, hançer/kılıç, hızlı ve kritik odaklı. Eski karakterler etkilenmez.
+- Model: `tools/objatlas2glb.py` (çok dokulu OBJ → tek atlas GLB, T-pose kolları indirir, kılıcı ayırır) + `tools/glbrig.py` (`tools/rig/daelithra.json` ile mixamo iskeleti). Hazır, orta ve düşük kalite sürümleri `chars`, `chars_hq`, `chars_lq` içinde.
+- Gözün parıltı katmanı çıkarıldı; saçın saydamlığı yok. Telefonda yürüme/saldırı/ boy ölçüsü denenmedi.

@@ -91,5 +91,18 @@
     "startWeapon": "sword0",
     "base": "okcu",
     "retired": true
+  },
+  "daelithra": {
+    "name": "Daelithra",
+    "desc": "Boynuzlu şeytan kız. Kızıl kılıcıyla seri ve ölümcül vuruşlar yapar; Suikastçı becerilerini kullanır.",
+    "hp": 160,
+    "mp": 60,
+    "atk": 0.9,
+    "def": 3,
+    "crit": 0.25,
+    "speed": 1.12,
+    "color": "#c0185a",
+    "startWeapon": "sword0",
+    "base": "ninja"
   }
 }

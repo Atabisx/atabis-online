@@ -111,7 +111,7 @@ for (const [r, l] of Object.entries(MOB_RACE)) for (const k of l) raceOf[k] = r;
 for (const [r, l] of Object.entries(MOB_ELEM)) for (const k of l) elemOf[k] = r;
 // silah türleri (oyundaki silah adlarından): PvP'de rakibin "… Savunması" efsunu saldıranın eline aldığı silaha göre çalışır
 const WEAPON_KEYS = ['kilic', 'hancer', 'asa', 'agir', 'mizrak'];
-const CLASS_WEAPON = { saman: 'asa', ninja: 'hancer', elf: 'hancer' };      // silahsızken sınıfa göre
+const CLASS_WEAPON = { saman: 'asa', ninja: 'hancer', elf: 'hancer', daelithra: 'hancer' };      // silahsızken sınıfa göre
 function weaponTypeOf(p) {
   const it = p.equip && p.equip.weapon, def = it && ITEMS[it.key];
   if (def) {

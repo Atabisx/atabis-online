@@ -1,0 +1,6 @@
+{"_not": "Daelithra (seytan kiz, T-pose kollari objatlas2glb.py ile 48 derece indirilmis) -> ninja tabanli gorunum. Karakterin solu +x, yuzu +z.",
+ "Hips": [0.0, 0.92, -0.03], "Spine": [0.0, 1.0, -0.04], "Spine1": [0.0, 1.12, -0.05], "Spine2": [0.0, 1.27, -0.05], "Neck": [0.0, 1.5, -0.05], "Head": [0.0, 1.58, -0.04], "HeadTop_End": [0.0, 1.86, -0.05],
+ "LeftShoulder": [0.07, 1.46, -0.05], "LeftArm": [0.2, 1.43, -0.05], "LeftForeArm": [0.29, 1.15, -0.04], "LeftHand": [0.31, 0.92, -0.02],
+ "RightShoulder": [-0.07, 1.46, -0.05], "RightArm": [-0.2, 1.43, -0.05], "RightForeArm": [-0.29, 1.15, -0.04], "RightHand": [-0.31, 0.92, -0.02],
+ "LeftUpLeg": [0.08, 0.88, -0.04], "LeftLeg": [0.085, 0.47, -0.04], "LeftFoot": [0.085, 0.08, -0.05], "LeftToeBase": [0.085, 0.02, 0.04],
+ "RightUpLeg": [-0.08, 0.88, -0.04], "RightLeg": [-0.085, 0.47, -0.04], "RightFoot": [-0.085, 0.08, -0.05], "RightToeBase": [-0.085, 0.02, 0.04]}
