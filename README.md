@@ -1971,3 +1971,9 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - **Ejder Diz Kıran** (`d_diz`, 55 MP, 22 sn): hedefe atılış (sunucu `approach`: en yakın hedefin 1.6 m önüne ilerler), kılıçla sendeletme, kavrama, diz darbesi (bacak kemikleri mutlak yönle), ejder biçimli ateş patlaması, savuran tekme. Vuruşlar 0.42 / 1.18 / 1.7 sn.
 - Sunucu: `zone.approachNearest` ve `hasSkillTarget`te `approach` menzili eklendi; `hits` dalı ilk vuruşta yaklaşmayı uygular.
 - Test: efektler sahte karakterle ayrı sahnede görüntülendi, sözdizimi denetlendi. Karakter pozları (kol/bacak kemikleri), atılış, sunucu vuruşları gerçek modelde ve telefonda denenmedi.
+
+### 9.240 Whisperwind köyünden kafes çit ve yassı kaya
+- `Village2.fbx` (409 MB) tarandı: ağaçlar (BlackAlder) için doku dosyaları zipte yok, sadece iki dokulu model var. Bunlar `tools/fbx2glb.py` ile (yeni `ORIGIN`, `FIRST`, `ZUP` seçenekleri: tek örnek, konum sıfır, Z-yukarı→Y-yukarı) küçük GLB'ye çevrildi.
+- `models/props/kafes_cit.glb` (kafes çit paneli, 1.6 m yüksek, 3.9 m uzun) ve `kaya_tas.glb` (yassı kaya) orman, köy, göl, ada, pagoda, kale kasabası, harabe, kayalık ve ejder vadisi haritalarına eklendi (`m_kafes_cit`, `m_kaya_tas`).
+- `plane.fbx` düz bir kare olduğu için kullanılmadı. Ağaçlar için BlackAlder dokuları (Trunk, Tileable, Decoration, TwoSided) gelirse eklenecek.
+- Test: modeller tek başına yüklenip boyutları doğrulandı; haritada görünüm denenmedi.

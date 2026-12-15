@@ -56,11 +56,16 @@ prims = {}  # texkey -> [pos, nrm, uv]
 for mo in [o for o in ob['ch'] if o['name'] == 'Model']:
     if nm(mo) in os.environ.get('SKIP', '').split(','): continue
     if os.environ.get('ONLY') and not any(nm(mo).startswith(x) for x in os.environ['ONLY'].split(',')): continue
+    if os.environ.get('FIRST') and getattr(sys.modules[__name__], '_got', 0): continue
     mid = mo['props'][0]
     geo = next((byid[c[1]] for c in conn if c[0] == 'OO' and c[2] == mid and c[1] in byid and byid[c[1]]['name'] == 'Geometry'), None)
     if not geo: continue
+    if os.environ.get('FIRST'): _got = 1
     mats = [byid[c[1]] for c in conn if c[0] == 'OO' and c[2] == mid and c[1] in byid and byid[c[1]]['name'] == 'Material']
-    W = world(mo); M = W[:3, :3]; T = W[:3, 3]
+    W = world(mo)
+    if os.environ.get('ZUP'): W = np.array([[1, 0, 0, 0], [0, 0, 1, 0], [0, -1, 0, 0], [0, 0, 0, 1.0]]) @ W   # Z yukarı (Unreal/Blender) -> Y yukarı
+    M = W[:3, :3]; T = W[:3, 3]
+    if os.environ.get('ORIGIN'): T = T * 0   # ilk örnek, konumu sıfırlanmış (tek bir ağaç/bitki çıkarmak için)
     V = fbx.child(geo, 'Vertices')['props'][0].reshape(-1, 3); PI = fbx.child(geo, 'PolygonVertexIndex')['props'][0]
     ln = fbx.child(geo, 'LayerElementNormal'); lu = fbx.child(geo, 'LayerElementUV'); lm = fbx.child(geo, 'LayerElementMaterial')
     def lay(le, nmv, idxn):

@@ -19,22 +19,22 @@ const THEMES = {
   // tek köy: karlı kış köyü, üzerine kar yağar
   village_winter: { ground: '#eef3f6', ground2: '#e6edf1', path: '#b9c3cc', plaza: '#cfd8df', sky: '#c9d6e2', fog: [40, 100], snow: true,
     village: { wall: '#f0e8d6', roofs: ['#8c3a2b', '#3b4650', '#6e3b2a'], snowRoof: true, asian: true }, props: { snowpine: 12, rock: 5, snowman: 1, snowpile: 8 } },
-  pine_forest: { ground: '#5e8a45', ground2: '#5a8642', path: '#8a7a55', sky: '#a8c8dc', fog: [35, 95], props: { m_orman_hani: 1, rockcl: 7, flowers: 10, fern: 16, stump: 7, glowshroom: 5, pine: 70, tree: 12, rock: 14, mushroom: 14, log: 10, m_totem: 2, m_c_yesil: 3, m_s_sarmasik: 2 } },
+  pine_forest: { ground: '#5e8a45', ground2: '#5a8642', path: '#8a7a55', sky: '#a8c8dc', fog: [35, 95], props: { m_kaya_tas: 8, m_kafes_cit: 2, m_orman_hani: 1, rockcl: 7, flowers: 10, fern: 16, stump: 7, glowshroom: 5, pine: 70, tree: 12, rock: 14, mushroom: 14, log: 10, m_totem: 2, m_c_yesil: 3, m_s_sarmasik: 2 } },
   // iki ayrı çöl: sarı kum tepeleri ve kızıl kanyon
   desert_dunes: { ground: '#e6c27a', ground2: '#e0bc74', path: '#cfa860', sky: '#f6e3b4', fog: [50, 125], props: { rockcl: 8, dune: 26, cactus: 34, bones: 14, sandrock: 10, palm: 6, m_boynuz: 8, m_s_isik: 4, m_c_catlak: 3 } },
   // Kum Denizi: geniş tepeler, kayalık dağlar, tapınaklar, köy, vaha (buildDesertRealm)
   desert_realm: { ground: '#e3bd78', ground2: '#dcb46c', path: '#c9a05a', sky: '#f3dfb0', fog: [55, 135], props: { rockcl: 8, dune: 34, cactus: 20, bones: 10, sandrock: 14, palm: 3, deadbush: 16, m_boynuz: 5, m_c_catlak: 2 } },
   desert_canyon: { ground: '#b5562f', ground2: '#ae512c', path: '#8f4426', sky: '#e8a070', fog: [35, 100], props: { rockcl: 10, mesa: 20, canyonrock: 32, deadbush: 22, bones: 8, m_tezgah: 4, m_totem: 4, m_pano: 3, m_boynuz: 5, m_s_isik: 3, m_c_catlak: 3, m_c_kor: 2 } },
   castle: { ground: '#5a5044', ground2: '#52493e', path: '#7a7165', sky: '#4a3438', fog: [30, 105], props: { scorch: 16, rockcl: 8, rock: 12, spears: 14, torchpost: 38, brazier: 8, dragonstatue: 4, warriorstatue: 12, chariot: 8, kingbanner: 10, mystic: 6, dead: 10, wallseg: 6, m_s_isik: 2, m_s_nobetci: 3 } },
-  ada: { ground: '#6f9a4c', ground2: '#678f46', path: '#b8996a', sky: '#a9cfe8', fog: [70, 170], props: { flowers: 18, rockcl: 5, fern: 8, stump: 4, tree: 26, pine: 18, rock: 8 } },
-  pagoda: { ground: '#5d7d4e', ground2: '#587849', path: '#a39a86', sky: '#8eaed6', fog: [80, 190], props: { flowers: 14, rockcl: 4, fern: 8, stump: 3, tree: 18, pine: 16, rock: 6 } },
+  ada: { ground: '#6f9a4c', ground2: '#678f46', path: '#b8996a', sky: '#a9cfe8', fog: [70, 170], props: { m_kaya_tas: 4, m_kafes_cit: 3, flowers: 18, rockcl: 5, fern: 8, stump: 4, tree: 26, pine: 18, rock: 8 } },
+  pagoda: { ground: '#5d7d4e', ground2: '#587849', path: '#a39a86', sky: '#8eaed6', fog: [80, 190], props: { m_kaya_tas: 3, m_kafes_cit: 3, flowers: 14, rockcl: 4, fern: 8, stump: 3, tree: 18, pine: 16, rock: 6 } },
   dungeon: { ground: '#25211d', ground2: '#221e1a', path: '#2a2622', sky: '#0a0810', fog: [30, 90], props: {} },
   crimson_arena: { ground: '#1a0d0d', ground2: '#160a0a', path: '#2a1210', sky: '#2a0a0c', fog: [70, 320], props: {} },
   arena: { ground: '#5f7a48', ground2: '#5a7444', path: '#9a978e', sky: '#9fb4c8', fog: [60, 140], props: {} },
-  village_green: { ground: '#6c9b4b', ground2: '#689748', path: '#b8996a', sky: '#9cc6e4', fog: [45, 95], village: { wall: '#e6d7b6', roofs: ['#3d5a80', '#a8452f'] }, props: { flowers: 14, rockcl: 4, fern: 8, stump: 3, tree: 14, pine: 10, rock: 6 } },
-  village_pine: { ground: '#5e8a45', ground2: '#5a8642', path: '#a8895a', sky: '#a8c8dc', fog: [40, 90], village: { wall: '#d9c39a', roofs: ['#7d2f20', '#5a3d24'] }, props: { flowers: 8, rockcl: 4, fern: 12, stump: 4, pine: 30, tree: 6, rock: 8 } },
-  forest_mist: { ground: '#4f7a40', ground2: '#4b763c', path: '#7a6a4a', sky: '#b8c4c8', fog: [18, 60], props: { m_orman_hani: 1, rockcl: 6, glowshroom: 16, fern: 18, stump: 7, tree: 45, pine: 25, rock: 10, mushroom: 15, m_kokler: 8, m_diken: 6, m_s_sarmasik: 5, m_c_yesil: 4 } },
-  rocky: { ground: '#8a8070', ground2: '#857b6b', path: '#a89a80', sky: '#b8c8d8', fog: [40, 100], props: { rockcl: 14, boulder: 40, rock: 30, dead: 8, m_totem: 3, m_pano: 3, m_tezgah: 2, m_s_isik: 3, m_c_element: 3 } },
+  village_green: { ground: '#6c9b4b', ground2: '#689748', path: '#b8996a', sky: '#9cc6e4', fog: [45, 95], village: { wall: '#e6d7b6', roofs: ['#3d5a80', '#a8452f'] }, props: { m_kaya_tas: 4, m_kafes_cit: 3, flowers: 14, rockcl: 4, fern: 8, stump: 3, tree: 14, pine: 10, rock: 6 } },
+  village_pine: { ground: '#5e8a45', ground2: '#5a8642', path: '#a8895a', sky: '#a8c8dc', fog: [40, 90], village: { wall: '#d9c39a', roofs: ['#7d2f20', '#5a3d24'] }, props: { m_kaya_tas: 4, m_kafes_cit: 3, flowers: 8, rockcl: 4, fern: 12, stump: 4, pine: 30, tree: 6, rock: 8 } },
+  forest_mist: { ground: '#4f7a40', ground2: '#4b763c', path: '#7a6a4a', sky: '#b8c4c8', fog: [18, 60], props: { m_kaya_tas: 8, m_kafes_cit: 2, m_orman_hani: 1, rockcl: 6, glowshroom: 16, fern: 18, stump: 7, tree: 45, pine: 25, rock: 10, mushroom: 15, m_kokler: 8, m_diken: 6, m_s_sarmasik: 5, m_c_yesil: 4 } },
+  rocky: { ground: '#8a8070', ground2: '#857b6b', path: '#a89a80', sky: '#b8c8d8', fog: [40, 100], props: { m_kaya_tas: 6, rockcl: 14, boulder: 40, rock: 30, dead: 8, m_totem: 3, m_pano: 3, m_tezgah: 2, m_s_isik: 3, m_c_element: 3 } },
   desert: { ground: '#d9b56a', ground2: '#d4b065', path: '#c9a35a', sky: '#f0d9a8', fog: [45, 110], props: { rockcl: 8, cactus: 30, sandrock: 25, bones: 6 } },
   col_ovasi: { ground: '#e8a550', ground2: '#e0a04a', path: '#c9954a', sky: '#f2c98f', fog: [45, 120], props: { m_col_agac1: 12, m_col_agac2: 10, m_col_agac3: 8, m_col_agac4: 10, bones: 4 } },
   desert_village: { ground: '#d4b06a', ground2: '#cfab65', path: '#b8955a', sky: '#f0d9a8', fog: [45, 110], village: { wall: '#e0c89a', roofs: ['#8a6440', '#c9a35a'] }, props: { rockcl: 5, cactus: 18, sandrock: 15, palm: 10 } },
@@ -43,11 +43,11 @@ const THEMES = {
   snow: { ground: '#e8eef2', ground2: '#e2e9ee', path: '#c8d0d8', sky: '#d8e4ee', fog: [30, 85], snow: true, props: { rockcl: 8, snowpine: 55, rock: 20, snowpile: 16, m_boynuz: 4, m_s_isik: 3, m_c_element: 4 } },
   ice_cave: { ground: '#c8dce8', ground2: '#c2d6e2', path: '#a8c0d0', sky: '#4a6a88', fog: [22, 70], snow: true, props: { glowshroom: 12, rockcl: 6, crystal: 50, icerock: 30, m_s_isik: 3, m_c_element: 4 } },
   volcanic: { ground: '#3a2a24', ground2: '#362620', path: '#4a3a30', sky: '#5a3a30', fog: [25, 75], props: { rockcl: 10, lava: 14, lavarock: 35, dead: 10, m_kokler: 5, m_s_taht: 3, m_c_kor: 4, m_s_nobetci: 2 } },
-  castle_town: { ground: '#6a8a50', ground2: '#66864c', path: '#9a978e', sky: '#a8b8c8', fog: [40, 95], village: { wall: '#b8b4aa', roofs: ['#2f4766', '#4a5060'] }, props: { m_orman_hani: 1, flowers: 8, rockcl: 4, stump: 3, tree: 10, tower: 6, pine: 8 } },
-  ruins: { ground: '#6a6a5a', ground2: '#666656', path: '#8a8a7a', sky: '#8a8a9a', fog: [25, 75], props: { m_buyucu_kulesi: 2, rockcl: 8, glowshroom: 4, pillar: 30, dead: 20, rock: 15, m_harabe_kapi: 5, m_ejder_heykeli: 3, m_diken: 6, m_kokler: 5, m_s_kafatasi: 4, m_c_catlak: 3, m_c_nekro: 4 } },
+  castle_town: { ground: '#6a8a50', ground2: '#66864c', path: '#9a978e', sky: '#a8b8c8', fog: [40, 95], village: { wall: '#b8b4aa', roofs: ['#2f4766', '#4a5060'] }, props: { m_kaya_tas: 3, m_kafes_cit: 3, m_orman_hani: 1, flowers: 8, rockcl: 4, stump: 3, tree: 10, tower: 6, pine: 8 } },
+  ruins: { ground: '#6a6a5a', ground2: '#666656', path: '#8a8a7a', sky: '#8a8a9a', fog: [25, 75], props: { m_kaya_tas: 5, m_kafes_cit: 4, m_buyucu_kulesi: 2, rockcl: 8, glowshroom: 4, pillar: 30, dead: 20, rock: 15, m_harabe_kapi: 5, m_ejder_heykeli: 3, m_diken: 6, m_kokler: 5, m_s_kafatasi: 4, m_c_catlak: 3, m_c_nekro: 4 } },
   demon: { ground: '#3a1a1a', ground2: '#361818', path: '#4a2a2a', sky: '#2a0a0a', fog: [20, 65], props: { m_buyucu_kulesi: 2, rockcl: 8, spike: 35, lava: 12, lavarock: 15, m_diken: 10, m_harabe_kapi: 3, m_kokler: 6, m_s_nobetci: 5, m_s_taht: 3, m_c_kizil: 5, m_c_kor: 3 } },
-  dragon_valley: { ground: '#7a8a5a', ground2: '#768656', path: '#9a8a6a', sky: '#c8b8a8', fog: [35, 95], props: { rockcl: 10, glowshroom: 3, boulder: 30, bones: 15, tree: 10, m_ejder_heykeli: 6, m_boynuz: 8, m_totem: 3, m_s_taht: 4, m_s_isik: 3, m_c_kor: 3 } },
-  lake: { ground: '#6c9b4b', ground2: '#689748', path: '#b8996a', sky: '#a8d0e8', fog: [45, 110], props: { flowers: 14, rockcl: 5, fern: 8, stump: 3, tree: 16, pine: 12, reed: 25, rock: 8, m_s_isik: 2 } },
+  dragon_valley: { ground: '#7a8a5a', ground2: '#768656', path: '#9a8a6a', sky: '#c8b8a8', fog: [35, 95], props: { m_kaya_tas: 4, rockcl: 10, glowshroom: 3, boulder: 30, bones: 15, tree: 10, m_ejder_heykeli: 6, m_boynuz: 8, m_totem: 3, m_s_taht: 4, m_s_isik: 3, m_c_kor: 3 } },
+  lake: { ground: '#6c9b4b', ground2: '#689748', path: '#b8996a', sky: '#a8d0e8', fog: [45, 110], props: { m_kaya_tas: 4, m_kafes_cit: 2, flowers: 14, rockcl: 5, fern: 8, stump: 3, tree: 16, pine: 12, reed: 25, rock: 8, m_s_isik: 2 } },
   slavica: { ground: '#6f9a4a', ground2: '#6a9546', path: '#a08a62', sky: '#a9c9e0', fog: [45, 120], props: {} },
   kabak: { ground: '#1c0f0d', ground2: '#190d0b', path: '#2e1812', sky: '#1a0604', fog: [18, 62], props: { rockcl: 8, lava: 22, lavarock: 28, spike: 16, dead: 12, m_diken: 8, m_kokler: 7, m_s_nobetci: 3, m_c_kizil: 5, m_c_kor: 4 } },
   dark_throne: { ground: '#15141a', ground2: '#131218', path: '#24222c', sky: '#08060e', fog: [16, 60], props: { m_buyucu_kulesi: 3, glowshroom: 10, rockcl: 5, pillar: 25, darkcrystal: 30, spike: 10, m_harabe_kapi: 4, m_diken: 8, m_kokler: 6, m_s_kafatasi: 5, m_s_nobetci: 4, m_c_nekro: 6 } },
@@ -1209,6 +1209,7 @@ function banner(X, Z, rnd) {
 const MODEL_PROPS = {
   col_agac1: { h: 3.2, r: 0.05, v: 0.3 }, col_agac2: { h: 3.8, r: 0.05, v: 0.3 }, col_agac3: { h: 4.0, r: 0.05, v: 0.3 }, col_agac4: { h: 2.7, r: 0.06, v: 0.3 },   // Kum Denizi: kuru çöl ağaçları
   koy_evi: { h: 7.5, r: 0.5, v: 0 },
+  kafes_cit: { h: 1.6, r: 0.5, v: 0.1 }, kaya_tas: { h: 0.5, r: 0, v: 0.35 },   // Whisperwind köyünden: kafes çit paneli (3.9 m uzun) ve yassı kaya
   kosk_kubbe: { h: 6.5, r: 0, v: 0 }, misir_sutun: { h: 6.0, r: 0.07, v: 0.05 },   // mavi kubbeli köşk (içinden geçilir) ve Mısır sütunları   // iki katlı taş-ahşap köy evi (Blender, 4 doku)
   xmas_tree: { h: 5.4, r: 0.09, v: 0 }, kar_kizi: { h: 2.1, r: 0.25, v: 0 },
   xmas_tree_dec: { h: 6.2, r: 0.07, v: 0 }, xmas_tree_small: { h: 3.0, r: 0.1, v: 0 }, kizak: { h: 1.7, r: 0.35, v: 0 },   // yılbaşı süsleri: süslü ağaç, küçük ağaç, hediyeli kızak   // yılbaşı ağacı (hediye kutuları dahil), köy meydanında
