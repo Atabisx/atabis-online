@@ -102,9 +102,9 @@ function range(o) {
 }
 
 // ---------- uçurum: katmanlı kaya, çimenli tepe, ay ışığı bakılmış renkler ----------
-function cliff(x, z, r, h, s, fogLike = 0.18) {
-  const seg = LOW ? 22 : 36, rows = LOW ? 8 : 14, geo = new THREE.CylinderGeometry(r * 0.62, r, h, seg, rows, false), P = geo.attributes.position, col = new Float32Array(P.count * 3);
-  const t = new THREE.Color(), rock = C('#4a4d66'), rock2 = C('#6a5a64'), grass = C('#2c4a44'), mist = C('#5c5a7c');
+function cliff(x, z, r, h, s, fogLike = 0.18, topK = 0.62) {
+  const seg = LOW ? 22 : 36, rows = LOW ? 8 : 14, geo = new THREE.CylinderGeometry(r * topK, r, h, seg, rows, false), P = geo.attributes.position, col = new Float32Array(P.count * 3);
+  const t = new THREE.Color(), rock = C('#2c2f44'), rock2 = C('#443c48'), grass = C('#1e3a34'), mist = C('#4a4868');
   for (let i = 0; i < P.count; i++) {
     const px = P.getX(i), py = P.getY(i), pz = P.getZ(i), a = Math.atan2(pz, px), k = py / h + 0.5;
     const bump = 1 + 0.34 * (fbm(Math.cos(a) * 2.6 + s, Math.sin(a) * 2.6 + k * 3.5, s) - 0.5) * 2 + 0.07 * Math.sin(k * 40 + a * 2);
@@ -209,6 +209,71 @@ function flyDragon(s) {
   return g;
 }
 
+
+// ---------- saray: basamaklı teraslar, kırmızı sütunlu ana salon, üç katlı kıvrık çatı, ışıklı pencereler ----------
+function winTex() {
+  return canvasTex(512, 128, (x, w, h) => {
+    const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#5a2a1c'); g.addColorStop(1, '#3a1810'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+    for (let i = 0; i < 14; i++) { const px = 12 + i * 36; x.fillStyle = '#7a1a12'; x.fillRect(px - 4, 0, 8, h);
+      const lg = x.createLinearGradient(0, 30, 0, 100); lg.addColorStop(0, '#ffd890'); lg.addColorStop(1, '#ff8a3a'); x.fillStyle = lg; x.fillRect(px + 7, 34, 20, 56);
+      x.fillStyle = 'rgba(60,20,8,.8)'; x.fillRect(px + 16, 34, 2, 56); x.fillRect(px + 7, 60, 20, 2); }
+  });
+}
+function palace(pagoda, flick) {
+  const g = new THREE.Group(), B = (c) => new THREE.MeshBasicMaterial({ color: c });
+  const stone = B('#4e4a58'), stone2 = B('#625c68'), roofM = B('#222c3e'), gold = B('#e0aa40'), red = B('#8e1c14'), dark = B('#2a1a1a');
+  const box = (w, h, d, m, x, y, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); g.add(b); return b; };
+  box(70, 3, 26, stone, 0, 1.5, 0); box(56, 3, 22, stone2, 0, 4.5, -1);
+  for (let i = 0; i < 12; i++) box(15, 0.5 * (i + 1), 1.02, i % 2 ? stone2 : stone, 0, 0.25 * (i + 1), 20 - i);
+  for (const sx of [-1, 1]) { box(1.4, 3.6, 13, stone2, sx * 8.2, 2.2, 15); box(1.1, 1.1, 1.1, gold, sx * 8.2, 4.6, 21); }
+  const wt = winTex(), wallM = new THREE.MeshBasicMaterial({ color: '#4a2016' }), front = new THREE.MeshBasicMaterial({ map: wt });
+  const hall = new THREE.Mesh(new THREE.BoxGeometry(34, 10, 14), [wallM, wallM, wallM, wallM, front, wallM]); hall.position.set(0, 11, -2); g.add(hall);
+  for (let i = 0; i < 9; i++) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.5, 9.4, 10), red); c.position.set(-16 + i * 4, 10.7, 5.4); g.add(c); }
+  const door = new THREE.Mesh(new THREE.PlaneGeometry(5, 7), new THREE.MeshBasicMaterial({ color: '#ffae58' })); door.position.set(0, 9.6, 5.08); g.add(door);
+  const roof = (w, d, hh, y) => {
+    const r = new THREE.Mesh(new THREE.ConeGeometry(1, hh, 4), roofM); r.rotation.y = Math.PI / 4; r.scale.set(w * 0.72, 1, d * 0.72); r.position.y = y + hh / 2; g.add(r);
+    const ed = box(w + 2, 0.5, d + 2, dark, 0, y + 0.1, -2);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const tip = new THREE.Mesh(new THREE.ConeGeometry(0.4, 2.2, 5), gold); tip.position.set(sx * (w / 2 + 1), y + 0.9, -2 + sz * (d / 2 + 1)); tip.rotation.z = -sx * 0.8; g.add(tip); }
+    void ed;
+  };
+  roof(40, 20, 5, 16);
+  box(22, 6, 9, wallM, 0, 21, -2); roof(28, 14, 5, 24);
+  box(14, 5, 6, wallM, 0, 31.5, -2); roof(20, 10, 4.5, 34);
+  const sp = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.3, 6, 6), gold); sp.position.set(0, 41, -2); g.add(sp);
+  for (const [px, py, pz, fl, sc] of [[-30, 6, -2, 4, 1.15], [30, 6, -2, 4, 1.15], [-45, 3, 2, 3, 0.9], [45, 3, 2, 3, 0.9]]) { const p = pagoda(fl, sc); p.position.set(px, py, pz); g.add(p); }
+  const warm = glowTex('255,170,90');
+  for (let i = 0; i < 22; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: warm, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false })); s.scale.setScalar(3 + (i % 3)); s.position.set(-16 + (i % 9) * 4, 8.5 + (i % 3) * 5, 6); g.add(s); flick.push(s); }
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: warm, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false })); halo.scale.set(130, 70, 1); halo.position.set(0, 18, 4); g.add(halo);
+  return g;
+}
+
+// ---------- ıslak taş avlu: derz çizgili levhalar, ışık yansıma lekeleri ----------
+function courtyard() {
+  const tex = canvasTex(512, 512, (x, w, h) => {
+    x.fillStyle = '#3a3640'; x.fillRect(0, 0, w, h); const r = rng(5);
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const v = 0.85 + r() * 0.3; x.fillStyle = `rgb(${58 * v | 0},${54 * v | 0},${64 * v | 0})`; x.fillRect(i * 128 + 3, j * 128 + 3, 122, 122); }
+    x.strokeStyle = 'rgba(0,0,0,.7)'; x.lineWidth = 5; for (let i = 0; i <= 4; i++) { x.beginPath(); x.moveTo(i * 128, 0); x.lineTo(i * 128, 512); x.moveTo(0, i * 128); x.lineTo(512, i * 128); x.stroke(); }
+    x.lineWidth = 1.5; for (let i = 0; i < 18; i++) { x.beginPath(); let px = r() * 512, py = r() * 512; x.moveTo(px, py); for (let k = 0; k < 5; k++) { px += (r() - 0.5) * 60; py += (r() - 0.5) * 60; x.lineTo(px, py); } x.stroke(); }
+    for (let i = 0; i < 2500; i++) { x.fillStyle = `rgba(255,220,190,${r() * 0.06})`; x.fillRect(r() * 512, r() * 512, 2, 2); }
+  });
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(24, 24); tex.anisotropy = 4;
+  const m = new THREE.Mesh(new THREE.CircleGeometry(62, 48), new THREE.MeshStandardMaterial({ map: tex, color: '#ffffff', roughness: 0.28, metalness: 0.35, emissive: '#2a1810', emissiveMap: tex }));
+  m.rotation.x = -PI / 2; m.position.y = 0.012; return m;
+}
+// sıcak ışıkların ıslak zemindeki yansıması: yere yatık, kameraya doğru uzayan parlak lekeler
+function puddleGlow(list) {
+  const g = new THREE.Group(), t = glowTex('255,150,70');
+  for (const [x, z, w, d, o] of list) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false })); m.rotation.x = -PI / 2; m.position.set(x, 0.05, z); g.add(m); }
+  return g;
+}
+function stoneLantern(x, z, sc, warm) {
+  const g = new THREE.Group(), st = new THREE.MeshBasicMaterial({ color: '#4a4650' }), lit = new THREE.MeshBasicMaterial({ color: '#ffc070' });
+  const add = (geo, m, y) => { const o = new THREE.Mesh(geo, m); o.position.y = y; g.add(o); };
+  add(new THREE.CylinderGeometry(0.5, 0.6, 0.4, 8), st, 0.2); add(new THREE.CylinderGeometry(0.18, 0.22, 1.5, 8), st, 1.15); add(new THREE.BoxGeometry(1, 0.9, 1), lit, 2.1); add(new THREE.ConeGeometry(1.0, 0.7, 4), st, 2.9); g.children[3].rotation.y = PI / 4;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: warm, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false })); s.scale.setScalar(4.5); s.position.y = 2.1; g.add(s);
+  g.position.set(x, 0, z); g.scale.setScalar(sc); return { g, s };
+}
+
 // ---------- ana kurucu ----------
 export function buildWorld({ pagoda }) {
   const W = new THREE.Group(), flick = [], sky = skyMesh(), moon = moonMesh();
@@ -230,20 +295,33 @@ export function buildWorld({ pagoda }) {
   W.add(forest);
   const rv = river(); W.add(rv.mesh);
   // uçurum kaleleri: sol ve sağ yanda
-  const cl = cliff(-82, -128, 26, 30, 3), cr = cliff(80, -135, 28, 36, 8), cl2 = cliff(-150, -175, 32, 52, 14), cr2 = cliff(150, -190, 34, 60, 21);
-  W.add(cl, cr, cl2, cr2);
-  const k1 = castle(pagoda, -82, 29, -128, 0.62, 0.35, flick), k2 = castle(pagoda, 80, 35, -135, 0.68, -0.3, flick), k3 = castle(pagoda, -150, 51, -175, 0.85, 0.2, flick), k4 = castle(pagoda, 150, 59, -190, 0.9, -0.25, flick);
-  W.add(k1, k2, k3, k4);
-  W.add(bridge(new THREE.Vector3(-82, 30, -128), new THREE.Vector3(-150, 52, -175), 6));
-  // şelaleler: iki uçurumun yüzünde
+  // karstik kaya sütunları (yakın ikisi şelaleli) + arkadakiler
+  const spires = [[-54, -50, 15, 46, 3, 0.04, 0.34], [56, -56, 17, 52, 8, 0.04, 0.34], [-98, -84, 22, 62, 14, 0.12, 0.4], [104, -92, 24, 70, 21, 0.12, 0.4], [-24, -118, 20, 60, 33, 0.2, 0.38], [34, -126, 22, 74, 37, 0.22, 0.38], [-150, -130, 28, 80, 41, 0.26, 0.4], [152, -140, 30, 90, 45, 0.28, 0.4]];
+  for (const sp of spires) W.add(cliff(...sp));
+  // saray + avlu
+  const pal = palace(pagoda, flick); pal.position.set(0, 0, -78); pal.scale.setScalar(0.62); W.add(pal);
+  W.add(courtyard());
+  // kırmızı korkuluk: ortada yol boşluğu
+  { const post = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.16, 0.2, 1.6, 6), new THREE.MeshBasicMaterial({ color: '#8e1c14' }), 80), D2 = new THREE.Object3D(); let n = 0;
+    for (let x = -46; x <= 46; x += 2.4) { if (Math.abs(x) < 7) continue; D2.position.set(x, 0.8, -15); D2.updateMatrix(); post.setMatrixAt(n++, D2.matrix); }
+    post.count = n; W.add(post);
+    for (const sx of [-1, 1]) for (const yy of [0.5, 1.3]) { const r = new THREE.Mesh(new THREE.BoxGeometry(39, 0.14, 0.14), new THREE.MeshBasicMaterial({ color: '#7a1a12' })); r.position.set(sx * 26.5, yy, -15); W.add(r); } }
+  // taş fenerler ve yansımaları
+  const lw = glowTex('255,190,110'), pl = [];
+  for (const [lx, lz] of [[-8, -22], [8, -22], [-17, -32], [17, -32], [-26, -40], [26, -40], [-34, -6], [34, -6]]) { const L = stoneLantern(lx, lz, 1.3, lw); W.add(L.g); flick.push(L.s); pl.push([lx, lz + 6, 4, 12, 0.35]); }
+  pl.push([-7.2, 1.5, 5, 15, 0.45], [7.2, 1.5, 5, 15, 0.45], [0, -40, 22, 40, 0.3]);
+  W.add(puddleGlow(pl));
+  // ejder heykelleri için taş kaideler
+  for (const sx of [-1, 1]) { const pb = new THREE.Mesh(new THREE.BoxGeometry(6, 1.3, 6), new THREE.MeshBasicMaterial({ color: '#4a4650' })); pb.position.set(sx * 14, 0.65, -4.5); W.add(pb); }
+  // şelaleler: iki yakın sütunun yüzünde, dipte buhar
   const falls = [];
-  for (const [x, z, h, w, top] of [[66, -118, 34, 7, 36], [-70, -112, 28, 6, 30], [128, -166, 58, 9, 60]]) {
-    const f = waterfall(w, h); f.mesh.position.set(x, top - h / 2 - 2, z); f.mesh.rotation.y = x > 0 ? -0.25 : 0.25; W.add(f.mesh); falls.push(f);
-    const mist = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex('210,225,255'), transparent: true, opacity: 0.55, depthWrite: false })); mist.scale.set(w * 5, w * 2.4, 1); mist.position.set(x, 2, z + 6); W.add(mist); flick.push(mist);
+  for (const [x, z, h, w, top] of [[-47, -33, 44, 5.5, 45], [49, -37, 50, 6.5, 51]]) {
+    const f = waterfall(w, h); f.mesh.position.set(x, top - h / 2, z); f.mesh.rotation.y = x > 0 ? -0.2 : 0.2; W.add(f.mesh); falls.push(f);
+    const mist = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex('210,225,255'), transparent: true, opacity: 0.6, depthWrite: false })); mist.scale.set(w * 4.5, w * 2.2, 1); mist.position.set(x, 3, z + 3); W.add(mist); flick.push(mist);
   }
   // uzak ejderha heykelleri: uçurum zirvelerinde (model yüklenince)
   loadModel('models/props/ejder_heykeli.glb').then((src) => {
-    for (const [x, y, z, ry, sz] of [[66, 37, -130, -0.5, 14], [-68, 31, -124, 0.5, 12], [136, 61, -184, -0.4, 18]]) {
+    for (const [x, y, z, ry, sz] of [[104, 70, -92, -0.5, 14], [-98, 62, -84, 0.5, 12]]) {
       const d = src.clone(true), b = new THREE.Box3().setFromObject(d), s = b.getSize(new THREE.Vector3()), sc = sz / Math.max(s.x, s.y, s.z);
       d.scale.setScalar(sc); d.position.set(x, y - b.min.y * sc, z); d.rotation.y = ry;
       d.traverse((o) => { if (o.isMesh) { o.userData.shared = true; o.material = new THREE.MeshBasicMaterial({ color: '#2a2e48' }); } });
@@ -302,6 +380,6 @@ export function buildWorld({ pagoda }) {
     for (let i = 0; i < NG; i++) { let y = A.getY(i) + dt * (0.25 + 0.15 * Math.sin(gph[i] + t)); if (y > 18) y = 0; A.setY(i, y); A.setX(i, A.getX(i) + Math.sin(t * 0.4 + gph[i]) * dt * 0.25); }
     A.needsUpdate = true;
   }
-  W.traverse((o) => { if (o.material) for (const m of [].concat(o.material)) m.fog = false; });
+  W.traverse((o) => { if (o.material) for (const m of [].concat(o.material)) { m.fog = false; if (m.isMeshStandardMaterial && o.parent !== W) { m.emissive.copy(m.color).multiplyScalar(0.5); m.roughness = 1; } } });
   return { group: W, update, sky, moon };
 }

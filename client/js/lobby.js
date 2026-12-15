@@ -342,7 +342,7 @@ function buildPlaza(st) {
   return P;
 }
 function placeDragons(st) {
-  for (const o of st.dragons || []) { o.d.position.set(o.sx * 11.5, o.p0.y, -4.5); o.d.scale.setScalar(o.s0 * 1.5); o.d.rotation.y = o.sx * -0.9; }
+  for (const o of st.dragons || []) { o.d.position.set(o.sx * 14, o.p0.y + 1.3, -4.5); o.d.scale.setScalar(o.s0 * 1.9); o.d.rotation.y = o.sx * -0.9; }
 }
 function restoreDragons(st) { for (const o of st.dragons || []) { o.d.position.copy(o.p0); o.d.scale.setScalar(o.s0); o.d.rotation.y = o.sx * -0.8; } }
 // karakter seçiminde meydan sahnesi, girişte sunak sahnesi

@@ -1984,3 +1984,7 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Kamera: hafif süzülme, seçimde yaklaşma, karakter değişince yana kayma geçişi. Kartlar, istatistik paneli, OYUNA BAŞLA ve modeller değişmedi.
 - Mobilde (`LOW`) daha az parçacık/ejderha/sis ve düşük segmentli dağlar.
 - Boss Vadisi: lav havuzları (turuncu yassı şeyler) ve Sakura Ejder kaldırıldı.
+
+### 9.242 Karakter seçme sahnesi: referans görsele uyarlama (saray, avlu, karstik kayalar)
+- `lobbyworld.js`: ortada basamaklı terasların üstünde kırmızı sütunlu 3 katlı kıvrık çatılı saray (ışıklı pencereler, yan pagodalar), ıslak taş avlu (derzli levhalar, sıcak ışık yansımaları), kırmızı korkuluk, taş fenerler, iki yanda şelaleli karstik kaya sütunları, ejder heykelleri için taş kaideler.
+- Karakter modelleri, kartlar, panel ve butonlar aynı; görsel düz resim değil, tamamı 3B (Three.js).
