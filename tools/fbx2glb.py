@@ -85,8 +85,12 @@ for mo in [o for o in ob['ch'] if o['name'] == 'Model']:
         for t in range(1, len(pl) - 1):
             for (k, vi) in (pl[0], pl[t], pl[t + 1]):
                 P[0].append((M @ V[vi] + T + OFFS) * SCALE)
-                P[1].append(M @ ((N[NI[k]] if NI is not None else (N[k] if k < len(N) else N[vi % len(N)])) if N is not None else np.array([0, 1.0, 0])))
+                try: P[1].append(M @ ((N[NI[k]] if NI is not None else (N[k] if k < len(N) else N[vi % len(N)])) if N is not None else np.array([0, 1.0, 0])))
+                except IndexError: P[1].append(np.array([0, 1.0, 0]))
                 P[2].append((U[UI[k]] if UI is not None else (U[k] if k < len(U) else U[vi % len(U)])) if U is not None else np.zeros(2))
+if os.environ.get('DUMP'):   # çok malzemeli ham dökümü (atlas/iskelet giydirme için): DUMP=dosya.npz
+    np.savez(os.environ['DUMP'], keys=np.array(list(prims.keys())), **{'p%d' % i: np.array(v[0], np.float32) for i, v in enumerate(prims.values())}, **{'u%d' % i: np.array(v[2], np.float32) for i, v in enumerate(prims.values())})
+    print('dump', list(prims.keys())); sys.exit(0)
 # yaz
 binb = bytearray(); bvs = []; accs = []; imgs = []; texs = []; mats_j = []; meshp = []
 def addbuf(data, target=None):

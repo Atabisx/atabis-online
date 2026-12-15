@@ -1930,3 +1930,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Efekt (`fx.js kizilFirtina`): ayak altında kızıl-siyah dönen 4 halka; iki silahta şerit izi (motion blur) ve kıvılcım (sol elde silah yoksa sağ silahın gövde düzlemine göre aynası çizilir); her dönüşte 4 yöne kızıl hilal dalgaları, şok halkaları ve nabız ışığı; çarpışmada kızıl enerji küresi, yer çatlakları, balistik uçuşan taşlar, dikenler, kıvılcım, şimşek, ışık sütunu, kamera sarsıntısı. Sinematik kamera (FOV yaklaşma/genişleme/çarpma vuruşu) ve ekranda kızıl kararma + çarpma parlaması yalnız beceriyi kullanan oyuncuda.
 - Mobil: parçacık sayıları `qn()` ile cihaza göre kısılır, FPS düşerse otomatik azalır; ayna silah ve dördüncü dalga yönü düşük kalitede kapanır. Ses: `stormSound` (3 sn).
 - Test: gerçek oyun istemcisi açılış testinde hata yok, efektler ve poz ayrı sahnede çalıştırılıp görüntülendi. Telefonda ve gerçek sunucuda denenmedi.
+
+### 9.235 Paladin (Stylized Paladin) seçilebilir karakter
+- Yeni karakter oluşturmada **Paladin** seçilebilir (Şövalye tabanlı görünüm, `skin`): Şövalye becerilerini ve silahlarını kullanır, biraz daha yüksek can/savunma.
+- Model: FBX'in Blender (Rigify) iskeleti oyun iskeletiyle uyumsuz olduğu için sabit gövde çıkarıldı (`tools/fbx2glb.py` `DUMP=`) → `tools/prims2atlas.py` (tek atlas, saç alfa PNG, A-pose kolları 26° indirilmiş) → `tools/glbrig.py` + `tools/rig/paladin.json` ile mixamo iskeleti giydirildi. `glbrig.py` artık PNG atlas ve alfa kesme (saç kartları) destekler.
+- `chars` ve `chars_hq` 1024, `chars_lq` 512 dokulu. `.blend` dosyası kullanılmadı. Kaş/göz detayı ve oyun içi yürüme/saldırı boyu telefonda denenmedi.

@@ -1,0 +1,6 @@
+{"_not": "Stylized Paladin (A-pose kollari prims2atlas.py ile 26 derece indirilmis). Karakterin solu +x, yuzu +z.",
+ "Hips": [0.0, 0.97, 0.0], "Spine": [0.0, 1.06, 0.0], "Spine1": [0.0, 1.2, 0.0], "Spine2": [0.0, 1.33, 0.0], "Neck": [0.0, 1.55, 0.0], "Head": [0.0, 1.62, 0.0], "HeadTop_End": [0.0, 1.84, 0.0],
+ "LeftShoulder": [0.06, 1.5, 0.0], "LeftArm": [0.2, 1.45, 0.0], "LeftForeArm": [0.31, 1.14, 0.0], "LeftHand": [0.36, 0.87, 0.0],
+ "RightShoulder": [-0.06, 1.5, 0.0], "RightArm": [-0.2, 1.45, 0.0], "RightForeArm": [-0.31, 1.14, 0.0], "RightHand": [-0.36, 0.87, 0.0],
+ "LeftUpLeg": [0.09, 0.93, 0.0], "LeftLeg": [0.09, 0.5, 0.0], "LeftFoot": [0.09, 0.09, -0.02], "LeftToeBase": [0.09, 0.02, 0.08],
+ "RightUpLeg": [-0.09, 0.93, 0.0], "RightLeg": [-0.09, 0.5, 0.0], "RightFoot": [-0.09, 0.09, -0.02], "RightToeBase": [-0.09, 0.02, 0.08]}

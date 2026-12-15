@@ -264,9 +264,10 @@ def write(dst, P, N, U, T, img, mat, J, top, TW, deform):
          'skins': [{'joints': [2 + i for i in range(len(NAMES))], 'inverseBindMatrices': ibm_acc, 'skeleton': 2}]}
     if img and U is not None:
         iv = add(np.frombuffer(img, np.uint8), comp=None)
-        g['images'] = [{'bufferView': iv, 'mimeType': 'image/jpeg'}]; g['textures'] = [{'source': 0, 'sampler': 0}]
+        g['images'] = [{'bufferView': iv, 'mimeType': 'image/png' if img[:4] == b'\x89PNG' else 'image/jpeg'}]; g['textures'] = [{'source': 0, 'sampler': 0}]
         g['samplers'] = [{'magFilter': 9729, 'minFilter': 9987, 'wrapS': 10497, 'wrapT': 10497}]
         m['pbrMetallicRoughness']['baseColorTexture'] = {'index': 0}
+        if mat.get('alphaMode'): m['alphaMode'] = mat['alphaMode']; m['alphaCutoff'] = mat.get('alphaCutoff', 0.5)   # saç kartları için PNG atlas + alfa kesme
     g['accessors'] = accs; g['bufferViews'] = views
     binb = b''.join(blobs); g['buffers'] = [{'byteLength': len(binb)}]
     js = json.dumps(g, separators=(',', ':')).encode(); js += b' ' * (-len(js) % 4)

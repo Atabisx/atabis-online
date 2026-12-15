@@ -104,5 +104,16 @@
     "color": "#c0185a",
     "startWeapon": "sword0",
     "base": "ninja"
+  },
+  "paladin": {
+    "name": "Paladin",
+    "desc": "Kutsal zırhlı savaşçı. Şövalye becerilerini kullanır; dengeli can ve savunma, ağır kılıç darbeleri.",
+    "hp": 230,
+    "mp": 45,
+    "atk": 1.0,
+    "def": 6.5,
+    "color": "#e8c25a",
+    "startWeapon": "sword0",
+    "base": "savasci"
   }
 }
