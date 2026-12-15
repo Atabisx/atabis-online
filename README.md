@@ -1952,3 +1952,14 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - **Alev Kılıcı Yağmuru** (`d_yagmur`, 100 MP, 55 sn): kılıç gökyüzüne kalkar, kara-kızıl ateş kapısı açılır, 24 (mobilde 12) alevli kılıç gökten yağıp yere saplanır; sonunda volkanik ateş sütunu. 5 vuruş, sersemletme, yakar (7 sn).
 - Ortak alev gölgelendiricisi (`fireMat`, fbm gürültü; mobilde 2 oktav), siyah duman, kor, zemin aydınlatması, kamera sarsıntısı. Hasar/bekleme/MP sunucuda.
 - Test: efektler sahte karakterle ayrı sahnede görüntülendi; telefonda, gerçek sunucuda ve Daelithra modelinde denenmedi.
+
+### 9.238 Dünya atmosferi yükseltmesi
+- Yeni `client/js/world/env.js`; `map.js` ve `game.js` enterMap'e bağlandı. Koordinat, çarpışma, `groundH`, karakter/NPC/canavar sistemi değişmedi.
+- **Zemin**: Lambert yerine PBR (`MeshStandardMaterial`), 3 örnekli tekrar kırıcı doku, geniş renk lekeleri, doygunluk düşürme, ortam kararması (AO) haritası (bina/ağaç diplerinde yumuşak gölge).
+- **Yol**: sert kenarlı dikdörtgen yerine gürültülü, yumuşak kenarlı şerit. Harita ötesine uzak zemin (kenar çizgisi görünmez).
+- **Ufuk**: 3 katmanlı atmosferik dağ silueti (kameraya bağlı, sisle karışır; kar haritalarında karlı zirve). Zindan/arena/buz mağarası/Kara Taht/model haritalarında yok. `camera.far` ufuk yarıçapına göre.
+- **Bitki örtüsü**: oyuncunun çevresinde yeniden dizilen InstancedMesh çim öbeği, çakıl, çiçek (mobilde yarı sayı); yol/bina/ağaç dibine dikilmez. Karlı köyde yok.
+- **Ağaç/çam**: organik bozulmuş yaprak topakları, alttan üste renk geçişi, ortak materyal.
+- **Işık havası** (`moodFor`): kar/çim/çöl/kızıl/kaya/bataklık için ayrı gökyüzü-zemin ışığı, güneş rengi ve pozlama. Volkan ve Şeytan haritaları artık siyah değil. Zindan ve arena kendi ışığını korur.
+- **Canavar bölgesi**: sabit canavarlı haritalarda (ör. Şeytan, Dragona) yanık zemin ve yavaş dönen rün çemberi.
+- Test: headless Chrome'da 6 haritanın ekran görüntüsü karşılaştırıldı; telefonda FPS ölçülmedi.

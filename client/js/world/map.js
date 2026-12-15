@@ -5,6 +5,7 @@ import { mat, glowMat, seededRandom } from '../util.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { loadModel } from '../entities/models.js';
 import { MapStreamer, loadManifest } from './mapstream.js';
+import { groundMaterial, bakeAO, farGround, buildHorizon, softRoad, buildScatter, zoneDecal, moodFor as envMood } from './env.js';
 import { groundTex, cobbleTex, plasterTex, woodTex, roofTex, stoneTex, boxGeo, planeGeo, texMat } from './textures.js';
 
 const S = 2.5;
@@ -59,7 +60,13 @@ export const themeOf = (def) => THEMES[def.theme] || THEMES.village_green;
 let arenaTick = null;
 let streamer = null;   // parça parça yüklenen büyük harita (mapstream.js)
 // oyuncunun dünya konumu: yakın parçaları yükler, uzakları bellekten siler
-export function streamFocus(x, z, dt) { if (streamer) streamer.focus(x, z, dt); }
+let envFx = null;
+export const moodFor = (def) => envMood(def, THEMES[def.theme] || THEMES.village_green);
+export function horizonFar() { return envFx && envFx.far ? envFx.far : 0; }
+export function streamFocus(x, z, dt) {
+  if (streamer) streamer.focus(x, z, dt);
+  if (envFx) { if (envFx.horizon) envFx.horizon.position.set(x, 0, z); if (envFx.scatter) envFx.scatter.update(x, z); if (envFx.rune) envFx.rune.rotation.z += dt * 0.12; }
+}
 export function streamStats() { return streamer ? { ...streamer.stats, chunks: streamer.m.chunks.length } : null; }
 // ---------- model haritaları (köy adası, arena): zemin yüksekliği ve engel ızgarası ----------
 // tools/mapglb.py üretir: h (dm), engel ve modelin kendi yüzeyi (core) RLE; ızgara model merkezine göre metre
@@ -882,6 +889,34 @@ function buildRiver(rv, th, bmin, bmax) {
 
 // ---------- doğa ----------
 const rh = (x, z, k) => { const v = Math.sin(x * 127.1 + z * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
+// organik yaprak topağı: vertex gürültüsüyle bozulmuş, alttan üste açılan renk geçişli (tek ortak materyal)
+const leafMat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
+function leafGeo(r, seed, cLow, cHigh) {
+  const g = new THREE.IcosahedronGeometry(r, 1), P = g.attributes.position, col = new Float32Array(P.count * 3), t = new THREE.Color();
+  for (let i = 0; i < P.count; i++) {
+    const x = P.getX(i), y = P.getY(i), z = P.getZ(i);
+    const n = 1 + 0.2 * Math.sin(x * 3.1 + seed) * Math.cos(z * 2.7 + seed * 1.7) + 0.12 * Math.sin(y * 4.3 + seed * 2.3);
+    P.setXYZ(i, x * n, y * n * 0.92, z * n);
+    const h = Math.min(1, Math.max(0, (y / r + 1) / 2)), v = 0.9 + 0.2 * Math.sin(x * 5 + z * 4 + seed);
+    t.copy(cLow).lerp(cHigh, h).multiplyScalar(v);
+    col[i * 3] = t.r; col[i * 3 + 1] = t.g; col[i * 3 + 2] = t.b;
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals();
+  return g;
+}
+function coneLeafGeo(r, h, seed, cLow, cHigh) {
+  const g = new THREE.ConeGeometry(r, h, 9, 2), P = g.attributes.position, col = new Float32Array(P.count * 3), t = new THREE.Color();
+  for (let i = 0; i < P.count; i++) {
+    const x = P.getX(i), y = P.getY(i), z = P.getZ(i), a = Math.atan2(z, x), edge = y < -h * 0.2;
+    const k = edge ? 1 + 0.16 * Math.sin(a * 9 + seed) + 0.08 * Math.sin(a * 5 + seed * 2) : 1;
+    P.setXYZ(i, x * k, y + (edge ? -0.12 * Math.abs(Math.sin(a * 9 + seed)) : 0), z * k);
+    const hh = (y / h + 0.5), v = 0.92 + 0.16 * Math.sin(a * 3 + seed);
+    t.copy(cLow).lerp(cHigh, hh).multiplyScalar(v);
+    col[i * 3] = t.r; col[i * 3 + 1] = t.g; col[i * 3 + 2] = t.b;
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals();
+  return g;
+}
 function tree(X, Z, c1 = '#2f5a2a', c2 = '#3f7535') {
   const sc = 0.8 + rh(X, Z, 1) * 0.7, lean = (rh(X, Z, 2) - 0.5) * 0.12;
   const hue = 0.9 + rh(X, Z, 3) * 0.25;
@@ -889,7 +924,8 @@ function tree(X, Z, c1 = '#2f5a2a', c2 = '#3f7535') {
   const g = new THREE.Group();
   const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.42, 3.0, 7), mat('#5a3d24')); trunk.position.y = 1.5; trunk.castShadow = true; g.add(trunk);
   for (const [dx, dy, dz, r, c] of [[0, 3.6, 0, 1.9, A], [-0.9, 3.2, 0.5, 1.3, A], [0.9, 3.4, -0.4, 1.4, B], [0.1, 4.7, 0.2, 1.4, B], [-0.3, 4.1, -1.0, 1.1, A]]) {
-    const m = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), mat('#' + c.getHexString()));
+    const lo = c.clone().multiplyScalar(0.62), hi = c.clone().multiplyScalar(1.28).lerp(new THREE.Color('#d8e890'), 0.1);
+    const m = new THREE.Mesh(leafGeo(r, X * 0.7 + Z * 0.3 + dy, lo, hi), leafMat);
     m.position.set(dx, dy, dz); m.castShadow = true; g.add(m);
     sways.push({ m, ph: X * 0.37 + Z * 0.21 + dy, sp: 0.9 + dy * 0.05, a: 0.02, rz0: 0, rx0: 0 });
   }
@@ -903,7 +939,7 @@ function pine(X, Z, color = '#264b2a', snow = false) {
   const g = new THREE.Group();
   const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.34, 2.2, 6), mat('#4e3520')); trunk.position.y = 1.1; trunk.castShadow = true; g.add(trunk);
   [[2.1, 1.2, 2.0], [1.8, 2.3, 1.9], [1.5, 3.4, 1.8], [1.15, 4.4, 1.7], [0.8, 5.3, 1.6]].forEach(([r, y, h], i) => {
-    const cone = new THREE.Mesh(new THREE.ConeGeometry(r, h, 8), mat(cc)); cone.position.y = y + h / 2 - 0.2; cone.castShadow = true; g.add(cone);
+    const cone = new THREE.Mesh(coneLeafGeo(r, h, X * 0.5 + Z * 0.2 + y, C.clone().multiplyScalar(0.6), C.clone().multiplyScalar(1.25)), leafMat); cone.position.y = y + h / 2 - 0.2; cone.castShadow = true; g.add(cone);
     sways.push({ m: cone, ph: X * 0.31 + Z * 0.17 + y * 0.4, sp: 0.8 + y * 0.1, a: 0.01 + y * 0.006, rz0: 0, rx0: 0 });
     if (snow) { const sn = new THREE.Mesh(new THREE.ConeGeometry(r * 0.62, h * 0.5, 8), mat('#f4f8fb')); sn.position.y = y + h * 0.75 - 0.2; g.add(sn); }
   });
@@ -2054,7 +2090,7 @@ export function loadMap(scene, def) {
     group.traverse((o) => { if (o.geometry && !o.userData.shared) o.geometry.dispose(); });
   }
   if (streamer) { streamer.dispose(); streamer = null; }
-  colliders.length = 0; circles.length = 0; wavers.length = 0; flames.length = 0; warLights = 0; waters.length = 0; sways.length = 0; pulses.length = 0; rockQ.length = 0; dynamic = []; HM = null; arenaTick = null;
+  colliders.length = 0; circles.length = 0; wavers.length = 0; flames.length = 0; warLights = 0; waters.length = 0; sways.length = 0; pulses.length = 0; rockQ.length = 0; dynamic = []; HM = null; arenaTick = null; envFx = null;
   group = new THREE.Group();
   const [bmin, bmax] = def.bounds || [-15, 65];
   BOUNDS.min = bmin; BOUNDS.max = bmax;
@@ -2092,11 +2128,13 @@ export function loadMap(scene, def) {
     }
     groundGeo.setAttribute('color', new THREE.BufferAttribute(col, 3));
   }
-  const ground = new THREE.Mesh(groundGeo, new THREE.MeshLambertMaterial({ map: groundTex(th.ground, th.ground2, !!th.snow), vertexColors: !!HM }));
+  const ao = { tex: null, cx: mid, cz: mid, size: gsize };
+  const ground = new THREE.Mesh(groundGeo, groundMaterial(groundTex(th.ground, th.ground2, !!th.snow), th, !!HM, ao));
   ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true;
   add(ground, mid, 0, mid, false);
   // geçitleri birbirine bağlayan ana yol: toprak doku
-  plane(bmin - 5, 23, bmax + 5, 27, th.path, 0.02, new THREE.MeshLambertMaterial({ map: groundTex(th.path, darker(th.path, 0.85), !!th.snow) }));
+  { const fg = farGround(th, mid); group.add(fg); }
+  { const rd = softRoad(th, bmin - 5, bmax + 5, 22.4, 27.6, 0.03); group.add(rd); }
 
   const npcs = [];
   if (def.model) {
@@ -2202,6 +2240,25 @@ export function loadMap(scene, def) {
     const o = group.children[i];
     o.position.y += groundH(o.position.x, o.position.z) - 0.15;
   }
+
+  // dünya atmosferi: AO, ufuk dağları, bitki örtüsü, canavar bölgesi işareti
+  envFx = { horizon: null, scatter: null, rune: null, far: 0 };
+  try {
+    const bk = bakeAO(circles, colliders, mid, mid, gsize); ao.tex = bk.tex;
+    const hz = buildHorizon(def, th, seededRandom((def.seed || 1) * 7 + 3));
+    if (hz) { group.add(hz); envFx.horizon = hz; envFx.far = hz.userData.far; }
+    const occ = new Map(), OC = 1.5, okey = (i, j) => i * 4096 + j;
+    for (const c of circles) { const r = c.r + 0.5; for (let i = Math.floor((c.x - r) / OC); i <= Math.floor((c.x + r) / OC); i++) for (let j = Math.floor((c.z - r) / OC); j <= Math.floor((c.z + r) / OC); j++) occ.set(okey(i, j), 1); }
+    for (const b of colliders) { if ((b.x1 - b.x0) > 400 || (b.z1 - b.z0) > 400) continue; for (let i = Math.floor((b.x0 - 0.4) / OC); i <= Math.floor((b.x1 + 0.4) / OC); i++) for (let j = Math.floor((b.z0 - 0.4) / OC); j <= Math.floor((b.z1 + 0.4) / OC); j++) occ.set(okey(i, j), 1); }
+    const sc = buildScatter(def, th, { groundH, bmin, bmax, mobile: MQ === 0, blocked: (x, z) => occ.has(okey(Math.floor(x / OC), Math.floor(z / OC))) });
+    if (sc) { group.add(sc.group); envFx.scatter = sc; sc.update(mid, mid, true); }
+    if (def.fixedMobs && def.fixedMobs.length >= 3) {
+      let mx = 0, mz = 0; for (const f of def.fixedMobs) { mx += f.x; mz += f.z; } mx /= def.fixedMobs.length; mz /= def.fixedMobs.length;
+      let rr = 8; for (const f of def.fixedMobs) rr = Math.max(rr, Math.hypot(f.x - mx, f.z - mz) + 6);
+      const dc = zoneDecal(runeDecal(th.snow ? '#7fc8ff' : '#ff6a2a'), mx, mz, rr, '#ff6a2a', groundH(mx, mz) + 0.08);
+      group.add(dc); envFx.rune = dc.userData.rune;
+    }
+  } catch (e) { console.warn('ortam', e); }
 
   const portals = def.portals.map((p) => ({ ...p, ...portalMesh(p.x, p.z, '#7fb3ff') }));
   scene.add(group);

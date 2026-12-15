@@ -5,7 +5,7 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { mat, esc } from './util.js';
 import { buildAmbient } from './world/ambient.js';
 import { ensureMapAssets } from './mapdl.js';
-import { streamFocus, themeOf, loadMap, updateMap, setMapQuality, colliders, circles, BOUNDS, groundH, blockedAt, hasGround, setGroundEnabled } from './world/map.js';
+import { streamFocus, moodFor, horizonFar, themeOf, loadMap, updateMap, setMapQuality, colliders, circles, BOUNDS, groundH, blockedAt, hasGround, setGroundEnabled } from './world/map.js';
 import { buildMob } from './entities/mobs.js';
 import { itemModel, ITEM_MODELS, attachMountModel, MOUNT, MOUNTS, WORN, loadWorn, loadModel } from './entities/models.js';
 import { buildOutfit, undersuitColor } from './entities/outfits.js';
@@ -3716,11 +3716,14 @@ function enterMap(data) {
   try { ambient = buildAmbient(scene, currentMap, themeOf(currentMap)); } catch (e) { console.warn('ambiyans', e); }
   // Crimson Dragon arenası: uzak kale için derin görüş, kızıl atmosfer ışığı
   { const arena = currentMap.theme === 'crimson_arena', dng = currentMap.theme === 'dungeon';
-    camera.far = arena ? 520 : 220; camera.updateProjectionMatrix();
+    camera.far = arena ? 520 : Math.max(220, horizonFar()); camera.updateProjectionMatrix(); renderer.toneMappingExposure = 1.0;
     hemi.color.set(arena ? '#ff9a7a' : dng ? '#8a7aa0' : '#dfefff'); hemi.groundColor.set(arena ? '#40100c' : dng ? '#1c1612' : '#4a6a35'); hemi.intensity = arena ? 0.85 : dng ? 1.5 : 0.9;
     sun.color.set(arena ? '#ffb48a' : dng ? '#9a8ac8' : '#fff3dc'); sun.intensity = arena ? 2.2 : dng ? 1.3 : 2.0;
     // Kara Taht: karanlık harita, soğuk ay ışığı ve kızıl alt ışık
     if (currentMap.theme === 'dark_throne') { hemi.color.set('#6a6aa8'); hemi.groundColor.set('#2a0c0c'); hemi.intensity = 0.6; sun.color.set('#9fb0ff'); sun.intensity = 0.95; } }
+  // dünya havası: tema başına doğal ışık dengesi (zindan/arena/Kara Taht kendi ışığını korur)
+  { const mo = moodFor(currentMap); if (mo && currentMap.theme !== 'dungeon' && currentMap.theme !== 'crimson_arena') {
+    hemi.color.set(mo.sky); hemi.groundColor.set(mo.gr); hemi.intensity = mo.hi; sun.color.set(mo.sun); sun.intensity = mo.si; renderer.toneMappingExposure = mo.ex; } }
   nightSaved = null; applyNight();
   // açık renkli gökyüzü (kar, çöl): efektler normal karışımla çizilsin ki renkleri seçilsin
   { const c = scene.background; fx.setBright(c && (0.299 * c.r + 0.587 * c.g + 0.114 * c.b) > 0.62); }
