@@ -1041,9 +1041,10 @@ function createWorld(io) {
         // çok vuruşlu sinematik beceri (Kızıl Fırtına): hasar animasyonun vuruş anlarında, o andaki alanda uygulanır
         const zone = p.zone;
         const c0 = zone.skillCenter(p, sk);
-        targets = zone.targetsAround(c0.x, c0.z, sk.radius, p).map(([, t]) => t.id);
+        targets = zone.targetsAround(c0.x, c0.z, sk.radius + (sk.approach || 0), p).map(([, t]) => t.id);
         sk.hits.forEach(([sec, frac], i) => setTimeout(() => {
           if (p.dead || p.zone !== zone || !zone.players.has(p.id)) return;
+          if (i === 0 && sk.approach) zone.approachNearest(p, sk.approach);
           zone.useSkill(p, sk, lv, frac, i === sk.hits.length - 1);
         }, sec * 1000));
       } else if (sk.windup !== undefined && sk.target === 'single') {

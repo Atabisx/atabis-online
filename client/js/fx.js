@@ -2176,9 +2176,9 @@ function skillBody(sk0, ctx, tier) {
   const Q = 1 + Math.min(20, ctx.lv || 1) / 20;      // seviye arttıkça efekt büyür
   masteryFx(tier, f, follow, c, sk.radius);
   try { bladeAnim(sk, c, f, face, follow, T, K, ctx.caster); } catch (e) { /* animasyon hata verirse beceri yine de çalışır */ }
-  if (!/^(d_firtina|f_(dans|ay|ejder|idam)|d_(kesis|magma|yagmur))$/.test(sk.key)) try { styleLayer(sk, c, f, follow, T, K); } catch (e) { /* süs katmanı hata verirse beceri yine de çalışır */ }
-  if (!/^(d_firtina|f_(dans|ay|ejder|idam)|d_(kesis|magma|yagmur))$/.test(sk.key)) try { packLayer(sk, c, f, face, follow, T, K); } catch (e) { console.warn('paket efekti', sk.key, e); }
-  if (!/^(d_firtina|f_(dans|ay|ejder|idam)|d_(kesis|magma|yagmur))$/.test(sk.key)) try { sheetLayer(sk, c, f, face, follow, T, K); } catch (e) { console.warn('sprite efekti', sk.key, e); }
+  if (!/^(d_firtina|f_(dans|ay|ejder|idam)|d_(yer|uclu|diz))$/.test(sk.key)) try { styleLayer(sk, c, f, follow, T, K); } catch (e) { /* süs katmanı hata verirse beceri yine de çalışır */ }
+  if (!/^(d_firtina|f_(dans|ay|ejder|idam)|d_(yer|uclu|diz))$/.test(sk.key)) try { packLayer(sk, c, f, face, follow, T, K); } catch (e) { console.warn('paket efekti', sk.key, e); }
+  if (!/^(d_firtina|f_(dans|ay|ejder|idam)|d_(yer|uclu|diz))$/.test(sk.key)) try { sheetLayer(sk, c, f, face, follow, T, K); } catch (e) { console.warn('sprite efekti', sk.key, e); }
   try { signature(sk, ctx, K, tier); } catch (e) { console.warn('imza efekti', sk.key, e); }
   switch (HOLY.has(sk.key) ? '_holy' : sk.key) {
     case '_holy': break;      // Büyücü: eski kara büyü yerine signature() altın-mavi-beyaz yıldırım çizer
@@ -2657,9 +2657,9 @@ function skillBody(sk0, ctx, tier) {
     case 'f_ay': kizilAy(sk, ctx, f, face, follow, T); break;
     case 'f_ejder': ejderRuhu(sk, ctx, f, face, follow, T); break;
     case 'f_idam': goksellInfaz(sk, ctx, f, face, follow, T); break;
-    case 'd_kesis': alevKesisi(sk, ctx, f, face, follow, T); break;
-    case 'd_magma': magmaKilic(sk, ctx, f, face, follow, T); break;
-    case 'd_yagmur': alevKilicYagmuru(sk, ctx, f, face, follow, T); break;   // Daelithra: Kızıl Fırtına
+    case 'd_yer': cehennemYer(sk, ctx, f, face, follow, T); break;
+    case 'd_uclu': kizilUclu(sk, ctx, f, face, follow, T); break;
+    case 'd_diz': ejderDiz(sk, ctx, f, face, follow, T); break;   // Daelithra: Kızıl Fırtına
     // ----- Uçurum İmparatoriçesi: karanlık, keskin çift bıçak; kızıl-siyah-mor-gümüş -----
     case 'i_darbe': {   // suikastçı darbe: kızıl-siyah gölge izi, hedefte çift çapraz kesik (X)
       if (ctx.caster && ctx.caster.isStaff) staffFlourish(ctx, '#c58bff', f, follow, T, 1);
@@ -3117,7 +3117,7 @@ function staffFlourish(ctx, color, f, follow, T, big = 1) {
 }
 
 // ======================================================================================
-// DAELITHRA ATEŞ KILIÇ BECERİLERİ: d_kesis (Alev Kesişi), d_magma (Magma Kılıç Darbesi), d_yagmur (Alev Kılıcı Yağmuru)
+// DAELITHRA ATEŞ BECERİLERİ: d_yer (Cehennem Yer Darbesi), d_uclu (Kızıl Üçlü İnfaz), d_diz (Ejder Diz Kıran)
 // Ortak alev gölgelendiricisi: gürültüyle (fbm) yukarı akan alev; siyah-kızıl-turuncu-sarı rampa. Mobilde 2 oktav.
 // ======================================================================================
 const FIRE_VS = 'varying vec2 vUv; varying vec3 vP; void main(){ vUv = uv; vP = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }';
@@ -3161,137 +3161,150 @@ const fireBurst = (x, y, z, n, sp = 8, o = {}) => burst(x, y, z, FIREC, qn(n), s
 const embers = (x, y, z, n, r = 1.5, up = 4) => { for (let i = 0; i < qn(n); i++) emit(x + rnd(-r, r), y + rnd(0, 1), z + rnd(-r, r), { vx: rnd(-1, 1), vy: rnd(up * 0.5, up), vz: rnd(-1, 1), color: i % 3 ? '#ff9a1a' : '#ffd060', size: rnd(0.1, 0.22), life: rnd(0.9, 1.8), drag: 0.6 }); };
 const groundGlow = (x, z, r, dur, col = '#ff3a0a') => { magicCircle(x, z, r, col, dur, { spin: 0.5, alpha: 0.55 }); flash(x, 1.5, z, '#ff5a1a', 120, dur * 0.8); };
 const kasirgaSwordGeo = () => celestialBlade();
-// ---------------------------------------------------------------- 1. ALEV KESİŞİ (4 vuruşluk ateş kılıç kombosu)
-function alevKesisi(sk, ctx, f, face, follow, T) {
-  const R = sk.radius, caster = ctx.caster, cp = follow || f, near = T.slice(0, 7), dx = Math.sin(face), dz = Math.cos(face), S = { x: cp.x + dx * (sk.ahead || 3.5), z: cp.z + dz * (sk.ahead || 3.5) };
-  magicCircle(cp.x, cp.z, 2.4, '#d01808', 1.8, { follow, spin: 3, alpha: 0.85 }); magicCircle(cp.x, cp.z, 1.5, '#ffb030', 1.6, { follow, spin: -6, alpha: 0.9 });
-  charge(follow, null, '#ff5a1a', 0.25, qn(20)); flash(cp.x, 1.2, cp.z, '#ff4a10', 80, 0.5);
-  const wR = caster && caster.wMesh, rib = wR ? makeRibbon('#ff5a10', '#ffe0a0', qn(30) + 6, 0.4) : null, rib2 = wR ? makeRibbon('#a01008', '#ff6a10', qn(22) + 6, 0.65) : null;
-  // kılıç üzerinde yanan alev sayfaları (karakterin elindeki kılıca bağlı)
-  let fm = null, fl = null;
-  if (wR) { fm = fireMat({ cyl: false, sx: 2.0, sy: 1.6, spd: 4.5, taper: 0.45, bias: 0.4 }); fl = flameBlade(1.6, 0.55, fm, 0.1); fl.position.y = 0.1; const f2 = fl.clone(); f2.rotation.y = Math.PI / 2; wR.add(fl, f2); fl.userData.f2 = f2; }
-  const A = new THREE.Vector3(), B = new THREE.Vector3(), tm = [0.3, 0.6, 0.95, 1.35], did = [0, 0, 0, 0], tilt = [0.9, -0.9, 1.57, 0], cols = ['#ff5a10', '#ffb030', '#ff3a10', '#ffe0a0'];
-  addFx(null, 2.2, (k, dt, e) => {
-    const t = e.t, c = follow || f;
-    if (fm) { fm.uniforms.uT.value += dt; fm.uniforms.uA.value = c01((1.85 - t) / 0.3) * c01(t / 0.15); }
-    if (rib && wR.parent) { tipPos(wR, 0, A); tipPos(wR, 1.5, B); if (t > 0.1 && t < 1.6) { rib.push(A.clone(), B.clone(), null); rib2.push({ x: A.x, y: A.y - 0.25, z: A.z }, { x: B.x, y: B.y + 0.35, z: B.z }, null); if (Math.random() < 0.7 * FXQ) emit(B.x, B.y - groundFn(B.x, B.z), B.z, { vy: rnd(0.5, 2), color: Math.random() < 0.5 ? '#ff5a10' : '#ffc03a', size: rnd(0.2, 0.34), life: 0.5, drag: 1.5 }); } rib.update(dt); rib2.update(dt); }
-    for (let i = 0; i < 3; i++) if (!did[i] && t >= tm[i]) {   // her vuruşta farklı açıda dev alevli hilal
-      did[i] = 1; const a = face + (i - 1) * 0.35;
-      crescentWave(c.x, c.z, a, cols[i], { r: 3.0 + i * 0.3, dist: 8, speed: 22, tilt: tilt[i], y: 1.1 }); crescentWave(c.x, c.z, a, '#ffe0a0', { r: 1.8, dist: 7, speed: 24, tilt: tilt[i], y: 1.1 });
-      flash(c.x + dx * 1.5, 1.4, c.z + dz * 1.5, '#ff6a1a', 100, 0.3); fireBurst(c.x + dx * 2, 1.1, c.z + dz * 2, 24, 8, { up: 1 }); shakeCam(0.25 + i * 0.08, 0.2, c.x, c.z);
-      scorch(c.x + dx * 3.5, c.z + dz * 3.5, 1.6, 1.0);
-      for (const q of near) { hitFeel(q, c, ['#ff5a10', '#ffb030', '#ffe0a0'], 0.8); fireBurst(q.x, 1.2, q.z, 8, 5); }
-    }
-    if (!did[3] && t >= tm[3]) {   // son: alevli X darbesi ve patlama
-      did[3] = 1;
-      for (const sgn of [1, -1]) { const bm = fireMat({ cyl: false, sx: 2.2, sy: 1.8, spd: 3.5, taper: 0.35, bias: 0.5 }), bl = flameBlade(7.5, 1.4, bm, 0), g = new THREE.Group(); bl.position.y = -3.75; g.add(bl); g.position.set(S.x, groundFn(S.x, S.z) + 3.0, S.z); g.rotation.set(0, face + Math.PI / 2, sgn * 0.78, 'YXZ'); addFx(g, 0.75, (kk, d2) => { bm.uniforms.uT.value += d2; bm.uniforms.uA.value = (1 - kk * kk) * 1.2; g.scale.set(1, 0.4 + 0.6 * Math.min(1, kk * 6), 1); }, { onEnd: () => { bl.geometry.dispose(); bm.dispose(); } }); }
-      blastDome(S.x, S.z, R * 0.8, '#ff4a10'); groundSlam(S.x, S.z, '#ff4a10', R * 0.8, 1.3); [0.5, 0.9].forEach((m, i) => later(() => shockwave(S.x, S.z, R * m, i ? '#ffb030' : '#ff3a10', 0.7), i * 90));
-      fireColumn(S.x, S.z, 1.4, 1.0, 10, 0.9, { grow: 0.2, fade: 0.5, rot: 3, taper: 0.5, swell: 0.7 }); groundGlow(S.x, S.z, R, 1.4);
-      flash(S.x, 2, S.z, '#ffffff', 160, 0.5); flash(S.x, 1.3, S.z, '#ff3a10', 140, 0.9); fireBurst(S.x, 0.8, S.z, 90, 14, { up: 4, gravity: 4 }); embers(S.x, 0.3, S.z, 40, R * 0.6, 8); smokePuff(S.x, S.z, SMOKE, qn(18));
-      fissure(S.x, S.z, face, R * 0.9, '#ff6a10', { n: 6, spread: 2.4, dur: 1.8, w: 0.26 }); shakeCam(1.0, 0.7, S.x, S.z);
-      for (const q of near) { critBlast(q, ['#ff5a10', '#ffb030', '#ffe0a0'], 1.2); impact(q, '#ff5a10', 1.4); }
-    }
-  }, { onEnd: () => { if (rib) { rib.dispose(); rib2.dispose(); } if (fl) { wR.remove(fl, fl.userData.f2); fl.geometry.dispose(); fl.userData.f2.geometry.dispose(); fm.dispose(); } } });
-}
 function scorch(x, z, r, dur) { magicCircle(x, z, r, '#7a1004', dur + 0.8, { spin: 0.1, alpha: 0.6 }); }
-// ---------------------------------------------------------------- 2. MAGMA KILIÇ DARBESİ (dev alev kılıcı gökten iner)
-function magmaKilic(sk, ctx, f, face, follow, T) {
-  const R = sk.radius, caster = ctx.caster, cp = follow || f, near = T.slice(0, 7), dx = Math.sin(face), dz = Math.cos(face), S = { x: cp.x + dx * (sk.ahead || 5), z: cp.z + dz * (sk.ahead || 5) };
-  magicCircle(cp.x, cp.z, 2.8, '#a01008', 2.0, { follow, spin: 2, alpha: 0.9 }); magicCircle(cp.x, cp.z, 1.7, '#ff7a12', 1.8, { follow, spin: -5, alpha: 0.9 });
-  charge(follow, null, '#ff4a10', 0.5, qn(26)); later(() => { shockwave(cp.x, cp.z, 3.6, '#ff6a1a', 0.5); fireBurst(cp.x, 0.3, cp.z, 30, 8, { flat: true }); flash(cp.x, 1, cp.z, '#ff4a10', 100, 0.5); }, 100);
-  // dev kılıç: çekirdek (parlak bıçak) + iki çapraz alev yaprağı; pivot karakterin eli
-  const L = 10, bm = fireMat({ cyl: false, sx: 2.2, sy: 2.2, spd: 3.5, taper: 0.3, bias: 0.55 }), blade = new THREE.Mesh(celestialBlade(), new THREE.MeshBasicMaterial({ color: '#ffb060', ...add(), opacity: 0.85 }));
-  const sw = new THREE.Group(), fa = flameBlade(L * 0.9, 2.2, bm, 0.0), fb = fa.clone(); fb.rotation.y = Math.PI / 2; blade.scale.setScalar(L / 1.7 * 1.0); blade.position.y = 0.2; sw.add(blade, fa, fb); sw.visible = false; scene.add(sw);
-  const A = new THREE.Vector3(), B = new THREE.Vector3(), rib = makeRibbon('#ff5a10', '#ffe0a0', qn(30) + 6, 0.5), rib2 = makeRibbon('#a01008', '#ff6a10', qn(22) + 6, 0.75);
-  let hit = false;
-  addFx(null, 2.8, (k, dt, e) => {
-    const t = e.t, c = follow || f, gy = groundFn(c.x, c.z);
-    // kılıç: 0.35-1.1 karakterin başının üstünde büyür (ucu gökyüzünde), 1.1-1.45 öne doğru yere iner
-    const grow = sm3(c01((t - 0.35) / 0.7)), sl = c01((t - 1.1) / 0.35), ang = sl * sl * 1.75;   // 0 = dik yukarı
-    if (t >= 0.35 && t < 1.9) {
-      sw.visible = true; const fw = Math.min(1, sl * 1.2) * 1.2; sw.position.set(c.x + dx * (0.4 + fw), gy + 3.6 + moonLift(t) - sl * 2.6, c.z + dz * (0.4 + fw));
-      sw.rotation.set(0, face, 0, 'YXZ'); sw.rotateX(ang); sw.scale.setScalar((0.15 + 0.85 * grow) * (t > 1.5 ? c01((1.9 - t) / 0.4) : 1)); sw.position.y += L * 0.45 * Math.cos(ang) * (0.15 + 0.85 * grow) * 0.0;
-      bm.uniforms.uT.value += dt; bm.uniforms.uA.value = c01((t - 0.35) / 0.3) * c01((1.9 - t) / 0.4);
-      tipPos(sw, L * 0.95, A); tipPos(sw, 0, B); if (t > 1.05 && t < 1.7) { rib.push(A.clone(), B.clone(), null); rib2.push({ x: A.x, y: A.y, z: A.z - 0.8 }, { x: A.x, y: A.y + 0.5, z: A.z + 0.8 }, null); }
-      if (Math.random() < 0.9 * FXQ) { tipPos(sw, Math.random() * L, A); emit(A.x, A.y - gy, A.z, { vy: rnd(0.5, 2.5), vx: rnd(-1, 1), vz: rnd(-1, 1), color: Math.random() < 0.5 ? '#ff5a10' : '#ffc03a', size: rnd(0.25, 0.45), life: rnd(0.5, 1), drag: 1.5 }); }
-      if (t < 1.1 && Math.random() < 0.12) flash(c.x, gy + 6, c.z, '#ff5a1a', 140, 0.3);
-    } else sw.visible = false;
-    rib.update(dt); rib2.update(dt);
-    if (t > 0.3 && t < 1.3 && Math.random() < 0.8 * FXQ) embers(c.x, 0.1, c.z, 2, 2.5, 5);
-    if (!hit && t >= 1.45) {   // yere iniş: dev magma patlaması
-      hit = true;
-      blastDome(S.x, S.z, R * 1.0, '#ff3a10'); groundSlam(S.x, S.z, '#ff3a10', R * 0.95, 1.8);
-      [0.4, 0.7, 1.0, 1.25].forEach((m, i) => later(() => shockwave(S.x, S.z, R * m, ['#ff2a08', '#ffb030', '#ff6a10', '#a01008'][i], 0.8), i * 80));
-      fireColumn(S.x, S.z, R * 0.3, R * 0.2, 18, 1.4, { grow: 0.2, fade: 0.7, rot: 2, taper: 0.5, swell: 0.5 }); groundGlow(S.x, S.z, R * 1.1, 2.0);
-      flash(S.x, 2.5, S.z, '#ffffff', 220, 0.6); flash(S.x, 1.5, S.z, '#ff3a10', 180, 1.2);
-      fireBurst(S.x, 0.8, S.z, 130, 17, { up: 5, gravity: 4 }); embers(S.x, 0.3, S.z, 60, R * 0.6, 10); smokePuff(S.x, S.z, SMOKE, qn(30)); flyRocks(S.x, S.z, R * 0.9, '#ff6a10', qn(12));
-      fissure(S.x, S.z, face, R * 1.1, '#ff6a10', { n: 12, spread: 3.14, dur: 3.0, w: 0.34 }); spikes(S.x, S.z, '#ff4a10', qn(9), R * 0.7, { rock: '#2a1210', glow: 1.2, h: 1.5, dur: 1.1 });
-      for (let i = 0; i < qn(6); i++) { const a = Math.random() * 6.283; lightning({ x: S.x, y: 0.4, z: S.z }, { x: S.x + Math.cos(a) * R, y: rnd(0.3, 2), z: S.z + Math.sin(a) * R }, '#ff7a20', 0.3); }
-      shakeCam(1.6, 1.0, S.x, S.z);
-      for (const q of near) { critBlast(q, ['#ff5a10', '#ffb030', '#ffe0a0'], 1.3); impact(q, '#ff5a10', 1.5); }
-      later(() => dissipate(S.x, S.z, ['#ff5a10', '#ffb030', SMOKE], { r: R * 0.5, n: 30, rise: 1.4 }), 400);
-    }
-  }, { onEnd: () => { scene.remove(sw); bm.dispose(); sw.traverse((o) => { if (o.geometry && o.geometry !== blade.geometry) o.geometry.dispose(); }); blade.material.dispose(); rib.dispose(); rib2.dispose(); } });
+// kılıcın üstünde yanan alev sayfaları (karakterin elindeki kılıca bağlanır, bitince sökülür)
+function swordFlame(caster) {
+  const wR = caster && caster.wMesh; if (!wR) return null;
+  const fm = fireMat({ cyl: false, sx: 2.0, sy: 1.6, spd: 4.5, taper: 0.45, bias: 0.4 }), fl = flameBlade(1.6, 0.55, fm, 0.1); fl.position.y = 0.1;
+  const f2 = fl.clone(); f2.rotation.y = Math.PI / 2; wR.add(fl, f2);
+  return { wR, fm, dispose() { wR.remove(fl, f2); fl.geometry.dispose(); f2.geometry.dispose(); fm.dispose(); } };
 }
-const moonLift = (t) => (t < 0.1 ? 0 : t < 0.6 ? 0 : 0);
-// ---------------------------------------------------------------- 3. KIYAMET METEORU
-function alevKilicYagmuru(sk, ctx, f, face, follow, T) {
-  const R = sk.radius, caster = ctx.caster, cp = follow || f, near = T.slice(0, 7), dx = Math.sin(face), dz = Math.cos(face), S = { x: cp.x + dx * (sk.ahead || 7), z: cp.z + dz * (sk.ahead || 7) };
-  magicCircle(cp.x, cp.z, 3.0, '#a01008', 3.0, { follow, spin: 2, alpha: 0.9 }); magicCircle(cp.x, cp.z, 1.9, '#ff5a10', 3.0, { follow, spin: -5, alpha: 0.9 });
-  charge(follow, null, '#ff3a10', 0.5, qn(26)); flash(cp.x, 1.3, cp.z, '#ff3a10', 90, 0.8); groundGlow(S.x, S.z, R * 1.0, 3.2, '#a01008');
-  const PY = 17, portalMat = new THREE.ShaderMaterial({
-    uniforms: { uT: { value: 0 }, uA: { value: 0 } }, vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
-    fragmentShader: 'uniform float uT; uniform float uA; varying vec2 vUv; float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); } float nz(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }' +
-      'void main(){ vec2 p=(vUv-0.5)*2.0; float d=length(p); float a=atan(p.y,p.x); float sw=nz(vec2(a*2.0+uT*1.2+d*6.0, d*4.0-uT*1.5))*0.6+nz(vec2(a*4.0-uT*1.8+d*9.0, d*8.0))*0.4;' +
-      ' float disk=smoothstep(1.0,0.9,d); float hole=smoothstep(0.1,0.45,d); float rim=smoothstep(0.7,0.97,d)*disk;' +
-      ' vec3 c=mix(vec3(0.05,0.0,0.01),vec3(0.55,0.04,0.02),sw); c=mix(c,vec3(1.0,0.35,0.05),rim*(0.5+sw)); c+=vec3(0.9,0.2,0.0)*smoothstep(0.55,0.3,d)*smoothstep(0.1,0.3,d)*sw*0.7;' +
-      ' float al=disk*hole*(0.55+0.45*sw)*uA; gl_FragColor=vec4(c*al*1.5, al); }',
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-  });
-  const portal = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), portalMat); portal.rotation.x = -Math.PI / 2; portal.position.set(S.x, groundFn(S.x, S.z) + PY, S.z); portal.scale.setScalar(0.5); scene.add(portal);
-  const NM = FXQ > 0.55 ? 24 : 12, bgeo = celestialBlade(), ms = [];
-  for (let i = 0; i < NM; i++) {   // gökten yağan alevli kılıçlar (uç aşağı)
-    const g = new THREE.Group(), mat = fireMat({ cyl: false, sx: 1.6, sy: 1.6, spd: 4, taper: 0.35, bias: 0.5 }), core = new THREE.Mesh(bgeo, new THREE.MeshBasicMaterial({ color: '#ff7a30', ...add(), opacity: 0.6 })), fa = flameBlade(4.2, 1.5, mat, 0), fb = fa.clone(); fb.rotation.y = Math.PI / 2;
-    core.scale.setScalar(2.6); core.position.y = 0.0; fa.position.y = 0.2; fb.position.y = 0.2; const pv = new THREE.Group(); pv.add(core, fa, fb); pv.rotation.z = Math.PI; pv.position.y = 4.4; g.add(pv); g.visible = false; scene.add(g);
-    const a = Math.random() * 6.283, r = Math.sqrt(Math.random()) * R * 0.88;
-    ms.push({ g, mat, core, fa, fb, tx: S.x + Math.cos(a) * r, tz: S.z + Math.sin(a) * r, t0: 1.15 + (i / NM) * 1.05 + Math.random() * 0.1, fall: 0.45 + Math.random() * 0.1, state: 0, hitT: 0 });
-  }
-  let pillar1 = false; const rib = null;
-  addFx(null, 4.0, (k, dt, e) => {
-    const t = e.t, gy = groundFn(S.x, S.z);
-    const po = c01((t - 0.3) / 0.8) * c01((3.6 - t) / 0.4); portalMat.uniforms.uT.value = t; portalMat.uniforms.uA.value = po; portal.scale.setScalar((0.5 + 8.5 * sm3(c01((t - 0.3) / 0.9))) * (1 + 0.02 * Math.sin(t * 5))); portal.rotation.z += dt * 0.5;
-    if (t > 0.5 && t < 3.4) { if (Math.random() < 0.6 * FXQ) { const a = Math.random() * 6.283, r = rnd(2, 8); emit(S.x + Math.cos(a) * r, gy + PY - 0.3, S.z + Math.sin(a) * r, { vy: rnd(-3, -1), color: Math.random() < 0.5 ? '#ff5a10' : '#a01008', size: rnd(0.3, 0.6), life: rnd(0.8, 1.4), drag: 0.8 }); } if (Math.random() < 0.08) flash(S.x, gy + PY - 2, S.z, '#ff3a10', 140, 0.3); if (Math.random() < 0.4 * FXQ) smokePuff(S.x + rnd(-6, 6), S.z + rnd(-6, 6), SMOKE, 2); }
-    for (const m of ms) {
-      const u = (t - m.t0) / m.fall;
-      if (m.state === 0 && u >= 0) { m.state = 1; m.g.visible = true; }
-      if (m.state === 1) {
-        const p = c01(u), h = PY * (1 - p * p);
-        m.g.position.set(m.tx, gy + h, m.tz); m.mat.uniforms.uT.value += dt; m.g.rotation.y = m.tx;
-        if (Math.random() < 0.8 * FXQ) emit(m.tx + rnd(-0.4, 0.4), h + rnd(2, 6), m.tz + rnd(-0.4, 0.4), { vy: rnd(0.5, 2), color: Math.random() < 0.5 ? '#ff5a10' : '#ffc03a', size: rnd(0.3, 0.5), life: 0.6, drag: 2 });
-        if (Math.random() < 0.3 * FXQ) smokePuff(m.tx, m.tz, SMOKE, 1);
-        if (p >= 1) {   // yere saplanır: patlama, kılıç yanmaya devam eder
-          m.state = 2; m.hitT = 0;
-          groundSlam(m.tx, m.tz, '#ff4a10', 2.4, 0.8); shockwave(m.tx, m.tz, 3.0, '#ff6a10', 0.5); shockwave(m.tx, m.tz, 1.8, '#ffe0a0', 0.3); flash(m.tx, 1.2, m.tz, '#ff5a10', 120, 0.45);
-          fireBurst(m.tx, 0.6, m.tz, 28, 8, { up: 3, gravity: 5 }); embers(m.tx, 0.3, m.tz, 10, 1.2, 6); smokePuff(m.tx, m.tz, SMOKE, qn(8)); shakeCam(0.45, 0.3, m.tx, m.tz);
-          for (const q of near) if (Math.hypot(q.x - m.tx, q.z - m.tz) < 3.5) { hitFeel(q, { x: m.tx, z: m.tz }, ['#ff5a10', '#ffb030', '#ffe0a0'], 0.9); fireBurst(q.x, 1.2, q.z, 10, 6); }
-        }
-      } else if (m.state === 2) {
-        m.hitT += dt; m.mat.uniforms.uT.value += dt; const fo = c01((1.3 - m.hitT) / 0.5); m.mat.uniforms.uA.value = fo; m.core.material.opacity = 0.6 * fo; if (Math.random() < 0.5 * FXQ) emit(m.tx + rnd(-0.3, 0.3), rnd(0.5, 3), m.tz + rnd(-0.3, 0.3), { vy: rnd(1, 3), color: '#ff7a1a', size: 0.25, life: 0.6, drag: 1.5 });
-        if (m.hitT > 1.3) { m.state = 3; m.g.visible = false; }
-      }
+const HOTC = ['#ff5a10', '#ffb030', '#ffe0a0'];
+// ---------------------------------------------------------------- 1. CEHENNEM YER DARBESİ (iki elle yere çakma)
+// 0-0.9 kılıç başın üstüne kalkar ve alevlenir, 1.0 sn'de çarpma; 1.05-1.4 genişleyen ateş halkaları (sunucu vuruşları 1.0 ve 1.3)
+function cehennemYer(sk, ctx, f, face, follow, T) {
+  const R = sk.radius, caster = ctx.caster, cp = follow || f, near = T.slice(0, 7), dx = Math.sin(face), dz = Math.cos(face), S = { x: cp.x + dx * (sk.ahead || 2.5), z: cp.z + dz * (sk.ahead || 2.5) };
+  const sf = swordFlame(caster), wR = sf && sf.wR, rib = wR ? makeRibbon('#ff5a10', '#ffe0a0', qn(30) + 6, 0.45) : null, A = new THREE.Vector3(), B = new THREE.Vector3();
+  magicCircle(cp.x, cp.z, 2.6, '#a01008', 1.7, { follow, spin: 2, alpha: 0.85 }); magicCircle(cp.x, cp.z, 1.6, '#ffb030', 1.5, { follow, spin: -5, alpha: 0.9 });
+  charge(follow, null, '#ff5a1a', 0.9, qn(34));
+  let did = 0, waves = 0;
+  addFx(null, 2.3, (k, dt, e) => {
+    const t = e.t, c = follow || f;
+    if (sf) { sf.fm.uniforms.uT.value += dt; sf.fm.uniforms.uA.value = c01(t / 0.5) * c01((1.6 - t) / 0.4); }
+    if (rib && wR.parent && t > 0.85 && t < 1.15) { tipPos(wR, 0, A); tipPos(wR, 1.5, B); rib.push(A.clone(), B.clone(), null); }
+    if (t > 0.1 && t < 0.98 && Math.random() < 0.7 * FXQ) emit(c.x + rnd(-0.7, 0.7), rnd(0.3, 1.8), c.z + rnd(-0.7, 0.7), { vy: rnd(1.2, 3.2), vx: rnd(-0.4, 0.4), vz: rnd(-0.4, 0.4), color: Math.random() < 0.5 ? '#ff7a12' : '#ffd060', size: rnd(0.08, 0.18), life: rnd(0.7, 1.3), drag: 0.5 });
+    if (!did && t >= 1.0) {
+      did = 1;
+      groundSlam(S.x, S.z, '#ff4a10', R * 0.6, 1.5); blastDome(S.x, S.z, R * 0.65, '#ff4a10');
+      flash(S.x, 1.0, S.z, '#ffffff', 180, 0.35); flash(S.x, 1.4, S.z, '#ff4a10', 160, 1.1);
+      fissure(S.x, S.z, face, R * 0.95, '#ff6a10', { n: 12, spread: 3.14, dur: 2.4, w: 0.3 });   // lav çatlakları (tam daire)
+      fireColumn(S.x, S.z, 1.3, 0.9, 7, 0.7, { grow: 0.12, fade: 0.5, rot: 3, taper: 0.5, swell: 0.8 });
+      groundGlow(S.x, S.z, R * 0.9, 2.0); scorch(S.x, S.z, R * 0.6, 2.4);
+      fireBurst(S.x, 0.5, S.z, 80, 13, { up: 5, gravity: 5 }); embers(S.x, 0.3, S.z, 44, R * 0.5, 8);
+      burst(S.x, 0.4, S.z, ['#ffe9a0', '#ffc03a'], qn(44), 16, { size: 0.13, life: 0.7, up: 3, gravity: 6 });   // kıvılcımlar
+      smokePuff(S.x, S.z, '#4a3a2a', qn(22)); flyRocks(S.x, S.z, R * 0.5, '#6a3a20', qn(10));
+      shakeCam(1.5, 0.85, S.x, S.z);
+      for (const q of near) hitFeel(q, c, HOTC, 1.0);
     }
-    if (!pillar1 && t >= 2.8) {   // volkanik ateş sütunu ve zemin patlaması
-      pillar1 = true;
-      fireColumn(S.x, S.z, R * 0.38, R * 0.22, 26, 1.6, { grow: 0.25, fade: 0.8, rot: 2, taper: 0.45, swell: 0.5, spd: 3 }); fireColumn(S.x, S.z, R * 0.2, R * 0.12, 30, 1.4, { grow: 0.2, fade: 0.7, rot: -3, taper: 0.7, bias: 0.45, spd: 4, alpha: 0.6 });
-      blastDome(S.x, S.z, R * 1.05, '#ff3a10'); groundSlam(S.x, S.z, '#ff3a10', R * 1.0, 1.9);
-      [0.4, 0.7, 1.0, 1.3].forEach((m, i) => later(() => shockwave(S.x, S.z, R * m, ['#ff2a08', '#ffb030', '#ff6a10', '#a01008'][i], 0.9), i * 100));
-      groundGlow(S.x, S.z, R * 1.2, 2.2); flash(S.x, 3, S.z, '#ffffff', 240, 0.6); flash(S.x, 2, S.z, '#ff3a10', 200, 1.4);
-      fireBurst(S.x, 1, S.z, 160, 19, { up: 6, gravity: 4 }); embers(S.x, 0.3, S.z, 90, R * 0.7, 12); smokePuff(S.x, S.z, SMOKE, qn(40)); flyRocks(S.x, S.z, R, '#ff6a10', qn(16));
-      fissure(S.x, S.z, face, R * 1.1, '#ff6a10', { n: 12, spread: 3.14, dur: 3.0, w: 0.35 }); spikes(S.x, S.z, '#ff4a10', qn(10), R * 0.75, { rock: '#2a1210', glow: 1.2, h: 1.6, dur: 1.2 });
-      for (let i = 0; i < qn(7); i++) { const a = Math.random() * 6.283; lightning({ x: S.x, y: 0.4, z: S.z }, { x: S.x + Math.cos(a) * R, y: rnd(0.3, 2), z: S.z + Math.sin(a) * R }, '#ff7a20', 0.3); }
-      shakeCam(1.8, 1.2, S.x, S.z);
-      for (const q of near) { critBlast(q, ['#ff5a10', '#ffb030', '#ffe0a0'], 1.3); impact(q, '#ff5a10', 1.5); }
-      later(() => dissipate(S.x, S.z, ['#ff5a10', '#ffb030', SMOKE], { r: R * 0.6, n: 32, rise: 1.5 }), 500);
+    if (did && waves < 3 && t >= 1.05 + waves * 0.15) {   // genişleyen ateş halkası: 3 dalga
+      const rr = R * (0.35 + waves * 0.3); waves++;
+      shockwave(S.x, S.z, rr, waves % 2 ? '#ff3a10' : '#ffb030', 0.6);
+      const n = FXQ > 0.55 ? 9 : 6, a0 = waves * 0.45;
+      for (let i = 0; i < n; i++) { const a = a0 + (i / n) * Math.PI * 2; fireColumn(S.x + Math.cos(a) * rr, S.z + Math.sin(a) * rr, 0.5, 0.7, 3.4, 0.6, { grow: 0.15, fade: 0.35, rot: 4, taper: 0.7 }); }
+      if (waves === 2) for (const q of near) { critBlast(q, HOTC, 1.1); impact(q, '#ff5a10', 1.3); fireBurst(q.x, 1.2, q.z, 12, 6); }
     }
-  }, { onEnd: () => { scene.remove(portal); portal.geometry.dispose(); portalMat.dispose(); for (const m of ms) { scene.remove(m.g); m.mat.dispose(); m.core.material.dispose(); m.fa.geometry.dispose(); m.fb.geometry.dispose(); } } });
+  }, { onEnd: () => { if (sf) sf.dispose(); if (rib) rib.dispose(); } });
+}
+// ---------------------------------------------------------------- 2. KIZIL ÜÇLÜ İNFAZ (3 farklı kılıç darbesi)
+// 0.38 sağdan sola yatay, 0.76 hızlı ters yatay, 1.42 havadan çapraz aşağı infaz
+function kizilUclu(sk, ctx, f, face, follow, T) {
+  const R = sk.radius, caster = ctx.caster, cp = follow || f, near = T.slice(0, 7), dx = Math.sin(face), dz = Math.cos(face), S = { x: cp.x + dx * (sk.ahead || 3), z: cp.z + dz * (sk.ahead || 3) };
+  const sf = swordFlame(caster), wR = sf && sf.wR;
+  const rib = wR ? makeRibbon('#ff4a10', '#fff0b0', qn(40) + 8, 0.5) : null, rib2 = wR ? makeRibbon('#a01008', '#ff7a20', qn(28) + 6, 0.7) : null, A = new THREE.Vector3(), B = new THREE.Vector3();
+  const tm = [0.38, 0.76, 1.42], did = [0, 0, 0]; let ai = 0;
+  magicCircle(cp.x, cp.z, 2.2, '#d01808', 1.5, { follow, spin: 4, alpha: 0.85 }); charge(follow, null, '#ff3a10', 0.3, qn(18));
+  addFx(null, 2.1, (k, dt, e) => {
+    const t = e.t, c = follow || f;
+    if (sf) { sf.fm.uniforms.uT.value += dt; sf.fm.uniforms.uA.value = c01(t / 0.12) * c01((1.85 - t) / 0.3); }
+    if (rib && wR.parent && ((t > 0.2 && t < 0.52) || (t > 0.62 && t < 0.88) || (t > 1.25 && t < 1.6))) { tipPos(wR, 0, A); tipPos(wR, 1.5, B); rib.push(A.clone(), B.clone(), null); rib2.push({ x: A.x, y: A.y - 0.25, z: A.z }, { x: B.x, y: B.y + 0.3, z: B.z }, null); }
+    if (t > 0.95 && t < 1.45 && t > 0.95 + ai * 0.1 && ai < 5) { ai++; afterimage(caster, '#ff3a10', 0.35, c.x, c.z, caster && caster.group ? caster.group.rotation.y : face, 0.45); }
+    if (!did[0] && t >= tm[0]) {   // 1: sağdan sola — geniş turuncu alev hilali, yanık iz
+      did[0] = 1;
+      crescentWave(c.x, c.z, face, '#ff5a10', { r: 3.0, dist: 8, speed: 22, tilt: 0.45, y: 1.1 }); crescentWave(c.x, c.z, face, '#ffe0a0', { r: 1.8, dist: 7, speed: 24, tilt: 0.45, y: 1.1 });
+      flash(c.x + dx * 1.5, 1.4, c.z + dz * 1.5, '#ff6a1a', 100, 0.3); fireBurst(c.x + dx * 2, 1.1, c.z + dz * 2, 26, 8, { up: 1 }); shakeCam(0.3, 0.2, c.x, c.z);
+      scorch(S.x, S.z, 1.8, 1.0);
+      for (const q of near) { hitFeel(q, c, HOTC, 0.8); fireBurst(q.x, 1.2, q.z, 8, 5); }
+    }
+    if (!did[1] && t >= tm[1]) {   // 2: hızlı ters yatay — ince sarı-beyaz hilal, kıvılcım sağanağı
+      did[1] = 1;
+      crescentWave(c.x, c.z, face, '#ffd060', { r: 3.3, dist: 9, speed: 32, tilt: -0.45, y: 1.2 }); crescentWave(c.x, c.z, face, '#ffffff', { r: 2.2, dist: 8, speed: 34, tilt: -0.45, y: 1.2 });
+      burst(c.x + dx * 2, 1.2, c.z + dz * 2, ['#fff0b0', '#ffc03a', '#ff7a12'], qn(46), 15, { size: 0.12, life: 0.55, up: 1.5, gravity: 5 });
+      flash(c.x + dx * 1.6, 1.3, c.z + dz * 1.6, '#ffe9a0', 120, 0.25); shakeCam(0.4, 0.22, c.x, c.z); shockwave(S.x, S.z, 2.6, '#ffd060', 0.4);
+      for (const q of near) { hitFeel(q, c, ['#ffe0a0', '#ffc03a', '#ffffff'], 1.0); burst(q.x, 1.2, q.z, ['#ffe0a0', '#ff9a1a'], qn(14), 9, { size: 0.1, life: 0.5 }); }
+    }
+    if (!did[2] && t >= tm[2]) {   // 3: havadan çapraz aşağı infaz — dev alevli hilal ve patlama
+      did[2] = 1;
+      crescentWave(c.x, c.z, face, '#ff2a10', { r: 4.0, dist: 10, speed: 26, tilt: 0.95, y: 1.6 }); crescentWave(c.x, c.z, face, '#fff0b0', { r: 2.4, dist: 9, speed: 28, tilt: 0.95, y: 1.6 });
+      blastDome(S.x, S.z, R * 0.85, '#ff4a10'); groundSlam(S.x, S.z, '#ff4a10', R * 0.8, 1.4);
+      [0.5, 0.9].forEach((m, i) => later(() => shockwave(S.x, S.z, R * m, i ? '#ffb030' : '#ff3a10', 0.7), i * 90));
+      fireColumn(S.x, S.z, 1.4, 1.0, 10, 0.9, { grow: 0.2, fade: 0.5, rot: 3, taper: 0.5, swell: 0.7 }); groundGlow(S.x, S.z, R, 1.5);
+      flash(S.x, 2, S.z, '#ffffff', 170, 0.5); flash(S.x, 1.3, S.z, '#ff3a10', 140, 0.9);
+      fireBurst(S.x, 0.8, S.z, 90, 14, { up: 4, gravity: 4 }); embers(S.x, 0.3, S.z, 40, R * 0.6, 8); smokePuff(S.x, S.z, SMOKE, qn(18));
+      fissure(S.x, S.z, face, R * 0.9, '#ff6a10', { n: 7, spread: 1.4, dur: 1.9, w: 0.28 }); shakeCam(1.2, 0.7, S.x, S.z);
+      for (const q of near) { critBlast(q, HOTC, 1.3); impact(q, '#ff5a10', 1.5); }
+    }
+  }, { onEnd: () => { if (sf) sf.dispose(); if (rib) { rib.dispose(); rib2.dispose(); } } });
+}
+// ---------------------------------------------------------------- 3. EJDER DİZ KIRAN
+// 0-0.4 atılış, 0.42 kılıç darbesi, 0.6-0.95 kavrama, 1.18 diz darbesi + ejder patlaması, 1.7 savuran tekme
+function fireDragon(x, z, dir, scale = 1) {
+  const mat = fireMat({ spd: 4, taper: 0.1, bias: 0.02, sx: 2.6, sy: 1.8, hot: 0 }), dx = Math.sin(dir), dz = Math.cos(dir), px = dz, pz = -dx;
+  const N = FXQ > 0.55 ? 14 : 9, segs = [], g = new THREE.Group();
+  for (let i = 0; i < N; i++) { const r = Math.max(0.16, 0.62 - i * 0.03) * scale; const m = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.82, r, 1, 10, 1, true), mat); m.frustumCulled = false; g.add(m); segs.push(m); }
+  const head = new THREE.Group(), snout = new THREE.Mesh(new THREE.ConeGeometry(0.55 * scale, 1.5 * scale, 10, 1, true), mat), jaw = new THREE.Mesh(new THREE.ConeGeometry(0.38 * scale, 1.2 * scale, 8, 1, true), mat);
+  snout.rotation.x = -Math.PI / 2; snout.position.z = 0.75 * scale; jaw.rotation.x = -Math.PI / 2; jaw.position.set(0, -0.28 * scale, 0.55 * scale);
+  head.add(snout, jaw);
+  for (const sg of [-1, 1]) { const hn = new THREE.Mesh(new THREE.ConeGeometry(0.09 * scale, 0.9 * scale, 6, 1, true), mat); hn.position.set(0.3 * scale * sg, 0.45 * scale, -0.15 * scale); hn.rotation.set(-0.9, 0, -0.4 * sg); head.add(hn);
+    const ey = new THREE.Mesh(new THREE.SphereGeometry(0.1 * scale, 8, 6), new THREE.MeshBasicMaterial({ color: '#fff4b0', ...add() })); ey.position.set(0.28 * scale * sg, 0.18 * scale, 0.35 * scale); head.add(ey); }
+  g.add(head); scene.add(g);
+  const L = 7 * scale, P = (u, o) => {
+    const lat = Math.sin(u * 7) * 1.0 * scale * (0.4 + u);
+    o.set(x + dx * u * L + px * lat, groundFn(x, z) + Math.sin(Math.min(1, u) * Math.PI * 0.9) * 2.6 * scale + u * 1.6 * scale + 0.3, z + dz * u * L + pz * lat); return o;
+  };
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), d = new THREE.Vector3(), q = new THREE.Quaternion();
+  addFx(null, 1.7, (k, dt, e) => {
+    const t = e.t, h = sm3(c01(t / 0.85)), gs = 0.35 + 0.65 * sm3(c01(t / 0.25));
+    mat.uniforms.uT.value += dt; mat.uniforms.uA.value = 0.6 * c01((1.6 - t) / 0.4);
+    for (let i = 0; i < N; i++) {
+      const u0 = Math.max(0, h - i * 0.055), u1 = Math.max(0, h - (i + 1) * 0.055 - 0.0001);
+      P(u0, a); P(u1, b); d.subVectors(a, b); const len = Math.max(0.05, d.length()); d.normalize();
+      const m = segs[i]; m.position.copy(a).add(b).multiplyScalar(0.5); m.scale.set(gs, len * 1.7, gs); m.quaternion.setFromUnitVectors(up, d);
+    }
+    P(h, a); P(Math.min(1, h + 0.04), b); d.subVectors(b, a).normalize(); head.position.copy(a); head.scale.setScalar(gs);
+    q.setFromUnitVectors(new THREE.Vector3(0, 0, 1), d); head.quaternion.copy(q); jaw.rotation.x = -Math.PI / 2 + 0.55 * Math.sin(c01((t - 0.3) / 0.5) * Math.PI);   // kükreme: çene açılır
+    if (t < 1.0 && Math.random() < 0.9 * FXQ) emit(a.x + rnd(-0.4, 0.4), a.y + rnd(-0.3, 0.3), a.z + rnd(-0.4, 0.4), { vy: rnd(0.3, 1.6), color: Math.random() < 0.5 ? '#ff7a12' : '#ffd060', size: rnd(0.12, 0.28), life: rnd(0.5, 1.1), drag: 0.8 });
+  }, { onEnd: () => { scene.remove(g); g.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.isMesh && o.material !== mat && o.material.dispose) o.material.dispose(); }); mat.dispose(); } });
+}
+function ejderDiz(sk, ctx, f, face, follow, T) {
+  const caster = ctx.caster, cp = follow || f, near = T.slice(0, 7), dx = Math.sin(face), dz = Math.cos(face);
+  const sf = swordFlame(caster), wR = sf && sf.wR, rib = wR ? makeRibbon('#ff4a10', '#ffe0a0', qn(34) + 6, 0.45) : null, A = new THREE.Vector3(), B = new THREE.Vector3();
+  const did = [0, 0, 0, 0]; let ai = 0;
+  magicCircle(cp.x, cp.z, 2.0, '#d01808', 1.2, { follow, spin: 5, alpha: 0.85 });
+  addFx(null, 2.3, (k, dt, e) => {
+    const t = e.t, c = follow || f, E = { x: c.x + dx * 1.4, z: c.z + dz * 1.4 };
+    if (sf) { sf.fm.uniforms.uT.value += dt; sf.fm.uniforms.uA.value = c01(t / 0.1) * c01((2.0 - t) / 0.3); }
+    if (rib && wR.parent && ((t > 0.3 && t < 0.62))) { tipPos(wR, 0, A); tipPos(wR, 1.5, B); rib.push(A.clone(), B.clone(), null); }
+    if (t < 0.45 && t > ai * 0.08) { ai++; afterimage(caster, '#ff4a10', 0.3, c.x, c.z, caster && caster.group ? caster.group.rotation.y : face, 0.4); if (Math.random() < FXQ) emit(c.x - dx * 0.6, 0.4, c.z - dz * 0.6, { vx: -dx * 3, vz: -dz * 3, vy: 0.5, color: '#ff7a12', size: 0.3, life: 0.4, drag: 1 }); }
+    if (!did[0] && t >= 0.42) {   // kılıç darbesi: hedef sendeler
+      did[0] = 1; crescentWave(c.x, c.z, face, '#ff7a1a', { r: 2.2, dist: 5, speed: 24, tilt: 0.6, y: 1.2 }); flash(E.x, 1.3, E.z, '#ffb030', 110, 0.3); shakeCam(0.35, 0.2, E.x, E.z);
+      burst(E.x, 1.1, E.z, ['#ffe0a0', '#ff9a1a'], qn(24), 10, { size: 0.11, life: 0.5 });
+      for (const q of near) { hitFeel(q, c, HOTC, 0.9); impact(q, '#ffb030', 0.9); }
+    }
+    if (!did[1] && t >= 0.8) { did[1] = 1; flash(E.x, 1.5, E.z, '#ff3a10', 80, 0.4); for (const q of near) burst(q.x, 1.4, q.z, ['#ff5a10', '#ffb030'], qn(10), 4, { size: 0.1, life: 0.4 }); }   // kavrama: gövdede ısı
+    if (!did[2] && t >= 1.18) {   // diz darbesi: ejder biçimli patlama
+      did[2] = 1;
+      flash(E.x, 1.4, E.z, '#ffffff', 200, 0.4); flash(E.x, 1.6, E.z, '#ff3a10', 160, 1.0); shockwave(E.x, E.z, 3.6, '#ff3a10', 0.6); shockwave(E.x, E.z, 2.2, '#ffe0a0', 0.45);
+      groundSlam(E.x, E.z, '#ff4a10', 3.2, 1.2); fireBurst(E.x, 1.2, E.z, 70, 12, { up: 4 }); embers(E.x, 0.6, E.z, 30, 1.6, 7); smokePuff(E.x, E.z, SMOKE, qn(14));
+      fireDragon(E.x, E.z, face, 1.35); shakeCam(1.1, 0.7, E.x, E.z);
+      for (const q of near) { critBlast(q, HOTC, 1.3); impact(q, '#ff5a10', 1.4); }
+    }
+    if (!did[3] && t >= 1.7) {   // son tekme: düşman geriye savrulur
+      did[3] = 1;
+      crescentWave(c.x, c.z, face, '#ff4a10', { r: 3.2, dist: 10, speed: 28, tilt: 1.57, y: 0.9 }); crescentWave(c.x, c.z, face, '#fff0b0', { r: 1.9, dist: 9, speed: 30, tilt: 1.57, y: 0.9 });
+      shockwave(E.x, E.z, 4.4, '#ff6a1a', 0.7); blastDome(E.x, E.z, 3.4, '#ff4a10'); groundSlam(E.x, E.z, '#ff4a10', 3.6, 1.3);
+      flash(E.x, 1.3, E.z, '#ffffff', 170, 0.4); fireBurst(E.x + dx * 1.5, 1.0, E.z + dz * 1.5, 60, 13, { up: 2, vx: dx * 8, vz: dz * 8 }); embers(E.x, 0.4, E.z, 26, 1.8, 6);
+      shakeCam(1.0, 0.6, E.x, E.z);
+      for (const q of near) { hitFeel(q, c, HOTC, 1.3); critBlast(q, HOTC, 1.1); fireBurst(q.x, 1.2, q.z, 16, 8); }
+    }
+  }, { onEnd: () => { if (sf) sf.dispose(); if (rib) rib.dispose(); } });
 }

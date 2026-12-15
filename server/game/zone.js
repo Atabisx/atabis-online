@@ -459,7 +459,7 @@ class Zone {
   }
   // beceri için menzilde hedef var mı (Metin2 gibi: hedef yoksa beceri çıkmaz)
   hasSkillTarget(p, sk) {
-    const r = sk.target === 'dash' ? (sk.dist || 0) + (sk.radius || 3) : sk.target === 'single' || sk.target === 'multi' || sk.target === 'chain' ? (sk.range || 6) : (sk.radius || sk.range || 6);
+    const r = (sk.approach || 0) + (sk.target === 'dash' ? (sk.dist || 0) + (sk.radius || 3) : sk.target === 'single' || sk.target === 'multi' || sk.target === 'chain' ? (sk.range || 6) : (sk.radius || sk.range || 6));
     return this.targetsAround(p.x, p.z, r + 1, p).length > 0;
   }
   nearestTarget(p, range) {
@@ -473,6 +473,15 @@ class Zone {
   // beceriyi uygula; vurulan hedeflerin listesini döndürür
   // frac: çok vuruşlu becerilerde (sk.hits) bu vuruşun hasar payı; last: son vuruş (sersemletme, savurma, zehir yalnız bunda)
   // sk.ahead: vuruş merkezi karakterin önüne kayar (Meleklerin Gazabı mührü); fixed: önceden seçilmiş tek hedef (fırlatılan mızrak)
+  // atılarak yaklaşma (Ejder Diz Kıran): en yakın hedefe doğru en çok `dist` kadar ilerler, hedefin 1.6 metre önünde durur
+  approachNearest(p, dist) {
+    const t = this.nearestTarget(p, dist + 3); if (!t) return;
+    const dx = t[1].x - p.x, dz = t[1].z - p.z, d = Math.hypot(dx, dz) || 1;
+    const go = Math.max(0, Math.min(dist, d - 1.6)); p.facing = Math.atan2(dx, dz);
+    if (go < 0.3) return;
+    p.x = this.clampX(p.x + dx / d * go); p.z = this.clampX(p.z + dz / d * go);
+    p.socket.emit('correct', { x: p.x, z: p.z });
+  }
   skillCenter(p, sk) {
     const a = sk.ahead || 0, f = p.facing || 0;
     return { x: p.x + Math.sin(f) * a, z: p.z + Math.cos(f) * a };

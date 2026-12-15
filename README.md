@@ -1963,3 +1963,11 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - **Işık havası** (`moodFor`): kar/çim/çöl/kızıl/kaya/bataklık için ayrı gökyüzü-zemin ışığı, güneş rengi ve pozlama. Volkan ve Şeytan haritaları artık siyah değil. Zindan ve arena kendi ışığını korur.
 - **Canavar bölgesi**: sabit canavarlı haritalarda (ör. Şeytan, Dragona) yanık zemin ve yavaş dönen rün çemberi.
 - Test: headless Chrome'da 6 haritanın ekran görüntüsü karşılaştırıldı; telefonda FPS ölçülmedi.
+
+### 9.239 Daelithra: 3 yeni ateş becerisi (Kızıl Fırtına korundu)
+- Eski üç ateş becerisi (Alev Kesişi, Magma Kılıç Darbesi, Alev Kılıcı Yağmuru) kaldırıldı; yerine:
+- **Cehennem Yer Darbesi** (`d_yer`, 60 MP, 25 sn): kılıç iki elle başın üstüne kalkar, 1.0 sn'de yere çakılır; lav çatlakları, genişleyen 3 ateş halkası, toz, kıvılcım, kamera sarsıntısı. Sunucu vuruşları 1.0 ve 1.3 sn; savurur, sersemletir, yakar.
+- **Kızıl Üçlü İnfaz** (`d_uclu`, 50 MP, 18 sn): sağdan sola yatay, hızlı ters yatay, havadan çapraz aşağı infaz. Her darbenin hilal yönü/rengi/efekti farklı, hasar payı artar (%20, %27, %53); son darbe patlar ve savurur. Kalça-omuz dönüşü ve kılıç kolu `triYaw` eğrisiyle.
+- **Ejder Diz Kıran** (`d_diz`, 55 MP, 22 sn): hedefe atılış (sunucu `approach`: en yakın hedefin 1.6 m önüne ilerler), kılıçla sendeletme, kavrama, diz darbesi (bacak kemikleri mutlak yönle), ejder biçimli ateş patlaması, savuran tekme. Vuruşlar 0.42 / 1.18 / 1.7 sn.
+- Sunucu: `zone.approachNearest` ve `hasSkillTarget`te `approach` menzili eklendi; `hits` dalı ilk vuruşta yaklaşmayı uygular.
+- Test: efektler sahte karakterle ayrı sahnede görüntülendi, sözdizimi denetlendi. Karakter pozları (kol/bacak kemikleri), atılış, sunucu vuruşları gerçek modelde ve telefonda denenmedi.

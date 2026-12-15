@@ -998,12 +998,12 @@ SKILLS = {
 
 # Daelithra (Suikastçı tabanlı görünüm): Suikastçı becerileri + kendine özel sinematik beceri
 SKILLS['daelithra'] = [
-    sk('d_kesis', 'Alev Kesişi', 'Alev saran kılıcıyla öne atılıp 4 ardışık darbe vurur: üç dev alevli hilal ve son darbede alevli X patlaması. Vurulanlar 5 saniye yanar.', 'aoe', 40, 5, 12, '#ff5a10', radius=5.5, ahead=3.5, mult=3.4, multLv=0.24, knock=2, combo=2, dot={'mult': 0.25, 'multLv': 0.03, 'sec': 5},
-       hits=[[0.3, 0.2], [0.6, 0.2], [0.95, 0.2], [1.35, 0.4]]),
-    sk('d_magma', 'Magma Kılıç Darbesi', 'Havaya sıçrayıp başının üstünde dev bir magma kılıcı oluşturur ve onu düşmanların üstüne indirir; yer yarılır, lav fışkırır. Düşmanları sersemletir ve 6 saniye yakar.', 'aoe', 70, 6, 30, '#ff3a10', radius=6, ahead=5, mult=5.2, multLv=0.32, knock=4, stun=1.5, combo=2, dot={'mult': 0.3, 'multLv': 0.04, 'sec': 6},
-       hits=[[1.45, 1.0]]),
-    sk('d_yagmur', 'Alev Kılıcı Yağmuru', 'Kılıcını gökyüzüne kaldırır; savaş alanının üstünde kara-kızıl bir ateş kapısı açılır ve gökten onlarca alevli kılıç yağar. Sonunda volkanik ateş sütunu patlar. Düşmanları sersemletir ve 7 saniye yakar.', 'aoe', 100, 8, 55, '#c4180a', radius=8, ahead=7, mult=6.5, multLv=0.4, stun=2, knock=3, combo=2, dot={'mult': 0.35, 'multLv': 0.04, 'sec': 7},
-       hits=[[1.8, 0.1], [2.1, 0.1], [2.4, 0.1], [2.7, 0.1], [2.9, 0.6]]),
+    sk('d_yer', 'Cehennem Yer Darbesi', 'Kılıcını iki elle başının üstüne kaldırıp yere var gücüyle çakar; zemin lav çatlaklarıyla yarılır, genişleyen ateş halkaları çevredeki düşmanlara ulaşır. Düşmanları savurur, sersemletir ve 6 saniye yakar.', 'aoe', 60, 6, 25, '#ff4a10', radius=7.5, ahead=2.5, mult=4.6, multLv=0.3, knock=4, stun=1.2, combo=2, dot={'mult': 0.3, 'multLv': 0.04, 'sec': 6},
+       hits=[[1.0, 0.65], [1.3, 0.35]]),
+    sk('d_uclu', 'Kızıl Üçlü İnfaz', 'Üç acımasız kılıç darbesi: sağdan sola yatay savuruş, hızlı ters savuruş ve havaya sıçrayıp çapraz aşağı infaz. Her darbe bir öncekinden güçlüdür; son darbe alevli patlama yaratır, düşmanları geriye fırlatır ve 4 saniye yakar.', 'aoe', 50, 5, 18, '#ff2a2a', radius=5, ahead=3, mult=4.2, multLv=0.28, knock=6, stun=0.8, combo=2, dot={'mult': 0.25, 'multLv': 0.03, 'sec': 4},
+       hits=[[0.38, 0.2], [0.76, 0.27], [1.42, 0.53]]),
+    sk('d_diz', 'Ejder Diz Kıran', 'Hedefe hızla atılır, kılıçla sersemletir, düşmanı kavrayıp gövdesine güçlü bir diz darbesi indirir; temas anında ejder biçimli bir ateş patlaması kopar. Sonunda güçlü bir tekmeyle düşmanı savurur. 5 saniye yakar.', 'aoe', 55, 5, 22, '#ff3a10', radius=4, ahead=1.8, approach=8, mult=4.8, multLv=0.32, knock=7, stun=1.5, combo=2, dot={'mult': 0.3, 'multLv': 0.04, 'sec': 5},
+       hits=[[0.42, 0.2], [1.18, 0.5], [1.7, 0.3]]),
     sk('d_firtina', 'Kızıl Fırtına', 'İki silahını yana açıp hızla döner; her dönüşte kızıl enerji dalgaları saçar. Son dönüşte havaya sıçrayıp silahlarını yere şiddetle indirir; devasa kızıl patlama zemini çatlatır, yakındaki düşmanları savurur ve sersemletir.', 'aoe', 60, 5, 30, '#ff1a2a', radius=9, mult=3.8, multLv=0.25, knock=5, stun=1.5, combo=2,
        hits=[[0.75, 0.13], [1.15, 0.13], [1.55, 0.13], [1.95, 0.13], [2.58, 0.48]]),
 ]
