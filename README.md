@@ -1944,3 +1944,11 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - **Göksel İnfaz** (`f_idam`, 90 MP, 50 sn): havaya yükselir, çevresinde 120 (mobilde 48) ışıklı kılıç (tek `InstancedMesh`) belirir, hepsi hedefe fırlar; ardından dev dikey sütun ve zemin şok dalgası. 4 vuruş (1.7/2.0/2.3/2.55 sn).
 - Her becerinin kendi animasyonu (`MOVES.f_*`, `castKind` fdans/fay/fejder/fidam), efekti (`fx.js`), sesi (`audio.js warriorSound`) ve ikonu vardır. Sunucuda `sk.ahead` hasar merkezini öne kaydırır.
 - Test: efektler sahte iskeletli karakterle ayrı sahnede çalıştırılıp görüntülendi. Telefonda, gerçek sunucuda, gerçek Paladin modelinde kol pozlarında ve ejder/kılıç hizasında denenmedi.
+
+### 9.237 Daelithra: 3 ateş becerisi (Kızıl Fırtına korundu)
+- Daelithra'nın Suikastçı'dan gelen 4 becerisi kaldırıldı; liste artık: **Cehennem Kasırgası**, **Anka Kuşu İnfazı**, **Kıyamet Meteoru** ve **Kızıl Fırtına**.
+- **Cehennem Kasırgası** (`d_kasirga`, 45 MP, 16 sn): 5 tur dönüş, dönen dev ateş kasırgası (iki katman), yörüngede 6 alevli kılıç, kılıçtan ateş izi; 4 vuruş + son dairesel ateş şok dalgası (5 sn yakar).
+- **Anka Kuşu İnfazı** (`d_anka`, 65 MP, 28 sn): arkada ateşten anka kuşu belirir, kılıç darbesiyle fırlatılır, çarpınca kanatlı anka biçimli dev patlama (1.45 sn'de vuruş, sersemletme, 6 sn yakar).
+- **Kıyamet Meteoru** (`d_meteor`, 100 MP, 55 sn): gökyüzünde kara-kızıl ateş kapısı (shader), 10 (mobilde 6) alevli meteor, volkanik ateş sütunu + yer patlaması. Meteor çarpışları ve son patlamada 5 vuruş, 7 sn yakar.
+- Ortak alev gölgelendiricisi (`fireMat`, fbm gürültü; mobilde 2 oktav). Siyah duman (`smokePuff`), kor parçacıkları, zemin aydınlatması (ışık + parlayan halka), kamera sarsıntısı.
+- Test: efektler sahte karakterle ayrı sahnede çalıştırılıp görüntülendi. Telefonda, gerçek sunucuda ve Daelithra modelindeki pozlarda denenmedi; gölgelendirici ağır gelirse FXQ düşer.

@@ -1728,6 +1728,13 @@ const MOVES = {
   i_hilal: { dur: 0.7, lean: 0.35, lunge: 0.7, combos: [[0.12, 1], [0.3, 2]] },
   i_hilal_s: { dur: 1.1, jump: 1.0, jumpAt: [0.08, 0.5], lunge: 0.35, cast: 'slam' },   // asa: havaya sıçrayıp asayı yere sert vurur
   // Daelithra - Kızıl Fırtına: fn(saniye) -> {yaw,y,pitch,fwd}: 0.3-2.05 sn arası hızlanan 7 tur dönüş, 2.0-2.55 sıçrayıp yere çakılma
+  // Daelithra ateş becerileri (fx.js d_* ve sunucu hits ile aynı zamanlama)
+  d_kasirga: { dur: 2.4, cast: 'fdans', fn: (t) => {
+    const c01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x), sm = (x) => x * x * (3 - 2 * x);
+    return { yaw: Math.PI * 2 * 5 * sm(c01((t - 0.2) / 1.5)), y: 0.2 * Math.sin(c01((t - 0.2) / 1.6) * Math.PI), pitch: 0, fwd: 0 };
+  } },
+  d_anka: { dur: 1.75, cast: 'fanka', lunge: 0.9 },
+  d_meteor: { dur: 3.2, cast: 'fmeteor' },
   d_firtina: { dur: 2.905, cast: 'storm', fn: (t) => {
     const c01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x), sm = (x) => x * x * (3 - 2 * x);
     let yaw = 0, y = 0, pitch = 0, fwd = 0;
@@ -2256,6 +2263,12 @@ function applyCast(p, dt) {
     const op = seg(TS, 0.2, 0.7) * (1 - seg(TS, 1.45, 1.55)), th = seg(TS, 1.5, 1.6) * (1 - seg(TS, 2.3, 2.4)), sl = seg(TS, 2.35, 2.45) * (1 - seg(TS, 2.7, 2.95));
     rotWorld(p.bones.arm, _f, -1.1 * op); rotWorld(p.bones.armL, _f, 1.1 * op); rotWorld(p.bones.arm, _r, 1.2 * op + 1.5 * th + 1.2 * sl); rotWorld(p.bones.armL, _r, 1.0 * op + 1.2 * th + 1.0 * sl);
     rotWorld(p.bones.spine, _r, -0.1 * op - 0.1 * sl); rotWorld(p.bones.neck, _r, 0.1 * op + 0.2 * sl);
+  } else if (p.castKind === 'fanka') {   // kılıç başın üstüne toplanır, 0.75 sn'de ileri doğru sert iner
+    const wd = seg(TS, 0.1, 0.65) * (1 - seg(TS, 0.72, 0.8)), sl = seg(TS, 0.72, 0.82) * (1 - seg(TS, 1.2, 1.6));
+    rotWorld(p.bones.arm, _r, 2.5 * wd + 1.0 * sl); rotWorld(p.bones.armL, _r, 0.8 * wd + 0.4 * sl); rotWorld(p.bones.spine, _r, 0.2 * wd - 0.1 * sl); rotWorld(p.bones.neck, _r, 0.1 * wd + 0.15 * sl);
+  } else if (p.castKind === 'fmeteor') {   // kılıç gökyüzüne kalkık bekler, 2.6 sn'de sert iner
+    const up = seg(TS, 0.15, 0.55) * (1 - seg(TS, 2.55, 2.62)), dn = seg(TS, 2.6, 2.7) * (1 - seg(TS, 3.0, 3.3));
+    rotWorld(p.bones.arm, _r, 2.7 * up + 1.2 * dn); rotWorld(p.bones.armL, _r, 1.2 * up + 0.6 * dn); rotWorld(p.bones.spine, _r, 0.22 * up - 0.12 * dn); rotWorld(p.bones.neck, _r, 0.25 * up + 0.2 * dn);
   } else if (p.castKind === 'storm') {   // Kızıl Fırtına: iki kol yana açık dönüş, sıçrarken başın üstüne, çarpmada sert iner
     const sp = seg(t, 0.02, 0.1) * (1 - seg(t, 0.66, 0.72)), up = seg(t, 0.66, 0.77) * (1 - seg(t, 0.79, 0.85)), dn = seg(t, 0.79, 0.85) * (1 - seg(t, 0.94, 1));
     rotWorld(p.bones.arm, _f, -1.45 * sp); rotWorld(p.bones.armL, _f, 1.45 * sp);
@@ -3199,6 +3212,9 @@ const SKILL_ICONS = {
   f_ay: '<path d="M16 3a9 9 0 1 0 5 13 7 7 0 0 1-5-13z"/><path d="m4 20 4-4"/>',
   f_ejder: '<path d="M4 18c4 1 6-3 8-5s5-1 8-5"/><path d="m16 5 4 3-1 4"/><path d="M4 12c3 0 4-2 6-3"/>',
   f_idam: '<path d="m12 2 2 5-2 4-2-4z"/><path d="m5 9 2 4-3 2z"/><path d="m19 9-2 4 3 2z"/><path d="M12 13v9"/>',
+  d_kasirga: '<path d="M12 22c-4 0-6-3-6-6 0-4 4-5 3-10 4 2 7 5 7 9 1-1 2-2 2-4 2 2 3 4 3 6 0 3-3 5-9 5z"/><path d="M4 9h8M6 5h6"/>',
+  d_anka: '<path d="M12 21c-2-4-2-7 0-10 2 3 2 6 0 10z"/><path d="M12 11C8 9 4 8 2 3c3 2 8 2 10 4 2-2 7-2 10-4-2 5-6 6-10 8z"/><path d="M12 5V2"/>',
+  d_meteor: '<circle cx="16" cy="16" r="4"/><path d="M3 3l9 9M3 9l5 5M9 3l5 5"/><path d="m12 20 4 2M20 12l2 4"/>',
   d_firtina: '<path d="M12 3a9 9 0 1 1-8.5 6"/><path d="M12 7a5 5 0 1 1-4.7 3.3"/><path d="m4 20 16-4"/><path d="m4 4 16 4"/><circle cx="12" cy="12" r="1.6"/>',
   i_kesis: '<circle cx="12" cy="12" r="8"/><path d="m5 5 14 14"/><path d="m19 5-14 14"/><path d="M12 4v16"/>',
   e_golge: '<path d="M3 12h9"/><path d="m9 7 5 5-5 5"/><path d="M15 4l6 16"/><path d="M19 4l-3 8"/>',
@@ -4496,7 +4512,7 @@ export async function lobbyShowChar(c) {
   lobbyFlourish(true);
 }
 // seçilen karakter gösteri yapar (Metin2 gibi): ışık sütununda belirir, selam, vuruşlar, sınıfına özel beceriler; durunca kendi kendine devam eder
-const LOBBY_SKILLS = { paladin: [0, 1, 2, 3], daelithra: [4, 0, 2, 1], savasci: [1, 0, 3], ninja: [2, 0, 1], sura: [2, 0, 3], saman: [2, 1, 3], okcu: [2, 0, 3], elf: [0, 1, 2, 3], imparatorice: [0, 2, 1, 3] };
+const LOBBY_SKILLS = { paladin: [0, 1, 2, 3], daelithra: [3, 0, 2, 1], savasci: [1, 0, 3], ninja: [2, 0, 1], sura: [2, 0, 3], saman: [2, 1, 3], okcu: [2, 0, 3], elf: [0, 1, 2, 3], imparatorice: [0, 2, 1, 3] };
 function lobbyFlourish(appear) {
   const o = lobby.char; if (!o) return;
   const lk = (o.look && o.look.skin) || o.cls, list = SKILLS[lk] || SKILLS[o.cls] || [], order = LOBBY_SKILLS[lk] || LOBBY_SKILLS[o.cls] || [1, 0];
