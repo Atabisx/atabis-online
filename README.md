@@ -1886,3 +1886,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Silah parlama kabuğu, orta ışık ve kıvılcım yoğunluğu yaklaşık yarıya indirildi (silah artık ışıktan seçilmez oluyordu).
 - Herkese hediye "Işık Kanadı" (halo türü) karakterde artık çizilmiyor; eşya ve statları envanterde/ekipmanda duruyor. Diğer (model) kanatlar aynen görünür.
 - Telefonda denenmedi.
+
+### 9.228 Yeni iksir şişesi: sarmaşıklı cam şişe, tüm iksirlerde
+- Yüklenen `botle.fbx` (480 bin köşeli, dokusuz) hafif GLB'ye çevrildi (~0.8 MB): cam şişe (yarı saydam), sıvı, mantar tıpa ve sarmaşık dalı.
+- Kırmızı, mavi, mor, yeşil ve diğer tüm iksirler (güçlendirme iksirleri, otomatik iksirler dahil) bu şişeyi kullanır; yalnız sıvının rengi iksirin rengine boyanır.
+- Telefonda ve gerçek envanterde simge boyutu denenmedi; yalnızca test sahnesinde renkler kontrol edildi. `Love_Potion.FBX` (320 MB) ve `potion-bottles.rar` kullanılmadı.

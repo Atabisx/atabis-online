@@ -2478,6 +2478,12 @@ const ICONS = {
   pet: '<circle cx="12" cy="15" r="5"/><circle cx="6" cy="9" r="2"/><circle cx="18" cy="9" r="2"/><circle cx="9" cy="5" r="1.6"/><circle cx="15" cy="5" r="1.6"/>',
 };
 // ---------- gerçekçi 3D simgeler (icons.js) ----------
+function potionModelOf(def) {   // bütün iksirler (kırmızı/mavi/mor/yeşil/otomatik...) aynı sarmaşıklı şişe modeli; yalnız sıvı rengi değişir
+  if (!def.color) return icons.potionMesh(def);
+  const g = itemModel('iksir', icons.potionMesh(def));
+  g.userData.ready.then(() => g.traverse((o) => { if (o.isMesh && o.material && o.material.name === 'sivi') { o.material = o.material.clone(); o.material.color.set(def.color); o.material.emissive.set(def.color); o.material.emissiveIntensity = 0.3; } }));
+  return g;
+}
 function iconBuilder(key, def) {
   const s = def.slot;
   if (s === 'weapon' || key === 'kazma') return () => weaponMesh(def);
@@ -2500,13 +2506,7 @@ function iconBuilder(key, def) {
   if (s === 'bracelet') return () => (def.model && ITEM_MODELS[def.model] ? itemModel(def.model, null) : icons.braceletMesh(def));
   if (s === 'earring') return () => (def.model && ITEM_MODELS[def.model] ? itemModel(def.model, null) : icons.earringMesh(def));
   if (s === 'necklace') return () => (def.model && ITEM_MODELS[def.model] ? itemModel(def.model, null) : icons.necklaceMesh(def));
-  if (s === 'potion') return () => {
-    if (!def.color || def.buff) return icons.potionMesh(def);
-    const g = itemModel('iksir', icons.potionMesh(def));
-    // sıvı rengi iksirin rengine boyanır (kırmızı can, mavi mana)
-    g.userData.ready.then(() => g.traverse((o) => { if (o.isMesh && o.material && o.material.name === 'sivi') { o.material = o.material.clone(); o.material.color.set(def.color); o.material.emissive.set(def.color); o.material.emissiveIntensity = 0.25; } }));
-    return g;
-  };
+  if (s === 'potion') return () => potionModelOf(def);
   if (s === 'gem') return () => {
     if (!(def.model && ITEM_MODELS[def.model])) return icons.pearlMesh(def.color);
     const g = itemModel(def.model, icons.pearlMesh(def.color), true);
@@ -2536,7 +2536,7 @@ function iconBuilder(key, def) {
   if (key === 'pet_sandik') return () => icons.chestBoxMesh('#5a3a6a', '#ffd36b');
   if (def.glove) return () => icons.gloveMesh();
   if (def.timed && def.timed.kind === 'expring') return () => icons.ringMesh('#ffd23f');
-  if (def.timed) return () => icons.potionMesh({ ...def, color: def.color });
+  if (def.timed) return () => potionModelOf({ ...def, color: def.color || '#e0453a' });
   if (key === 'at_muhru' || key === 'savas_muhru' || key === 'mamut_muhru' || key === 'raptor_muhru') return () => mountIcon(key === 'at_muhru' ? 'at' : key === 'mamut_muhru' ? 'yunlu_mamut' : key === 'raptor_muhru' ? 'raptor_binek' : 'kaplan_binek');
   if (key === 'bulut_muhru') return () => buildCloudMount().root;
   if (key === 'isin_yuzugu') return () => icons.ringMesh();
