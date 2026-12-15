@@ -3309,11 +3309,14 @@ function ejderDiz(sk, ctx, f, face, follow, T) {
   }, { onEnd: () => { if (sf) sf.dispose(); if (rib) rib.dispose(); } });
 }
 
-// ateş vuruşlu taş golem: eliyle yere çakar; yerden halka halinde alev sütunları, çatlaklar ve kor çıkar
-export function golemFireSlam(x, z) {
-  groundSlam(x, z, '#ff6a2a', 3.4, 1.4); shockwave(x, z, 4.2, '#ff8a3a', 0.6);
-  for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; fissure(x, z, a, 3.2, i % 2 ? '#ff7a2a' : '#ffb04a', { n: 1, spread: 0 }); }
-  fireColumn(x, z, 0.9, 0.3, 4.5, 1.2, { grow: 0.25 });
-  for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2 + 0.3; later(() => fireColumn(x + Math.cos(a) * 1.9, z + Math.sin(a) * 1.9, 0.6, 0.2, 3.4, 1.0, { grow: 0.2 }), 80 + i * 50); }
-  fireBurst(x, 0.5, z, 36, 10, { up: 4, gravity: 4 }); scorch(x, z, 2.6, 2.5); shakeCam(0.35, 0.3, x, z);
+// ateş vuruşlu taş golem: eliyle yere çakar; kubbe patlaması, uçuşan kayalar, çatlaklar ve halka halinde alev sütunları (s: boyut çarpanı)
+export function golemFireSlam(x, z, s = 1) {
+  groundSlam(x, z, '#ff6a2a', 4.4 * s, 1.8); flash(x, 1.0, z, '#ffb04a', 140, 0.35);
+  shockwave(x, z, 5.5 * s, '#ff8a3a', 0.7); later(() => shockwave(x, z, 8.5 * s, '#ffcf6a', 0.9), 120);
+  blastDome(x, z, 3.4 * s, '#ff7a2a'); flyRocks(x, z, 3.4 * s, '#6a5a50', 12);
+  for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; fissure(x, z, a, 4.8 * s, i % 2 ? '#ff7a2a' : '#ffc060', { n: 1, spread: 0 }); }
+  fireColumn(x, z, 1.3 * s, 0.4 * s, 7 * s, 1.5, { grow: 0.2 });
+  for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + 0.2; later(() => fireColumn(x + Math.cos(a) * 2.8 * s, z + Math.sin(a) * 2.8 * s, 0.8 * s, 0.25 * s, 4.8 * s, 1.2, { grow: 0.18 }), 60 + i * 45); }
+  for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; later(() => fireColumn(x + Math.cos(a) * 5.2 * s, z + Math.sin(a) * 5.2 * s, 0.6 * s, 0.2 * s, 3.2 * s, 1.0, { grow: 0.15 }), 360 + i * 40); }
+  fireBurst(x, 0.5, z, 80, 14, { up: 6, gravity: 5 }); embers(x, 0.3, z, 40, 4 * s, 8); scorch(x, z, 3.6 * s, 3.5); shakeCam(0.6, 0.45, x, z);
 }

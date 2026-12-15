@@ -614,7 +614,7 @@ LEVEL_MAPS = {
         ('lb_sirtlan', 'Sırtlan Reisi Kahkaha', 87, 'wolf', '#c9a36a', 2.6, {'model': 'sirtlan', 'aura': '#ffb347', 'hitR': 2.6, 'n': 3}),
         ('lb_uzayli', 'Uzaylı Avcı', 88, 'humanoid', '#7fd1a8', 2.4, {'model': 'uzayli', 'aura': '#7fffd4', 'hitR': 3.0, 'n': 3})]),
 }
-ALLOWED_BOSSES = {'daelithra', 'dragona', 'sakura_ejder', 'galiark', 'gulyabani', 'kobra', 'hiclik', 'ejdermuhafiz', 'noel_boss', 'lb_uzayli', 'lb_sirtlan', 'lb_ates', 'zej_golge', 'zkralice', 'dunyaboss'}   # oyunda kalan tüm boss'lar
+ALLOWED_BOSSES = {'daelithra', 'dragona', 'sakura_ejder', 'galiark', 'gulyabani', 'kobra', 'hiclik', 'ejdermuhafiz', 'noel_boss', 'lb_uzayli', 'lb_sirtlan', 'lb_ates', 'zej_golge', 'zkralice', 'dunyaboss', 'b2golem', 'b2kurbaga'}   # oyunda kalan tüm boss'lar
 KEEP_BOSSES = {'zkralice', 'dunyaboss'}   # olay sistemleri buna bağlı: zindan ve dünya boss'u
 # metin haritalarının dev boss'ları: para ve level kasılır (her harita farklı, 3'er tane, çok büyük)
 GIANT_BOSSES = {
@@ -945,9 +945,15 @@ def build(items):
     fg = dict(mobs['tasgolem']); fg['name'] = 'Ateş Vuruşlu Taş Golem'; fg['style'] = {'model': 'golem', 'fireSlam': True, 'tint': '#d8b090'}; fg['scale'] = 1.25
     fg['range'] = 3.2; fg['cd'] = 2400; fg['hp'] = int(fg['hp'] * 1.4)
     mobs['ateskolem'] = fg
-    maps.append({'id': len(maps), 'name': 'Demirci Köyü', 'minLevel': 1, 'theme': 'forge_village', 'village': False,
-                 'tier': 0, 'seed': 8181, 'bounds': [-95, 145], 'spawns': [{'mob': 'ateskolem', 'count': 14}, {'mob': 'kurbaga', 'count': 18}],
-                 'bosses': [], 'stoneDrops': [], 'stones': 0, 'noSpawn': [[25, 14, 22]],
+    # Boss Vadisi 2: oyuncuların kasıldığı büyük harita (Demirci Köyü'nden dönüştü): ateş golemleri, büyük kurbağalar, iki boss
+    fr = dict(mobs['kurbaga']); fr['scale'] = 2.6; fr['range'] = 3.6; fr['hp'] = int(fr['hp'] * 1.3); mobs['kurbaga2'] = fr
+    bg = dict(fg); bg.update({'name': 'Kadim Ateş Golemi', 'scale': 3.2, 'hp': fg['hp'] * 12, 'atk': int(fg['atk'] * 1.4), 'boss': True, 'respawn': 120, 'hitR': 3.4, 'range': 4.4, 'aggro': 9,
+                              'style': {'model': 'golem', 'fireSlam': True, 'tint': '#d8b090', 'aura': '#ff6a3d'}}); mobs['b2golem'] = bg
+    bf = dict(mobs['kurbaga']); bf.update({'name': 'Dev Boynuzlu Kurbağa', 'scale': 5.0, 'hp': bf['hp'] * 12, 'atk': int(bf['atk'] * 1.4), 'boss': True, 'respawn': 120, 'hitR': 3.6, 'range': 4.6, 'aggro': 9,
+                                           'style': {'model': 'kurbaga', 'aura': '#9fff7f'}}); mobs['b2kurbaga'] = bf
+    maps.append({'id': len(maps), 'name': 'Boss Vadisi 2', 'minLevel': 1, 'theme': 'forge_village', 'village': False,
+                 'tier': 0, 'seed': 8181, 'bounds': [-95, 145], 'spawns': [{'mob': 'ateskolem', 'count': 18}, {'mob': 'kurbaga2', 'count': 22}],
+                 'bosses': ['b2golem'] * 3 + ['b2kurbaga'] * 3, 'stoneDrops': [], 'stones': 0, 'noSpawn': [[25, 14, 22]],
                  'spawn': [25, 14], 'portals': [], 'decor': []})
     for m in maps:   # silinen haritalar: kimse giremez, yaratık doğmaz (harita numaraları kaymasın diye kayıt kalır)
         if m['name'] in ('Kum Denizi', 'Çöl Ovası', 'Noel Baba Diyarı'):

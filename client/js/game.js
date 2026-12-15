@@ -2480,12 +2480,13 @@ function updateMobs(dt) {
       if (u >= 0 && m.arms.length) {
         const ss = (k) => k * k * (3 - 2 * k), cl = (k) => Math.min(1, Math.max(0, k));
         let a;
-        if (u < 0.6) a = 1.6 * ss(cl(u / 0.6));
-        else if (u < 0.7) a = 1.6 - 3.2 * ss(cl((u - 0.6) / 0.1));
+        if (u < 0.6) a = 2.0 * ss(cl(u / 0.6));
+        else if (u < 0.68) a = 2.0 - 3.6 * ss(cl((u - 0.6) / 0.08));
         else if (u < 0.85) a = -1.6;
         else a = -1.6 * (1 - ss(cl((u - 0.85) / 0.15)));
+        m.v.root.rotation.x = 0;
         for (const b of m.arms) b.rotateX(a);
-        const dip = u > 0.6 && u < 0.9 ? 0.18 * Math.sin(cl((u - 0.6) / 0.3) * Math.PI) : 0;   // çarpmada gövde çöker
+        const dip = u > 0.6 && u < 0.9 ? 0.3 * Math.sin(cl((u - 0.6) / 0.3) * Math.PI) : 0;   // çarpmada gövde çöker
         m.v.root.position.y -= dip;
       }
     }
@@ -4055,7 +4056,7 @@ export function startGame(sock, opts = {}) {
     const fs = !!(m && m.def && m.def.style && m.def.style.fireSlam);   // ateş vuruşlu golem: 1 sn'lik yavaş kaldır-çak hareketi
     if (m) { m.atkT = fs ? 1.0 : 0.4; m.fs = fs; const tp = players[target]; if (tp) { const mp0 = m.v.root.position; m.ry = Math.atan2(tp.group.position.x - mp0.x, tp.group.position.z - mp0.z); } }
     // hasar/ses/kıvılcım, vuruş animasyonunun temas anında (~0.2 sn sonra) gelir: yaratık önce savurur, sonra can gider
-    setTimeout(() => mobImpact(m, target, dmg, miss), m ? (fs ? 700 : 200) : 0);
+    setTimeout(() => mobImpact(m, target, dmg, miss), m ? (fs ? 680 : 200) : 0);
   });
   const mobImpact = (m, target, dmg, miss) => {
     if (miss) { const p = players[target]; if (p) floatText('ISKA', p.group.position.x, 2.4, p.group.position.z, false); return; }
@@ -4068,7 +4069,7 @@ export function startGame(sock, opts = {}) {
       fx.hitSpark({ x: p.group.position.x, y: 1.2, z: p.group.position.z }, true, 'blade');
     }
     // ateş vuruşlu golem: eliyle yere çakar, hedefin bulunduğu yerden alev çıkar
-    if (m && p && m.def && m.def.style && m.def.style.fireSlam) { fx.golemFireSlam(p.group.position.x, p.group.position.z); sfx.hit('stone', true, { x: p.group.position.x, z: p.group.position.z }); if (target === myId) { shake.amp = Math.max(shake.t > 0 ? shake.amp : 0, 0.7); shake.t = shake.dur = 0.4; } }
+    if (m && p && m.def && m.def.style && m.def.style.fireSlam) { fx.golemFireSlam(p.group.position.x, p.group.position.z, m.def.boss ? 1.5 : 1.15); sfx.hit('stone', true, { x: p.group.position.x, z: p.group.position.z }); if (target === myId) { shake.amp = Math.max(shake.t > 0 ? shake.amp : 0, 0.7); shake.t = shake.dur = 0.4; } }
     // ağır vuruşlu yaratıklar (style.heavy): güçlü temas kıvılcımı, kamera sarsıntısı
     if (m && p && m.def && m.def.style && m.def.style.heavy) {
       const mp = m.v.root.position; m.ry = Math.atan2(p.group.position.x - mp.x, p.group.position.z - mp.z);

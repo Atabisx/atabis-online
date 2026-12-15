@@ -2012,3 +2012,7 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.248 Ateş vuruşlu golem: gerçek kaldır-çak hareketi
 - Golem iki kolunu başının üstüne kaldırıp (0,6 sn) hızla yere çakar; çarpma anında gövde çöker, kamera sarsılır, hedefin altından alev sütunları ve çatlaklar çıkar (hasar ve efekt çarpma anında, 0,7 sn).
+
+### 9.249 Boss Vadisi 2 (eski Demirci Köyü), daha sert golem, büyük kurbağa
+- Harita adı **Boss Vadisi 2** (no. 29, herkese açık): 18 Ateş Vuruşlu Taş Golem, 22 büyük Boynuzlu Kurbağa (×2,6), 3 Kadim Ateş Golemi ve 3 Dev Boynuzlu Kurbağa boss'u (kasılma haritası).
+- Golem darbesi: kollar daha yükseğe kalkıp daha sert iner; kubbe patlaması, uçuşan kayalar, iki şok dalgası, 15 alev sütunu, çatlaklar, daha güçlü sarsıntı (boss'ta ×1,5 büyük).
