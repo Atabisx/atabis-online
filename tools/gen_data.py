@@ -1060,7 +1060,7 @@ if __name__ == '__main__':
         for m in maps:
             if m['name'] == 'Boss Vadisi':
                 m['fixedMobs'] = [{'mob': 'dragona', 'x': -46, 'z': zz} for zz in (13, 19, 25, 31, 37)]   # giriş (portal x=-62, doğuş x=-57) önünde 5 nöbetçi
-                m['bosses'] = list(m['bosses']) + ['hiclik'] * 10 + ['ejdermuhafiz'] * 10 + ['kobra'] * 10 + ['sakura_ejder'] * 6 + ['galiark'] * 6 + ['gulyabani'] * 6 + ['daelithra'] * 6
+                m['bosses'] = list(m['bosses']) + ['hiclik'] * 10 + ['ejdermuhafiz'] * 10 + ['kobra'] * 10 + ['galiark'] * 6 + ['gulyabani'] * 6 + ['daelithra'] * 6
     for m in maps:   # izin verilmeyen boss'lar her haritadan kalktı
         bs = m.get('bosses') or []
         if bs and isinstance(bs[0], str):

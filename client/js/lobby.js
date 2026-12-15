@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import * as fx from './fx.js';
 import { loadModel } from './entities/models.js';
+import { buildWorld } from './lobbyworld.js';
 
 const M = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.85, metalness: 0.05, ...o });
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -89,7 +90,7 @@ export function buildStage() {
   const gold = M('#c9a14a', { metalness: 0.7, roughness: 0.35, emissive: '#3a2a08' });
   const lacquer = M('#7a150f', { roughness: 0.4, metalness: 0.15, emissive: '#1c0402' });
 
-  const sky = skyDome(); g.add(...sky);
+  const sky = skyDome(); g.add(...sky); const oldBack = [...sky];
   // zemin: çimen; sunağa giden taş döşeli yol ve kenar taşları
   const ground = new THREE.Mesh(new THREE.CircleGeometry(110, 48), M('#ffffff', { map: grassTex([40, 40]) }));
   ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; g.add(ground);
@@ -148,13 +149,13 @@ export function buildStage() {
   const pa = pagoda(7, 2.2); pa.position.set(-26, -1, -70); g.add(pa);
   const pb = pagoda(5, 1.7); pb.position.set(34, -1, -78); g.add(pb);
   const pc = pagoda(4, 1.2); pc.position.set(6, -1, -52); g.add(pc);
-  g.add(ridge(105, 34, '#1f0d10', 1.2, -2), ridge(150, 52, '#150a0d', 4.7, -3), ridge(215, 80, '#0c0507', 8.1, -4));
+  { const rs = [ridge(105, 34, '#1f0d10', 1.2, -2), ridge(150, 52, '#150a0d', 4.7, -3), ridge(215, 80, '#0c0507', 8.1, -4)]; g.add(...rs); oldBack.push(...rs, pa, pb); }
   // ay + hale
   const moon = new THREE.Mesh(new THREE.CircleGeometry(9, 40), new THREE.MeshBasicMaterial({ color: '#f0c9a0', fog: false }));
   moon.position.set(-60, 62, -190); g.add(moon);
   const moonBase = moon.material.map;
   const moonGlow = new THREE.Mesh(new THREE.CircleGeometry(30, 40), new THREE.MeshBasicMaterial({ map: glow('rgba(255,120,90,1)'), transparent: true, opacity: 0.5, fog: false, depthWrite: false, blending: THREE.AdditiveBlending }));
-  moonGlow.position.set(-60, 62, -191); g.add(moonGlow);
+  moonGlow.position.set(-60, 62, -191); g.add(moonGlow); oldBack.push(moon, moonGlow);
   // yol boyunca taş fenerler (ışıklı)
   const lights = [], lampFrom = g.children.length;
   const tint = M('#8a8274', { map: stoneTex('#8c8476', [1, 1]) });
@@ -207,13 +208,13 @@ export function buildStage() {
   // sakura yaprakları (süzülen)
   const NP = LOW ? 60 : 160, petals = [];
   for (let i = 0; i < NP; i++) petals.push({ x: rnd(-14, 14), y: rnd(0, 12), z: rnd(-8, 14), ph: rnd(0, 6.28) });
-  const state = { altar, lamps, ground, group: g, braziers, rune, rune2, pillar, spot, banners, mist, petals, lights, t: 0, hall, dragons, moon, moonGlow, pagC: pc, plazaOn: false };
+  const state = { altar, lamps, ground, group: g, braziers, rune, rune2, pillar, spot, banners, mist, petals, lights, t: 0, hall, dragons, moon, moonGlow, pagC: pc, plazaOn: false, oldBack };
   state.plaza = buildPlaza(state);
   return state;
 }
 
-export function updateStage(st, dt) {
-  st.t += dt;
+export function updateStage(st, dt, camera) {
+  st.t += dt; if (st.plazaOn && st.world) st.world.update(dt, camera);
   st.rune.rotation.z += dt * 0.15; st.rune2.rotation.z -= dt * 0.1;
   st.rune.material.opacity = 0.5 + Math.sin(st.t * 1.4) * 0.14;
   st.pillar.material.opacity = 0.06 + Math.sin(st.t * 0.9) * 0.025;
@@ -296,7 +297,8 @@ function buildPlaza(st) {
   const wallM = M('#3a2420', { emissive: '#120805' }), roofM = M('#22323f', { emissive: '#0a141c', roughness: 0.55 }), stoneM = M('#5a5046', { emissive: '#14100c', map: stoneTex('#5f564b', [3, 1]) });
   const put = (mesh, x, y, z) => { mesh.position.set(x, y, z); mesh.castShadow = false; P.add(mesh); return mesh; };
   // --- tapınak (uzakta, ortada): basamaklar, kırmızı sütunlu ana salon, üç katlı kıvrık çatı, parlayan kapı ---
-  const T = new THREE.Group(); T.position.set(0, 0, -88); P.add(T);
+  const WORLD = buildWorld({ pagoda }); P.add(WORLD.group); st.world = WORLD;
+  const T = new THREE.Group(); T.position.set(0, 0, -88); T.visible = false; P.add(T);
   [[40, 1.0, 24], [34, 1.0, 20], [28, 1.0, 16]].forEach(([w, hh, d], i) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, hh, d), stoneM); b.position.set(0, hh / 2 + i * 1.0, 8 - i * 2); T.add(b); });
   const hall = new THREE.Mesh(new THREE.BoxGeometry(22, 7.5, 9), wallM); hall.position.set(0, 3 + 3.75, 0); T.add(hall);
   const gate = new THREE.Mesh(new THREE.PlaneGeometry(7, 6), new THREE.MeshBasicMaterial({ color: '#ff5a24', transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false })); gate.position.set(0, 6.4, 4.6); T.add(gate);
@@ -307,15 +309,8 @@ function buildPlaza(st) {
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const tip = new THREE.Mesh(new THREE.ConeGeometry(0.32, 1.6, 5), gold); tip.position.set(sx * w * 0.5, y + 0.9, sz * d * 0.5); tip.rotation.z = -sx * 0.7; T.add(tip); }
   });
   const fin = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.16, 4, 6), gold); fin.position.set(0, 22.5, 0); T.add(fin);
-  for (const sx of [-1, 1]) { const w = pagoda(6, 1.5); w.position.set(sx * 46, 0, -92); P.add(w); const w2 = pagoda(4, 1.1); w2.position.set(sx * 68, 0, -78); P.add(w2); }
-  const tLight = new THREE.PointLight('#ff6a30', 160, 70, 1.5); tLight.position.set(0, 8, -72); P.add(tLight);
   // merdiven yolu: kapıdan öne uzanan taş
-  const stairs = new THREE.Mesh(new THREE.PlaneGeometry(10, 70), M('#ffffff', { map: stoneTex('#4a4239', [2, 14]), emissive: '#0a0504' })); stairs.rotation.x = -Math.PI / 2; stairs.position.set(0, 0.03, -42); P.add(stairs);
   // --- şelale ve kayalıklar (sağ arka) ---
-  const rockM = M('#27324a', { flatShading: true, emissive: '#080c16' });
-  for (let i = 0; i < 6; i++) { const r = new THREE.Mesh(new THREE.IcosahedronGeometry(rnd(7, 12), 0), rockM); r.position.set(58 + rnd(0, 24), rnd(4, 20), -80 - rnd(0, 20)); r.scale.y = rnd(1.3, 2); P.add(r); }
-  const wTex = waterfallTex(); const wf = new THREE.Mesh(new THREE.PlaneGeometry(8, 34), new THREE.MeshBasicMaterial({ map: wTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); wf.position.set(60, 18, -66); wf.rotation.y = -0.35; P.add(wf);
-  st.wfTex = wTex;
   // --- dev ejder sancakları: iki yanda uzun direkler ---
   const bt = dragonBanner();
   for (const sx of [-1, 1]) {
@@ -356,6 +351,7 @@ export function setPlaza(st, on) {
   st.plazaOn = on; st.plaza.visible = on;
   if (!st.plaza.parent) st.group.add(st.plaza);
   for (const m of st.hall) m.visible = !on;
+  for (const m of st.oldBack || []) m.visible = !on;
   if (st.pagC) st.pagC.visible = !on;
   if (on) { placeDragons(st); st.moon.position.set(2, 50, -150); st.moon.scale.setScalar(2.1); st.moonGlow.position.set(2, 50, -151); st.moonGlow.scale.setScalar(1.7); st.moon.material.map = st.moonTex; st.moon.material.color.set('#ffffff'); st.moon.material.needsUpdate = true; }
   else { restoreDragons(st); st.moon.position.set(-60, 62, -190); st.moon.scale.setScalar(1); st.moonGlow.position.set(-60, 62, -191); st.moonGlow.scale.setScalar(1); st.moon.material.map = st.moonBase || null; st.moon.material.color.set('#f0c9a0'); st.moon.material.needsUpdate = true; }

@@ -4478,6 +4478,7 @@ export function lobbyMode(mode) {
   scene.background = new THREE.Color('#0a0508');
   fx.setBright(false);
   scene.fog = new THREE.Fog('#0a0508', 22, 95);
+  camera.far = 1700; camera.updateProjectionMatrix();
   hemi.intensity = 0.35; sun.intensity = 0.45;
   sun.position.set(-10, 20, 8); sun.target.position.set(0, 0, 0);
   if (lobby.mode === 'off') lobby.t = 0;
@@ -4606,17 +4607,47 @@ function pedFade() {   // ışık sütunu yukarı doğru silinir
   return (pedFade.t = new THREE.CanvasTexture(cv));
 }
 const PED_COL = { savasci: '#ff9a2a', ninja: '#ff3030', imparatorice: '#ffe08a', daelithra: '#ff3a6a', paladin: '#ffd25a', saman: '#4aff6a', sura: '#b46bff', okcu: '#ff7a2a', elf: '#9a5cff' };
+function runeTex() {
+  if (runeTex.t) return runeTex.t;
+  const cv = document.createElement('canvas'); cv.width = cv.height = 256; const x = cv.getContext('2d'), c = 128;
+  x.strokeStyle = '#fff'; x.fillStyle = '#fff'; x.lineCap = 'round';
+  for (const [r, w] of [[120, 3], [104, 1.5], [60, 2]]) { x.lineWidth = w; x.beginPath(); x.arc(c, c, r, 0, 6.283); x.stroke(); }
+  x.font = '17px serif'; x.textAlign = 'center';
+  for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283; x.save(); x.translate(c + Math.cos(a) * 112, c + Math.sin(a) * 112); x.rotate(a + 1.571); x.fillText('ᛟᚨᚱᛏᛉᚦ'[i % 6], 0, 6); x.restore(); }
+  x.lineWidth = 2; x.beginPath(); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283 - 1.571; x[i ? 'lineTo' : 'moveTo'](c + Math.cos(a) * 60, c + Math.sin(a) * 60); } x.closePath(); x.stroke();
+  x.beginPath(); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283 + 1.571 - 3.1416 / 6 * 0; x[i ? 'lineTo' : 'moveTo'](c + Math.cos(a) * 60, c + Math.sin(a) * 60); } x.closePath(); x.stroke();
+  x.beginPath(); x.arc(c, c, 18, 0, 6.283); x.stroke();
+  for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; x.beginPath(); x.moveTo(c + Math.cos(a) * 64, c + Math.sin(a) * 64); x.lineTo(c + Math.cos(a) * 100, c + Math.sin(a) * 100); x.stroke(); }
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return (runeTex.t = t);
+}
+function stoneMat() {
+  if (stoneMat.m) return stoneMat.m;
+  const cv = document.createElement('canvas'); cv.width = cv.height = 128; const x = cv.getContext('2d');
+  x.fillStyle = '#2b2624'; x.fillRect(0, 0, 128, 128);
+  for (let i = 0; i < 1400; i++) { const v = Math.random() - 0.5; x.fillStyle = v > 0 ? `rgba(255,235,210,${v * 0.12})` : `rgba(0,0,0,${-v * 0.3})`; x.fillRect(Math.random() * 128, Math.random() * 128, 1 + Math.random() * 4, 1 + Math.random() * 4); }
+  x.strokeStyle = 'rgba(0,0,0,.45)'; x.lineWidth = 2; for (let i = 0; i < 4; i++) { x.beginPath(); x.moveTo(0, i * 32 + 4); x.lineTo(128, i * 32 + 4); x.stroke(); }
+  const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(4, 1); t.colorSpace = THREE.SRGBColorSpace;
+  return (stoneMat.m = new THREE.MeshStandardMaterial({ map: t, color: '#ffffff', roughness: 0.62, metalness: 0.18 }));
+}
+// karakter platformu: iki kat taş kaide, üstünde büyülü rün çemberi; seçilince parlar ve altın/kırmızı halka döner
 function makePed(col = '#ff3a1a') {
-  const g = new THREE.Group();
-  const stone = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.2, 0.9, 20), new THREE.MeshStandardMaterial({ color: '#241a18', roughness: 0.7, metalness: 0.3 }));
-  stone.position.y = 0.45; g.add(stone);
+  const g = new THREE.Group(), sm = stoneMat();
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(1.32, 1.42, 0.3, 28), sm); base.position.y = 0.15; g.add(base);
+  const stone = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.26, 0.62, 28), sm); stone.position.y = 0.61; g.add(stone);
+  const lip = new THREE.Mesh(new THREE.TorusGeometry(1.1, 0.045, 8, 48), new THREE.MeshStandardMaterial({ color: '#c9a04a', metalness: 0.85, roughness: 0.32 })); lip.rotation.x = Math.PI / 2; lip.position.y = 0.92; g.add(lip);
+  const rune = new THREE.Mesh(new THREE.CircleGeometry(1.06, 40), new THREE.MeshBasicMaterial({ map: runeTex(), color: col, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false }));
+  rune.rotation.x = -Math.PI / 2; rune.position.y = 0.93; g.add(rune);
   const ring = new THREE.Mesh(new THREE.TorusGeometry(1.06, 0.05, 8, 40), new THREE.MeshBasicMaterial({ color: col }));
   ring.rotation.x = Math.PI / 2; ring.position.y = 0.9; g.add(ring);
-  const glowd = new THREE.Mesh(new THREE.CircleGeometry(1.4, 28), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.12, blending: THREE.AdditiveBlending, depthWrite: false }));
+  // seçilince dönen enerji halkası (kesikli): altın dış, kırmızı iç
+  const orb = new THREE.Group(); orb.position.y = 1.0; orb.visible = false; g.add(orb);
+  const o1 = new THREE.Mesh(new THREE.RingGeometry(1.2, 1.3, 48, 1, 0, Math.PI * 1.55), new THREE.MeshBasicMaterial({ color: '#ffd36b', transparent: true, opacity: 0.95, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })); o1.rotation.x = -Math.PI / 2; orb.add(o1);
+  const o2 = new THREE.Mesh(new THREE.RingGeometry(1.0, 1.06, 48, 1, 0, Math.PI * 1.2), new THREE.MeshBasicMaterial({ color: '#ff3a2a', transparent: true, opacity: 0.9, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })); o2.rotation.x = -Math.PI / 2; orb.add(o2);
+  const glowd = new THREE.Mesh(new THREE.CircleGeometry(1.7, 28), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.12, blending: THREE.AdditiveBlending, depthWrite: false }));
   glowd.rotation.x = -Math.PI / 2; glowd.position.y = 0.04; g.add(glowd);
   const col2 = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.05, 3.6, 24, 1, true), new THREE.MeshBasicMaterial({ color: col, alphaMap: pedFade(), transparent: true, opacity: 0.12, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));   // podyumdan yükselen renkli ışık sütunu
   col2.position.y = 2.5; g.add(col2);
-  g.scale.setScalar(0.82); g.userData = { ring, glowd, col, col2 };
+  g.scale.setScalar(0.82); g.userData = { ring, glowd, col, col2, rune, orb, o1, o2 };
   return g;
 }
 // list: [{id,name,class,level,equip}], selId: seçili karakter (yoksa null)
@@ -4658,7 +4689,7 @@ export function lobbySelect(id) {
   const was = lobby.sel;
   lobby.sel = e;
   lobby.char = e ? e.o : null; lobby.charKey = e ? 'line' : null;
-  if (e && e !== was && e.o) { lobby.yaw = 0; lobby.punch = 1; lobbyFlourish(true); sfx.click(); }
+  if (e && e !== was && e.o) { lobby.yaw = 0; lobby.punch = 1; lobby.swish = was ? Math.sign((e.x - was.x) || 1) : 0; lobbyFlourish(true); sfx.click(); }
 }
 function lineUpdate(dt) {
   for (const m of lobby.st.altar) m.visible = false; for (const m of lobby.st.lamps) m.visible = false; lobby.st.ground.material.color.set('#3a2e2a');
@@ -4677,8 +4708,10 @@ function lineUpdate(dt) {
     const pc = e.ped.userData.col;
     ring.material.color.set(on ? '#ffd36b' : pc); ring.scale.setScalar(on ? 1 + pulse * 0.04 : 1);
     glowd.material.color.set(on ? '#ffc04a' : pc); glowd.material.opacity = on ? 0.35 + pulse * 0.2 : 0.16;
+    { const u = e.ped.userData; e.act = (e.act || 0) + ((on ? 1 : 0) - (e.act || 0)) * Math.min(1, dt * 5); u.rune.material.opacity = 0.3 + e.act * 0.7 + (on ? pulse * 0.15 : 0); u.rune.material.color.set(on ? '#ffd36b' : pc); u.rune.rotation.z += dt * (0.15 + e.act * 0.9); u.orb.visible = e.act > 0.03; u.orb.scale.setScalar(0.85 + e.act * 0.15); u.orb.rotation.y += dt * 1.6; u.o2.rotation.z -= dt * 3.2; u.o1.material.opacity = e.act * 0.95; u.o2.material.opacity = e.act * 0.9; }
     e.ped.userData.col2.material.color.set(on ? '#ffd36b' : pc); e.ped.userData.col2.material.opacity = on ? 0.2 + pulse * 0.06 : 0.11;
     for (const f of e.flares) { const tw = Math.pow(Math.max(0, Math.sin(t * 1.9 + f.ph)), 8); f.sp.scale.setScalar((on ? 0.35 : 0.2) + tw * (on ? 1.4 : 0.8)); f.sp.material.opacity = 0.35 + tw * 0.65; }
+    if (on && Math.random() < 0.5) { const a = Math.random() * 6.283, rr = 0.9 + Math.random() * 0.5; fx.emit(e.x + Math.cos(a) * rr, 0.95, e.z + Math.sin(a) * rr - 0.2, { vy: 1.6 + Math.random() * 1.6, vx: 0, vz: 0, color: Math.random() < 0.6 ? '#ffd36b' : '#ff4a2a', size: 0.12, life: 1.6, drag: 0.2, grow: -0.06 }); }
     if (Math.random() < (on ? 0.5 : 0.12)) fx.emit(e.x + (Math.random() - 0.5) * 1.6, 1, e.z + (Math.random() - 0.5) * 1.2, { vy: 0.8 + Math.random(), vx: (Math.random() - 0.5) * 0.3, vz: 0, color: on ? '#ffd36b' : '#ff5a1f', size: on ? 0.2 : 0.14, life: 1.4, drag: 0.4, grow: -0.1 });
   });
   const n = lobby.neu; if (n && n.plus) { n.ped.userData.glowd.material.opacity = 0.1 + 0.06 * Math.sin(t * 2); n.mark.rotation.y = t; n.mark.position.y = 1.7 + Math.sin(t * 2) * 0.08; }
@@ -4698,7 +4731,8 @@ function lineUpdate(dt) {
   const tz = sel ? selZ - lobby.punch * 0.9 : baseZ, fx0 = sel ? sel.x * (portrait ? 0 : 0.08) : 0, shift = pf * tanH * tz;
   const cam = lobby.cam || (lobby.cam = { x: 0, y: 2.4, z: 9, lx: 0 });
   const k = Math.min(1, dt * 2.6);
-  cam.x += (fx0 + shift + Math.sin(t * 0.22) * 0.35 - cam.x) * k; cam.z += (tz + Math.sin(t * 0.17) * 0.25 - cam.z) * k; cam.y += ((portrait ? 2.1 : 2.2) + Math.sin(t * 0.3) * 0.12 - cam.y) * k;
+  lobby.swish = (lobby.swish || 0) * Math.max(0, 1 - dt * 2.2);
+  cam.x += (fx0 + shift + Math.sin(t * 0.22) * 0.35 - lobby.swish * 1.1 - cam.x) * k; cam.z += (tz + Math.sin(t * 0.17) * 0.25 - cam.z) * k; cam.y += ((portrait ? 2.1 : 2.2) + Math.sin(t * 0.3) * 0.12 - cam.y) * k;
   cam.lx += (fx0 + shift * 0.9 - cam.lx) * k;
   camera.position.set(cam.x, cam.y, cam.z); camera.lookAt(cam.lx, portrait ? 0.7 : 1.55, 0);
   // ekran konumları: isim levhaları için
@@ -4715,7 +4749,7 @@ export function lobbyRotate(dx) { lobby.yaw += dx * 0.01; }
 export function lobbyReplay() { lobbyFlourish(false); }
 function lobbyUpdate(dt) {
   lobby.t += dt;
-  updateStage(lobby.st, dt);
+  updateStage(lobby.st, dt, camera);
   for (let i = lobby.show.length - 1; i >= 0; i--) if (lobby.t >= lobby.show[i][0]) { const f = lobby.show[i][1]; lobby.show.splice(i, 1); f(); }
   if (lobby.char && !lobby.lineOn) { lobby.char.ry = FACE_OFFSET + lobby.yaw; if ((lobby.mode === 'select' || lobby.mode === 'login') && !lobby.show.length && lobby.t > (lobby.nextShow || 1e9)) lobbyFlourish(false); }
   if (lobby.lineOn && lobby.mode === 'select') {

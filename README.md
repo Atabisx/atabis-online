@@ -1977,3 +1977,10 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - `models/props/kafes_cit.glb` (kafes çit paneli, 1.6 m yüksek, 3.9 m uzun) ve `kaya_tas.glb` (yassı kaya) orman, köy, göl, ada, pagoda, kale kasabası, harabe, kayalık ve ejder vadisi haritalarına eklendi (`m_kafes_cit`, `m_kaya_tas`).
 - `plane.fbx` düz bir kare olduğu için kullanılmadı. Ağaçlar için BlackAlder dokuları (Trunk, Tileable, Decoration, TwoSided) gelirse eklenecek.
 - Test: modeller tek başına yüklenip boyutları doğrulandı; haritada görünüm denenmedi.
+
+### 9.241 Karakter seçme sahnesi: devasa fantastik krallık + canlı platformlar, Boss Vadisi temizliği
+- Yeni `client/js/lobbyworld.js`: gerçek 3B 3 katmanlı dağ sırası (karlı zirveler, yamaç ışıkları), vadi ormanı (InstancedMesh), nehir (ay yansımalı shader), uçurum kayaları üzerinde kaleler + kırmızı köprü, animasyonlu şelaleler (shader), uzak ejderha heykelleri, gökyüzünde dolanan ejderhalar, devasa ay + hale, ışık huzmeleri, kayan sis, kiraz çiçeği yaprakları (InstancedMesh), altın tozu, yükselen gök fenerleri.
+- Karakter platformu: taş kaide + altın kenar + dönen büyülü rün çemberi; seçilince parlar, altın/kırmızı enerji halkaları döner, yukarı enerji parçacıkları çıkar.
+- Kamera: hafif süzülme, seçimde yaklaşma, karakter değişince yana kayma geçişi. Kartlar, istatistik paneli, OYUNA BAŞLA ve modeller değişmedi.
+- Mobilde (`LOW`) daha az parçacık/ejderha/sis ve düşük segmentli dağlar.
+- Boss Vadisi: lav havuzları (turuncu yassı şeyler) ve Sakura Ejder kaldırıldı.
