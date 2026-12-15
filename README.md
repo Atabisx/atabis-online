@@ -1988,3 +1988,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.242 Karakter seçme sahnesi: referans görsele uyarlama (saray, avlu, karstik kayalar)
 - `lobbyworld.js`: ortada basamaklı terasların üstünde kırmızı sütunlu 3 katlı kıvrık çatılı saray (ışıklı pencereler, yan pagodalar), ıslak taş avlu (derzli levhalar, sıcak ışık yansımaları), kırmızı korkuluk, taş fenerler, iki yanda şelaleli karstik kaya sütunları, ejder heykelleri için taş kaideler.
 - Karakter modelleri, kartlar, panel ve butonlar aynı; görsel düz resim değil, tamamı 3B (Three.js).
+
+### 9.243 Karakter seçme arka planı: verilen referans görsel
+- Karakter seçme ekranında arka plan doğrudan `client/img/lobby_bg.jpg` (ekranı kaplayacak şekilde, `cover`); 3B saray/avlu gizlenir, karakterler ve platformları 3B olarak üstünde durur. Dikey telefonda görselin ortası görünür. Giriş ekranı etkilenmez.

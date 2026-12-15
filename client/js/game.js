@@ -4475,6 +4475,7 @@ export function lobbyMode(mode) {
   }
   if (!lobby.st) lobby.st = buildStage();
   if (!lobby.st.group.parent) scene.add(lobby.st.group);
+  lobby.st.group.visible = true;
   scene.background = new THREE.Color('#0a0508');
   fx.setBright(false);
   scene.fog = new THREE.Fog('#0a0508', 22, 95);
@@ -4593,6 +4594,7 @@ function flareTexture() {
   flareTex = new THREE.CanvasTexture(c); return flareTex;
 }
 function clearLine() {
+  if (lobby.st) { lobby.st.group.visible = true; scene.background = new THREE.Color('#0a0508'); scene.fog = new THREE.Fog('#0a0508', 22, 95); }
   if (lobby.st) { setPlaza(lobby.st, false); if (scene.fog) { scene.fog.near = 22; scene.fog.far = 95; } for (const m of lobby.st.altar) m.visible = true; for (const m of lobby.st.lamps) m.visible = true; lobby.st.ground.material.color.set('#ffffff'); }
   for (const e of lobby.line || []) removePlayer(e.o.id);
   if (lobby.fxg) { scene.remove(lobby.fxg); lobby.fxg.traverse((m) => { if (m.geometry) m.geometry.dispose(); }); }
@@ -4659,8 +4661,8 @@ export async function lobbyLineup(list, selId) {
     lobby.lineOn = true; lobby.lineKey = key; lobby.show = [];
     lobby.fxg = new THREE.Group(); scene.add(lobby.fxg);
     const ftex = floorTexture(), floor = new THREE.Mesh(new THREE.CircleGeometry(15, 64), new THREE.MeshStandardMaterial({ color: '#ffffff', map: ftex, roughness: 0.42, metalness: 0.3, emissive: '#2a1208', emissiveMap: ftex }));
-    floor.rotation.x = -Math.PI / 2; floor.position.y = 0.02; floor.receiveShadow = true; lobby.fxg.add(floor);
-    for (const [r, w, col] of [[14.8, 0.08, '#8a6a2a']]) { const rg = new THREE.Mesh(new THREE.RingGeometry(r - w, r, 64), new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide })); rg.rotation.x = -Math.PI / 2; rg.position.y = 0.04; lobby.fxg.add(rg); }
+    floor.rotation.x = -Math.PI / 2; floor.position.y = 0.02; floor.receiveShadow = true; floor.visible = false; lobby.fxg.add(floor);
+    for (const [r, w, col] of [[14.8, 0.08, '#8a6a2a']]) { const rg = new THREE.Mesh(new THREE.RingGeometry(r - w, r, 64), new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide })); rg.rotation.x = -Math.PI / 2; rg.position.y = 0.04; rg.visible = false; lobby.fxg.add(rg); }
     const total = list.length + (list.length < 4 ? 1 : 0), xs = lineXs(total);
     lobby.beam = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.1, 9, 24, 1, true), new THREE.MeshBasicMaterial({ color: '#ffd36b', transparent: true, opacity: 0.0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
     lobby.beam.position.y = 4.5; lobby.fxg.add(lobby.beam);
@@ -4691,7 +4693,16 @@ export function lobbySelect(id) {
   lobby.char = e ? e.o : null; lobby.charKey = e ? 'line' : null;
   if (e && e !== was && e.o) { lobby.yaw = 0; lobby.punch = 1; lobby.swish = was ? Math.sign((e.x - was.x) || 1) : 0; lobbyFlourish(true); sfx.click(); }
 }
+let lobbyBgTex = null;
+function lobbyBackdrop() {   // referans görsel: ekranı kaplayacak şekilde (cover) arka plana serilir
+  if (!lobbyBgTex) { lobbyBgTex = new THREE.TextureLoader().load('img/lobby_bg.jpg'); lobbyBgTex.colorSpace = THREE.SRGBColorSpace; lobbyBgTex.generateMipmaps = false; lobbyBgTex.minFilter = THREE.LinearFilter; }
+  const ia = 1672 / 941, a = camera.aspect, t = lobbyBgTex;
+  if (a < ia) { t.repeat.set(a / ia, 1); t.offset.set((1 - a / ia) / 2, 0); } else { t.repeat.set(1, ia / a); t.offset.set(0, (1 - ia / a) / 2); }
+  scene.background = t; scene.fog = null;
+  if (lobby.st) lobby.st.group.visible = false;
+}
 function lineUpdate(dt) {
+  lobbyBackdrop();
   for (const m of lobby.st.altar) m.visible = false; for (const m of lobby.st.lamps) m.visible = false; lobby.st.ground.material.color.set('#3a2e2a');
   setPlaza(lobby.st, true); if (scene.fog) { scene.fog.near = 34; scene.fog.far = 170; }
   const t = lobby.t, portrait = camera.aspect < 1, far = portrait ? 1.35 : 1, sel = lobby.sel;
