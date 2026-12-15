@@ -1994,3 +1994,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.244 Yeni karakter ekranı: aynı arka plan görseli
 - Yeni karakter oluşturma ekranında da `lobby_bg.jpg` arka plan; sahnede yalnız sunak, rün çemberi ve ışıklar kalır, karakter sunakta durur.
+
+### 9.245 Yeni harita: Demirci Köyü (yapım aşamasında)
+- Harita no 29, gizli ve güvenli (sadece GM ışınlanır: Işınlayıcı/GM komutu). Tema `forge_village`: kuru çimen zemin, kuru ot öbekleri, tarla çiçekleri, kayalar.
+- Demirci evi (`koy_evi`) ve arkasında ayrı **demirci ocağı** (`demirci_ocagi.glb`, 24 bin köşe). Yeni modeller: `demirci_ocagi`, `cicek_tarla`, `kuru_ot` (dokular 512/256'ya küçültüldü).
+- Mevcut harita numaraları değişmedi (yeni harita en sona eklendi).

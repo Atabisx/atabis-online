@@ -31,6 +31,7 @@ const THEMES = {
   dungeon: { ground: '#25211d', ground2: '#221e1a', path: '#2a2622', sky: '#0a0810', fog: [30, 90], props: {} },
   crimson_arena: { ground: '#1a0d0d', ground2: '#160a0a', path: '#2a1210', sky: '#2a0a0c', fog: [70, 320], props: {} },
   arena: { ground: '#5f7a48', ground2: '#5a7444', path: '#9a978e', sky: '#9fb4c8', fog: [60, 140], props: {} },
+  forge_village: { ground: '#a39656', ground2: '#9a8d50', path: '#8a7a5a', sky: '#b4cadc', fog: [45, 100], props: { m_kuru_ot: 26, m_cicek_tarla: 12, m_kaya_tas: 5, rock: 4, rockcl: 3 } },
   village_green: { ground: '#6c9b4b', ground2: '#689748', path: '#b8996a', sky: '#9cc6e4', fog: [45, 95], village: { wall: '#e6d7b6', roofs: ['#3d5a80', '#a8452f'] }, props: { m_kaya_tas: 4, m_kafes_cit: 3, flowers: 14, rockcl: 4, fern: 8, stump: 3, tree: 14, pine: 10, rock: 6 } },
   village_pine: { ground: '#5e8a45', ground2: '#5a8642', path: '#a8895a', sky: '#a8c8dc', fog: [40, 90], village: { wall: '#d9c39a', roofs: ['#7d2f20', '#5a3d24'] }, props: { m_kaya_tas: 4, m_kafes_cit: 3, flowers: 8, rockcl: 4, fern: 12, stump: 4, pine: 30, tree: 6, rock: 8 } },
   forest_mist: { ground: '#4f7a40', ground2: '#4b763c', path: '#7a6a4a', sky: '#b8c4c8', fog: [18, 60], props: { m_kaya_tas: 8, m_kafes_cit: 2, m_orman_hani: 1, rockcl: 6, glowshroom: 16, fern: 18, stump: 7, tree: 45, pine: 25, rock: 10, mushroom: 15, m_kokler: 8, m_diken: 6, m_s_sarmasik: 5, m_c_yesil: 4 } },
@@ -1209,6 +1210,7 @@ function banner(X, Z, rnd) {
 const MODEL_PROPS = {
   col_agac1: { h: 3.2, r: 0.05, v: 0.3 }, col_agac2: { h: 3.8, r: 0.05, v: 0.3 }, col_agac3: { h: 4.0, r: 0.05, v: 0.3 }, col_agac4: { h: 2.7, r: 0.06, v: 0.3 },   // Kum Denizi: kuru çöl ağaçları
   koy_evi: { h: 7.5, r: 0.5, v: 0 },
+  demirci_ocagi: { h: 3.4, r: 0.55, v: 0 }, cicek_tarla: { h: 0.7, r: 0, v: 0.3 }, kuru_ot: { h: 0.55, r: 0, v: 0.3 },   // yeni Demirci Köyü: ocak, tarla çiçeği, kuru ot öbeği
   kafes_cit: { h: 1.6, r: 0.5, v: 0.1 }, kaya_tas: { h: 0.5, r: 0, v: 0.35 },   // Whisperwind köyünden: kafes çit paneli (3.9 m uzun) ve yassı kaya
   kosk_kubbe: { h: 6.5, r: 0, v: 0 }, misir_sutun: { h: 6.0, r: 0.07, v: 0.05 },   // mavi kubbeli köşk (içinden geçilir) ve Mısır sütunları   // iki katlı taş-ahşap köy evi (Blender, 4 doku)
   xmas_tree: { h: 5.4, r: 0.09, v: 0 }, kar_kizi: { h: 2.1, r: 0.25, v: 0 },
