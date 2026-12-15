@@ -2009,3 +2009,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Demirci Köyü sınırları -95..145 (kenar 3 kat). Kapı (portal), ev ve ölü ağaç kaldırıldı. Zemin: kuru ot, tarla çiçeği, sonbahar huş.
 - Yaratıklar: **Ateş Vuruşlu Taş Golem** (14, eliyle yere çakar, yerden alev sütunları/çatlaklar çıkar: `fx.golemFireSlam`) ve **Boynuzlu Bataklık Kurbağası** (18).
 - Demirci ocağı Atabis Köyü'nde demircinin arkasına (51, 34.8) konuldu.
+
+### 9.248 Ateş vuruşlu golem: gerçek kaldır-çak hareketi
+- Golem iki kolunu başının üstüne kaldırıp (0,6 sn) hızla yere çakar; çarpma anında gövde çöker, kamera sarsılır, hedefin altından alev sütunları ve çatlaklar çıkar (hasar ve efekt çarpma anında, 0,7 sn).

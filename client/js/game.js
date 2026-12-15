@@ -2461,7 +2461,7 @@ function updateMobs(dt) {
     if (hasGround()) m.v.root.position.y = groundH(m.v.root.position.x, m.v.root.position.z);
     m.v.root.rotation.y = angleLerp(m.v.root.rotation.y, m.ry, 1 - Math.exp(-10 * dt));
     if (m.atkT > 0) m.atkT = Math.max(0, m.atkT - dt);
-    const atk = m.atkT > 0 ? Math.sin((1 - m.atkT / 0.4) * Math.PI) : 0;
+    const atk = m.fs ? 0 : m.atkT > 0 ? Math.sin((1 - m.atkT / 0.4) * Math.PI) : 0;
     if (m.sword) {   // vuruş: kılıç geriye kalkar, sertçe aşağı iner, yerine döner (0 → 1 ilerleme)
       const u = m.atkT > 0 ? 1 - m.atkT / 0.4 : -1, sw = m.sword;
       const pz0 = (m.def.style.swordPos || [0, 0, 0.25])[2]; let rx = 0.7 + Math.sin(m.t * 2) * 0.03, pz = pz0;
@@ -2474,6 +2474,21 @@ function updateMobs(dt) {
       sw.rotation.x = rx; sw.position.z = pz;
     }
     if (!(m.frozenUntil > performance.now())) m.v.update(m.t, m.moving, atk, dt);
+    if (m.fs) {   // golem: iki kolu başının üstüne kaldırır (0-0.6), hızla yere çakar (0.6-0.7), bekler, geri döner
+      if (!m.arms) { m.arms = []; m.v.root.traverse((o) => { if (o.isBone && /^upper_arm[LR]$/.test(o.name)) m.arms.push(o); }); }
+      const u = m.atkT > 0 ? 1 - m.atkT / 1.0 : -1;
+      if (u >= 0 && m.arms.length) {
+        const ss = (k) => k * k * (3 - 2 * k), cl = (k) => Math.min(1, Math.max(0, k));
+        let a;
+        if (u < 0.6) a = 1.6 * ss(cl(u / 0.6));
+        else if (u < 0.7) a = 1.6 - 3.2 * ss(cl((u - 0.6) / 0.1));
+        else if (u < 0.85) a = -1.6;
+        else a = -1.6 * (1 - ss(cl((u - 0.85) / 0.15)));
+        for (const b of m.arms) b.rotateX(a);
+        const dip = u > 0.6 && u < 0.9 ? 0.18 * Math.sin(cl((u - 0.6) / 0.3) * Math.PI) : 0;   // çarpmada gövde çöker
+        m.v.root.position.y -= dip;
+      }
+    }
     placeLabel(m.label, m.v.root.position.x, m.height + 0.4 + m.v.root.position.y, m.v.root.position.z);
     // Gölge Ejder: kanat kemikleri boyunca kırmızı alev yanar
     if (m.def && m.def.style && m.def.style.model === 'golge_ejder') {
@@ -4037,9 +4052,10 @@ export function startGame(sock, opts = {}) {
   });
   socket.on('mobAttack', ({ id, target, dmg, miss }) => {
     const m = mobs[id];
-    if (m) { m.atkT = 0.4; const tp = players[target]; if (tp) { const mp0 = m.v.root.position; m.ry = Math.atan2(tp.group.position.x - mp0.x, tp.group.position.z - mp0.z); } }
+    const fs = !!(m && m.def && m.def.style && m.def.style.fireSlam);   // ateş vuruşlu golem: 1 sn'lik yavaş kaldır-çak hareketi
+    if (m) { m.atkT = fs ? 1.0 : 0.4; m.fs = fs; const tp = players[target]; if (tp) { const mp0 = m.v.root.position; m.ry = Math.atan2(tp.group.position.x - mp0.x, tp.group.position.z - mp0.z); } }
     // hasar/ses/kıvılcım, vuruş animasyonunun temas anında (~0.2 sn sonra) gelir: yaratık önce savurur, sonra can gider
-    setTimeout(() => mobImpact(m, target, dmg, miss), m ? 200 : 0);
+    setTimeout(() => mobImpact(m, target, dmg, miss), m ? (fs ? 700 : 200) : 0);
   });
   const mobImpact = (m, target, dmg, miss) => {
     if (miss) { const p = players[target]; if (p) floatText('ISKA', p.group.position.x, 2.4, p.group.position.z, false); return; }
