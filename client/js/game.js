@@ -1248,7 +1248,7 @@ function applyLook(p, look) {
   applyCosmetics(p);
   const calib = p.calib || calibBase();
   if (!p.model || !calib) return;
-  for (const m of p.equipMeshes) { m.parent && m.parent.remove(m); if (m.userData && m.userData.armor && m.geometry) m.geometry.dispose(); }
+  for (const m of p.equipMeshes) { m.parent && m.parent.remove(m); if (m.userData && m.userData.armor && !m.userData.shared && m.geometry) m.geometry.dispose(); }
   p.equipMeshes = [];
   const w = ITEMS[p.look.weapon], a = ITEMS[p.look.armor], h = ITEMS[p.look.helmet];
   let wMesh = null;
@@ -1265,15 +1265,20 @@ function applyLook(p, look) {
     dressWorn(p, cosWorn);
     // zırh: omuzluk, göğüslük, kol, kemer, bacak parçaları karakterin kendi kemiklerine bağlanır (kemikle birlikte hareket eder)
     if (a && a.model && p.bodyMesh) {
-      try { p.group.updateWorldMatrix(true, false); const fq = p.group.getWorldQuaternion(new THREE.Quaternion()); for (const o of buildArmorParts(p.bodyMesh, fq, a, p.look.armor)) p.equipMeshes.push(o); } catch (e) { console.warn('Zırh parçaları kurulamadı', e); }
-    }   // giyilen zırh/kostüm karakterin kendi kıyafetinin yerine geçer (alttaki gövde gizlenir)
+      try {
+        p.group.updateWorldMatrix(true, false); const fq = p.group.getWorldQuaternion(new THREE.Quaternion()), tok = p._armTok = (p._armTok || 0) + 1;
+        buildArmorParts(p.bodyMesh, fq, a, p.look.armor).then((list) => {
+          if (p._armTok !== tok) { for (const o of list) { o.parent && o.parent.remove(o); if (!o.userData.shared && o.geometry) o.geometry.dispose(); } return; }
+          for (const o of list) p.equipMeshes.push(o);
+        }).catch((e) => console.warn('Zırh parçaları kurulamadı', e));
+      } catch (e) { console.warn('Zırh parçaları kurulamadı', e); }
+    }
     p.model.traverse((o) => {
       if (!o.isMesh || o.userData.outline) return;
       for (const m of [].concat(o.material)) {
         if (!m.userData.base) continue;
         m.color.copy(m.userData.base);
-        if (cos && cos.tint && !cosWorn) m.color.lerp(new THREE.Color(cos.tint), 0.42);
-        if (m.emissive) m.emissive.set(cos && cos.tint && !cosWorn ? cos.tint : '#000000'), m.emissiveIntensity = cos && !cosWorn ? 0.08 : 0;
+        if (m.emissive) m.emissive.set('#000000'), m.emissiveIntensity = 0;
       }
     });
     // kendi kıyafeti olan karakter: kostüm parçası ve renk boyası yok; silah takılıysa kendi asası gizlenir

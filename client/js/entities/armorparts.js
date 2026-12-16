@@ -33,6 +33,101 @@ const STYLE = (key, item) => {
   };
 };
 
+// ---- Zırhın GERÇEK modeli (göğüslük, omuzluk, sırtlık birebir): zırh GLB'si karakterin ölçüsüne oturtulur ve karakterin kendi iskeletine ağırlıklandırılır
+const srcCache = {}, fitCache = new Map();
+function armorSource(model) {
+  if (!srcCache[model]) {
+    srcCache[model] = loadModel(`models/items/${model}.glb`).then((sc) => {
+      sc.updateMatrixWorld(true);
+      const geos = []; let mat = null;
+      sc.traverse((o) => {
+        if (!o.isMesh || !o.geometry) return;
+        const g = o.geometry.clone(); g.applyMatrix4(o.matrixWorld);
+        for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k);
+        if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
+        if (!g.attributes.normal) g.computeVertexNormals();
+        geos.push(g.index ? g.toNonIndexed() : g); if (!mat && o.material) mat = o.material;
+      });
+      if (!geos.length) return null;
+      return { geo: mergeGeometries(geos, false), mat };
+    }).catch(() => null);
+  }
+  return srcCache[model];
+}
+function avgColor(mat) {   // zırh dokusunun ortalama rengi (kol/bacak parçaları aynı renkte olsun)
+  try {
+    const img = mat && mat.map && mat.map.image; if (!img) return null;
+    const cv = document.createElement('canvas'); cv.width = cv.height = 16; const c = cv.getContext('2d'); c.drawImage(img, 0, 0, 16, 16);
+    const d = c.getImageData(0, 0, 16, 16).data; let r = 0, g = 0, b = 0, n = 0;
+    for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; }
+    return new THREE.Color(`rgb(${Math.round(r / n)},${Math.round(g / n)},${Math.round(b / n)})`);
+  } catch (e) { return null; }
+}
+const FULL = /yildiz|auric|agir_plaka|altin_paladin|ejderplaka/;
+function fitArmor(src, model, C) {
+  const key = C.body.geometry.uuid + '|' + model;
+  if (fitCache.has(key)) return fitCache.get(key);
+  const g0 = src.geo, P0 = g0.attributes.position, N0 = g0.attributes.normal, UV0 = g0.attributes.uv, n = P0.count;
+  let mnx = 1e9, mxx = -1e9, mny = 1e9, mxy = -1e9;
+  for (let i = 0; i < n; i++) { const x = P0.getX(i), y = P0.getY(i); if (x < mnx) mnx = x; if (x > mxx) mxx = x; if (y < mny) mny = y; if (y > mxy) mxy = y; }
+  const full = FULL.test(model), AH = mxy - mny, xc = (mnx + mxx) / 2, { Ph, Pn, U, F, S, u, H, Cm, tFront, feetH } = C;
+  const upH = (v) => v.dot(U), hipH = upH(Ph), neckH = upH(Pn);
+  let y0, sy;   // armor y -> karakter yüksekliği
+  if (full) { const span = neckH - feetH, total = span / 0.81, ground = feetH - 0.04 * total; sy = total / AH; y0 = ground; }
+  else { const bot = hipH - 0.08 * H, top = neckH + 0.1 * H; sy = (top - bot) / AH; y0 = bot; }
+  const refY = mny + (full ? 0.8 : 0.82) * AH, ws = [], zs = [];
+  for (let i = 0; i < n; i++) { const y = P0.getY(i); if (Math.abs(y - refY) < 0.04 * AH) ws.push(Math.abs(P0.getX(i) - xc)); if (y > mny + 0.6 * AH && y < mny + 0.78 * AH) zs.push(P0.getZ(i)); }
+  const pc = (a, q) => { a.sort((p, q2) => p - q2); return a.length ? a[Math.min(a.length - 1, Math.floor(a.length * q))] : 1; };
+  const wA = Math.max(pc(ws, 0.95), 1e-3), zf = pc(zs, 0.92);
+  const targetHalf = (/kemik/.test(model) ? 0.58 : 0.72) * u;
+  const sx = Math.min(1.6 * sy, Math.max(0.5 * sy, targetHalf / wA)), sz = sx * 0.95;
+  const Cs = Cm.dot(S), Cf = Cm.dot(F);
+  const V = new THREE.Vector3(), pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2);
+  const keepV = new Uint8Array(n), hhArr = new Float32Array(n), latArr = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const xs = Cs + (P0.getX(i) - xc) * sx, ys = y0 + (P0.getY(i) - mny) * sy, zz = Cf + tFront * 1.1 + (P0.getZ(i) - zf) * sz;
+    V.set(0, 0, 0).addScaledVector(S, xs).addScaledVector(U, ys).addScaledVector(F, zz);
+    pos[i * 3] = V.x; pos[i * 3 + 1] = V.y; pos[i * 3 + 2] = V.z;
+    V.set(0, 0, 0).addScaledVector(S, N0.getX(i) / sx).addScaledVector(U, N0.getY(i) / sy).addScaledVector(F, N0.getZ(i) / sz).normalize();
+    nor[i * 3] = V.x; nor[i * 3 + 1] = V.y; nor[i * 3 + 2] = V.z; uv[i * 2] = UV0.getX(i); uv[i * 2 + 1] = UV0.getY(i);
+    hhArr[i] = (ys - hipH) / H; latArr[i] = Math.abs(xs - Cs) / u;
+  }
+  // bölge seçimi: göğüs, sırt, omuz (tam takımlarda kollar/bacaklar/kask atılır)
+  const keep = [];
+  for (let t = 0; t < n / 3; t++) {
+    let hh = 0, lat = 0; for (let k = 0; k < 3; k++) { hh += hhArr[t * 3 + k] / 3; lat += latArr[t * 3 + k] / 3; }
+    const ok = full ? (hh >= 0.1 && hh <= 1.02 && !(lat > 0.66 && hh < 0.8)) : (hh >= 0.0 && hh <= 1.1);
+    if (ok) keep.push(t);
+  }
+  if (keep.length < 200) { fitCache.set(key, null); return null; }
+  // iskelet ağırlıkları: en yakın gövde/kol parçalarına göre (en çok 2 kemik)
+  const { I, P } = C, seg = [];   // {a,b,bi0,bi1}
+  const sp = [I.hips, I.sp, I.sp1, I.sp2, I.neck];
+  for (let k = 0; k < sp.length - 1; k++) seg.push({ a: P(sp[k]), b: P(sp[k + 1]), i0: sp[k], i1: sp[k + 1], arm: false });
+  seg.push({ a: P(I.L.arm), b: P(I.L.fore), i0: I.L.arm, i1: I.L.arm, arm: true }, { a: P(I.R.arm), b: P(I.R.fore), i0: I.R.arm, i1: I.R.arm, arm: true });
+  const si = new Uint16Array(n * 4), sw = new Float32Array(n * 4), AB = new THREE.Vector3(), AP = new THREE.Vector3();
+  for (let i = 0; i < n; i++) {
+    V.set(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]);
+    let b1 = null, b2 = null;
+    for (const sg of seg) {
+      AB.subVectors(sg.b, sg.a); AP.subVectors(V, sg.a); const L2 = AB.lengthSq(), t = Math.min(1, Math.max(0, AP.dot(AB) / (L2 || 1)));
+      const d = AP.addScaledVector(AB, -t).length(), cand = { d, t, sg };
+      if (!b1 || d < b1.d) { b2 = b1; b1 = cand; } else if (!b2 || d < b2.d) b2 = cand;
+    }
+    const infl = [];
+    const push = (c, w) => { if (c.sg.i0 === c.sg.i1) infl.push([c.sg.i0, w]); else { infl.push([c.sg.i0, w * (1 - c.t)]); infl.push([c.sg.i1, w * c.t]); } };
+    const w1 = 1 / (b1.d * b1.d + 1e-6) ** 1.5, w2 = b2 ? 1 / (b2.d * b2.d + 1e-6) ** 1.5 : 0;
+    push(b1, w1 / (w1 + w2)); if (b2) push(b2, w2 / (w1 + w2));
+    const m = new Map(); for (const [bi, w] of infl) m.set(bi, (m.get(bi) || 0) + w);
+    const top = [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4); let tot = 0; for (const e of top) tot += e[1];
+    for (let k = 0; k < top.length; k++) { si[i * 4 + k] = top[k][0]; sw[i * 4 + k] = top[k][1] / tot; }
+  }
+  const index = []; for (const t of keep) index.push(t * 3, t * 3 + 1, t * 3 + 2);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  g.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4)); g.setIndex(index);
+  g.computeBoundingSphere(); const res = { geo: g, mat: src.mat }; fitCache.set(key, res); return res;
+}
 const matCache = {};   // zırh modeli -> kendi dokusunu taşıyan malzeme (her zırh kendi desenini/rengini alır)
 function modelMat(model) {
   if (!model) return Promise.resolve(null);
@@ -46,8 +141,9 @@ function modelMat(model) {
   }
   return matCache[model];
 }
-export function buildArmorParts(body, frameQuat, item, key) {
+export async function buildArmorParts(body, frameQuat, item, key) {
   const sk = body.skeleton; if (!sk || !item) return [];
+  const mdl = (item && item.model) || key || '', srcP = armorSource(mdl);
   const { METAL: mm, EDGE: em } = mats();
   const bones = sk.bones, idx = (re) => bones.findIndex((b) => re.test(b.name.replace(/^mixamorig[:_]?/i, '')));
   const I = { hips: idx(/^Hips$/), sp: idx(/^Spine$/), sp1: idx(/^Spine1$/), sp2: idx(/^Spine2$/), neck: idx(/^Neck$/),
@@ -80,7 +176,9 @@ export function buildArmorParts(body, frameQuat, item, key) {
   for (let v = 0; v < nV; v++) { if (!torso.has(dom[v])) continue; tmp.fromBufferAttribute(pos, v).sub(Cm); ts.push(Math.abs(tmp.dot(S))); const f = tmp.dot(F); (f > 0 ? tf : tb).push(Math.abs(f)); }
   const cl = (x, a, b) => Math.min(b, Math.max(a, x));
   const tHW = cl(pct(ts, 0.8), 0.24 * u, 0.5 * u), tFront = cl(pct(tf, 0.8), 0.14 * u, 0.34 * u), tBack = cl(pct(tb, 0.8), 0.11 * u, 0.3 * u);
-  const st = STYLE(key, item), main = new THREE.Color(item.color || '#9aa3ad'), gold = new THREE.Color(st.gold ? '#e6bd5c' : '#cfd3da');
+  let real = null;
+  try { const src = await srcP; if (src) real = fitArmor(src, mdl, { body, Ph: P(I.hips), Pn: P(I.neck), U, F, S, u, H, Cm, tFront, feetH: Math.min(P(I.L.foot).dot(U), P(I.R.foot).dot(U)), I, P }); } catch (e) { console.warn('Zırh modeli oturtulamadı', mdl, e); }
+  const st = STYLE(key, item), main = (real && avgColor(real.mat)) ? avgColor(real.mat).multiplyScalar(1.5) : new THREE.Color(item.color || '#9aa3ad'), gold = new THREE.Color(st.gold ? '#e6bd5c' : '#cfd3da');
   const trim = st.gold ? gold : main.clone().lerp(new THREE.Color('#ffffff'), 0.55), dark = new THREE.Color('#33261a'), accent = main.clone().multiplyScalar(0.62);
   const per = new Map();   // kemik indeksi -> geometri listesi (mesh uzayı)
   const add = (bi, g, M, col) => {
@@ -89,6 +187,7 @@ export function buildArmorParts(body, frameQuat, item, key) {
     g.setAttribute('color', new THREE.BufferAttribute(a, 3));
     if (!per.has(bi)) per.set(bi, []); per.get(bi).push(g);
   };
+  const addT = real ? () => {} : add, keepPaul = /kemik/.test(mdl), addP = real && !keepPaul ? () => {} : add;
   const frame = (y, zHint, pos, sx = 1, sy = 1, sz = 1) => {   // y ekseni verilen, z'ye en yakın dik takım
     const yy = y.clone().normalize(), z = zHint.clone().addScaledVector(yy, -zHint.dot(yy)).normalize(), x = V().crossVectors(yy, z).normalize();
     return new THREE.Matrix4().makeBasis(x.multiplyScalar(sx), yy.multiplyScalar(sy), z.multiplyScalar(sz)).setPosition(pos);
@@ -99,41 +198,41 @@ export function buildArmorParts(body, frameQuat, item, key) {
   // ---- gövde: göğüslük (ön+arka), karın lameleri, omurga çizgisi
   const C = at(Ph, Pn, 0.64).addScaledVector(F, -0.03 * u);
   const ch = (back) => new THREE.SphereGeometry(1, 16, 10, back ? Math.PI : 0, Math.PI, 0.18, Math.PI * 0.68);
-  add(I.sp2, ch(false), frame(U, F, C.clone(), tHW * 1.06, 0.36 * H, tFront * 1.12), main);
-  add(I.sp2, ch(true), frame(U, F, C.clone(), tHW * 1.0, 0.34 * H, tBack * 1.12), accent);
-  add(I.sp2, new THREE.OctahedronGeometry(1), frame(U, F, C.clone().addScaledVector(F, tFront * 1.1).addScaledVector(U, 0.03 * H), 0.07 * u, 0.1 * u, 0.04 * u), trim);   // göğüs amblemi
-  add(I.sp2, new THREE.BoxGeometry(1, 1, 1), frame(U, F, C.clone().addScaledVector(F, tFront * 1.1), 0.018 * u, 0.55 * H, 0.03 * u), trim);   // orta sırt çizgisi
-  add(I.sp2, ring(0.05), frame(U, F, C.clone().addScaledVector(U, 0.17 * H), tHW * 1.04, tHW * 1.04, tFront * 1.1), trim);   // göğüs üst kenar süsü
-  for (let i = 0; i < 3; i++) add(I.sp1, arc(-Math.PI * 0.62, Math.PI * 1.24), frame(U, F, at(Ph, Pn, 0.36 - i * 0.09).addScaledVector(F, 0.015 * u), tHW * 0.98, 0.082 * H, tFront * 0.95), i % 2 ? accent : main);
+  addT(I.sp2, ch(false), frame(U, F, C.clone(), tHW * 1.06, 0.36 * H, tFront * 1.12), main);
+  addT(I.sp2, ch(true), frame(U, F, C.clone(), tHW * 1.0, 0.34 * H, tBack * 1.12), accent);
+  addT(I.sp2, new THREE.OctahedronGeometry(1), frame(U, F, C.clone().addScaledVector(F, tFront * 1.1).addScaledVector(U, 0.03 * H), 0.07 * u, 0.1 * u, 0.04 * u), trim);   // göğüs amblemi
+  addT(I.sp2, new THREE.BoxGeometry(1, 1, 1), frame(U, F, C.clone().addScaledVector(F, tFront * 1.1), 0.018 * u, 0.55 * H, 0.03 * u), trim);   // orta sırt çizgisi
+  addT(I.sp2, ring(0.05), frame(U, F, C.clone().addScaledVector(U, 0.17 * H), tHW * 1.04, tHW * 1.04, tFront * 1.1), trim);   // göğüs üst kenar süsü
+  for (let i = 0; i < 3; i++) addT(I.sp1, arc(-Math.PI * 0.62, Math.PI * 1.24), frame(U, F, at(Ph, Pn, 0.36 - i * 0.09).addScaledVector(F, 0.015 * u), tHW * 0.98, 0.082 * H, tFront * 0.95), i % 2 ? accent : main);
   // ---- zırha özel göğüslük deseni
   const VR = VARIANT((item && item.model) || key || '');
   const CF = (o = 0, h = 0) => C.clone().addScaledVector(F, tFront * 1.14 + o).addScaledVector(U, h);   // göğüs ön yüzeyi
   const BX = new THREE.BoxGeometry(1, 1, 1);
   const dirUS = (a) => U.clone().multiplyScalar(Math.cos(a)).addScaledVector(S, Math.sin(a));
   if (VR === 'star') {
-    add(I.sp2, new THREE.OctahedronGeometry(1), frame(U, F, CF(0.01 * u, 0.02 * H), 0.2 * u, 0.2 * u, 0.03 * u), trim);
-    add(I.sp2, new THREE.OctahedronGeometry(1), frame(dirUS(Math.PI / 4), F, CF(0.012 * u, 0.02 * H), 0.2 * u, 0.2 * u, 0.03 * u), gold);
-    add(I.sp2, ring(0.05), frame(U, F, CF(0, 0.02 * H), 0.17 * u, 0.17 * u, 0.17 * u), trim);
+    addT(I.sp2, new THREE.OctahedronGeometry(1), frame(U, F, CF(0.01 * u, 0.02 * H), 0.2 * u, 0.2 * u, 0.03 * u), trim);
+    addT(I.sp2, new THREE.OctahedronGeometry(1), frame(dirUS(Math.PI / 4), F, CF(0.012 * u, 0.02 * H), 0.2 * u, 0.2 * u, 0.03 * u), gold);
+    addT(I.sp2, ring(0.05), frame(U, F, CF(0, 0.02 * H), 0.17 * u, 0.17 * u, 0.17 * u), trim);
   } else if (VR === 'auric') {
-    for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2; add(I.sp2, BX, frame(dirUS(a), F, CF(0.01 * u, 0.04 * H).addScaledVector(dirUS(a), 0.18 * u), 0.014 * u, 0.1 * u, 0.02 * u), gold); }
-    add(I.sp2, new THREE.CylinderGeometry(1, 1, 1, 14), frame(F, U, CF(0.01 * u, 0.04 * H), 0.07 * u, 0.02 * u, 0.07 * u), gold);
+    for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2; addT(I.sp2, BX, frame(dirUS(a), F, CF(0.01 * u, 0.04 * H).addScaledVector(dirUS(a), 0.18 * u), 0.014 * u, 0.1 * u, 0.02 * u), gold); }
+    addT(I.sp2, new THREE.CylinderGeometry(1, 1, 1, 14), frame(F, U, CF(0.01 * u, 0.04 * H), 0.07 * u, 0.02 * u, 0.07 * u), gold);
   } else if (VR === 'heavy') {
-    for (let i = 0; i < 3; i++) add(I.sp2, BX, frame(U, F, CF(0.005 * u, (0.12 - i * 0.12) * H), tHW * 1.5, 0.026 * H, 0.03 * u), i === 1 ? trim : dark);
-    for (const sx of [-0.5, 0.5]) for (let i = 0; i < 2; i++) add(I.sp2, new THREE.SphereGeometry(1, 6, 4), frame(U, F, CF(0.02 * u, (0.12 - i * 0.24) * H).addScaledVector(S, sx * tHW), 0.025 * u, 0.025 * u, 0.025 * u), trim);   // perçinler
+    for (let i = 0; i < 3; i++) addT(I.sp2, BX, frame(U, F, CF(0.005 * u, (0.12 - i * 0.12) * H), tHW * 1.5, 0.026 * H, 0.03 * u), i === 1 ? trim : dark);
+    for (const sx of [-0.5, 0.5]) for (let i = 0; i < 2; i++) addT(I.sp2, new THREE.SphereGeometry(1, 6, 4), frame(U, F, CF(0.02 * u, (0.12 - i * 0.24) * H).addScaledVector(S, sx * tHW), 0.025 * u, 0.025 * u, 0.025 * u), trim);   // perçinler
   } else if (VR === 'dragon') {
-    add(I.sp2, new THREE.ConeGeometry(1, 1, 5), frame(F, U, CF(0.08 * u, 0.03 * H), 0.07 * u, 0.2 * u, 0.07 * u), trim);   // ejder burnu
-    for (const sg of [-1, 1]) add(I.sp2, new THREE.ConeGeometry(1, 1, 5), frame(U.clone().addScaledVector(S, sg * 0.9).addScaledVector(F, -0.2), F, CF(0.02 * u, 0.1 * H).addScaledVector(S, sg * 0.09 * u), 0.03 * u, 0.16 * u, 0.03 * u), gold);   // boynuzlar
-    for (let i = 0; i < 3; i++) add(I.sp2, arc(-Math.PI * 0.45, Math.PI * 0.9), frame(U, F, C.clone().addScaledVector(U, (-0.12 - i * 0.07) * H), tHW * 1.1, 0.06 * H, tFront * 1.12), i % 2 ? main : accent);   // pul sıraları
+    addT(I.sp2, new THREE.ConeGeometry(1, 1, 5), frame(F, U, CF(0.08 * u, 0.03 * H), 0.07 * u, 0.2 * u, 0.07 * u), trim);   // ejder burnu
+    for (const sg of [-1, 1]) addT(I.sp2, new THREE.ConeGeometry(1, 1, 5), frame(U.clone().addScaledVector(S, sg * 0.9).addScaledVector(F, -0.2), F, CF(0.02 * u, 0.1 * H).addScaledVector(S, sg * 0.09 * u), 0.03 * u, 0.16 * u, 0.03 * u), gold);   // boynuzlar
+    for (let i = 0; i < 3; i++) addT(I.sp2, arc(-Math.PI * 0.45, Math.PI * 0.9), frame(U, F, C.clone().addScaledVector(U, (-0.12 - i * 0.07) * H), tHW * 1.1, 0.06 * H, tFront * 1.12), i % 2 ? main : accent);   // pul sıraları
   } else if (VR === 'bone') {
-    add(I.sp2, BX, frame(U, F, CF(0.015 * u, 0.0), 0.022 * u, 0.5 * H, 0.03 * u), trim);   // göğüs kemiği
-    for (let i = 0; i < 4; i++) for (const sg of [-1, 1]) add(I.sp2, BX, frame(U.clone().addScaledVector(S, sg * 0.35), F, CF(0.012 * u, (0.15 - i * 0.1) * H).addScaledVector(S, sg * tHW * 0.45), tHW * 0.5, 0.03 * H, 0.03 * u), trim);   // kaburgalar
+    addT(I.sp2, BX, frame(U, F, CF(0.015 * u, 0.0), 0.022 * u, 0.5 * H, 0.03 * u), trim);   // göğüs kemiği
+    for (let i = 0; i < 4; i++) for (const sg of [-1, 1]) addT(I.sp2, BX, frame(U.clone().addScaledVector(S, sg * 0.35), F, CF(0.012 * u, (0.15 - i * 0.1) * H).addScaledVector(S, sg * tHW * 0.45), tHW * 0.5, 0.03 * H, 0.03 * u), trim);   // kaburgalar
   } else if (VR === 'hide') {
-    for (let i = 0; i < 4; i++) for (let j = -2; j <= 2; j++) add(I.sp2, new THREE.SphereGeometry(1, 6, 4, 0, Math.PI * 2, 0, Math.PI * 0.5), frame(F, U, CF(0.005 * u, (0.15 - i * 0.1) * H).addScaledVector(S, (j + (i % 2) * 0.5) * tHW * 0.3), 0.075 * u, 0.04 * u, 0.075 * u), i % 2 ? accent : main);   // pullar
+    for (let i = 0; i < 4; i++) for (let j = -2; j <= 2; j++) addT(I.sp2, new THREE.SphereGeometry(1, 6, 4, 0, Math.PI * 2, 0, Math.PI * 0.5), frame(F, U, CF(0.005 * u, (0.15 - i * 0.1) * H).addScaledVector(S, (j + (i % 2) * 0.5) * tHW * 0.3), 0.075 * u, 0.04 * u, 0.075 * u), i % 2 ? accent : main);   // pullar
   } else if (VR === 'scale') {
-    for (let i = 0; i < 4; i++) add(I.sp2, arc(-Math.PI * 0.5, Math.PI), frame(U, F, C.clone().addScaledVector(U, (0.12 - i * 0.09) * H).addScaledVector(F, 0.012 * u * i), tHW * 1.1, 0.075 * H, tFront * 1.16), i % 2 ? accent : trim);   // üst üste binen pul bantları
+    for (let i = 0; i < 4; i++) addT(I.sp2, arc(-Math.PI * 0.5, Math.PI), frame(U, F, C.clone().addScaledVector(U, (0.12 - i * 0.09) * H).addScaledVector(F, 0.012 * u * i), tHW * 1.1, 0.075 * H, tFront * 1.16), i % 2 ? accent : trim);   // üst üste binen pul bantları
   } else {   // paladin: büyük haç
-    add(I.sp2, BX, frame(U, F, CF(0.012 * u, 0.02 * H), 0.035 * u, 0.3 * H, 0.03 * u), gold);
-    add(I.sp2, BX, frame(U, F, CF(0.012 * u, 0.08 * H), 0.16 * u, 0.035 * u, 0.03 * u), gold);
+    addT(I.sp2, BX, frame(U, F, CF(0.012 * u, 0.02 * H), 0.035 * u, 0.3 * H, 0.03 * u), gold);
+    addT(I.sp2, BX, frame(U, F, CF(0.012 * u, 0.08 * H), 0.16 * u, 0.035 * u, 0.03 * u), gold);
   }
   // ---- kemer ve bel
   const B = at(Ph, Pn, 0.1);
@@ -148,22 +247,22 @@ export function buildArmorParts(body, frameQuat, item, key) {
     let out = Pa.clone().sub(P2); out.addScaledVector(U, -out.dot(U)).addScaledVector(F, -out.dot(F)).normalize();   // dış yön
     const tilt = U.clone().addScaledVector(out, 0.5).normalize();
     const sh = Pa.clone().addScaledVector(out, 0.035 * u).addScaledVector(U, 0.03 * u);
-    add(Ix.arm, dome(0.55), frame(tilt, F, sh, rUA * 2.0, rUA * 1.3, rUA * 2.0), main);
-    add(Ix.arm, dome(0.5), frame(tilt.clone().addScaledVector(out, 0.35), F, sh.clone().addScaledVector(out, 0.05 * u).addScaledVector(U, -0.045 * u), rUA * 2.3, rUA * 1.1, rUA * 2.3), accent);
-    add(Ix.arm, ring(0.07), frame(tilt, F, sh.clone().addScaledVector(U, 0.005 * u), rUA * 2.0, rUA * 1.3, rUA * 2.0), trim);
-    if (st.heavy) add(Ix.arm, new THREE.ConeGeometry(1, 1, 6), frame(tilt.clone().addScaledVector(out, 0.7), F, sh.clone().addScaledVector(U, 0.1 * u).addScaledVector(out, 0.04 * u), 0.04 * u, 0.2 * u, 0.04 * u), trim);
+    addP(Ix.arm, dome(0.55), frame(tilt, F, sh, rUA * 2.0, rUA * 1.3, rUA * 2.0), main);
+    addP(Ix.arm, dome(0.5), frame(tilt.clone().addScaledVector(out, 0.35), F, sh.clone().addScaledVector(out, 0.05 * u).addScaledVector(U, -0.045 * u), rUA * 2.3, rUA * 1.1, rUA * 2.3), accent);
+    addP(Ix.arm, ring(0.07), frame(tilt, F, sh.clone().addScaledVector(U, 0.005 * u), rUA * 2.0, rUA * 1.3, rUA * 2.0), trim);
+    if (st.heavy) addP(Ix.arm, new THREE.ConeGeometry(1, 1, 6), frame(tilt.clone().addScaledVector(out, 0.7), F, sh.clone().addScaledVector(U, 0.1 * u).addScaledVector(out, 0.04 * u), 0.04 * u, 0.2 * u, 0.04 * u), trim);
     // zırha özel omuzluk şekli
     const upT = tilt.clone(), rr = rUA;
-    if (VR === 'star') { for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2, d = out.clone().multiplyScalar(Math.cos(a)).addScaledVector(F, Math.sin(a)); add(Ix.arm, new THREE.ConeGeometry(1, 1, 5), frame(d.clone().addScaledVector(U, 0.6), F, sh.clone().addScaledVector(d, rr * 1.9).addScaledVector(U, rr * 0.2), rr * 0.4, rr * 1.8, rr * 0.4), gold); } }
-    else if (VR === 'auric') { for (let i = 1; i <= 3; i++) add(Ix.arm, dome(0.4), frame(upT.clone().addScaledVector(out, 0.3 * i), F, sh.clone().addScaledVector(out, rr * (1.0 + i * 0.9)).addScaledVector(U, -rr * i * 0.8), rr * (2.2 - i * 0.3), rr * 0.5, rr * (2.2 - i * 0.3)), i % 2 ? gold : main); }
-    else if (VR === 'heavy') { for (let i = 0; i < 2; i++) add(Ix.arm, new THREE.BoxGeometry(1, 1, 1), frame(upT, F, sh.clone().addScaledVector(out, rr * (0.6 + i * 0.8)).addScaledVector(U, -rr * i * 0.5), rr * (2.4 - i * 0.2), rr * 0.4, rr * 2.4), i ? dark : trim); }
-    else if (VR === 'dragon') { for (const [k, l] of [[0, 3.2], [1, 2.2]]) add(Ix.arm, new THREE.ConeGeometry(1, 1, 5), frame(upT.clone().addScaledVector(out, 0.5 + k * 0.6), F, sh.clone().addScaledVector(U, rr * (1.2 + l * 0.35)).addScaledVector(out, rr * (0.3 + k * 1.4)), rr * 0.55, rr * l, rr * 0.55), gold); }
-    else if (VR === 'bone') { for (let i = 0; i < 4; i++) add(Ix.arm, new THREE.ConeGeometry(1, 1, 4), frame(out.clone().addScaledVector(U, 0.5), F, sh.clone().addScaledVector(out, rr * 1.7).addScaledVector(F, (i - 1.5) * rr * 0.9), rr * 0.3, rr * 2.0, rr * 0.3), trim); }
-    else if (VR === 'hide') { for (let i = 0; i < 3; i++) add(Ix.arm, new THREE.ConeGeometry(1, 1, 3), frame(F.clone().multiplyScalar(-1).addScaledVector(U, 0.5), out, sh.clone().addScaledVector(F, -rr * 1.4 - i * rr * 0.5).addScaledVector(U, rr * (0.5 - i * 0.3)), rr * 0.15, rr * 1.7, rr * 0.6), accent); }
-    else if (VR === 'scale') { for (let i = 1; i <= 3; i++) add(Ix.arm, dome(0.5), frame(upT, F, sh.clone().addScaledVector(out, rr * 0.35 * i).addScaledVector(U, -rr * 0.5 * i), rr * (2.0 - i * 0.15), rr * 0.8, rr * (2.0 - i * 0.15)), i % 2 ? trim : main); }
-    else { for (let i = 0; i < 3; i++) { const a = -0.5 + i * 0.5; add(Ix.arm, new THREE.BoxGeometry(1, 1, 1), frame(out.clone().multiplyScalar(0.8).addScaledVector(F, -a).addScaledVector(U, 0.3), F, sh.clone().addScaledVector(out, rr * 1.8).addScaledVector(F, -rr * 1.0 - i * rr * 0.4).addScaledVector(U, rr * 0.3 - i * rr * 0.3), rr * 0.7, rr * 2.4, rr * 0.08), gold); } }
+    if (VR === 'star') { for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2, d = out.clone().multiplyScalar(Math.cos(a)).addScaledVector(F, Math.sin(a)); addP(Ix.arm, new THREE.ConeGeometry(1, 1, 5), frame(d.clone().addScaledVector(U, 0.6), F, sh.clone().addScaledVector(d, rr * 1.9).addScaledVector(U, rr * 0.2), rr * 0.4, rr * 1.8, rr * 0.4), gold); } }
+    else if (VR === 'auric') { for (let i = 1; i <= 3; i++) addP(Ix.arm, dome(0.4), frame(upT.clone().addScaledVector(out, 0.3 * i), F, sh.clone().addScaledVector(out, rr * (1.0 + i * 0.9)).addScaledVector(U, -rr * i * 0.8), rr * (2.2 - i * 0.3), rr * 0.5, rr * (2.2 - i * 0.3)), i % 2 ? gold : main); }
+    else if (VR === 'heavy') { for (let i = 0; i < 2; i++) addP(Ix.arm, new THREE.BoxGeometry(1, 1, 1), frame(upT, F, sh.clone().addScaledVector(out, rr * (0.6 + i * 0.8)).addScaledVector(U, -rr * i * 0.5), rr * (2.4 - i * 0.2), rr * 0.4, rr * 2.4), i ? dark : trim); }
+    else if (VR === 'dragon') { for (const [k, l] of [[0, 3.2], [1, 2.2]]) addP(Ix.arm, new THREE.ConeGeometry(1, 1, 5), frame(upT.clone().addScaledVector(out, 0.5 + k * 0.6), F, sh.clone().addScaledVector(U, rr * (1.2 + l * 0.35)).addScaledVector(out, rr * (0.3 + k * 1.4)), rr * 0.55, rr * l, rr * 0.55), gold); }
+    else if (VR === 'bone') { for (let i = 0; i < 4; i++) addP(Ix.arm, new THREE.ConeGeometry(1, 1, 4), frame(out.clone().addScaledVector(U, 0.5), F, sh.clone().addScaledVector(out, rr * 1.7).addScaledVector(F, (i - 1.5) * rr * 0.9), rr * 0.3, rr * 2.0, rr * 0.3), trim); }
+    else if (VR === 'hide') { for (let i = 0; i < 3; i++) addP(Ix.arm, new THREE.ConeGeometry(1, 1, 3), frame(F.clone().multiplyScalar(-1).addScaledVector(U, 0.5), out, sh.clone().addScaledVector(F, -rr * 1.4 - i * rr * 0.5).addScaledVector(U, rr * (0.5 - i * 0.3)), rr * 0.15, rr * 1.7, rr * 0.6), accent); }
+    else if (VR === 'scale') { for (let i = 1; i <= 3; i++) addP(Ix.arm, dome(0.5), frame(upT, F, sh.clone().addScaledVector(out, rr * 0.35 * i).addScaledVector(U, -rr * 0.5 * i), rr * (2.0 - i * 0.15), rr * 0.8, rr * (2.0 - i * 0.15)), i % 2 ? trim : main); }
+    else { for (let i = 0; i < 3; i++) { const a = -0.5 + i * 0.5; addP(Ix.arm, new THREE.BoxGeometry(1, 1, 1), frame(out.clone().multiplyScalar(0.8).addScaledVector(F, -a).addScaledVector(U, 0.3), F, sh.clone().addScaledVector(out, rr * 1.8).addScaledVector(F, -rr * 1.0 - i * rr * 0.4).addScaledVector(U, rr * 0.3 - i * rr * 0.3), rr * 0.7, rr * 2.4, rr * 0.08), gold); } }
     const A1 = Pf.clone().sub(Pa), L1 = A1.length();   // üst kol bandı
-    add(Ix.arm, ring(0.08), frame(A1, F, at(Pa, Pf, 0.58), rUA * 1.1, rUA * 1.1, rUA * 1.1), trim);
+    addP(Ix.arm, ring(0.08), frame(A1, F, at(Pa, Pf, 0.58), rUA * 1.1, rUA * 1.1, rUA * 1.1), trim);
     const A2 = Ph2.clone().sub(Pf), L2 = A2.length();   // önkol koruyucusu
     add(Ix.fore, new THREE.CylinderGeometry(rFA * 1.08, rFA * 1.0, 1, 12, 1, true), frame(A2, F, at(Pf, Ph2, 0.52), 1, 0.66 * L2, 1), main);
     add(Ix.fore, ring(0.06), frame(A2, F, at(Pf, Ph2, 0.2), rFA * 1.08, rFA * 1.08, rFA * 1.08), trim);
@@ -193,6 +292,13 @@ export function buildArmorParts(body, frameQuat, item, key) {
     mesh.castShadow = false;
     for (const x of list) x.dispose();
   }
-  modelMat(item.model).then((m) => { if (m) for (const o of out) if (o.isMesh) o.material = m; });   // zırhın kendi dokusu yüklenince parçalara uygulanır
+  if (real && real.geo) {
+    const rm = real.mat ? real.mat.clone() : new THREE.MeshStandardMaterial({ color: '#999999' });
+    rm.side = THREE.DoubleSide; if ('metalness' in rm) rm.metalness = Math.min(rm.metalness || 0, 0.3); if (rm.map && rm.emissive) { rm.emissiveMap = rm.map; rm.emissive.set('#ffffff'); rm.emissiveIntensity = 0.28; }
+    const sm = new THREE.SkinnedMesh(real.geo, rm);
+    sm.position.copy(body.position); sm.quaternion.copy(body.quaternion); sm.scale.copy(body.scale); sm.bind(body.skeleton, body.bindMatrix);
+    sm.frustumCulled = false; sm.userData.armor = true; sm.userData.shared = true; sm.renderOrder = 1; body.parent.add(sm); out.push(sm);
+  }
+  if (!real) modelMat(item.model).then((m) => { if (m) for (const o of out) if (o.isMesh && !o.isSkinnedMesh) o.material = m; });   // zırhın kendi dokusu yüklenince parçalara uygulanır
   return out;
 }
