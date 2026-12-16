@@ -961,7 +961,8 @@ const WPAL = { savasci: ['#ff3a2a', '#ffd23f'], sura: ['#a24bff', '#4a1485'], ni
 const WPAL_DEF = ['#7fc8ff', '#ffffff'];   // normal silah: mavi-beyaz
 function weaponAuraOf(def, up, cls, base) {
   if (!def || up < 4) return base;
-  const [c1, c2] = WPAL[cls] || WPAL_DEF, stage = up >= 9 ? 4 : up >= 8 ? 3 : up >= 6 ? 2 : 1;
+  let [c1, c2] = WPAL[cls] || WPAL_DEF; const stage = up >= 9 ? 4 : up >= 8 ? 3 : up >= 6 ? 2 : 1;
+  if (stage === 4) { c1 = '#3f9bff'; c2 = '#bfe6ff'; }   // +9: yalnız mavi
   return { color: c1, color2: c2, stage, plus9: stage === 4, k: [0, 0.18, 0.3, 0.46, 0.62][stage], lightCol: c1, boltDots: c2 };
 }
 function glowTex() {
@@ -1122,7 +1123,7 @@ function buildP9Fx(p) {
 }
 function updateP9Fx(p, t, dt) {
   const up = (p.look && p.look.up) || {};
-  const on = (up.armor || 0) >= 9 || (up.weapon || 0) >= 9;
+  const on = false;   // karakter üstü ışık (halka/sütun/parıltı) kaldırıldı: +9'da yalnız silah mavi parlar
   if (!on) { if (p.p9fx) { p.p9fx.g.removeFromParent(); p.p9fx = null; } return; }
   const me = players[myId];
   const near = !me || p === me || Math.hypot(me.group.position.x - p.group.position.x, me.group.position.z - p.group.position.z) < 40;
@@ -1139,7 +1140,7 @@ function updateP9Fx(p, t, dt) {
 }
 function updateHolo(p, t) {
   const up = (p.look && p.look.up && p.look.up.armor) || 0;
-  const src = up >= 9 && p.worn && p.worn.mesh ? p.worn.mesh : null;
+  const src = null;   // zırh holo parıltısı kaldırıldı
   if (p.holo && p.holo.userData.src !== src) { p.holo.removeFromParent(); p.holo.material.dispose(); p.holo = null; }
   if (src && !p.holo) {
     const g = src.geometry; if (!g.boundingBox) g.computeBoundingBox();

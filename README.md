@@ -2064,3 +2064,7 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Cehennem Yer Darbesi, Kızıl Üçlü İnfaz ve **Kızıl Düşüş** (eski Ejder Diz Kıran) yeniden tasarlandı. Kızıl Fırtına (dönme) değişmedi.
 - Efektler yalnız kırmızı: ateş shader'ına kırmızı mod (`red`) eklendi; sarı, kırmızı-kahve taş parçaları ve siyah-beyaz çatlak yok. Mevcut CobaltVFX sayfaları, combat_vfx.glb ve ışık sütunu kırmızıya boyanarak kullanıldı.
 - Animasyon: karakter havaya sıçrar, kılıç başın üstüne kalkar, iniş anında sert çarpar (Yer Darbesi 1.0 sn, Üçlü İnfaz 3. vuruş 1.42 sn, Kızıl Düşüş 3 iniş 0.42/1.18/1.7 sn). Sunucu vuruş zamanları aynı.
+
+### 9.259 +9 parlaması yalnız kılıçta, mavi
+- Karakter üstündeki halka/ışık sütunu/parıltı (9.255 p9fx) ve zırh holo parıltısı kapatıldı.
+- +9 silah parlaması tüm sınıflarda mavi (#3f9bff / #bfe6ff).
