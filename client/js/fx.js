@@ -3320,3 +3320,21 @@ export function golemFireSlam(x, z, s = 1) {
   for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; later(() => fireColumn(x + Math.cos(a) * 5.2 * s, z + Math.sin(a) * 5.2 * s, 0.6 * s, 0.2 * s, 3.2 * s, 1.0, { grow: 0.15 }), 360 + i * 40); }
   fireBurst(x, 0.5, z, 80, 14, { up: 6, gravity: 5 }); embers(x, 0.3, z, 40, 4 * s, 8); scorch(x, z, 3.6 * s, 3.5); shakeCam(0.6, 0.45, x, z);
 }
+
+// ---- Treant boss ----
+// yumruk: toprak parçaları + yayılan şok dalgası (mobil için ölçülü parçacık sayısı)
+export function treantSlam(x, z, R1 = 4.2, R2 = 8.5) {
+  groundSlam(x, z, '#8a6a3a', R1, 1.7); flash(x, 0.8, z, '#d8c090', 110, 0.3);
+  shockwave(x, z, R1 * 1.3, '#b89a62', 0.5); later(() => shockwave(x, z, R2, '#8fd06a', 0.9), 110);
+  flyRocks(x, z, R1, '#5a4228', 16);
+  for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; fissure(x, z, a, R1 * 1.2, '#6a4a2a', { n: 1, spread: 0 }); }
+  embers(x, 0.3, z, 14, R1, 4); shakeCam(0.85, 0.5, x, z);
+}
+// özel saldırı: göğüsten yeşil enerji patlaması
+export function treantBurst(x, z, R = 11) {
+  flash(x, 3.2, z, '#9dff7a', 220, 0.6);
+  shockwave(x, z, R, '#8dff6a', 0.8); later(() => shockwave(x, z, R * 0.7, '#d6ffb0', 0.7), 140);
+  blastDome(x, z, R * 0.55, '#6dff5a'); embers(x, 1.5, z, 30, R * 0.5, 7); shakeCam(1.0, 0.7, x, z);
+}
+export const camShake = (a, d, x, z) => shakeCam(a, d, x, z);
+export { flash };

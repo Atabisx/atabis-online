@@ -2019,3 +2019,13 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.250 Golem büyüdü, kurbağalar aynı boy
 - Ateş golemi ×1,75 (boss ×3,6); kollar tepeden (başın üstü) yere doğru iner, efekt boyutu golemle orantılı büyür. Kurbağalar (boss dahil) hep ×2,6, dev kurbağa yok.
+
+### 9.251 Treant, Kadim Orman Devi (boss)
+- **Boss Vadisi 2**'de 2 adet (Lv boss, 150 sn doğma). Model: yüklediğin GLB'nin iskeleti/animasyonu olmadığı için (505 bin köşe → 70 bin, 3,6 MB) mesh gövde + 2 kola bölündü; yürüme, yumruk, nefes alma **kodla** oynar (`client/js/entities/treant.js`).
+- Yetenekler (`server/game/treant.js`, hasarı SUNUCU verir; hepsi önce yerde kırmızı uyarı çizer, alandan çıkan kurtulur, dodge geçerli):
+  - **Yumruk**: gövde geri çekilir, kol yere iner; iç daire tam hasar, dış halka (şok dalgası) hafif hasar; toprak parçaları + kamera sarsıntısı.
+  - **Kök**: boss'tan oyuncunun yönüne uzun şerit; kökler sırayla fırlar.
+  - **Sarmaşık**: en yakın 3 oyuncunun ayağına daire; içinde kalan hasar alır ve **2,2 sn hareket edemez** (sunucu `move` olayını reddeder, istemci de yürütmez).
+  - **Özel**: göğüste yeşil enerji birikir, 11 m çevreye patlar (dışarı kaç).
+- **Öfke**: can %20'nin altına inince kükrer, gözler kızarır, beceriler %30 hızlanır, hasar ×1,25, patlama alanı 13 m.
+- Hasar oyuncunun maksimum canının yüzdesi (düşük level de katılabilsin; savunma en çok %35 korur).

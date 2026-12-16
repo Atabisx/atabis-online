@@ -2,6 +2,7 @@
 // Bu modellerin iskeleti ve animasyonu yok: tek parça heykel gibiler. Onları canlandırmak için
 // yüklenince modelin şeklinden bacak, kol, baş ve kuyruk bölgelerini ayırıyoruz; ekran kartı her
 // karede bu bölgeleri kendi eklem noktası etrafında döndürüyor (yürüme, ısırma, kılıç savurma).
+import { treantInstance } from './treant.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
@@ -67,6 +68,7 @@ export const MOB_MODELS = {
   mastodont:   { kind: 'quad', size: 2.3, legTop: 0.4, head: 0.22, tail: 0.1, freq: 7, amp: 0.35 },
   dort_el:     { kind: 'sit', size: 3.3, legTop: 0.15, head: 0.2, tail: 0.0, freq: 6, amp: 0.3, hop: 0.5 },
   golge_ejder: { kind: 'skel', size: 3.4, clips: { idle: 'Idle', walk: 'Walk', run: 'Fly', atk: 'Attack', roar: 'Roar' }, walkRate: 1.1 },
+  treant:      { kind: 'treant', size: 8 },   // Treant boss: iskeletsiz, kollar treant.js'te koddan oynar
   golem:       { kind: 'skel', size: 2.2, clips: { idle: 'Idle', walk: 'Walk', atk: 'Attack' }, walkRate: 1.1 },
   kara_sovalye: { kind: 'humanoid', size: 2.0, legTop: 0.45, armX: 0.17, armMin: 0.4, shoulder: 0.76, headY: 0.86, freq: 7, amp: 0.35 },
   yaratik:     { kind: 'humanoid', size: 1.9, legTop: 0.45, armX: 0.15, armMin: 0.42, shoulder: 0.74, headY: 0.82, freq: 7, amp: 0.4 },
@@ -462,6 +464,15 @@ export function attachMobModel(v, def) {
       v.update = (t, moving, atk, dt) => { inst.update(t, moving, atk, dt); for (const f of extra) f(t, moving); };
       v.hit = inst.hit; v.die = inst.die; v.roar = inst.roar;
     }).catch((e) => console.warn('Yaratık modeli yüklenemedi:', name, e));
+    return;
+  }
+  if (spec.kind === 'treant') {
+    loadModel(`models/mobs/${name}.glb`).then((scene) => {
+      for (const c of [...v.root.children]) if (!c.userData.keep) v.root.remove(c);
+      const inst = treantInstance(scene.clone(true), spec.size);
+      v.root.add(inst.holder); v.treant = inst.ctl;
+      v.update = (t, moving, atk, dt) => inst.update(t, moving, atk, dt);
+    }).catch((e) => console.warn('Treant yüklenemedi:', e));
     return;
   }
   if (spec.kind === 'coil') {   // iskeletsiz kıvrık yılan: boy ayarlanır, kodla sallanır / öne atılır

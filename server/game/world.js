@@ -735,6 +735,7 @@ function createWorld(io) {
       if (!m || p.dead) return;
       const nx = Number(m.x), nz = Number(m.z);
       if (!isFinite(nx) || !isFinite(nz)) return;
+      if (p.rootUntil && Date.now() < p.rootUntil) { socket.emit('correct', { x: p.x, z: p.z }); return; }   // Treant sarmaşığı: yerinde tutulur
       const now = Date.now();
       const dt = Math.max(0.05, (now - p.lastMove) / 1000);
       const d = Math.hypot(nx - p.x, nz - p.z);

@@ -1,6 +1,7 @@
 // Bir harita (bölge): yaratıklar, metin taşları, yerdeki ganimet ve o haritadaki oyuncular.
 // Her bölge kendi Socket.io odasına yayın yapar.
 const OV = require('./overrides');
+const TREANT = require('./treant');
 const R = require('./rules');
 
 const DEFAULT_BOUNDS = [-15, 65];
@@ -603,7 +604,11 @@ class Zone {
         if (!t || t.dead || t.zone !== this || home > LEASH) { m.state = 'return'; m.target = null; }
         else {
           const dd = dist(m, t);
-          if (dd > d.range) { tx = t.x; tz = t.z; }
+          if (d.treant) {   // Treant: normal vuruş yok, telegraflı yetenekler (treant.js)
+            const busy = TREANT.tick(this, m, t, dd, now, alivePlayers);
+            if (!busy) { if (dd > d.range * 0.85) { tx = t.x; tz = t.z; } else m.ry = Math.atan2(t.x - m.x, t.z - m.z); }
+          }
+          else if (dd > d.range) { tx = t.x; tz = t.z; }
           else {
             m.ry = Math.atan2(t.x - m.x, t.z - m.z);
             if (now - m.lastAttack >= d.cd) {

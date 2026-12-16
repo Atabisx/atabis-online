@@ -1,0 +1,62 @@
+// Treant (devasa ağaç boss): GLB'nin iskeleti/animasyonu yok, bu yüzden tek parça ağ üçgen merkezlerine göre
+// gövde + iki kola bölünür (köşe verisi paylaşılır, yalnız indeks farklı) ve kodla oynatılır.
+import * as THREE from 'three';
+
+const SHOULDER = 2.0, SH_X = 0.95;       // omuz yüksekliği / yanal uzaklığı (model uzayı, 3,9 m boy)
+const HIP = 1.1;
+
+function glowTex(rgb) {
+  const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+  if (x && x.createRadialGradient) { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, `rgba(${rgb},1)`); g.addColorStop(0.35, `rgba(${rgb},0.4)`); g.addColorStop(1, `rgba(${rgb},0)`); x.fillStyle = g; x.fillRect(0, 0, 64, 64); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+export function treantInstance(scene, size = 8) {
+  let mesh = null; scene.traverse((o) => { if (o.isMesh && !mesh) mesh = o; });
+  scene.updateMatrixWorld(true);
+  const geo = mesh.geometry.clone(); geo.applyMatrix4(mesh.matrixWorld);
+  geo.computeBoundingBox(); const bb = geo.boundingBox, H = bb.max.y - bb.min.y;
+  geo.translate(-(bb.max.x + bb.min.x) / 2, -bb.min.y, -(bb.max.z + bb.min.z) / 2);
+  const P = geo.attributes.position;
+  const idx = geo.index ? geo.index.array : (() => { const a = new Uint32Array(P.count); for (let i = 0; i < a.length; i++) a[i] = i; return a; })();
+  const body = [], armA = [], armB = [];
+  for (let i = 0; i < idx.length; i += 3) {
+    const a = idx[i], b = idx[i + 1], c = idx[i + 2];
+    const x = (P.getX(a) + P.getX(b) + P.getX(c)) / 3, y = (P.getY(a) + P.getY(b) + P.getY(c)) / 3;
+    const arm = Math.abs(x) > SH_X + 0.1 && y > 1.05 && y < 3.0;
+    (arm ? (x > 0 ? armA : armB) : body).push(a, b, c);
+  }
+  const mat = (Array.isArray(mesh.material) ? mesh.material[0] : mesh.material).clone();
+  mat.emissive = new THREE.Color('#000000');
+  const mk = (arr) => { const g = new THREE.BufferGeometry(); for (const k of Object.keys(geo.attributes)) g.setAttribute(k, geo.attributes[k]); g.setIndex(new THREE.BufferAttribute(arr.length > 65535 * 3 || P.count > 65535 ? new Uint32Array(arr) : new Uint16Array(arr), 1)); g.userData = { shared: true }; return g; };
+  const holder = new THREE.Group(), tilt = new THREE.Group(), inner = new THREE.Group();
+  tilt.position.y = HIP; inner.position.y = -HIP; holder.add(tilt); tilt.add(inner);
+  const bm = new THREE.Mesh(mk(body), mat); inner.add(bm);
+  const pivA = new THREE.Group(), pivB = new THREE.Group();
+  pivA.position.set(SH_X, SHOULDER, 0); pivB.position.set(-SH_X, SHOULDER, 0);
+  for (const [piv, arr] of [[pivA, armA], [pivB, armB]]) { const m = new THREE.Mesh(mk(arr), mat); m.position.set(-piv.position.x, -piv.position.y, 0); piv.add(m); inner.add(piv); }
+  const k = size / H; holder.scale.setScalar(k);
+  // öfke gözleri ve göğüs enerjisi
+  const eyeT = glowTex('255,40,20'), chestT = glowTex('120,255,90');
+  const eyes = [-1, 1].map((s) => { const e = new THREE.Sprite(new THREE.SpriteMaterial({ map: eyeT, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false })); e.scale.setScalar(0.34); e.position.set(s * 0.2, 2.78, 0.62); e.renderOrder = 10; inner.add(e); return e; });
+  const chest = new THREE.Sprite(new THREE.SpriteMaterial({ map: chestT, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); chest.position.set(0, 1.95, 0.8); inner.add(chest);
+  const ctl = { lean: 0, aA: 0, aB: 0, zA: 0, zB: 0, glow: 0, rage: 0, shake: 0 };
+  const cur = { lean: 0, aA: 0, aB: 0, zA: 0, zB: 0 };
+  let tt = Math.random() * 10; const red = new THREE.Color('#ff5a3a'), base = mat.color.clone();
+  function update(t, moving, atk, dt) {
+    dt = dt || 0.016; tt += dt;
+    const kk = 1 - Math.exp(-(ctl.speed || 10) * dt);
+    for (const key of ['lean', 'aA', 'aB', 'zA', 'zB']) cur[key] += (ctl[key] - cur[key]) * kk;
+    const sway = moving ? Math.sin(tt * 3.2) : 0, br = Math.sin(tt * 1.6);
+    tilt.rotation.x = cur.lean + (moving ? 0.06 : 0) + br * 0.012;
+    tilt.rotation.z = sway * 0.035;
+    holder.position.y = moving ? Math.abs(Math.sin(tt * 3.2)) * 0.06 * size / 8 : 0;
+    const sh = ctl.shake ? (Math.random() - 0.5) * 0.05 * ctl.shake : 0; inner.position.x = sh;
+    pivA.rotation.set(cur.aA + (moving ? Math.sin(tt * 3.2) * 0.25 : br * 0.03), 0, cur.zA);
+    pivB.rotation.set(cur.aB + (moving ? -Math.sin(tt * 3.2) * 0.25 : -br * 0.03), 0, cur.zB);
+    for (const e of eyes) e.material.opacity = ctl.rage * (0.8 + 0.2 * Math.sin(tt * 12));
+    mat.color.copy(base).lerp(red, ctl.rage * 0.18); mat.emissive.setRGB(0.08 * ctl.rage * (0.8 + 0.2 * Math.sin(tt * 9)), 0.02 * ctl.rage, 0);
+    chest.material.opacity = Math.min(0.75, ctl.glow); chest.scale.setScalar(0.3 + ctl.glow * 2.0 + Math.sin(tt * 25) * 0.1 * ctl.glow);
+  }
+  return { holder, update, ctl, height: size };
+}

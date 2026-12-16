@@ -2474,6 +2474,7 @@ function updateMobs(dt) {
       sw.rotation.x = rx; sw.position.z = pz;
     }
     if (!(m.frozenUntil > performance.now())) m.v.update(m.t, m.moving, atk, dt);
+    if (m.v.treant) treantAnimate(m);
     if (m.fs) {   // golem: iki kolu başının üstüne kaldırır (0-0.6), hızla yere çakar (0.6-0.7), bekler, geri döner
       if (!m.arms) { m.arms = []; m.v.root.traverse((o) => { if (o.isBone && /^upper_arm[LR]$/.test(o.name)) m.arms.push(o); }); }
       const u = m.atkT > 0 ? 1 - m.atkT / 1.0 : -1;
@@ -3684,6 +3685,77 @@ function teleDisc(x, z, r, delay, onDone) {
   const dur = delay / 1000;
   effects.push({ m: g, t: 0, dur, update(k) { const s = Math.max(0.02, k); fill.scale.set(s, s, s); fill.material.opacity = 0.18 + k * 0.25; edge.material.opacity = 0.6 + 0.4 * Math.sin(k * 30); if (k >= 1 && onDone) { onDone(); onDone = null; } } });
 }
+let rootedUntil = 0;   // Treant sarmaşığı: bu ana kadar yürüyemezsin (sunucu da hareketi reddeder)
+function teleLine(x, z, dx, dz, len, w, delay) {
+  const g = new THREE.Group(); g.position.set(x, 0.09, z); g.rotation.y = Math.atan2(dx, dz);
+  const fill = new THREE.Mesh(new THREE.PlaneGeometry(w, len), new THREE.MeshBasicMaterial({ color: '#7a3a1a', transparent: true, opacity: 0.25, depthWrite: false, side: THREE.DoubleSide }));
+  fill.rotation.x = -Math.PI / 2; fill.position.z = len / 2;
+  const grow = new THREE.Mesh(new THREE.PlaneGeometry(w, len), new THREE.MeshBasicMaterial({ color: '#ff3a1a', transparent: true, opacity: 0.4, depthWrite: false, side: THREE.DoubleSide }));
+  grow.rotation.x = -Math.PI / 2; grow.geometry.translate(0, len / 2, 0); grow.position.z = 0;   // dolgu uzunluğu boyunca büyür
+  g.add(fill, grow); scene.add(g);
+  effects.push({ m: g, t: 0, dur: delay / 1000, update(k) { grow.scale.y = Math.max(0.02, k); grow.material.opacity = 0.25 + 0.3 * Math.abs(Math.sin(k * 24)); } });
+}
+function teleRing(x, z, r, delay, color = '#ff8a3a') {
+  const m = new THREE.Mesh(new THREE.RingGeometry(r - 0.12, r, 56), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide }));
+  m.rotation.x = -Math.PI / 2; m.position.set(x, 0.1, z); scene.add(m);
+  effects.push({ m, t: 0, dur: delay / 1000, update(k) { m.material.opacity = 0.25 + 0.4 * Math.abs(Math.sin(k * 20)); } });
+}
+// toprak/ağaç dikeni: yerden fırlar, kısa süre durur, geri iner
+function spikeFx(x, z, h, rad, color, dur, tx = 0, tz = 0, delayS = 0) {
+  const m = new THREE.Mesh(new THREE.ConeGeometry(rad, h, 6), new THREE.MeshLambertMaterial({ color }));
+  const gy = groundH(x, z); m.position.set(x, gy - h, z); m.rotation.set(tz, 0, -tx); scene.add(m);
+  effects.push({ m, t: -delayS, dur: dur + delayS, update(k) { const u = Math.max(0, (k * (dur + delayS) - delayS) / dur); const e = u < 0.18 ? u / 0.18 : u > 0.75 ? 1 - (u - 0.75) / 0.25 : 1; m.position.y = gy - h * 0.5 + h * 0.5 * e - h * 0.05; m.visible = u > 0; } });
+}
+function treantRoots(x0, z0, dx, dz, len, w) {
+  const n = Math.min(14, Math.ceil(len / 1.5));
+  for (let i = 1; i <= n; i++) {
+    const d = i / n * len, side = (Math.random() - 0.5) * w * 0.5;
+    spikeFx(x0 + dx * d - dz * side, z0 + dz * d + dx * side, 2.6 + Math.random() * 1.4, 0.5 + Math.random() * 0.25, '#4e3320', 1.1, (Math.random() - 0.5) * 0.4, (Math.random() - 0.5) * 0.4, i * 0.045);
+  }
+  fx.camShake(0.35, 0.4, x0 + dx * len / 2, z0 + dz * len / 2);
+}
+function treantVines(x, z, r, durMs = 1400) {
+  for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; spikeFx(x + Math.cos(a) * r * 0.7, z + Math.sin(a) * r * 0.7, 2.2 + Math.random(), 0.22, '#3f8a2a', durMs / 1000 + 0.2, -Math.cos(a) * 0.35, -Math.sin(a) * 0.35, i * 0.03); }
+}
+// Treant yeteneği: yerde uyarı + gövde animasyonu (treantAnimate) + zamanı gelince efekt/ses. Hasarı sunucu verir.
+function treantCastFx(c) {
+  const m = mobs[c.id]; if (m) m.tr = { kind: c.kind, t0: performance.now(), D: c.delay };
+  const pos = m ? m.v.root.position : { x: c.x, z: c.z };
+  if (c.kind === 'punch') {
+    teleDisc(c.x, c.z, c.r, c.delay, () => { fx.treantSlam(c.x, c.z, c.r, c.r2); sfx.hit('stone', true, { x: c.x, z: c.z }); });
+    teleRing(c.x, c.z, c.r2, c.delay, '#b0c060');
+  } else if (c.kind === 'root') {
+    teleLine(c.x, c.z, c.dx, c.dz, c.len, c.w, c.delay);
+    setTimeout(() => { treantRoots(c.x, c.z, c.dx, c.dz, c.len, c.w); sfx.hit('stone', false, pos); }, c.delay);
+  } else if (c.kind === 'vine') {
+    for (const [x, z] of c.spots) { teleDisc(x, z, c.r, c.delay, () => { treantVines(x, z, c.r, 1500); sfx.hit('stone', false, { x, z }); }); }
+  } else {
+    teleDisc(c.x, c.z, c.r, c.delay, () => { fx.treantBurst(c.x, c.z, c.r); sfx.dragonRoar({ x: c.x, z: c.z }); });
+    sfx.hit('stone', false, pos);
+  }
+}
+const _easeO = (u) => 1 - (1 - u) * (1 - u);
+function treantAnimate(m) {
+  const c = m.v.treant, tr = m.tr, now = performance.now();
+  c.rage += ((m.rage ? 1 : 0) - c.rage) * 0.08;
+  let lean = 0, aA = 0, aB = 0, zA = 0, zB = 0, glow = 0, shake = 0, speed = 8;
+  if (tr) {
+    const u = (now - tr.t0) / tr.D;
+    if (u > 1.5 || (tr.kind === 'enrage' && u > 1)) m.tr = null;
+    else if (tr.kind === 'punch') {
+      if (u < 0.78) { const e = _easeO(Math.min(1, u / 0.7)); lean = -0.32 * e; aA = -2.1 * e; aB = -0.5 * e; speed = 7; }       // gövdeyi geri çek, yumruğu kaldır
+      else { lean = 0.42; aA = -0.35; aB = -0.2; speed = 30; shake = u > 1 && u < 1.12 ? 1 : 0; }                                   // hızla yere indir
+    } else if (tr.kind === 'root') {
+      const e = _easeO(Math.min(1, u / 0.8)); lean = 0.28 * e; aA = aB = -0.45 * e; zA = -0.15 * e; zB = 0.15 * e; shake = u > 0.5 ? 0.6 : 0; speed = 7;
+    } else if (tr.kind === 'vine') {
+      const e = _easeO(Math.min(1, u / 0.7)); aA = aB = -1.5 * e; zA = -0.35 * e; zB = 0.35 * e; lean = -0.1 * e; speed = 7;
+    } else if (tr.kind === 'burst') {
+      glow = Math.min(1, u * 1.1); shake = 0.5 + u; aA = aB = -0.9 * Math.min(1, u / 0.6); lean = -0.12 * u; speed = 7;
+      if (u > 0.97) { glow = 1; zA = -1.0; zB = 1.0; aA = aB = -0.6; speed = 26; }
+    } else if (tr.kind === 'enrage') { const e = Math.min(1, u * 3); aA = aB = -2.0 * e; lean = -0.3 * e; shake = 1; zA = -0.5; zB = 0.5; glow = 0; speed = 8; }
+  }
+  c.lean = lean; c.aA = aA; c.aB = aB; c.zA = zA; c.zB = zB; c.glow = glow; c.shake = shake; c.speed = speed;
+}
 function wbCastFx(c) {
   if (c.kind === 'slam') {
     teleDisc(c.x, c.z, c.r, c.delay, () => { fx.groundSlam(c.x, c.z, '#ff6a2a', c.r, 1.6); sfx.hit('stone', true, { x: c.x, z: c.z }); });
@@ -4106,6 +4178,9 @@ export function startGame(sock, opts = {}) {
   };
   socket.on('mobHeal', ({ id, hp, max }) => { const m = mobs[id]; if (m) { m.hp = hp; if (max) m.max = max; m.label.hp.style.width = (100 * hp / (m.max || hp)) + '%'; } });
   socket.on('wbCast', (c) => wbCastFx(c));
+  socket.on('trCast', (c) => treantCastFx(c));
+  socket.on('trEnrage', ({ id }) => { const m = mobs[id]; if (!m) return; m.rage = true; m.tr = { kind: 'enrage', t0: performance.now(), D: 1400 }; const p = m.v.root.position; sfx.dragonRoar(p); fx.shockwave(p.x, p.z, 10, '#ff3a2a', 0.9); fx.flash(p.x, 3, p.z, '#ff3a2a', 160, 0.5); log('<b>Sistem:</b> Treant öfkelendi! Gözleri kızardı.'); });
+  socket.on('rooted', ({ sec }) => { rootedUntil = performance.now() + sec * 1000; log('<b>Sistem:</b> Sarmaşıklar seni yakaladı, kısa süre hareket edemezsin!'); const me = players[myId]; if (me) treantVines(me.group.position.x, me.group.position.z, 1.6, sec * 1000); });
   socket.on('stoneSpawn', (s) => createStone(s));
   socket.on('stoneGone', ({ id }) => removeStone(id));
   socket.on('mobGone', ({ id }) => removeMob(id));
@@ -4843,7 +4918,7 @@ function loop() {
     // otomatik av: elle yönetmiyorsan hedefe kendisi yürür
     const autoDir = mag > 0.15 ? null : autoStep(me, now, dt);
     if (autoDir) mag = 1;
-    const moving = !amDead && mag > 0.15 && me.swingT <= 0;   // saldırırken yürünmez
+    const moving = !amDead && mag > 0.15 && me.swingT <= 0 && now >= rootedUntil;   // saldırırken yürünmez; Treant sarmaşığı kökleyince de yürünmez
     if (moving) {
       const dir = autoDir || new V3().addScaledVector(camRight, ix).addScaledVector(camFwd, -iy).normalize();
       const prevX = me.group.position.x, prevZ = me.group.position.z;
