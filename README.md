@@ -2059,3 +2059,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
   - **Golem** (boss ve normal Ateş Vuruşlu Taş Golem): efektler el kemiklerinin (`hand.L/R`) yere değdiği konumda; boss'un yumruk animasyonu da artık sunucu uyarısıyla senkron (680 ms önce başlar). Boss hasar dairesi ~3 m önünde.
   - **Magma Elementali**: kolsuz model; yumruk noktaları gövdenin iki yanındaki el bölgesinden ölçülür, gövde geri çekilip öne çöker.
 - Diğer ateşli boss'lar (kolsuz/ölçümsüz) için efekt noktaları dairenin iki yanına konur.
+
+### 9.258 Daelithra: kızıl sıçrayıp-yere-çakma becerileri
+- Cehennem Yer Darbesi, Kızıl Üçlü İnfaz ve **Kızıl Düşüş** (eski Ejder Diz Kıran) yeniden tasarlandı. Kızıl Fırtına (dönme) değişmedi.
+- Efektler yalnız kırmızı: ateş shader'ına kırmızı mod (`red`) eklendi; sarı, kırmızı-kahve taş parçaları ve siyah-beyaz çatlak yok. Mevcut CobaltVFX sayfaları, combat_vfx.glb ve ışık sütunu kırmızıya boyanarak kullanıldı.
+- Animasyon: karakter havaya sıçrar, kılıç başın üstüne kalkar, iniş anında sert çarpar (Yer Darbesi 1.0 sn, Üçlü İnfaz 3. vuruş 1.42 sn, Kızıl Düşüş 3 iniş 0.42/1.18/1.7 sn). Sunucu vuruş zamanları aynı.
