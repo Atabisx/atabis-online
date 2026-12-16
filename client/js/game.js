@@ -1264,7 +1264,7 @@ function applyLook(p, look) {
     const cosWorn = null;   // tüm bedeni değiştiren takım kullanılmaz: karakterin kendi modeli (yüz, saç, beden) hep kalır
     dressWorn(p, cosWorn);
     // zırh: omuzluk, göğüslük, kol, kemer, bacak parçaları karakterin kendi kemiklerine bağlanır (kemikle birlikte hareket eder)
-    if (a && a.model && p.bodyMesh && !p.skin) {
+    if (a && a.model && p.bodyMesh) {
       try { p.group.updateWorldMatrix(true, false); const fq = p.group.getWorldQuaternion(new THREE.Quaternion()); for (const o of buildArmorParts(p.bodyMesh, fq, a, p.look.armor)) p.equipMeshes.push(o); } catch (e) { console.warn('Zırh parçaları kurulamadı', e); }
     }   // giyilen zırh/kostüm karakterin kendi kıyafetinin yerine geçer (alttaki gövde gizlenir)
     p.model.traverse((o) => {

@@ -64,7 +64,7 @@ export function buildArmorParts(body, frameQuat, item, key) {
   const Cm = at(P(I.hips), P(I.neck), 0.5);
   for (let v = 0; v < nV; v++) { if (!torso.has(dom[v])) continue; tmp.fromBufferAttribute(pos, v).sub(Cm); ts.push(Math.abs(tmp.dot(S))); const f = tmp.dot(F); (f > 0 ? tf : tb).push(Math.abs(f)); }
   const cl = (x, a, b) => Math.min(b, Math.max(a, x));
-  const tHW = cl(pct(ts, 0.8), 0.36 * u, 0.5 * u), tFront = cl(pct(tf, 0.8), 0.22 * u, 0.34 * u), tBack = cl(pct(tb, 0.8), 0.17 * u, 0.3 * u);
+  const tHW = cl(pct(ts, 0.8), 0.24 * u, 0.5 * u), tFront = cl(pct(tf, 0.8), 0.14 * u, 0.34 * u), tBack = cl(pct(tb, 0.8), 0.11 * u, 0.3 * u);
   const st = STYLE(key, item), main = new THREE.Color(item.color || '#9aa3ad'), gold = new THREE.Color(st.gold ? '#e6bd5c' : '#cfd3da');
   const trim = st.gold ? gold : main.clone().lerp(new THREE.Color('#ffffff'), 0.55), dark = new THREE.Color('#33261a'), accent = main.clone().multiplyScalar(0.62);
   const per = new Map();   // kemik indeksi -> geometri listesi (mesh uzayı)
@@ -99,30 +99,30 @@ export function buildArmorParts(body, frameQuat, item, key) {
   // ---- iki taraf: omuzluk, kol, bacak
   for (const [sd, Ix] of [[1, I.L], [-1, I.R]]) {
     const Pa = P(Ix.arm), Pf = P(Ix.fore), Ph2 = P(Ix.hand);
-    const rUA = cl(radial(Ix.arm, Pa, Pf, 0.75), 0.09 * u, 0.13 * u), rFA = cl(radial(Ix.fore, Pf, Ph2, 0.75), 0.08 * u, 0.115 * u);
+    const rUA = cl(radial(Ix.arm, Pa, Pf, 0.6), 0.05 * u, 0.13 * u), rFA = cl(radial(Ix.fore, Pf, Ph2, 0.6), 0.04 * u, 0.115 * u);
     let out = Pa.clone().sub(P2); out.addScaledVector(U, -out.dot(U)).addScaledVector(F, -out.dot(F)).normalize();   // dış yön
     const tilt = U.clone().addScaledVector(out, 0.5).normalize();
     const sh = Pa.clone().addScaledVector(out, 0.035 * u).addScaledVector(U, 0.03 * u);
-    add(Ix.arm, dome(0.55), frame(tilt, F, sh, rUA * 2.3, rUA * 1.3, rUA * 2.3), main);
-    add(Ix.arm, dome(0.5), frame(tilt.clone().addScaledVector(out, 0.35), F, sh.clone().addScaledVector(out, 0.05 * u).addScaledVector(U, -0.045 * u), rUA * 2.7, rUA * 1.1, rUA * 2.7), accent);
-    add(Ix.arm, ring(0.07), frame(tilt, F, sh.clone().addScaledVector(U, 0.005 * u), rUA * 2.3, rUA * 1.3, rUA * 2.3), trim);
+    add(Ix.arm, dome(0.55), frame(tilt, F, sh, rUA * 2.0, rUA * 1.3, rUA * 2.0), main);
+    add(Ix.arm, dome(0.5), frame(tilt.clone().addScaledVector(out, 0.35), F, sh.clone().addScaledVector(out, 0.05 * u).addScaledVector(U, -0.045 * u), rUA * 2.3, rUA * 1.1, rUA * 2.3), accent);
+    add(Ix.arm, ring(0.07), frame(tilt, F, sh.clone().addScaledVector(U, 0.005 * u), rUA * 2.0, rUA * 1.3, rUA * 2.0), trim);
     if (st.heavy) add(Ix.arm, new THREE.ConeGeometry(1, 1, 6), frame(tilt.clone().addScaledVector(out, 0.7), F, sh.clone().addScaledVector(U, 0.1 * u).addScaledVector(out, 0.04 * u), 0.04 * u, 0.2 * u, 0.04 * u), trim);
     const A1 = Pf.clone().sub(Pa), L1 = A1.length();   // üst kol bandı
     add(Ix.arm, ring(0.08), frame(A1, F, at(Pa, Pf, 0.58), rUA * 1.1, rUA * 1.1, rUA * 1.1), trim);
     const A2 = Ph2.clone().sub(Pf), L2 = A2.length();   // önkol koruyucusu
-    add(Ix.fore, new THREE.CylinderGeometry(rFA * 1.22, rFA * 1.0, 1, 12, 1, true), frame(A2, F, at(Pf, Ph2, 0.52), 1, 0.66 * L2, 1), main);
-    add(Ix.fore, ring(0.06), frame(A2, F, at(Pf, Ph2, 0.2), rFA * 1.22, rFA * 1.22, rFA * 1.22), trim);
+    add(Ix.fore, new THREE.CylinderGeometry(rFA * 1.08, rFA * 1.0, 1, 12, 1, true), frame(A2, F, at(Pf, Ph2, 0.52), 1, 0.66 * L2, 1), main);
+    add(Ix.fore, ring(0.06), frame(A2, F, at(Pf, Ph2, 0.2), rFA * 1.08, rFA * 1.08, rFA * 1.08), trim);
     add(Ix.fore, ring(0.06), frame(A2, F, at(Pf, Ph2, 0.84), rFA * 1.0, rFA * 1.0, rFA * 1.0), trim);
     add(Ix.fore, dome(0.5), frame(A2.clone().multiplyScalar(-1), F, at(Pf, Ph2, 0.06), rFA * 1.15, rFA * 0.8, rFA * 1.15), accent);   // dirsek siperi
     void L1;
     const Pu = P(Ix.up), Pl = P(Ix.leg), Pfo = P(Ix.foot);
-    const rTh = cl(radial(Ix.up, Pu, Pl, 0.75), 0.14 * u, 0.2 * u), rSh = cl(radial(Ix.leg, Pl, Pfo, 0.75), 0.11 * u, 0.155 * u);
+    const rTh = cl(radial(Ix.up, Pu, Pl, 0.6), 0.08 * u, 0.2 * u), rSh = cl(radial(Ix.leg, Pl, Pfo, 0.6), 0.06 * u, 0.155 * u);
     const T = Pl.clone().sub(Pu), LT = T.length();   // uyluk
-    add(Ix.up, arc(-Math.PI * 0.55, Math.PI * 1.1, rTh * 1.14, rTh * 0.95), frame(T, F, at(Pu, Pl, 0.45), 1, 0.62 * LT, 1), main);
-    add(Ix.up, ring(0.06), frame(T, F, at(Pu, Pl, 0.14), rTh * 1.14, rTh * 1.14, rTh * 1.14), trim);
-    add(Ix.leg, dome(0.5), frame(F.clone().addScaledVector(T.clone().normalize(), 0.0), U, Pl.clone().addScaledVector(F, rSh * 0.6), rSh * 1.0, rSh * 0.85, rSh * 1.0), trim);   // diz kapağı
+    add(Ix.up, arc(-Math.PI * 0.55, Math.PI * 1.1, rTh * 1.05, rTh * 0.88), frame(T, F, at(Pu, Pl, 0.45), 1, 0.62 * LT, 1), main);
+    add(Ix.up, ring(0.06), frame(T, F, at(Pu, Pl, 0.14), rTh * 1.05, rTh * 1.05, rTh * 1.05), trim);
+    add(Ix.leg, dome(0.5), frame(F.clone().addScaledVector(T.clone().normalize(), 0.0), U, Pl.clone().addScaledVector(F, rSh * 0.5), rSh * 0.8, rSh * 0.7, rSh * 0.8), trim);   // diz kapağı
     const G = Pfo.clone().sub(Pl), LG = G.length();   // incik
-    add(Ix.leg, new THREE.CylinderGeometry(rSh * 1.2, rSh * 0.95, 1, 12, 1, true), frame(G, F, at(Pl, Pfo, 0.5), 1, 0.64 * LG, 1), main);
+    add(Ix.leg, new THREE.CylinderGeometry(rSh * 1.08, rSh * 0.88, 1, 12, 1, true), frame(G, F, at(Pl, Pfo, 0.5), 1, 0.64 * LG, 1), main);
     add(Ix.leg, arc(-Math.PI * 0.4, Math.PI * 0.8, rSh * 1.28, rSh * 1.02), frame(G, F, at(Pl, Pfo, 0.5).addScaledVector(F, 0.008 * u), 1, 0.62 * LG, 1), accent);   // ön plaka
     add(Ix.leg, ring(0.06), frame(G, F, at(Pl, Pfo, 0.84), rSh * 0.98, rSh * 0.98, rSh * 0.98), trim);
   }
