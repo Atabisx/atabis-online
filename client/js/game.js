@@ -7,6 +7,7 @@ import { buildAmbient } from './world/ambient.js';
 import { ensureMapAssets } from './mapdl.js';
 import { streamFocus, moodFor, horizonFar, themeOf, loadMap, updateMap, setMapQuality, colliders, circles, BOUNDS, groundH, blockedAt, hasGround, setGroundEnabled } from './world/map.js';
 import { buildMob } from './entities/mobs.js';
+import { buildArmorParts } from './entities/armorparts.js';
 import { itemModel, ITEM_MODELS, attachMountModel, MOUNT, MOUNTS, WORN, loadWorn, loadModel } from './entities/models.js';
 import { buildOutfit, undersuitColor } from './entities/outfits.js';
 import { createTrail } from './weapon-trail.js';
@@ -992,11 +993,11 @@ function addLightning(wa, root) {
   const cv = document.createElement('canvas'); cv.width = cv.height = 32; const cx = cv.getContext('2d'), gr = cx.createRadialGradient(16, 16, 0, 16, 16, 16);
   gr.addColorStop(0, '#fff'); gr.addColorStop(0.3, 'rgba(200,230,255,.8)'); gr.addColorStop(1, 'rgba(200,230,255,0)'); cx.fillStyle = gr; cx.fillRect(0, 0, 32, 32);
   const tex = new THREE.CanvasTexture(cv), bolts = [];
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 3; i++) {
     const n = 9, pos = new Float32Array(n * 3), geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    const core = new THREE.Line(geo, mk('#ffffff', 0.95)), halo = new THREE.Line(geo, mk(wa.lightCol || '#7fc8ff', 0.7));
-    const dots = new THREE.Points(geo, new THREE.PointsMaterial({ map: tex, color: wa.boltDots || '#bfe8ff', size: 0.11, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }));
+    const core = new THREE.Line(geo, mk('#ffffff', 0.4)), halo = new THREE.Line(geo, mk(wa.lightCol || '#7fc8ff', 0.22));
+    const dots = new THREE.Points(geo, new THREE.PointsMaterial({ map: tex, color: wa.boltDots || '#bfe8ff', size: 0.06, transparent: true, opacity: 0.4, blending: THREE.AdditiveBlending, depthWrite: false }));
     halo.scale.setScalar(1.04); core.frustumCulled = halo.frustumCulled = dots.frustumCulled = false;
     grp.add(halo, core, dots); bolts.push({ geo, pos, n, core, halo, dots });
   }
@@ -1004,7 +1005,7 @@ function addLightning(wa, root) {
 }
 function zapBolts(wa) {
   for (const b of wa.bolts) {
-    const vis = Math.random() < 0.75; b.core.visible = b.halo.visible = b.dots.visible = vis; if (!vis) continue;
+    const vis = Math.random() < 0.6; b.core.visible = b.halo.visible = b.dots.visible = vis; if (!vis) continue;
     const a = Math.random() * Math.PI * 2, rad = (wa.rad || 0.05) + Math.random() * (wa.radJ || 0.12), y0 = (wa.y0 || 0.05) + Math.random() * wa.len * 0.5, y1 = y0 + 0.25 + Math.random() * wa.len * 0.55;
     for (let i = 0; i < b.n; i++) {
       const k = i / (b.n - 1), j = (i === 0 || i === b.n - 1) ? 0 : 1;
@@ -1024,7 +1025,7 @@ function addGlowShell(root, color, list, p9) {
     const m = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.BackSide });
     m.userData.p9 = !!p9;
     const sh = new THREE.Mesh(o.geometry, m);
-    sh.userData.shell = true; sh.scale.setScalar(p9 ? 1.14 : 1.08); sh.renderOrder = 5;
+    sh.userData.shell = true; sh.scale.setScalar(p9 ? 1.045 : 1.03); sh.renderOrder = 5;
     o.add(sh);
     list.push(m);
   }
@@ -1157,33 +1158,33 @@ function updateAuras(p, dt, t) {
   const me = players[myId];
   const near = !me || p === me || Math.hypot(me.group.position.x - p.group.position.x, me.group.position.z - p.group.position.z) < 45;
   const pulse = 0.5 + 0.5 * Math.sin(t * 3.2 + (p.armorAura ? p.armorAura.ph : 0));
-  for (const m of p.auraMats || []) m.opacity = m.userData.cyl ? 0.12 + pulse * 0.16 : m.userData.p9 ? 0.22 + pulse * 0.2 : (m.type === 'MeshBasicMaterial' && m.side === THREE.BackSide ? 0.22 : 0.18) + pulse * 0.22;
+  for (const m of p.auraMats || []) m.opacity = m.userData.cyl ? 0.12 + pulse * 0.16 : m.userData.p9 ? 0.08 + pulse * 0.06 : (m.type === 'MeshBasicMaterial' && m.side === THREE.BackSide ? 0.08 : 0.07) + pulse * 0.07;
   if (!near || p.dead) return;
   for (const wa of [p.weaponAura, p.weaponAuraL]) {
     if (!wa) continue;
   if (wa && wa.stage && wa.shellMats && !p.dead) {
     // nefes alır gibi yavaşça artıp azalan parlama; +6'dan itibaren iki renk arasında akan ışık
-    const st = wa.stage, br = 0.5 + 0.5 * Math.sin(t * 1.7 + (p.armorAura ? p.armorAura.ph : 0)), fl = 0.5 + 0.5 * Math.sin(t * (st === 2 ? 6.5 : 4));
-    const base = [0, 0.08, 0.12, 0.17, 0.2][st], amp = [0, 0.03, 0.05, 0.08, 0.1][st];
+    const st = wa.stage, br = 0.5 + 0.5 * Math.sin(t * 1.2 + (p.armorAura ? p.armorAura.ph : 0)), fl = 0.5 + 0.5 * Math.sin(t * (st === 2 ? 2.2 : 1.4));   // yavaş, yumuşak nefes
+    const base = [0, 0.03, 0.04, 0.055, 0.07][st], amp = [0, 0.01, 0.015, 0.02, 0.025][st];   // hafif, ince aura (%65 azaltıldı)
     for (const m of wa.shellMats) { m.opacity = base + amp * br; if (st >= 2) m.color.copy(wa.cA).lerp(wa.cB, fl * (st >= 4 ? 0.7 : 0.45)); }
     if (wa.glow) {
-      wa.glow.material.opacity = 0.08 + 0.17 * br * (st >= 4 ? 0.95 : 0.8); wa.glow.scale.setScalar(wa.len * (0.55 + 0.25 * br)); wa.glow.material.color.copy(wa.cA).lerp(wa.cB, fl * 0.4);
+      wa.glow.material.opacity = 0.03 + 0.05 * br; wa.glow.scale.setScalar(wa.len * (0.4 + 0.08 * br)); wa.glow.material.color.copy(wa.cA).lerp(wa.cB, fl * 0.4);
       for (const r of wa.rings) {   // +9: bıçak boyunca yükselen, genişleyip sönen enerji dalgaları
         const u = ((t * 0.7 + r.userData.ph) % 1 + 1) % 1;
-        r.position.y = 0.08 + u * wa.len * 0.9; r.scale.setScalar(1 + u * 0.7); r.material.opacity = 0.85 * Math.sin(u * Math.PI);
+        r.position.y = 0.08 + u * wa.len * 0.9; r.scale.setScalar(0.55 + u * 0.15); r.material.opacity = 0.16 * Math.sin(u * Math.PI);
       }
     }
   }
   if (wa && wa.mesh.parent) {
-    if (wa.bolts) { wa.boltT -= dt; if (wa.boltT <= 0) { wa.boltT = 0.05 + Math.random() * 0.07; zapBolts(wa); } }
+    if (wa.bolts) { wa.boltT -= dt; if (wa.boltT <= 0) { wa.boltT = 0.16 + Math.random() * 0.2; zapBolts(wa); } }
     // bıçak boyunca kıvılcımlar
-    wa.acc += dt * 22 * wa.k;
+    wa.acc += dt * 10 * wa.k;
     while (wa.acc > 1) {
       wa.acc -= 1;
       _av.set((Math.random() - 0.5) * 0.04, 0.1 + Math.random() * wa.len, 0);
       wa.mesh.localToWorld(_av);
       const up2 = wa.stage >= 3;   // +8/+9: kenarlardan yukarı yükselen enerji parçacıkları, iki renk
-      fx.emit(_av.x, _av.y, _av.z, { vx: (Math.random() - 0.5) * 0.4, vy: (up2 ? 0.8 : 0.3) + Math.random() * (up2 ? 1.0 : 0.5), vz: (Math.random() - 0.5) * 0.4, color: wa.rainbow ? RAINBOW[Math.floor(t * 8) % 6] : (wa.color2 && Math.random() < 0.4 ? wa.color2 : wa.color), size: 0.13 * wa.k + 0.05, life: up2 ? 0.8 : 0.5, drag: 1.5 });
+      fx.emit(_av.x, _av.y, _av.z, { vx: (Math.random() - 0.5) * 0.4, vy: (up2 ? 0.3 : 0.15) + Math.random() * (up2 ? 0.3 : 0.2), vz: (Math.random() - 0.5) * 0.4, color: wa.rainbow ? RAINBOW[Math.floor(t * 8) % 6] : (wa.color2 && Math.random() < 0.4 ? wa.color2 : wa.color), size: 0.07 * wa.k + 0.035, life: up2 ? 0.55 : 0.4, drag: 2.5 });
     }
   }
   }
@@ -1247,7 +1248,7 @@ function applyLook(p, look) {
   applyCosmetics(p);
   const calib = p.calib || calibBase();
   if (!p.model || !calib) return;
-  for (const m of p.equipMeshes) m.parent && m.parent.remove(m);
+  for (const m of p.equipMeshes) { m.parent && m.parent.remove(m); if (m.userData && m.userData.armor && m.geometry) m.geometry.dispose(); }
   p.equipMeshes = [];
   const w = ITEMS[p.look.weapon], a = ITEMS[p.look.armor], h = ITEMS[p.look.helmet];
   let wMesh = null;
@@ -1260,8 +1261,12 @@ function applyLook(p, look) {
   if (p.custom) {
     // giyilebilir kostüm/zırh karakterin üstünde görünür (kostüm zırhı örter); öbür kostümler kıyafeti boyar
     const wornOf = (d) => (d && d.model && WORN.has(d.model) ? d.model : null);
-    const cosWorn = null;   // zırh ve kostüm karakterde görünmez; herkes kendi normal kıyafetiyle kalır (kırmızı forma kaldırıldı)
-    dressWorn(p, cosWorn);   // giyilen zırh/kostüm karakterin kendi kıyafetinin yerine geçer (alttaki gövde gizlenir)
+    const cosWorn = null;   // tüm bedeni değiştiren takım kullanılmaz: karakterin kendi modeli (yüz, saç, beden) hep kalır
+    dressWorn(p, cosWorn);
+    // zırh: omuzluk, göğüslük, kol, kemer, bacak parçaları karakterin kendi kemiklerine bağlanır (kemikle birlikte hareket eder)
+    if (a && a.model && p.bodyMesh && !p.skin) {
+      try { p.group.updateWorldMatrix(true, false); const fq = p.group.getWorldQuaternion(new THREE.Quaternion()); for (const o of buildArmorParts(p.bodyMesh, fq, a, p.look.armor)) p.equipMeshes.push(o); } catch (e) { console.warn('Zırh parçaları kurulamadı', e); }
+    }   // giyilen zırh/kostüm karakterin kendi kıyafetinin yerine geçer (alttaki gövde gizlenir)
     p.model.traverse((o) => {
       if (!o.isMesh || o.userData.outline) return;
       for (const m of [].concat(o.material)) {
@@ -1304,18 +1309,19 @@ function applyLook(p, look) {
 }
 
 // giysiyi karakterin kendi iskeletine bağlar; örttüğü beden üçgenleri gizlenir
-function dressWorn(p, key) {
-  if ((p.worn ? p.worn.key : null) === key) return;
+function dressWorn(p, key, tint) {
+  const wk = key ? key + '|' + (tint || '') : null;
+  if ((p.worn ? p.worn.wk : null) === wk) return;
   const body = p.bodyMesh;
   if (p.worn) {
-    if (p.worn.mesh) p.worn.mesh.removeFromParent();
+    if (p.worn.mesh) { p.worn.mesh.removeFromParent(); if (p.worn.mat) p.worn.mat.dispose(); }
     if (p.holo) { p.holo.removeFromParent(); p.holo = null; }
     if (p.worn.tubes) p.worn.tubes.forEach((t) => t.removeFromParent());
     if (body) body.geometry = body.userData.baseGeo;
     p.worn = null;
   }
   if (!key || !body) return;
-  const cur = p.worn = { key, mesh: null };
+  const cur = p.worn = { key, wk, mesh: null };
   loadWorn(key, p.skin ? null : p.cls).then((w) => {
     if (!w || p.worn !== cur || !body.parent) return;
     const names = body.skeleton.bones.map((x) => x.name);
@@ -1338,7 +1344,14 @@ function dressWorn(p, key) {
       const keepIx = []; for (let t = 0; t < headTri.length; t++) if (!headTri[t]) keepIx.push(ix[t * 3], ix[t * 3 + 1], ix[t * 3 + 2]);
       w.noHead = wg.clone(); w.noHead.setIndex(keepIx);
     }
-    const m = new THREE.SkinnedMesh(w.noHead, w.material);
+    // zırha özel malzeme: eşyanın rengi metale işlenir; belirgin metal parlaklığı, kenar/süs detayları için hafif kendi ışığı
+    const wm = w.material.clone(); cur.mat = wm;
+    if (tint && /^kostum_/.test(key) === false) {
+      if (wm.color) wm.color.lerp(new THREE.Color(tint), 0.4);
+      if ('metalness' in wm) { wm.metalness = Math.max(wm.metalness || 0, 0.7); wm.roughness = Math.min(wm.roughness == null ? 0.6 : wm.roughness, 0.42); }
+      if (wm.emissive) { wm.emissive.set(wm.color ? wm.color.getHex() : tint); wm.emissiveIntensity = 0.06; }
+    }
+    const m = new THREE.SkinnedMesh(w.noHead, wm);
     m.position.copy(body.position); m.quaternion.copy(body.quaternion); m.scale.copy(body.scale);
     m.bind(body.skeleton, body.bindMatrix);
     m.frustumCulled = false; m.castShadow = true;
