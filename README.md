@@ -2084,3 +2084,7 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.262 Zırh parçaları oyundaki karakterlere göre ayarlandı
 - Oyundaki karakterler (Daelithra, Paladin, İmparatoriçe, İblis dahil) için ölçüler inceltildi: kol/bacak parçaları vücudun gerçek kalınlığından (daha düşük yüzdelik) alınır, ince karakterlerde parçalar kalınlaşmaz. Eşik alt sınırları düşürüldü.
 - Görünüm (skin) karakterlerinde de zırh parçaları takılır. Headless Chrome'da Daelithra, Paladin, İmparatoriçe denendi (durağan pozda); İmparatoriçe zaten tam zırhlı olduğundan parçalar az görünür. Telefonda ve gerçek animasyonda denenmedi.
+
+### 9.263 Zırh dönüşüm zincirlerindeki tüm zırhlar denendi, her zırh kendi dokusuyla
+- Zincirlerdeki 10 zırh modeli (altın paladin, yıldız, auric, ağır plaka, ejder plaka, kemik, ejder derisi, kızıl pul, altın pul, gök paladin) Daelithra ve Paladin üzerinde headless Chrome'da denendi (durağan poz): hepsi karakterin gövdesini koruyarak oturdu.
+- Zırh parçaları artık zırhın kendi GLB dokusunu taşır (yüklenince uygulanır): her zırh farklı desen/renk görünür. Sunucu/envanter değişmedi. Telefonda ve gerçek animasyonda denenmedi.

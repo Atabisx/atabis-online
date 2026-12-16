@@ -3,6 +3,7 @@
 // Ölçüler karakterin kendi omuz genişliğinden (u) türetilir, böylece her sınıfın vücut oranına oturur. Kemik başına tek birleştirilmiş mesh + tek kenar çizgisi (mobil için az çizim).
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { loadModel } from './models.js';
 
 let METAL = null, EDGE = null, TEX = null;
 function metalTex() {   // fırçalanmış metal + plaka çizgileri (küçük, paylaşılan doku)
@@ -31,6 +32,19 @@ const STYLE = (key, item) => {
   };
 };
 
+const matCache = {};   // zırh modeli -> kendi dokusunu taşıyan malzeme (her zırh kendi desenini/rengini alır)
+function modelMat(model) {
+  if (!model) return Promise.resolve(null);
+  if (!matCache[model]) {
+    matCache[model] = loadModel(`models/items/${model}.glb`).then((sc) => {
+      let map = null; sc.traverse((o) => { if (!map && o.isMesh && o.material && o.material.map) map = o.material.map; });
+      if (!map) return null;
+      const m = mats().METAL.clone(); m.map = map; m.vertexColors = true; m.emissiveMap = map; m.emissive = new THREE.Color('#ffffff'); m.emissiveIntensity = 0.5; m.needsUpdate = true;
+      return m;
+    }).catch(() => null);
+  }
+  return matCache[model];
+}
 export function buildArmorParts(body, frameQuat, item, key) {
   const sk = body.skeleton; if (!sk || !item) return [];
   const { METAL: mm, EDGE: em } = mats();
@@ -138,5 +152,6 @@ export function buildArmorParts(body, frameQuat, item, key) {
     mesh.castShadow = false;
     for (const x of list) x.dispose();
   }
+  modelMat(item.model).then((m) => { if (m) for (const o of out) if (o.isMesh) o.material = m; });   // zırhın kendi dokusu yüklenince parçalara uygulanır
   return out;
 }
