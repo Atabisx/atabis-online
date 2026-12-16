@@ -14,7 +14,7 @@ function glowTex(rgb) {
 // opts: arms (kollar ayrılsın mı), armX/armY0/armY1/shX/shY (kol bölme ve omuz), hip (gövde eğilme ekseni),
 // eyeY/eyeZ/eyeX/chestY/chestZ, chestRgb, eyeRgb, rageMix (öfkede kırmızıya karışma)
 export function treantInstance(scene, size = 8, opts = {}) {
-  const O = Object.assign({ arms: true, armX: SH_X + 0.1, armY0: 1.05, armY1: 3.0, shX: SH_X, shY: SHOULDER, hip: HIP, eyeX: 0.2, eyeY: 2.78, eyeZ: 0.62, chestY: 1.95, chestZ: 0.8, chestRgb: '120,255,90', eyeRgb: '255,40,20', rageMix: 0.18, eyeS: 0.34, armScale: 1, legsY: 0 }, opts);
+  const O = Object.assign({ arms: true, armX: SH_X + 0.1, armY0: 1.05, armY1: 3.0, shX: SH_X, shY: SHOULDER, hip: HIP, eyeX: 0.2, eyeY: 2.78, eyeZ: 0.62, chestY: 1.95, chestZ: 0.8, chestRgb: '120,255,90', eyeRgb: '255,40,20', rageMix: 0.18, eyeS: 0.34, armScale: 1, legsY: 0, fistX: 0.95, fistY0: 0.4, fistY1: 1.4 }, opts);
   let mesh = null; scene.traverse((o) => { if (o.isMesh && !mesh) mesh = o; });
   scene.updateMatrixWorld(true);
   const geo = mesh.geometry.clone(); geo.applyMatrix4(mesh.matrixWorld);
@@ -47,7 +47,7 @@ export function treantInstance(scene, size = 8, opts = {}) {
   const eyeT = glowTex(O.eyeRgb), chestT = glowTex(O.chestRgb);
   const eyes = [-1, 1].map((s) => { const e = new THREE.Sprite(new THREE.SpriteMaterial({ map: eyeT, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false })); e.scale.setScalar(O.eyeS); e.position.set(s * O.eyeX, O.eyeY, O.eyeZ); e.renderOrder = 10; inner.add(e); return e; });
   const chest = new THREE.Sprite(new THREE.SpriteMaterial({ map: chestT, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); chest.position.set(0, O.chestY, O.chestZ); inner.add(chest);
-  const ctl = { lean: 0, aA: 0, aB: 0, zA: 0, zB: 0, glow: 0, rage: 0, shake: 0 };
+  const ctl = { noArms: !O.arms, lean: 0, aA: 0, aB: 0, zA: 0, zB: 0, glow: 0, rage: 0, shake: 0 };
   const cur = { lean: 0, aA: 0, aB: 0, zA: 0, zB: 0 };
   let tt = Math.random() * 10; const red = new THREE.Color('#ff5a3a'), base = mat.color.clone();
   function update(t, moving, atk, dt) {
@@ -70,6 +70,20 @@ export function treantInstance(scene, size = 8, opts = {}) {
   function fists() {
     holder.updateWorldMatrix(true, true);
     const res = [];
+    if (!O.arms) {   // kolsuz modeller (Magma): yumruk bölgesindeki (yanlarda, elde yüksekliğinde) köşelerin en alçakları
+      const mm = bm.matrixWorld;
+      for (const sg of [1, -1]) {
+        let minY = 1e9; const hit = [];
+        for (let i = 0; i < P.count; i++) {
+          const x = P.getX(i), y = P.getY(i); if (x * sg < O.fistX || y < O.fistY0 || y > O.fistY1) continue;
+          _v.fromBufferAttribute(P, i).applyMatrix4(mm); hit.push(_v.x, _v.y, _v.z); if (_v.y < minY) minY = _v.y;
+        }
+        let sx = 0, sz = 0, n = 0;
+        for (let i = 0; i < hit.length; i += 3) if (hit[i + 1] < minY + 0.35) { sx += hit[i]; sz += hit[i + 2]; n++; }
+        res.push({ x: sx / Math.max(1, n), z: sz / Math.max(1, n), y: minY });
+      }
+      return res;
+    }
     for (const [i, piv] of [pivA, pivB].entries()) {
       const mm = piv.children[0].matrixWorld, ids = [...armVerts[i]]; let minY = 1e9;
       const ys = new Float32Array(ids.length);

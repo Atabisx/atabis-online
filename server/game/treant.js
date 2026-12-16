@@ -41,7 +41,7 @@ function tick(zone, m, t, dd, now, alive) {
   let delay, after;
   if (kind === 'punch') {
     delay = Math.round(1250 * fast);
-    const R1 = th === 'wood' ? 5.0 : 4.2, R2 = th === 'wood' ? 10 : 8.5, fw = th === 'wood' ? 1.2 : 5.2;   // Treant: iki yumruk gövdenin iki yanında yere iner (~1,2 m önde)
+    const R1 = cfg.fw != null || th === 'wood' ? 5.0 : 4.2, R2 = cfg.fw != null || th === 'wood' ? 10 : 8.5, fw = cfg.fw != null ? cfg.fw : th === 'wood' ? 1.2 : 5.2;   // Treant: iki yumruk gövdenin iki yanında yere iner (~1,2 m önde)
     const cx = +(m.x + fx * fw).toFixed(2), cz = +(m.z + fz * fw).toFixed(2);
     zone.emit('trCast', { id: m.id, kind, th, x: cx, z: cz, r: R1, r2: R2, delay });
     after = () => { for (const p of targets()) { const e = Math.hypot(p.x - cx, p.z - cz); if (e < R1 + 0.4) hurt(p, dmgOf(p, 0.2)); else if (e < R2 + 0.4) hurt(p, dmgOf(p, 0.08)); } };

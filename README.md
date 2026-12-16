@@ -2053,3 +2053,9 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Treant'ın yumruk saldırısı: iki kol birlikte başın üstüne kalkar (gövde hafif geri), son 130 ms'de ikisi aynı anda yere çok sert iner; temas anı = sunucunun hasar anı (1,25 sn). Kollar artık ellerle birlikte ayrılıyor (kol ölçeği ×1,2), bacaklar eğilmede yerde kalır.
 - Efektler YENİ DEĞİL, projedeki mevcutlar: CobaltVFX sayfaları (`explosionsim`, `burst`, `smoke` toz, `sparkles`, `shockrings`, `shockwave`), `combat_vfx.glb` (`SpikeBurst`, `ShockwaveRing`) ve `hit` vuruş sprite'ı. Başlangıç noktası kolların yere değdiği ölçülen nokta (`treant.js fists()`, kol köşelerinin en alçağı); rastgele konum yok. Boyut/süre saldırı yarıçapına (iç 5 m, dış şok dalgası 10 m) bağlı.
 - Sunucu hasar dairesi yumrukların hizasına (boss'un 1,2 m önü) alındı; diğer boss/saldırılar değişmedi.
+
+### 9.257 Çift yumruk: Golem ve Magma Elementali
+- Treant'taki çift yumruk (iki el yukarı → aynı anda yere, mevcut CobaltVFX/combat_vfx efektleri, yumrukların değdiği noktada) ateşli karakterlere de eklendi; efektler ateş renginde (alev sayfası, turuncu patlama/halka, parlama ışığı).
+  - **Golem** (boss ve normal Ateş Vuruşlu Taş Golem): efektler el kemiklerinin (`hand.L/R`) yere değdiği konumda; boss'un yumruk animasyonu da artık sunucu uyarısıyla senkron (680 ms önce başlar). Boss hasar dairesi ~3 m önünde.
+  - **Magma Elementali**: kolsuz model; yumruk noktaları gövdenin iki yanındaki el bölgesinden ölçülür, gövde geri çekilip öne çöker.
+- Diğer ateşli boss'lar (kolsuz/ölçümsüz) için efekt noktaları dairenin iki yanına konur.

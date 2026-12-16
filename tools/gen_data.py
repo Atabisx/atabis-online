@@ -954,7 +954,7 @@ def build(items):
     tr = dict(mobs['b2golem']); tr.update({'name': 'Treant, Kadim Orman Devi', 'scale': 1.0, 'hp': int(fg['hp'] * 16), 'atk': int(fg['atk'] * 1.5), 'respawn': 150, 'hitR': 3.6, 'range': 5.5, 'aggro': 14, 'speed': 2.6,
                                            'treant': True, 'style': {'model': 'treant', 'aura': '#7dff6a'}}); mobs['b2treant'] = tr
     mg = dict(mobs['b2golem']); mg.update({'name': 'Magma Elementali', 'scale': 1.0, 'hp': int(fg['hp'] * 16), 'atk': int(fg['atk'] * 1.5), 'respawn': 150, 'hitR': 3.4, 'range': 5.5, 'aggro': 14, 'speed': 2.8,
-                                           'treant': True, 'bossCfg': {'theme': 'fire', 'rooted': False}, 'style': {'model': 'magmael', 'aura': '#ff7a2a'}}); mobs['b2magma'] = mg
+                                           'treant': True, 'bossCfg': {'theme': 'fire', 'rooted': False, 'fw': 0.6}, 'style': {'model': 'magmael', 'aura': '#ff7a2a'}}); mobs['b2magma'] = mg
     cb = dict(mobs['b2golem']); cb.update({'name': 'Cerberus, Cehennem Bekçisi', 'scale': 1.0, 'hp': int(fg['hp'] * 16), 'atk': int(fg['atk'] * 1.5), 'respawn': 150, 'hitR': 3.2, 'range': 4.6, 'aggro': 16, 'speed': 4.4,
                                            'treant': True, 'bossCfg': {'theme': 'dark', 'rooted': False, 'dash': True}, 'style': {'model': 'cerberus', 'aura': '#a05aff'}}); mobs['b2cerberus'] = cb
     maps.append({'id': len(maps), 'name': 'Boss Vadisi 2', 'minLevel': 1, 'theme': 'forge_village', 'village': False,
@@ -969,6 +969,7 @@ def build(items):
         aura = str((d.get('style') or {}).get('aura', '')).lstrip('#')
         warm = len(aura) == 6 and int(aura[0:2], 16) > 0xb0 and int(aura[4:6], 16) < 0x90
         d['treant'] = True; d['bossCfg'] = {'theme': 'fire' if warm or not aura else 'dark', 'rooted': False, 'dmg': 0.7}
+    if 'b2golem' in mobs and mobs['b2golem'].get('bossCfg'): mobs['b2golem']['bossCfg']['fw'] = 3.0   # golem yumrukları ~3 m önde yere iner
     for m in maps:   # silinen haritalar: kimse giremez, yaratık doğmaz (harita numaraları kaymasın diye kayıt kalır)
         if m['name'] in ('Kum Denizi', 'Çöl Ovası', 'Noel Baba Diyarı'):
             m.update({'hidden': True, 'spawns': [], 'bosses': [], 'bossSpots': [], 'portals': [], 'stones': 0, 'removed': True})

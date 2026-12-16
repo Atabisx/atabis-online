@@ -69,7 +69,7 @@ export const MOB_MODELS = {
   dort_el:     { kind: 'sit', size: 3.3, legTop: 0.15, head: 0.2, tail: 0.0, freq: 6, amp: 0.3, hop: 0.5 },
   golge_ejder: { kind: 'skel', size: 3.4, clips: { idle: 'Idle', walk: 'Walk', run: 'Fly', atk: 'Attack', roar: 'Roar' }, walkRate: 1.1 },
   treant:      { kind: 'treant', size: 8, opts: { armY0: 0.6, armX: 1.05, armScale: 1.2, legsY: 0.9 } },
-  magmael:     { kind: 'treant', size: 7, opts: { arms: false, hip: 0.9, eyeX: 0.14, eyeY: 2.0, eyeZ: 0.5, chestY: 1.45, chestZ: 0.7, chestRgb: '255,150,40', eyeRgb: '255,230,120', rageMix: 0.05, eyeS: 0.3 } },
+  magmael:     { kind: 'treant', size: 7, opts: { arms: false, fistX: 0.95, fistY0: 0.4, fistY1: 1.4, hip: 0.9, eyeX: 0.14, eyeY: 2.0, eyeZ: 0.5, chestY: 1.45, chestZ: 0.7, chestRgb: '255,150,40', eyeRgb: '255,230,120', rageMix: 0.05, eyeS: 0.3 } },
   cerberus:    { kind: 'treant', size: 5, opts: { arms: false, hip: 0.8, eyeX: 0.25, eyeY: 1.55, eyeZ: 1.0, chestY: 1.0, chestZ: 0.9, chestRgb: '170,90,255', eyeRgb: '255,40,20', rageMix: 0.1, eyeS: 0.3 } },   // Treant boss: iskeletsiz, kollar treant.js'te koddan oynar
   golem:       { kind: 'skel', size: 2.2, clips: { idle: 'Idle', walk: 'Walk', atk: 'Attack' }, walkRate: 1.1 },
   kara_sovalye: { kind: 'humanoid', size: 2.0, legTop: 0.45, armX: 0.17, armMin: 0.4, shoulder: 0.76, headY: 0.86, freq: 7, amp: 0.35 },

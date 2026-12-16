@@ -3769,27 +3769,31 @@ function treantVines(x, z, r, durMs = 1400) {
 // Treant yeteneği: yerde uyarı + gövde animasyonu (treantAnimate) + zamanı gelince efekt/ses. Hasarı sunucu verir.
 // Treant çift yumruk: iki kol başın üstüne kalkar, aynı anda yere iner. Efektler yumrukların YERE DEĞDİĞİ ölçülen noktada,
 // projedeki mevcut efektlerle (CobaltVFX sayfaları, combat_vfx.glb, vuruş sprite'ı) tam darbe anında başlar.
-function treantDoublePunch(c, m, pos) {
-  for (const n of ['explosionsim', 'shockwave', 'shockrings', 'smoke', 'burst', 'sparkles']) fx.sheetReady(n);   // windup sırasında yüklenir
+function treantDoublePunch(c, m, pos, fire) {
+  for (const n of ['explosionsim', 'shockwave', 'shockrings', 'smoke', 'burst', 'sparkles', 'flames']) fx.sheetReady(n);   // windup sırasında yüklenir
   fx.vfxGeo('SpikeBurst');
-  teleDisc(c.x, c.z, c.r, c.delay, null);
-  teleRing(c.x, c.z, c.r2, c.delay, '#b0c060');
+  if (!c.noTele) { teleDisc(c.x, c.z, c.r, c.delay, null); teleRing(c.x, c.z, c.r2, c.delay, fire ? '#ff8a3a' : '#b0c060'); }
   setTimeout(() => {
     let pts = m && m.v.treantFists ? m.v.treantFists() : null;
-    if (!pts || !pts.length || !pts.every((q) => isFinite(q.x))) pts = [{ x: c.x, z: c.z }];
+    if (!pts && m) {   // iskeletli modeller (Golem): el kemiklerinin dünya konumu
+      const hs = []; m.v.root.updateMatrixWorld(true); m.v.root.traverse((o) => { if (o.isBone && /^hand[LR]$/.test(o.name)) hs.push(o); });
+      if (hs.length) pts = hs.map((b) => { b.getWorldPosition(_wv); return { x: _wv.x, z: _wv.z }; });
+    }
+    if (!pts || !pts.length || !pts.every((q) => isFinite(q.x))) pts = [{ x: c.x - Math.cos(m ? m.v.root.rotation.y : 0) * c.r * 0.35, z: c.z + Math.sin(m ? m.v.root.rotation.y : 0) * c.r * 0.35 }, { x: c.x + Math.cos(m ? m.v.root.rotation.y : 0) * c.r * 0.35, z: c.z - Math.sin(m ? m.v.root.rotation.y : 0) * c.r * 0.35 }];
     const cx = pts.reduce((a, q) => a + q.x, 0) / pts.length, cz = pts.reduce((a, q) => a + q.z, 0) / pts.length;
     for (const q of pts) {
       const gy = groundH(q.x, q.z);
-      fx.sheetFx('explosionsim', q.x, gy + 1.2, q.z, '#ffd9a0', 7.5, 0.85, { anim: true, grow: 0.4 });
-      fx.sheetFx('burst', q.x, gy + 1.0, q.z, '#9dff7a', 6.5, 0.6, { spin: 0.8 });
-      fx.sheetFx('smoke', q.x, gy + 0.8, q.z, '#8a7a5a', 8, 1.2, { rise: 1.6 });
-      fx.sheetFx('sparkles', q.x, gy + 1.0, q.z, '#d8ffb0', 5, 0.7, { rise: 1.0 });
+      fx.sheetFx('explosionsim', q.x, gy + 1.2, q.z, fire ? '#ffa850' : '#ffd9a0', 7.5, 0.85, { anim: true, grow: 0.4 });
+      if (fire) fx.sheetFx('flames', q.x, gy + 0.9, q.z, '#ff7a2a', 6, 0.8, { rise: 1.4 }); else fx.sheetFx('burst', q.x, gy + 1.0, q.z, '#9dff7a', 6.5, 0.6, { spin: 0.8 });
+      fx.sheetFx('smoke', q.x, gy + 0.8, q.z, fire ? '#5a4a40' : '#8a7a5a', 8, 1.2, { rise: 1.6 });
+      fx.sheetFx('sparkles', q.x, gy + 1.0, q.z, fire ? '#ffd080' : '#d8ffb0', 5, 0.7, { rise: 1.0 });
       fx.spriteAnim('hit', { x: q.x, z: q.z }, 4, 0.5, { y: gy + 1.0 });
-      fx.meshFx('SpikeBurst', q.x, gy + 0.05, q.z, '#6a4a2a', 3, 0.6);
+      fx.meshFx('SpikeBurst', q.x, gy + 0.05, q.z, fire ? '#ff6a2a' : '#6a4a2a', 3, 0.6);
     }
-    fx.sheetFx('shockrings', cx, groundH(cx, cz) + 0.1, cz, '#d8c090', c.r * 2, 0.7, { flat: true, spin: 1.2 });
-    fx.sheetFx('shockwave', cx, groundH(cx, cz) + 0.12, cz, '#b89a62', c.r2 * 2, 0.85, { flat: true, spin: 1.0 });
-    fx.meshFx('ShockwaveRing', cx, groundH(cx, cz) + 0.12, cz, '#d8c090', c.r2, 0.75);
+    fx.sheetFx('shockrings', cx, groundH(cx, cz) + 0.1, cz, fire ? '#ff9a4a' : '#d8c090', c.r * 2, 0.7, { flat: true, spin: 1.2 });
+    fx.sheetFx('shockwave', cx, groundH(cx, cz) + 0.12, cz, fire ? '#ff7a2a' : '#b89a62', c.r2 * 2, 0.85, { flat: true, spin: 1.0 });
+    fx.meshFx('ShockwaveRing', cx, groundH(cx, cz) + 0.12, cz, fire ? '#ffb060' : '#d8c090', c.r2, 0.75);
+    if (fire) fx.flash(cx, 1.5, cz, '#ffa050', 160, 0.5);
     fx.camShake(1.0, 0.55, cx, cz); sfx.hit('stone', true, { x: cx, z: cz });
   }, c.delay);
 }
@@ -3799,7 +3803,12 @@ function treantCastFx(c) {
   const th = c.th || 'wood';
   const colA = th === 'fire' ? '#ff6a2a' : th === 'dark' ? '#8a4aff' : '#ff8a3a';
   if (c.kind === 'punch') {
-    if (th === 'wood') { treantDoublePunch(c, m, pos); return; }
+    if (th === 'wood') { treantDoublePunch(c, m, pos, false); return; }
+    if (th === 'fire') {   // ateşli boss'lar (Golem, Magma...): aynı çift yumruk, ateş renkleriyle
+      if (m && m.v.treantFists) { /* kolsuz/kollu Treant tipi model: gövde animasyonu treantAnimate'te */ }
+      else if (m && m.def.style && m.def.style.fireSlam) setTimeout(() => { if (mobs[m.id]) { m.atkT = 1.0; m.fs = true; } }, Math.max(0, c.delay - 680));   // golem kolları: 680 ms'de yere iner
+      treantDoublePunch(c, m, pos, true); return;
+    }
     teleDisc(c.x, c.z, c.r, c.delay, () => { th === 'fire' ? fx.golemFireSlam(c.x, c.z, 1.5) : th === 'dark' ? (fx.groundSlam(c.x, c.z, '#7a3aff', c.r, 1.6), fx.shockwave(c.x, c.z, c.r2, '#b08aff', 0.8), fx.camShake(0.8, 0.5, c.x, c.z)) : fx.treantSlam(c.x, c.z, c.r, c.r2); sfx.hit('stone', true, { x: c.x, z: c.z }); });
     teleRing(c.x, c.z, c.r2, c.delay, '#b0c060');
   } else if (c.kind === 'root' || c.kind === 'dash') {
@@ -3832,8 +3841,8 @@ function treantAnimate(m) {
     else if (tr.kind === 'punch') {
       // iki kol birlikte: başın üstüne kalkar (yavaş, hafif titreyerek), son 130 ms'de yere çok sert iner; temas anı = tr.D
       const t = now - tr.t0, slamAt = tr.D - 130, up = slamAt * 0.62;
-      if (t < slamAt) { const e = _easeO(Math.min(1, t / up)); lean = -0.25 * e; aA = aB = -2.85 * e; speed = 7; shake = t > up ? 0.5 : 0; }
-      else { lean = 0.8; aA = aB = -0.2; speed = 38; shake = 0; }
+      if (t < slamAt) { const e = _easeO(Math.min(1, t / up)); lean = (c.noArms ? -0.35 : -0.25) * e; aA = aB = -2.85 * e; speed = 7; shake = t > up ? 0.5 : 0; }
+      else { lean = c.noArms ? 0.55 : 0.8; aA = aB = -0.2; speed = 38; shake = 0; }
     } else if (tr.kind === 'root') {
       const e = _easeO(Math.min(1, u / 0.8)); lean = 0.28 * e; aA = aB = -0.45 * e; zA = -0.15 * e; zB = 0.15 * e; shake = u > 0.5 ? 0.6 : 0; speed = 7;
     } else if (tr.kind === 'dash') {
@@ -4232,7 +4241,7 @@ export function startGame(sock, opts = {}) {
       fx.hitSpark({ x: p.group.position.x, y: 1.2, z: p.group.position.z }, true, 'blade');
     }
     // ateş vuruşlu golem: eliyle yere çakar, hedefin bulunduğu yerden alev çıkar
-    if (m && p && m.def && m.def.style && m.def.style.fireSlam) { fx.golemFireSlam(p.group.position.x, p.group.position.z, m.def.boss ? 1.8 : 1.4); sfx.hit('stone', true, { x: p.group.position.x, z: p.group.position.z }); if (target === myId) { shake.amp = Math.max(shake.t > 0 ? shake.amp : 0, 0.7); shake.t = shake.dur = 0.4; } }
+    if (m && p && m.def && m.def.style && m.def.style.fireSlam) { fx.golemFireSlam(p.group.position.x, p.group.position.z, m.def.boss ? 1.8 : 1.4); treantDoublePunch({ x: p.group.position.x, z: p.group.position.z, r: m.def.boss ? 5 : 4, r2: m.def.boss ? 10 : 8, delay: 0, noTele: true }, m, null, true); sfx.hit('stone', true, { x: p.group.position.x, z: p.group.position.z }); if (target === myId) { shake.amp = Math.max(shake.t > 0 ? shake.amp : 0, 0.7); shake.t = shake.dur = 0.4; } }
     // ağır vuruşlu yaratıklar (style.heavy): güçlü temas kıvılcımı, kamera sarsıntısı
     if (m && p && m.def && m.def.style && m.def.style.heavy) {
       const mp = m.v.root.position; m.ry = Math.atan2(p.group.position.x - mp.x, p.group.position.z - mp.z);
