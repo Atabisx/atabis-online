@@ -2068,3 +2068,10 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.259 +9 parlaması yalnız kılıçta, mavi
 - Karakter üstündeki halka/ışık sütunu/parıltı (9.255 p9fx) ve zırh holo parıltısı kapatıldı.
 - +9 silah parlaması tüm sınıflarda mavi (#3f9bff / #bfe6ff).
+
+### 9.260 Daelithra yeni beceriler + Metin2 tarzı +9 parlama ve karakter penceresi
+- **Alevli Kılıç** (d_yer): kılıç iki elle kalkar, 1.0 sn'de iner; çarpmada ileri yayılan alev dalgası (sıra sıra sütunlar, 8 kademe).
+- **Kasırga Kılıç** (d_uclu): 3 tam dönüş (0.2-1.7 sn); vuruşlar 0.45/0.95/1.45 sn'de, her turda farklı kesik açısı. Yeni poz `fspin`.
+- **Karanlık Ay Kesişi** (d_diz): sırt dönük geri çekiş, sıçrayış + 180° dönüş, 1.0'de çapraz darbe, kırmızı-siyah devasa hilal; 1.3'te hedefte patlama + sarsıntı. Yeni poz `fmoon`. Vuruşlar 1.0 ve 1.3.
+- Kızıl Fırtına değişmedi. Kırmızı efektler (9.258) yeniden kullanıldı; sunucu hit zamanları gen_data'da güncellendi.
+- +9 silah parlaması beyaz-altın (Metin2 tarzı). Karakter penceresi Metin2 tarzı koyu panel/kahve başlık/gömük değer kutuları.

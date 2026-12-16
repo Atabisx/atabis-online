@@ -1173,3 +1173,25 @@ body.desk #mineBtn { bottom: 100px; }
 .logo.small.logo-img { transform: translateX(-50%); top: max(4px, env(safe-area-inset-top)); animation: none; filter: drop-shadow(0 4px 10px rgba(0,0,0,.85)); }
 .logo.small.logo-img img { display: block; width: min(300px, 38vw); max-height: 15vh; object-fit: contain; }
 @media (max-height: 460px) { .logo.small.logo-img img { width: min(210px, 30vw); max-height: 20vh; } }
+
+/* ---- Karakter penceresi: Metin2 tarzı (koyu kömür gövde, kahve-kırmızı başlık çubuğu, içe gömük değer kutuları) ---- */
+.charbox { background: #1c1b1a !important; border: 1px solid #6b6a66 !important; border-radius: 3px !important; padding: 0 0 8px !important; gap: 0 !important; box-shadow: 0 0 0 1px #000, 0 8px 24px rgba(0,0,0,.7), inset 0 0 0 1px #2e2d2b; }
+.charbox::before, .charbox::after { display: none !important; }
+.charbox .mhead { background: linear-gradient(180deg, #7a3a22 0%, #4a1e10 55%, #36150b 100%) !important; border: 0 !important; border-bottom: 1px solid #000 !important; padding: 6px 10px !important; box-shadow: inset 0 1px 0 rgba(255,190,140,.25); }
+.charbox .mhead > b { font-size: 13px !important; letter-spacing: .08em !important; color: #f1d9b8 !important; text-shadow: 0 1px 0 #000 !important; }
+.charbox .mhead .charfree { color: #ffd98a; font-size: 12px; }
+.charbox .xbtn { background: linear-gradient(180deg, #5a2a18, #2c120a) !important; border: 1px solid #8a5a3a !important; border-radius: 2px !important; color: #f1d9b8 !important; }
+.charbox .charhead { margin: 8px 8px 0; padding: 6px 8px; background: #0c0c0b; border: 1px solid #3a3936 !important; border-radius: 2px; color: #bdb8ad; box-shadow: inset 0 0 6px #000; }
+.charbox .charhead b { color: #ece6d6 !important; font-size: 14px !important; text-shadow: none !important; }
+.charbox .charstats { padding: 8px; gap: 4px; }
+.charbox .st-row { background: linear-gradient(180deg, #262523, #1a1918) !important; border: 1px solid #3a3936 !important; border-radius: 2px !important; box-shadow: none !important; padding: 4px 6px; grid-template-columns: 34px 1fr auto auto auto; }
+.charbox .st-row.main { border-color: #9a6a3a !important; }
+.charbox .st-row .st-ico { width: 32px; height: 32px; border-radius: 2px; border: 1px solid #000 !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.3) !important; font-size: 11px; }
+.charbox .st-row .st-name b { color: #d9d2c2; font-size: 13px; }
+.charbox .st-row .st-name small { color: #7d786d; font-size: 10px; }
+.charbox .st-row .st-val { min-width: 54px; font-size: 15px !important; color: #fff; text-shadow: none; text-align: center; background: #070706; border: 1px solid #3a3936; box-shadow: inset 0 1px 3px #000; padding: 3px 6px; border-radius: 1px; }
+.charbox .st-row button { width: 30px; height: 30px; border-radius: 2px; border: 1px solid #000; background: linear-gradient(180deg, #8a4a2a, #4a2010); color: #f6dcc0; font-size: 16px; }
+.charbox .st-row button.five { width: 34px; font-size: 11px; }
+.charbox .charderived { margin: 4px 8px 0; padding: 6px !important; background: #121211 !important; border: 1px solid #3a3936 !important; border-radius: 2px !important; gap: 3px 8px; }
+.charbox .charderived span { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 2px 0 !important; border: 0 !important; color: #bdb8ad; font-size: 11px; }
+.charbox .charderived span b { float: none; min-width: 52px; text-align: center; color: #fff !important; background: #060605; border: 1px solid #3a3936; box-shadow: inset 0 1px 3px #000; padding: 1px 4px; border-radius: 1px; font-size: 11px; font-weight: 700; }

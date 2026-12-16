@@ -3201,65 +3201,52 @@ function redImpact(x, z, R, power = 1, face = 0) {
 }
 // ---------------------------------------------------------------- 1. CEHENNEM YER DARBESİ: havaya sıçrar, kılıç başın üstünde, çok sert yere çakar
 // sunucu vuruşları 1.0 ve 1.3 sn: 0.2-0.65 yükseliş (kırmızı iz), 0.65-0.85 havada bekleyiş (kılıç alevlenir), 0.85-1.0 dalış, 1.0 çarpma
-function cehennemYer(sk, ctx, f, face, follow, T) {
-  const R = sk.radius, caster = ctx.caster, cp = follow || f, near = T.slice(0, 7), dx = Math.sin(face), dz = Math.cos(face), S = { x: cp.x + dx * (sk.ahead || 2.5), z: cp.z + dz * (sk.ahead || 2.5) };
-  const sf = swordFlame(caster), wR = sf && sf.wR, rib = wR ? makeRibbon(RDC.core, RDC.pale, qn(36) + 6, 0.5) : null, A = new THREE.Vector3(), B = new THREE.Vector3();
-  magicCircle(cp.x, cp.z, 2.4, RDC.deep, 1.0, { follow, spin: 3, alpha: 0.85 }); charge(follow, null, RDC.core, 0.5, qn(26));
-  later(() => { sheetFx('shockrings', cp.x, 0.14, cp.z, RDC.hot, 5, 0.5, { flat: true, follow }); redBurst(cp.x, 0.4, cp.z, 18, 6, { up: 3 }); }, 200);   // sıçrayış çıkışı
-  let did = 0, waves = 0, trail = 0;
-  addFx(null, 2.3, (k, dt, e) => {
+function cehennemYer(sk, ctx, f, face, follow, T) {   // ALEVLİ KILIÇ: kılıç iki elle kalkar (0.1-0.6), 1.0'de iner; çarpmada ileri yayılan alev dalgası
+  const R = sk.radius, caster = ctx.caster, cp = follow || f, near = T.slice(0, 7), dx = Math.sin(face), dz = Math.cos(face), S = { x: cp.x + dx * 2.2, z: cp.z + dz * 2.2 };
+  const sf = swordFlame(caster), wR = sf && sf.wR, rib = wR ? makeRibbon(RDC.core, RDC.pale, qn(30) + 6, 0.45) : null, A = new THREE.Vector3(), B = new THREE.Vector3();
+  magicCircle(cp.x, cp.z, 2.2, RDC.deep, 1.0, { follow, spin: 3, alpha: 0.8 }); charge(follow, null, RDC.core, 0.6, qn(24));
+  let did = 0, rows = 0;
+  addFx(null, 2.2, (k, dt, e) => {
     const t = e.t, c = follow || f;
-    if (sf) { sf.fm.uniforms.uT.value += dt; sf.fm.uniforms.uA.value = c01((t - 0.15) / 0.4) * c01((1.6 - t) / 0.4); }
-    if (rib && wR.parent && t > 0.8 && t < 1.08) { tipPos(wR, 0, A); tipPos(wR, 1.5, B); rib.push(A.clone(), B.clone(), null); }
-    if (t > 0.2 && t < 0.98 && (trail += dt) > 0.05) { trail = 0; emit(c.x + rnd(-0.5, 0.5), rnd(0.2, 2.2), c.z + rnd(-0.5, 0.5), { vy: rnd(0.4, 1.6), color: Math.random() < 0.5 ? RDC.core : RDC.hot, size: rnd(0.14, 0.3), life: 0.5, drag: 1 }); }
-    if (t > 0.2 && t < 0.6 && Math.random() < 0.5) afterimage(caster, RDC.core, 0.3, c.x, c.z, caster && caster.group ? caster.group.rotation.y : face, 0.3);
+    if (sf) { sf.fm.uniforms.uT.value += dt; sf.fm.uniforms.uA.value = c01((t - 0.1) / 0.4) * c01((1.6 - t) / 0.4); }
+    if (rib && wR.parent && t > 0.88 && t < 1.12) { tipPos(wR, 0, A); tipPos(wR, 1.5, B); rib.push(A.clone(), B.clone(), null); }
+    if (t > 0.2 && t < 0.9 && Math.random() < 0.5) emit(c.x + rnd(-0.4, 0.4), rnd(1.5, 3.2), c.z + rnd(-0.4, 0.4), { vy: rnd(0.3, 1.2), color: Math.random() < 0.5 ? RDC.core : RDC.hot, size: rnd(0.12, 0.26), life: 0.5, drag: 1 });
     if (!did && t >= 1.0) {
       did = 1;
-      redImpact(S.x, S.z, R * 0.8, 1.15, face);
+      redImpact(S.x, S.z, 3.2, 0.9, face);
       for (const q of near) hitFeel(q, c, RDH, 1.0);
     }
-    if (did && waves < 3 && t >= 1.05 + waves * 0.15) {   // genişleyen kırmızı halkalar: 3 dalga
-      const rr = R * (0.35 + waves * 0.3); waves++;
-      shockwave(S.x, S.z, rr, waves % 2 ? RDC.core : RDC.hot, 0.6);
-      const n = FXQ > 0.55 ? 8 : 5, a0 = waves * 0.45;
-      for (let i = 0; i < n; i++) { const a = a0 + (i / n) * Math.PI * 2; fireColumn(S.x + Math.cos(a) * rr, S.z + Math.sin(a) * rr, 0.45, 0.65, 3.2, 0.55, { red: true, grow: 0.15, fade: 0.35, rot: 4, taper: 0.7 }); }
-      if (waves === 2) for (const q of near) { critBlast(q, RDH, 1.1); impact(q, RDC.core, 1.3); redBurst(q.x, 1.2, q.z, 12, 6); }
+    if (did && rows < 8 && t >= 1.0 + rows * 0.045) {   // ileri koşan alev dalgası: yelpaze şeklinde sütun sıraları
+      const d = 2.4 + rows * (R / 8) * 1.0, w = 0.7 + rows * 0.55; rows++;
+      const n = Math.min(7, 1 + rows);
+      for (let i = 0; i < n; i++) { const off = n === 1 ? 0 : (i / (n - 1) - 0.5) * 2 * w; fireColumn(c.x + dx * d - dz * off, c.z + dz * d + dx * off, 0.5, 0.7, 3.4, 0.6, { red: true, grow: 0.15, fade: 0.35, rot: 4, taper: 0.7 }); }
+      sheetFx('flames', c.x + dx * d, 1.1, c.z + dz * d, RDC.core, 3 + rows * 0.3, 0.6, { anim: true });
+      if (rows % 3 === 0) { shockwave(c.x + dx * d, c.z + dz * d, 2.2, RDC.hot, 0.4); shakeCam(0.4, 0.2, c.x, c.z); }
     }
   }, { onEnd: () => { if (sf) sf.dispose(); if (rib) rib.dispose(); } });
 }
 // ---------------------------------------------------------------- 2. KIZIL ÜÇLÜ İNFAZ (3 farklı kılıç darbesi)
 // 0.38 sağdan sola yatay, 0.76 hızlı ters yatay, 1.42 havadan çapraz aşağı infaz
-function kizilUclu(sk, ctx, f, face, follow, T) {
-  const R = sk.radius, caster = ctx.caster, cp = follow || f, near = T.slice(0, 7), dx = Math.sin(face), dz = Math.cos(face), S = { x: cp.x + dx * (sk.ahead || 3), z: cp.z + dz * (sk.ahead || 3) };
-  const sf = swordFlame(caster), wR = sf && sf.wR;
-  const rib = wR ? makeRibbon(RDC.core, RDC.pale, qn(40) + 8, 0.5) : null, rib2 = wR ? makeRibbon(RDC.deep, RDC.hot, qn(28) + 6, 0.7) : null, A = new THREE.Vector3(), B = new THREE.Vector3();
-  const tm = [0.38, 0.76, 1.42], did = [0, 0, 0]; let ai = 0;
-  magicCircle(cp.x, cp.z, 2.2, RDC.deep, 1.5, { follow, spin: 4, alpha: 0.85 }); charge(follow, null, RDC.core, 0.3, qn(18));
+function kizilUclu(sk, ctx, f, face, follow, T) {   // KASIRGA KILIÇ: 3 tam dönüş; vuruşlar 0.45 / 0.95 / 1.45, her turda farklı kesik açısı
+  const R = sk.radius, caster = ctx.caster, cp = follow || f, near = T.slice(0, 7);
+  const sf = swordFlame(caster), wR = sf && sf.wR, rib = wR ? makeRibbon(RDC.core, RDC.pale, qn(60) + 10, 0.4) : null, A = new THREE.Vector3(), B = new THREE.Vector3();
+  const tm = [0.45, 0.95, 1.45], tilt = [0, 0.8, -0.8], did = [0, 0, 0]; let ai = 0;
+  magicCircle(cp.x, cp.z, 2.4, RDC.deep, 2.0, { follow, spin: 5, alpha: 0.85 }); charge(follow, null, RDC.core, 0.25, qn(14));
   addFx(null, 2.1, (k, dt, e) => {
-    const t = e.t, c = follow || f;
-    if (sf) { sf.fm.uniforms.uT.value += dt; sf.fm.uniforms.uA.value = c01(t / 0.12) * c01((1.85 - t) / 0.3); }
-    if (rib && wR.parent && ((t > 0.2 && t < 0.52) || (t > 0.62 && t < 0.88) || (t > 1.25 && t < 1.6))) { tipPos(wR, 0, A); tipPos(wR, 1.5, B); rib.push(A.clone(), B.clone(), null); rib2.push({ x: A.x, y: A.y - 0.25, z: A.z }, { x: B.x, y: B.y + 0.3, z: B.z }, null); }
-    if (t > 0.95 && t < 1.45 && t > 0.95 + ai * 0.1 && ai < 5) { ai++; afterimage(caster, RDC.core, 0.35, c.x, c.z, caster && caster.group ? caster.group.rotation.y : face, 0.45); }
-    if (!did[0] && t >= tm[0]) {   // 1: sağdan sola yatay kırmızı hilal
-      did[0] = 1;
-      crescentWave(c.x, c.z, face, RDC.core, { r: 3.0, dist: 8, speed: 22, tilt: 0.45, y: 1.1 }); crescentWave(c.x, c.z, face, RDC.pale, { r: 1.8, dist: 7, speed: 24, tilt: 0.45, y: 1.1 });
-      sheetFx('sunburst', c.x + dx * 1.6, 1.3, c.z + dz * 1.6, RDC.core, 3.2, 0.3); flash(c.x + dx * 1.5, 1.4, c.z + dz * 1.5, RDC.core, 100, 0.3); redBurst(c.x + dx * 2, 1.1, c.z + dz * 2, 26, 8, { up: 1 }); shakeCam(0.3, 0.2, c.x, c.z);
-      for (const q of near) { hitFeel(q, c, RDH, 0.8); redBurst(q.x, 1.2, q.z, 8, 5); }
+    const t = e.t, c = follow || f, yw = caster && caster.group ? caster.group.rotation.y : face;
+    if (sf) { sf.fm.uniforms.uT.value += dt; sf.fm.uniforms.uA.value = c01(t / 0.12) * c01((1.9 - t) / 0.3); }
+    if (rib && wR.parent && t > 0.22 && t < 1.7) { tipPos(wR, 0, A); tipPos(wR, 1.5, B); rib.push(A.clone(), B.clone(), null); }
+    if (t > 0.25 && t < 1.7 && t > 0.25 + ai * 0.12) { ai++; afterimage(caster, RDC.core, 0.3, c.x, c.z, yw, 0.35); }
+    for (let i = 0; i < 3; i++) if (!did[i] && t >= tm[i]) {
+      did[i] = 1;
+      crescentWave(c.x, c.z, yw + Math.PI / 2, i === 1 ? RDC.hot : RDC.core, { r: 2.6 + i * 0.5, dist: 7, speed: 24, tilt: tilt[i], y: 1.1 + tilt[i] * 0.4 });
+      crescentWave(c.x, c.z, yw - Math.PI / 2, RDC.pale, { r: 2.0 + i * 0.4, dist: 6, speed: 24, tilt: -tilt[i], y: 1.1 });
+      shockwave(c.x, c.z, R * (0.5 + i * 0.2), RDC.core, 0.5); sheetFx('shockrings', c.x, 0.14, c.z, RDC.hot, R * 1.3, 0.55, { flat: true, spin: -2 });
+      flash(c.x, 1.3, c.z, RDC.core, 100, 0.3); redBurst(c.x, 1.1, c.z, 30 + i * 14, 11, { up: 1.5 }); shakeCam(0.4 + i * 0.25, 0.25, c.x, c.z);
+      if (i === 2) { sheetFx('sunburst', c.x, 1.4, c.z, RDC.core, R * 1.3, 0.45); meshFx('ShockwaveRing', c.x, 0.12, c.z, RDC.core, R * 0.9, 0.7); redEmbers(c.x, 0.3, c.z, 28, R * 0.4, 7); }
+      for (const q of near) { hitFeel(q, c, RDH, 0.8 + i * 0.3); redBurst(q.x, 1.2, q.z, 10 + i * 5, 6); if (i === 2) { critBlast(q, RDH, 1.1); impact(q, RDC.core, 1.3); } }
     }
-    if (!did[1] && t >= tm[1]) {   // 2: hızlı ters yatay — ince kırmızı-beyaz hilal
-      did[1] = 1;
-      crescentWave(c.x, c.z, face, RDC.hot, { r: 3.3, dist: 9, speed: 32, tilt: -0.45, y: 1.2 }); crescentWave(c.x, c.z, face, '#ffffff', { r: 2.2, dist: 8, speed: 34, tilt: -0.45, y: 1.2 });
-      redBurst(c.x + dx * 2, 1.2, c.z + dz * 2, 40, 15, { size: 0.13, life: 0.55, up: 1.5, gravity: 5 });
-      sheetFx('starburst', c.x + dx * 1.7, 1.3, c.z + dz * 1.7, RDC.hot, 3.6, 0.3, { spin: 1 }); flash(c.x + dx * 1.6, 1.3, c.z + dz * 1.6, RDC.hot, 120, 0.25); shakeCam(0.4, 0.22, c.x, c.z); shockwave(S.x, S.z, 2.6, RDC.core, 0.4);
-      for (const q of near) { hitFeel(q, c, RDH, 1.0); redBurst(q.x, 1.2, q.z, 14, 9, { size: 0.12, life: 0.5 }); }
-    }
-    if (!did[2] && t >= tm[2]) {   // 3: havadan çapraz aşağı infaz — sert iniş, büyük kırmızı patlama
-      did[2] = 1;
-      crescentWave(c.x, c.z, face, RDC.core, { r: 4.0, dist: 10, speed: 26, tilt: 0.95, y: 1.6 }); crescentWave(c.x, c.z, face, RDC.pale, { r: 2.4, dist: 9, speed: 28, tilt: 0.95, y: 1.6 });
-      redImpact(S.x, S.z, R * 0.85, 1.1, face);
-      for (const q of near) { critBlast(q, RDH, 1.3); impact(q, RDC.core, 1.5); }
-    }
-  }, { onEnd: () => { if (sf) sf.dispose(); if (rib) { rib.dispose(); rib2.dispose(); } } });
+  }, { onEnd: () => { if (sf) sf.dispose(); if (rib) rib.dispose(); } });
 }
 // ---------------------------------------------------------------- 3. EJDER DİZ KIRAN
 // 0-0.4 atılış, 0.42 kılıç darbesi, 0.6-0.95 kavrama, 1.18 diz darbesi + ejder patlaması, 1.7 savuran tekme
@@ -3293,29 +3280,33 @@ function fireDragon(x, z, dir, scale = 1) {
 }
 // ---------------------------------------------------------------- 3. KIZIL DÜŞÜŞ (eski Ejder Diz Kıran): üst üste 3 sıçrayıp yere çakma — küçük, orta, dev
 // sunucu vuruşları 0.42 / 1.18 / 1.70 sn = üç iniş anı
-function ejderDiz(sk, ctx, f, face, follow, T) {
+function ejderDiz(sk, ctx, f, face, follow, T) {   // KARANLIK AY KESİŞİ: geri çekiş 0-0.6, sıçrayış+180° 0.7-1.0, çapraz darbe 1.0, hilal 1.0->1.3 uçar, patlama 1.3
   const R = sk.radius, caster = ctx.caster, cp = follow || f, near = T.slice(0, 7), dx = Math.sin(face), dz = Math.cos(face);
-  const sf = swordFlame(caster), wR = sf && sf.wR, rib = wR ? makeRibbon(RDC.core, RDC.pale, qn(36) + 6, 0.5) : null, A = new THREE.Vector3(), B = new THREE.Vector3();
-  const L = [0.42, 1.18, 1.7], P = [0.35, 0.8, 1.0], did = [0, 0, 0];   // iniş anları, güçler
-  const dist = [2.2, 3.4, 4.2];
-  magicCircle(cp.x, cp.z, 2.0, RDC.deep, 1.4, { follow, spin: 3, alpha: 0.8 }); charge(follow, null, RDC.core, 0.25, qn(14));
-  addFx(null, 2.3, (k, dt, e) => {
-    const t = e.t, c = follow || f;
-    if (sf) { sf.fm.uniforms.uT.value += dt; sf.fm.uniforms.uA.value = c01(t / 0.12) * c01((2.0 - t) / 0.3); }
-    if (rib && wR.parent && L.some((l) => t > l - 0.2 && t < l + 0.04)) { tipPos(wR, 0, A); tipPos(wR, 1.5, B); rib.push(A.clone(), B.clone(), null); }
-    if (L.some((l) => t > l - 0.45 && t < l) && Math.random() < 0.45) afterimage(caster, RDC.core, 0.3, c.x, c.z, caster && caster.group ? caster.group.rotation.y : face, 0.28);
-    for (let i = 0; i < 3; i++) if (!did[i] && t >= L[i]) {
-      did[i] = 1;
-      const S = { x: c.x + dx * dist[i], z: c.z + dz * dist[i] };
-      if (i === 2) redImpact(S.x, S.z, R * 0.85, 1.1, face);
-      else {   // küçük/orta iniş: ağır kırmızı darbe (aynı efektler, daha az güç)
-        const r = R * (0.45 + i * 0.2);
-        sheetFx('sunburst', S.x, 1.2, S.z, RDC.core, r * 1.4, 0.4, { spin: 0.5 }); sheetFx('shockwave', S.x, 0.12, S.z, RDC.core, r * 2.3, 0.7, { flat: true, spin: 0.8 }); sheetFx('shockrings', S.x, 0.14, S.z, RDC.hot, r * 1.6, 0.55, { flat: true, spin: -1 });
-        meshFx('ShockwaveRing', S.x, 0.12, S.z, RDC.core, r, 0.65); meshFx('SpikeBurst', S.x, 0.05, S.z, RDC.deep, r * 0.55, 0.55); sheetFx('smoke', S.x, 0.8, S.z, '#2a0a0c', r * 1.1, 1.1, { rise: 1.5 });
-        fireColumn(S.x, S.z, 1.0, 0.8, 5.5 + i * 2, 0.65, { red: true, grow: 0.12, fade: 0.45, rot: 3, taper: 0.55, swell: 0.7 }); pillar(S.x, S.z, RDC.core, 10 + i * 4, 0.7, { r: 0.8 });
-        flash(S.x, 1.2, S.z, RDC.core, 140, 0.8); redBurst(S.x, 0.5, S.z, 36 + i * 14, 11, { up: 4 }); redEmbers(S.x, 0.3, S.z, 20, r * 0.5, 7); shakeCam(0.7 + i * 0.3, 0.45, S.x, S.z);
-      }
-      for (const q of near) { hitFeel(q, c, RDH, 0.9 + i * 0.2); if (i === 2) { critBlast(q, RDH, 1.2); impact(q, RDC.core, 1.4); } }
+  const sf = swordFlame(caster), wR = sf && sf.wR, rib = wR ? makeRibbon(RDC.deep, RDC.core, qn(40) + 8, 0.5) : null, A = new THREE.Vector3(), B = new THREE.Vector3();
+  const tgt = near[0] ? { x: near[0].x, z: near[0].z } : { x: cp.x + dx * 8, z: cp.z + dz * 8 };
+  magicCircle(cp.x, cp.z, 2.4, RDC.deep, 1.0, { follow, spin: -3, alpha: 0.85 }); charge(follow, null, RDC.deep, 0.5, qn(20));
+  let a = 0, b = 0, ai = 0;
+  addFx(null, 2.2, (k, dt, e) => {
+    const t = e.t, c = follow || f, yw = caster && caster.group ? caster.group.rotation.y : face;
+    if (sf) { sf.fm.uniforms.uT.value += dt; sf.fm.uniforms.uA.value = c01((t - 0.3) / 0.3) * c01((1.5 - t) / 0.3); }
+    if (rib && wR.parent && t > 0.68 && t < 1.12) { tipPos(wR, 0, A); tipPos(wR, 1.5, B); rib.push(A.clone(), B.clone(), null); }
+    if (t > 0.7 && t < 1.0 && t > 0.7 + ai * 0.07) { ai++; afterimage(caster, RDC.deep, 0.35, c.x, c.z, yw, 0.45); }
+    if (t > 0.1 && t < 0.65 && Math.random() < 0.4) emit(c.x + rnd(-0.5, 0.5), rnd(0.3, 1.8), c.z + rnd(-0.5, 0.5), { vy: rnd(0.5, 1.5), color: RDC.deep, size: rnd(0.15, 0.3), life: 0.5, drag: 1 });
+    if (!a && t >= 1.0) {   // çapraz darbe: devasa kırmızı-siyah hilal ileri fırlar
+      a = 1;
+      crescentWave(c.x, c.z, face, RDC.core, { r: 6.5, dist: 11, speed: 34, tilt: 0.7, y: 1.5 });
+      crescentWave(c.x, c.z, face, RDC.deep, { r: 8.0, dist: 11, speed: 32, tilt: 0.7, y: 1.5 });
+      crescentWave(c.x, c.z, face, RDC.pale, { r: 3.6, dist: 10, speed: 36, tilt: 0.7, y: 1.5 });
+      sheetFx('sunburst', c.x + dx * 1.5, 1.4, c.z + dz * 1.5, RDC.core, 5, 0.4); sheetFx('smoke', c.x + dx * 1.5, 0.9, c.z + dz * 1.5, '#1a0306', 5, 1.1, { rise: 1.2 });
+      shockwave(c.x + dx * 1.5, c.z + dz * 1.5, 4, RDC.core, 0.5); flash(c.x + dx * 1.5, 1.4, c.z + dz * 1.5, '#ffffff', 140, 0.25);
+      redBurst(c.x + dx * 2, 1.2, c.z + dz * 2, 50, 14, { up: 2 }); shakeCam(1.0, 0.4, c.x, c.z);
+      for (const q of near) { hitFeel(q, c, RDH, 1.0); }
+    }
+    if (!b && t >= 1.3) {   // hilal hedefe ulaşır: büyük patlama
+      b = 1;
+      redImpact(tgt.x, tgt.z, R * 1.3, 1.2, face);
+      for (const q of near) { critBlast(q, RDH, 1.4); impact(q, RDC.core, 1.6); redBurst(q.x, 1.2, q.z, 20, 9); }
+      shakeCam(1.6, 0.8, tgt.x, tgt.z);
     }
   }, { onEnd: () => { if (sf) sf.dispose(); if (rib) rib.dispose(); } });
 }

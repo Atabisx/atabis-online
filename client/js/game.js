@@ -962,7 +962,7 @@ const WPAL_DEF = ['#7fc8ff', '#ffffff'];   // normal silah: mavi-beyaz
 function weaponAuraOf(def, up, cls, base) {
   if (!def || up < 4) return base;
   let [c1, c2] = WPAL[cls] || WPAL_DEF; const stage = up >= 9 ? 4 : up >= 8 ? 3 : up >= 6 ? 2 : 1;
-  if (stage === 4) { c1 = '#3f9bff'; c2 = '#bfe6ff'; }   // +9: yalnız mavi
+  if (stage === 4) { c1 = '#fff1c4'; c2 = '#ffffff'; }   // +9: Metin2 tarzı beyaz-altın parlama
   return { color: c1, color2: c2, stage, plus9: stage === 4, k: [0, 0.18, 0.3, 0.46, 0.62][stage], lightCol: c1, boltDots: c2 };
 }
 function glowTex() {
@@ -1782,31 +1782,23 @@ const MOVES = {
   i_hilal_s: { dur: 1.1, jump: 1.0, jumpAt: [0.08, 0.5], lunge: 0.35, cast: 'slam' },   // asa: havaya sıçrayıp asayı yere sert vurur
   // Daelithra - Kızıl Fırtına: fn(saniye) -> {yaw,y,pitch,fwd}: 0.3-2.05 sn arası hızlanan 7 tur dönüş, 2.0-2.55 sıçrayıp yere çakılma
   // Daelithra ateş becerileri (fx.js d_* ve sunucu hits ile aynı zamanlama)
-  d_yer: { dur: 1.9, cast: 'fsmash', fn: (t) => {   // çömel (0-0.2) -> yüksek sıçrayış (0.2-0.65) -> havada kılıç başın üstünde (0.65-0.85) -> dalış, 1.0'de çok sert çarpma
+  d_yer: { dur: 1.9, cast: 'fsmash', fn: (t) => {   // Alevli Kılıç: çömel, kılıç iki elle başın üstüne, 1.0'de sert iniş (zıplama yok, ağır ve sağlam)
     const c01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x), sm = (x) => x * x * (3 - 2 * x);
-    let y;
-    if (t < 0.2) y = -0.24 * Math.sin(Math.PI * c01(t / 0.2) * 0.9);
-    else if (t < 0.65) y = 3.4 * Math.sin(c01((t - 0.2) / 0.45) * Math.PI / 2);
-    else if (t < 0.85) y = 3.4 + 0.12 * Math.sin((t - 0.65) / 0.2 * Math.PI);
-    else if (t < 1.0) y = 3.4 * (1 - Math.pow(c01((t - 0.85) / 0.15), 2));
-    else y = -0.34 * Math.sin(Math.PI * c01((t - 1.0) / 0.5));   // çarpmada dizler bükülür
-    return { yaw: 0, y, pitch: 0.42 * sm(c01((t - 0.78) / 0.2)) * (1 - sm(c01((t - 1.1) / 0.3))), fwd: 1.7 * sm(c01((t - 0.2) / 0.8)) * (1 - sm(c01((t - 1.45) / 0.4))) };
+    const y = -0.3 * sm(c01(t / 0.35)) * (1 - sm(c01((t - 0.55) / 0.3))) + 0.35 * Math.sin(Math.PI * c01((t - 0.55) / 0.4)) * (t < 0.95 ? 1 : 0) - 0.22 * Math.sin(Math.PI * c01((t - 1.0) / 0.5));
+    return { yaw: 0, y, pitch: 0.4 * sm(c01((t - 0.8) / 0.2)) * (1 - sm(c01((t - 1.1) / 0.35))), fwd: 0.9 * sm(c01((t - 0.7) / 0.3)) * (1 - sm(c01((t - 1.5) / 0.4))) };
   } },
-  d_uclu: { dur: 2.0, cast: 'ftriple', fn: (t) => {   // 3 darbe: kalça dönüşü kılıç koluyla birlikte, 3. darbede sıçrama
+  d_uclu: { dur: 2.1, cast: 'fspin', fn: (t) => {   // Kasırga Kılıç: kendi etrafında 3 tam dönüş (0.2-0.7, 0.7-1.2, 1.2-1.7); vuruşlar dönüşlerin ortasında (0.45 / 0.95 / 1.45)
     const c01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x), sm = (x) => x * x * (3 - 2 * x);
-    const Y = triYaw(t), jt = c01((t - 0.88) / 0.54);
-    const y = -0.16 * Math.sin(Math.PI * c01((t - 0.72) / 0.18)) + 2.7 * Math.sin(Math.PI * Math.pow(jt, 0.7)) * (jt < 1 ? 1 : 0);   // yüksek sıçrayış, 1.42'de iniş+çarpma
-    const fwd = (0.45 * sm(c01((t - 0.15) / 0.2)) + 0.45 * sm(c01((t - 0.6) / 0.15)) + 1.2 * sm(c01((t - 0.95) / 0.45))) * (1 - sm(c01((t - 1.7) / 0.3)));
-    return { yaw: 0.34 * Y, y, pitch: 0, fwd };
+    const yaw = Math.PI * 2 * (sm(c01((t - 0.2) / 0.5)) + sm(c01((t - 0.7) / 0.5)) + sm(c01((t - 1.2) / 0.5)));
+    const y = -0.15 * sm(c01(t / 0.2)) * (1 - sm(c01((t - 1.7) / 0.2))) + 0.35 * Math.sin(Math.PI * c01((t - 1.2) / 0.5));
+    return { yaw, y, pitch: 0, fwd: 0.5 * sm(c01((t - 0.2) / 1.5)) * (1 - sm(c01((t - 1.7) / 0.3))) };
   } },
-  d_diz: { dur: 2.2, cast: 'fleap', fn: (t) => {   // Kızıl Düşüş: 3 ardışık sıçrayıp kılıçla yere çakma (iniş: 0.42 küçük, 1.18 orta, 1.7 dev)
+  d_diz: { dur: 2.2, cast: 'fmoon', fn: (t) => {   // Karanlık Ay Kesişi: sırt dönük geri çekiş (0-0.6), sıçrayış + 180° dönüş (0.7-1.0), 1.0'da çapraz darbe
     const c01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x), sm = (x) => x * x * (3 - 2 * x);
-    const leap = (t0, t1, h) => { const u = c01((t - t0) / (t1 - t0)); return u > 0 && u < 1 ? h * Math.sin(Math.PI * Math.pow(u, 0.72)) : 0; };
-    const dip = (l) => -0.22 * Math.sin(Math.PI * c01((t - l) / 0.22));
-    const y = leap(0.02, 0.42, 1.1) + leap(0.6, 1.18, 2.4) + leap(1.28, 1.7, 1.7) + dip(0.42) + dip(1.18) + dip(1.7);
-    const fwd = (1.1 * sm(c01(t / 0.42)) + 0.9 * sm(c01((t - 0.6) / 0.58)) + 1.2 * sm(c01((t - 1.28) / 0.42))) * (1 - sm(c01((t - 2.0) / 0.3)));
-    const pitch = [[0.02, 0.42], [0.6, 1.18], [1.28, 1.7]].reduce((a, [t0, t1]) => a + 0.3 * sm(c01((t - (t0 + (t1 - t0) * 0.55)) / ((t1 - t0) * 0.4))) * (1 - sm(c01((t - t1) / 0.2))), 0);
-    return { yaw: 0, y, pitch, fwd };
+    const yaw = Math.PI * sm(c01(t / 0.6)) + Math.PI * sm(c01((t - 0.68) / 0.32));
+    const u = c01((t - 0.65) / 0.4);
+    const y = -0.25 * sm(c01(t / 0.5)) * (1 - sm(c01((t - 0.55) / 0.12))) + (u > 0 && u < 1 ? 2.3 * Math.sin(Math.PI * Math.pow(u, 0.8)) : 0) - 0.3 * Math.sin(Math.PI * c01((t - 1.0) / 0.45));
+    return { yaw, y, pitch: 0.35 * sm(c01((t - 0.85) / 0.15)) * (1 - sm(c01((t - 1.1) / 0.3))), fwd: 2.2 * sm(c01((t - 0.65) / 0.4)) * (1 - sm(c01((t - 1.5) / 0.4))) };
   } },
   d_firtina: { dur: 2.905, cast: 'storm', fn: (t) => {
     const c01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x), sm = (x) => x * x * (3 - 2 * x);
@@ -2348,12 +2340,16 @@ function applyCast(p, dt) {
     rotWorld(p.bones.spine, _u, 0.4 * Y); if (p.bones.chest) rotWorld(p.bones.chest, _u, 0.25 * Y);
     rotWorld(p.bones.armL, _f, 0.5 * Rc); rotWorld(p.bones.armL, _r, 0.35 * Rc); rotWorld(p.bones.armL, _u, -0.3 * Y);
     const lean = -0.3 * S3 * (1 - seg(TS, 1.5, 1.8)); rotWorld(p.bones.spine, _r, lean); rotWorld(p.bones.neck, _r, -lean * 1.1);   // 3. darbede gövde öne, baş düz
-  } else if (p.castKind === 'fleap') {   // Kızıl Düşüş: her sıçrayışta kılıç iki elle başın üstüne kalkar, inişte sert iner (iniş anları 0.42 / 1.18 / 1.7)
-    let up = 0, dn = 0;
-    for (const L of [0.42, 1.18, 1.7]) { up = Math.max(up, seg(TS, L - 0.4, L - 0.16) * (1 - seg(TS, L - 0.1, L - 0.02))); dn = Math.max(dn, seg(TS, L - 0.1, L + 0.02) * (1 - seg(TS, L + 0.18, L + 0.42))); }
-    rotWorld(p.bones.arm, _r, 2.7 * up + 1.05 * dn); rotWorld(p.bones.armL, _r, 2.45 * up + 0.95 * dn); rotWorld(p.bones.armL, _f, -0.3 * up); rotWorld(p.bones.arm, _f, 0.15 * up);
-    rotWorld(p.bones.fore, _r, 0.35 * up); rotWorld(p.bones.foreL, _r, 0.35 * up);
-    rotWorld(p.bones.spine, _r, 0.18 * up - 0.28 * dn); rotWorld(p.bones.neck, _r, 0.12 * up + 0.3 * dn);
+  } else if (p.castKind === 'fspin') {   // Kasırga Kılıç: kollar yana açık kılıç dönüşü, her turda farklı eğim (düz / yukarı / aşağı)
+    const sp = seg(TS, 0.1, 0.25) * (1 - seg(TS, 1.65, 1.85));
+    const tilt = (seg(TS, 0.7, 0.8) * (1 - seg(TS, 1.15, 1.25)) * 0.5 - seg(TS, 1.2, 1.3) * (1 - seg(TS, 1.65, 1.75)) * 0.5);
+    rotWorld(p.bones.arm, _f, -1.5 * sp); rotWorld(p.bones.armL, _f, 1.3 * sp); rotWorld(p.bones.arm, _r, tilt * 1.2);
+    rotWorld(p.bones.spine, _f, tilt * 0.5 * sp); rotWorld(p.bones.spine, _r, 0.12 * sp);
+  } else if (p.castKind === 'fmoon') {   // Karanlık Ay Kesişi: kılıç geriye, havada başın üstüne, inişte çapraz sert darbe
+    const wu = seg(TS, 0.05, 0.5) * (1 - seg(TS, 0.66, 0.78)), up = seg(TS, 0.66, 0.9) * (1 - seg(TS, 0.92, 0.99)), dn = seg(TS, 0.92, 1.0) * (1 - seg(TS, 1.3, 1.7));
+    rotWorld(p.bones.arm, _r, -1.2 * wu + 2.6 * up + 0.9 * dn); rotWorld(p.bones.arm, _u, 0.8 * dn - 0.5 * up); rotWorld(p.bones.arm, _f, -0.5 * wu);
+    rotWorld(p.bones.armL, _r, -0.7 * wu + 2.3 * up + 0.8 * dn); rotWorld(p.bones.armL, _f, 0.4 * dn);
+    rotWorld(p.bones.spine, _r, -0.25 * wu + 0.2 * up - 0.3 * dn); rotWorld(p.bones.spine, _u, 0.35 * wu - 0.4 * dn); rotWorld(p.bones.neck, _r, 0.15 * wu + 0.3 * dn);
   } else if (p.castKind === 'fknee') {   // Ejder Diz Kıran: atılış, kılıç, kavrama, diz, tekme (bacaklar mutlak yönle)
     const sp = seg(TS, 0, 0.2) * (1 - seg(TS, 0.4, 0.5)), sl = seg(TS, 0.34, 0.5) * (1 - seg(TS, 0.62, 0.8)), gr = seg(TS, 0.55, 0.8) * (1 - seg(TS, 1.2, 1.4));
     const K0 = seg(TS, 1.0, 1.14) * (1 - seg(TS, 1.3, 1.45)), K1 = seg(TS, 1.52, 1.62) * (1 - seg(TS, 1.8, 1.95)), pull = seg(TS, 1.05, 1.16) * (1 - seg(TS, 1.3, 1.45));
