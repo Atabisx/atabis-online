@@ -2044,3 +2044,7 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.254 Karakter seçimi logosu
 - Karakter seçme ve karakter oluşturma ekranlarındaki eski yazı logosu (ORZA / 2) kaldırıldı; giriş ekranındaki güncel ejderhalı ORZA II logosu (`img/orza2_logo_login.webp`) kullanılıyor.
+
+### 9.255 +9 eşya ışığı (Metin2 tarzı)
+- Zırhı veya silahı **+9** olan oyuncunun ayağı altında iki ters dönen gökkuşağı/camgöbeği halka, gövdeyi saran renk değiştiren ışık sütunu, göğüste parıltı ve yükselen kıvılcımlar çıkar (`updateP9Fx`). Mevcut silah şimşeği/kabuk/zırh hologramı aynen duruyor.
+- Performans: ışık yok, hepsi eklemeli sprite/plane; yalnız 40 m içindekilerde çizilir, +9 bitince kaldırılır.

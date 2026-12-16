@@ -1088,6 +1088,55 @@ function holoMat(y0, y1) {
   };
   return m;
 }
+// +9 eşya (zırh veya silah): Metin2'deki gibi ayak altında dönen gökkuşağı/camgöbeği halka, gövdeyi saran ışık sütunu, yükselen kıvılcımlar
+let p9Tex = null;
+function p9Textures() {
+  if (p9Tex) return p9Tex;
+  const mk = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
+  const ring = mk(128, 128, (x, w) => {   // dönen renkli halka (koni renk geçişi + radyal solma)
+    const cx = w / 2, cols = ['#35e8ff', '#7a6bff', '#ff6bd6', '#ffe36b', '#6bff9a', '#35e8ff'];
+    const g = x.createConicGradient ? x.createConicGradient(0, cx, cx) : null;
+    if (g) { cols.forEach((c, i) => g.addColorStop(i / (cols.length - 1), c)); x.fillStyle = g; } else x.fillStyle = '#6fe8ff';
+    x.fillRect(0, 0, w, w); x.globalCompositeOperation = 'destination-in';
+    const r = x.createRadialGradient(cx, cx, 0, cx, cx, cx); r.addColorStop(0, 'rgba(0,0,0,0)'); r.addColorStop(0.5, 'rgba(0,0,0,0.25)'); r.addColorStop(0.78, 'rgba(0,0,0,1)'); r.addColorStop(0.95, 'rgba(0,0,0,0.35)'); r.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = r; x.fillRect(0, 0, w, w);
+  });
+  const beam = mk(8, 128, (x, w, h) => { const g = x.createLinearGradient(0, h, 0, 0); g.addColorStop(0, 'rgba(255,255,255,.9)'); g.addColorStop(0.35, 'rgba(255,255,255,.4)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); });
+  return (p9Tex = { ring, beam });
+}
+function buildP9Fx(p) {
+  const T = p9Textures(), g = new THREE.Group(); g.renderOrder = 7;
+  const add = (o) => { o.frustumCulled = false; g.add(o); return o; };
+  const mat = (map, op) => new THREE.MeshBasicMaterial({ map, color: '#ffffff', transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+  const r1 = add(new THREE.Mesh(new THREE.PlaneGeometry(3.4, 3.4), mat(T.ring, 0.85))), r2 = add(new THREE.Mesh(new THREE.PlaneGeometry(2.2, 2.2), mat(T.ring, 0.9)));
+  r1.rotation.x = r2.rotation.x = -Math.PI / 2; r1.position.y = 0.06; r2.position.y = 0.08;
+  const beam = add(new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.8, 2.9, 20, 1, true), mat(T.beam, 0.5))); beam.position.y = 1.45;
+  const glow = add(new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: '#7fe8ff', transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false })));
+  glow.position.y = 1.1; glow.scale.setScalar(2.8);
+  const N = 14, pos = new Float32Array(N * 3), seed = [];
+  for (let i = 0; i < N; i++) seed.push({ a: Math.random() * 6.28, r: 0.35 + Math.random() * 0.55, s: 0.5 + Math.random() * 0.9, h: Math.random() * 2.6 });
+  const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const sparks = add(new THREE.Points(pg, new THREE.PointsMaterial({ map: glowTex(), color: '#c8f6ff', size: 0.22, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false })));
+  p.group.add(g);
+  return { g, r1, r2, beam, glow, sparks, pos, seed, N };
+}
+function updateP9Fx(p, t, dt) {
+  const up = (p.look && p.look.up) || {};
+  const on = (up.armor || 0) >= 9 || (up.weapon || 0) >= 9;
+  if (!on) { if (p.p9fx) { p.p9fx.g.removeFromParent(); p.p9fx = null; } return; }
+  const me = players[myId];
+  const near = !me || p === me || Math.hypot(me.group.position.x - p.group.position.x, me.group.position.z - p.group.position.z) < 40;
+  if (!p.p9fx) { if (!near) return; p.p9fx = buildP9Fx(p); }
+  const f = p.p9fx; f.g.visible = near && !p.dead; if (!f.g.visible) return;
+  f.r1.rotation.z += dt * 0.9; f.r2.rotation.z -= dt * 1.5;
+  const hue = (t * 0.12) % 1, c = new THREE.Color().setHSL(0.5 + Math.sin(t * 0.8) * 0.12, 1, 0.62);
+  f.beam.material.color.copy(c); f.glow.material.color.copy(c.clone().offsetHSL(0.12, 0, 0.05));
+  const pulse = 0.5 + 0.5 * Math.sin(t * 3);
+  f.beam.material.opacity = 0.34 + pulse * 0.2; f.glow.material.opacity = 0.4 + pulse * 0.25; f.glow.scale.setScalar(2.5 + pulse * 0.5);
+  f.beam.scale.set(1 + pulse * 0.06, 1, 1 + pulse * 0.06);
+  for (let i = 0; i < f.N; i++) { const s = f.seed[i]; s.h += dt * s.s; if (s.h > 2.7) s.h = 0; s.a += dt * 1.4; f.pos[i * 3] = Math.cos(s.a) * s.r; f.pos[i * 3 + 1] = s.h; f.pos[i * 3 + 2] = Math.sin(s.a) * s.r; }
+  f.sparks.geometry.attributes.position.needsUpdate = true;
+}
 function updateHolo(p, t) {
   const up = (p.look && p.look.up && p.look.up.armor) || 0;
   const src = up >= 9 && p.worn && p.worn.mesh ? p.worn.mesh : null;
@@ -5019,6 +5068,7 @@ function loop() {
     updateCapes(p, clock.elapsedTime);
     updateAuras(p, dt, clock.elapsedTime);
     updateHolo(p, clock.elapsedTime);
+    updateP9Fx(p, clock.elapsedTime, dt);
     if (p.staffSpec && p.wMesh && !p.dead && nearMe(p, 45)) fx.staffMagic(p.wMesh, p.staffSpec, clock.elapsedTime, dt);
     fx.beamTick(clock.elapsedTime);
     try { updateWeaponTrail(p, dt); } catch (e) { p.trail = null; }
