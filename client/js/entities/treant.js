@@ -11,7 +11,10 @@ function glowTex(rgb) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
-export function treantInstance(scene, size = 8) {
+// opts: arms (kollar ayrılsın mı), armX/armY0/armY1/shX/shY (kol bölme ve omuz), hip (gövde eğilme ekseni),
+// eyeY/eyeZ/eyeX/chestY/chestZ, chestRgb, eyeRgb, rageMix (öfkede kırmızıya karışma)
+export function treantInstance(scene, size = 8, opts = {}) {
+  const O = Object.assign({ arms: true, armX: SH_X + 0.1, armY0: 1.05, armY1: 3.0, shX: SH_X, shY: SHOULDER, hip: HIP, eyeX: 0.2, eyeY: 2.78, eyeZ: 0.62, chestY: 1.95, chestZ: 0.8, chestRgb: '120,255,90', eyeRgb: '255,40,20', rageMix: 0.18, eyeS: 0.34 }, opts);
   let mesh = null; scene.traverse((o) => { if (o.isMesh && !mesh) mesh = o; });
   scene.updateMatrixWorld(true);
   const geo = mesh.geometry.clone(); geo.applyMatrix4(mesh.matrixWorld);
@@ -23,23 +26,23 @@ export function treantInstance(scene, size = 8) {
   for (let i = 0; i < idx.length; i += 3) {
     const a = idx[i], b = idx[i + 1], c = idx[i + 2];
     const x = (P.getX(a) + P.getX(b) + P.getX(c)) / 3, y = (P.getY(a) + P.getY(b) + P.getY(c)) / 3;
-    const arm = Math.abs(x) > SH_X + 0.1 && y > 1.05 && y < 3.0;
+    const arm = O.arms && Math.abs(x) > O.armX && y > O.armY0 && y < O.armY1;
     (arm ? (x > 0 ? armA : armB) : body).push(a, b, c);
   }
   const mat = (Array.isArray(mesh.material) ? mesh.material[0] : mesh.material).clone();
   mat.emissive = new THREE.Color('#000000');
   const mk = (arr) => { const g = new THREE.BufferGeometry(); for (const k of Object.keys(geo.attributes)) g.setAttribute(k, geo.attributes[k]); g.setIndex(new THREE.BufferAttribute(arr.length > 65535 * 3 || P.count > 65535 ? new Uint32Array(arr) : new Uint16Array(arr), 1)); g.userData = { shared: true }; return g; };
   const holder = new THREE.Group(), tilt = new THREE.Group(), inner = new THREE.Group();
-  tilt.position.y = HIP; inner.position.y = -HIP; holder.add(tilt); tilt.add(inner);
+  tilt.position.y = O.hip; inner.position.y = -O.hip; holder.add(tilt); tilt.add(inner);
   const bm = new THREE.Mesh(mk(body), mat); inner.add(bm);
   const pivA = new THREE.Group(), pivB = new THREE.Group();
-  pivA.position.set(SH_X, SHOULDER, 0); pivB.position.set(-SH_X, SHOULDER, 0);
+  pivA.position.set(O.shX, O.shY, 0); pivB.position.set(-O.shX, O.shY, 0);
   for (const [piv, arr] of [[pivA, armA], [pivB, armB]]) { const m = new THREE.Mesh(mk(arr), mat); m.position.set(-piv.position.x, -piv.position.y, 0); piv.add(m); inner.add(piv); }
-  const k = size / H; holder.scale.setScalar(k);
+  const k = size / H; if (!O.arms) { pivA.visible = pivB.visible = false; } holder.scale.setScalar(k);
   // öfke gözleri ve göğüs enerjisi
-  const eyeT = glowTex('255,40,20'), chestT = glowTex('120,255,90');
-  const eyes = [-1, 1].map((s) => { const e = new THREE.Sprite(new THREE.SpriteMaterial({ map: eyeT, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false })); e.scale.setScalar(0.34); e.position.set(s * 0.2, 2.78, 0.62); e.renderOrder = 10; inner.add(e); return e; });
-  const chest = new THREE.Sprite(new THREE.SpriteMaterial({ map: chestT, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); chest.position.set(0, 1.95, 0.8); inner.add(chest);
+  const eyeT = glowTex(O.eyeRgb), chestT = glowTex(O.chestRgb);
+  const eyes = [-1, 1].map((s) => { const e = new THREE.Sprite(new THREE.SpriteMaterial({ map: eyeT, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false })); e.scale.setScalar(O.eyeS); e.position.set(s * O.eyeX, O.eyeY, O.eyeZ); e.renderOrder = 10; inner.add(e); return e; });
+  const chest = new THREE.Sprite(new THREE.SpriteMaterial({ map: chestT, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); chest.position.set(0, O.chestY, O.chestZ); inner.add(chest);
   const ctl = { lean: 0, aA: 0, aB: 0, zA: 0, zB: 0, glow: 0, rage: 0, shake: 0 };
   const cur = { lean: 0, aA: 0, aB: 0, zA: 0, zB: 0 };
   let tt = Math.random() * 10; const red = new THREE.Color('#ff5a3a'), base = mat.color.clone();
@@ -55,7 +58,7 @@ export function treantInstance(scene, size = 8) {
     pivA.rotation.set(cur.aA + (moving ? Math.sin(tt * 3.2) * 0.25 : br * 0.03), 0, cur.zA);
     pivB.rotation.set(cur.aB + (moving ? -Math.sin(tt * 3.2) * 0.25 : -br * 0.03), 0, cur.zB);
     for (const e of eyes) e.material.opacity = ctl.rage * (0.8 + 0.2 * Math.sin(tt * 12));
-    mat.color.copy(base).lerp(red, ctl.rage * 0.18); mat.emissive.setRGB(0.08 * ctl.rage * (0.8 + 0.2 * Math.sin(tt * 9)), 0.02 * ctl.rage, 0);
+    mat.color.copy(base).lerp(red, ctl.rage * O.rageMix); mat.emissive.setRGB(0.08 * ctl.rage * (0.8 + 0.2 * Math.sin(tt * 9)), 0.02 * ctl.rage, 0);
     chest.material.opacity = Math.min(0.75, ctl.glow); chest.scale.setScalar(0.3 + ctl.glow * 2.0 + Math.sin(tt * 25) * 0.1 * ctl.glow);
   }
   return { holder, update, ctl, height: size };

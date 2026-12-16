@@ -2029,3 +2029,10 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
   - **Özel**: göğüste yeşil enerji birikir, 11 m çevreye patlar (dışarı kaç).
 - **Öfke**: can %20'nin altına inince kükrer, gözler kızarır, beceriler %30 hızlanır, hasar ×1,25, patlama alanı 13 m.
 - Hasar oyuncunun maksimum canının yüzdesi (düşük level de katılabilsin; savunma en çok %35 korur).
+
+### 9.252 Magma Elementali + Cerberus boss
+- İkisi de **Boss Vadisi 2**'de (2'şer adet). FBX'ler iskeletsiz/animasyonsuzdu → `tools/fbxmesh2glb.py` ile GLB'ye çevrildi (~60 bin köşe, 3 MB); hareketler Treant gibi kodla (`treant.js` genelleştirildi: gövde eğilmesi, sarsılma, göz/göğüs parıltısı, öfkede kızarma).
+- Yetenekler Treant ile aynı telegraf sistemini kullanır (`bossCfg` ile temalanır, hasar sunucuda):
+  - **Magma**: ateş yumruğu (golem darbesi efekti), lav dalgası (çizgi boyunca alev sütunları), 3-4 yerde lav patlaması (ayağındaki daire), ateş novası. Köklemez.
+  - **Cerberus**: pençe darbesi, **atılma** (çizgi boyunca hamle yapar, yoldakiler hasar alır, boss çizginin ucuna gider), cehennem alevi (oyuncu ayağında mor alev), uluma (çevre patlaması). Köklemez.
+  - İkisinde de can %20'nin altında öfke (kırmızı/parlak gözler, hızlı beceri, ×1,25 hasar).

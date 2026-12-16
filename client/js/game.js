@@ -3721,16 +3721,27 @@ function treantVines(x, z, r, durMs = 1400) {
 function treantCastFx(c) {
   const m = mobs[c.id]; if (m) m.tr = { kind: c.kind, t0: performance.now(), D: c.delay };
   const pos = m ? m.v.root.position : { x: c.x, z: c.z };
+  const th = c.th || 'wood';
+  const colA = th === 'fire' ? '#ff6a2a' : th === 'dark' ? '#8a4aff' : '#ff8a3a';
   if (c.kind === 'punch') {
-    teleDisc(c.x, c.z, c.r, c.delay, () => { fx.treantSlam(c.x, c.z, c.r, c.r2); sfx.hit('stone', true, { x: c.x, z: c.z }); });
+    teleDisc(c.x, c.z, c.r, c.delay, () => { th === 'fire' ? fx.golemFireSlam(c.x, c.z, 1.5) : th === 'dark' ? (fx.groundSlam(c.x, c.z, '#7a3aff', c.r, 1.6), fx.shockwave(c.x, c.z, c.r2, '#b08aff', 0.8), fx.camShake(0.8, 0.5, c.x, c.z)) : fx.treantSlam(c.x, c.z, c.r, c.r2); sfx.hit('stone', true, { x: c.x, z: c.z }); });
     teleRing(c.x, c.z, c.r2, c.delay, '#b0c060');
-  } else if (c.kind === 'root') {
+  } else if (c.kind === 'root' || c.kind === 'dash') {
     teleLine(c.x, c.z, c.dx, c.dz, c.len, c.w, c.delay);
-    setTimeout(() => { treantRoots(c.x, c.z, c.dx, c.dz, c.len, c.w); sfx.hit('stone', false, pos); }, c.delay);
+    setTimeout(() => {
+      if (c.kind === 'dash') { for (let i = 1; i <= 6; i++) { const d = i / 6 * c.len; fx.shockwave(c.x + c.dx * d, c.z + c.dz * d, 2.6, '#a07aff', 0.5); } fx.camShake(0.5, 0.35, c.x + c.dx * c.len, c.z + c.dz * c.len); }
+      else if (th === 'fire') { const n = 8; for (let i = 1; i <= n; i++) { const d = i / n * c.len; fx.later(() => fx.fireColumn(c.x + c.dx * d, c.z + c.dz * d, 1.1, 0.35, 4.5, 1.1, { grow: 0.2 }), i * 45); } fx.camShake(0.4, 0.4, c.x + c.dx * c.len / 2, c.z + c.dz * c.len / 2); }
+      else treantRoots(c.x, c.z, c.dx, c.dz, c.len, c.w);
+      sfx.hit('stone', false, pos);
+    }, c.kind === 'dash' ? Math.max(0, c.delay - 80) : c.delay);
   } else if (c.kind === 'vine') {
-    for (const [x, z] of c.spots) { teleDisc(x, z, c.r, c.delay, () => { treantVines(x, z, c.r, 1500); sfx.hit('stone', false, { x, z }); }); }
+    for (const [x, z] of c.spots) { teleDisc(x, z, c.r, c.delay, () => {
+      if (th === 'fire') { fx.fireColumn(x, z, c.r * 0.55, 0.5, 6, 1.4, { grow: 0.2 }); fx.shockwave(x, z, c.r, '#ff8a3a', 0.5); }
+      else if (th === 'dark') { fx.fireColumn(x, z, c.r * 0.5, 0.4, 5, 1.2, { grow: 0.2 }); fx.shockwave(x, z, c.r, '#9a6aff', 0.5); }
+      else treantVines(x, z, c.r, 1500);
+      sfx.hit('stone', false, { x, z }); }); }
   } else {
-    teleDisc(c.x, c.z, c.r, c.delay, () => { fx.treantBurst(c.x, c.z, c.r); sfx.dragonRoar({ x: c.x, z: c.z }); });
+    teleDisc(c.x, c.z, c.r, c.delay, () => { th === 'wood' ? fx.treantBurst(c.x, c.z, c.r) : (fx.shockwave(c.x, c.z, c.r, colA, 0.8), fx.shockwave(c.x, c.z, c.r * 0.7, '#ffffff', 0.6), fx.blastDome(c.x, c.z, c.r * 0.5, colA), fx.camShake(1.0, 0.7, c.x, c.z)); sfx.dragonRoar({ x: c.x, z: c.z }); });
     sfx.hit('stone', false, pos);
   }
 }
@@ -3747,6 +3758,8 @@ function treantAnimate(m) {
       else { lean = 0.42; aA = -0.35; aB = -0.2; speed = 30; shake = u > 1 && u < 1.12 ? 1 : 0; }                                   // hızla yere indir
     } else if (tr.kind === 'root') {
       const e = _easeO(Math.min(1, u / 0.8)); lean = 0.28 * e; aA = aB = -0.45 * e; zA = -0.15 * e; zB = 0.15 * e; shake = u > 0.5 ? 0.6 : 0; speed = 7;
+    } else if (tr.kind === 'dash') {
+      lean = u < 0.8 ? 0.18 * _easeO(u / 0.8) : -0.12; shake = u < 0.8 ? 0.7 : 0; speed = u < 0.8 ? 6 : 24;
     } else if (tr.kind === 'vine') {
       const e = _easeO(Math.min(1, u / 0.7)); aA = aB = -1.5 * e; zA = -0.35 * e; zB = 0.35 * e; lean = -0.1 * e; speed = 7;
     } else if (tr.kind === 'burst') {

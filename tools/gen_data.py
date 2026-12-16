@@ -614,7 +614,7 @@ LEVEL_MAPS = {
         ('lb_sirtlan', 'Sırtlan Reisi Kahkaha', 87, 'wolf', '#c9a36a', 2.6, {'model': 'sirtlan', 'aura': '#ffb347', 'hitR': 2.6, 'n': 3}),
         ('lb_uzayli', 'Uzaylı Avcı', 88, 'humanoid', '#7fd1a8', 2.4, {'model': 'uzayli', 'aura': '#7fffd4', 'hitR': 3.0, 'n': 3})]),
 }
-ALLOWED_BOSSES = {'daelithra', 'dragona', 'sakura_ejder', 'galiark', 'gulyabani', 'kobra', 'hiclik', 'ejdermuhafiz', 'noel_boss', 'lb_uzayli', 'lb_sirtlan', 'lb_ates', 'zej_golge', 'zkralice', 'dunyaboss', 'b2golem', 'b2treant', 'b2kurbaga'}   # oyunda kalan tüm boss'lar
+ALLOWED_BOSSES = {'daelithra', 'dragona', 'sakura_ejder', 'galiark', 'gulyabani', 'kobra', 'hiclik', 'ejdermuhafiz', 'noel_boss', 'lb_uzayli', 'lb_sirtlan', 'lb_ates', 'zej_golge', 'zkralice', 'dunyaboss', 'b2golem', 'b2treant', 'b2magma', 'b2cerberus', 'b2kurbaga'}   # oyunda kalan tüm boss'lar
 KEEP_BOSSES = {'zkralice', 'dunyaboss'}   # olay sistemleri buna bağlı: zindan ve dünya boss'u
 # metin haritalarının dev boss'ları: para ve level kasılır (her harita farklı, 3'er tane, çok büyük)
 GIANT_BOSSES = {
@@ -953,9 +953,13 @@ def build(items):
                                            'style': {'model': 'kurbaga', 'aura': '#9fff7f'}}); mobs['b2kurbaga'] = bf
     tr = dict(mobs['b2golem']); tr.update({'name': 'Treant, Kadim Orman Devi', 'scale': 1.0, 'hp': int(fg['hp'] * 16), 'atk': int(fg['atk'] * 1.5), 'respawn': 150, 'hitR': 3.6, 'range': 5.5, 'aggro': 14, 'speed': 2.6,
                                            'treant': True, 'style': {'model': 'treant', 'aura': '#7dff6a'}}); mobs['b2treant'] = tr
+    mg = dict(mobs['b2golem']); mg.update({'name': 'Magma Elementali', 'scale': 1.0, 'hp': int(fg['hp'] * 16), 'atk': int(fg['atk'] * 1.5), 'respawn': 150, 'hitR': 3.4, 'range': 5.5, 'aggro': 14, 'speed': 2.8,
+                                           'treant': True, 'bossCfg': {'theme': 'fire', 'rooted': False}, 'style': {'model': 'magmael', 'aura': '#ff7a2a'}}); mobs['b2magma'] = mg
+    cb = dict(mobs['b2golem']); cb.update({'name': 'Cerberus, Cehennem Bekçisi', 'scale': 1.0, 'hp': int(fg['hp'] * 16), 'atk': int(fg['atk'] * 1.5), 'respawn': 150, 'hitR': 3.2, 'range': 4.6, 'aggro': 16, 'speed': 4.4,
+                                           'treant': True, 'bossCfg': {'theme': 'dark', 'rooted': False, 'dash': True}, 'style': {'model': 'cerberus', 'aura': '#a05aff'}}); mobs['b2cerberus'] = cb
     maps.append({'id': len(maps), 'name': 'Boss Vadisi 2', 'minLevel': 1, 'theme': 'forge_village', 'village': False,
                  'tier': 0, 'seed': 8181, 'bounds': [-95, 145], 'spawns': [{'mob': 'ateskolem', 'count': 18}, {'mob': 'kurbaga2', 'count': 22}],
-                 'bosses': ['b2golem'] * 3 + ['b2kurbaga'] * 3 + ['b2treant'] * 2, 'stoneDrops': [], 'stones': 0, 'noSpawn': [[25, 14, 22]],
+                 'bosses': ['b2golem'] * 3 + ['b2kurbaga'] * 3 + ['b2treant'] * 2 + ['b2magma'] * 2 + ['b2cerberus'] * 2, 'stoneDrops': [], 'stones': 0, 'noSpawn': [[25, 14, 22]],
                  'spawn': [25, 14], 'portals': [], 'decor': []})
     for m in maps:   # silinen haritalar: kimse giremez, yaratık doğmaz (harita numaraları kaymasın diye kayıt kalır)
         if m['name'] in ('Kum Denizi', 'Çöl Ovası', 'Noel Baba Diyarı'):

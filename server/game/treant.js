@@ -18,6 +18,7 @@ function tick(zone, m, t, dd, now, alive) {
     zone.emit('trEnrage', { id: m.id });
     return true;
   }
+  const cfg = d.bossCfg || {}, th = cfg.theme || 'wood';
   const mult = m.enraged ? 1.25 : 1, fast = m.enraged ? 0.7 : 1;
   if (!m.nextSkill) m.nextSkill = now + 1500;
   if (now < m.nextSkill) return false;
@@ -41,23 +42,27 @@ function tick(zone, m, t, dd, now, alive) {
   if (kind === 'punch') {
     delay = Math.round(1250 * fast);
     const R1 = 4.2, R2 = 8.5, cx = +(m.x + fx * 5.2).toFixed(2), cz = +(m.z + fz * 5.2).toFixed(2);
-    zone.emit('trCast', { id: m.id, kind, x: cx, z: cz, r: R1, r2: R2, delay });
+    zone.emit('trCast', { id: m.id, kind, th, x: cx, z: cz, r: R1, r2: R2, delay });
     after = () => { for (const p of targets()) { const e = Math.hypot(p.x - cx, p.z - cz); if (e < R1 + 0.4) hurt(p, dmgOf(p, 0.2)); else if (e < R2 + 0.4) hurt(p, dmgOf(p, 0.08)); } };
   } else if (kind === 'root') {
     delay = Math.round(1500 * fast);
-    const len = 20, w = 3.0, x0 = m.x, z0 = m.z;
-    zone.emit('trCast', { id: m.id, kind, x: x0, z: z0, dx: +fx.toFixed(3), dz: +fz.toFixed(3), len, w, delay });
-    after = () => { for (const p of targets()) {
+    const dash = !!cfg.dash;   // Cerberus: çizgi boyunca atılır (boss çizginin ucuna gider)
+    const len = dash ? Math.min(18, Math.max(8, dd + 3)) : 20, w = dash ? 3.4 : 3.0, x0 = m.x, z0 = m.z;
+    if (dash) delay = Math.round(1100 * fast);
+    zone.emit('trCast', { id: m.id, kind: dash ? 'dash' : 'root', th, x: x0, z: z0, dx: +fx.toFixed(3), dz: +fz.toFixed(3), len, w, delay });
+    after = () => {
+      if (dash) { m.x = zone.clampX(x0 + fx * len); m.z = zone.clampX(z0 + fz * len); } for (const p of targets()) {
       const rx = p.x - x0, rz = p.z - z0, along = rx * fx + rz * fz, side = Math.abs(rx * fz - rz * fx);
-      if (along > 0 && along < len + 0.5 && side < w / 2 + 0.4) hurt(p, dmgOf(p, 0.16));
+      if (along > 0 && along < len + 0.5 && side < w / 2 + 0.4) hurt(p, dmgOf(p, dash ? 0.2 : 0.16));
     } };
   } else if (kind === 'vine') {
     delay = Math.round(1300 * fast);
     const spots = alive.filter((p) => dist(m, p) < 24).sort((a, b) => dist(m, a) - dist(m, b)).slice(0, m.enraged ? 4 : 3).map((p) => [+p.x.toFixed(2), +p.z.toFixed(2)]);
     if (!spots.length) { m.nextSkill = now + 800; return false; }
     const r = 2.3;
-    zone.emit('trCast', { id: m.id, kind, spots, r, delay });
+    zone.emit('trCast', { id: m.id, kind, th, spots, r, delay });
     after = () => { for (const p of targets()) if (spots.some(([x, z]) => Math.hypot(p.x - x, p.z - z) < r + 0.3)) {
+      if (cfg.rooted === false) { hurt(p, dmgOf(p, 0.13)); return; }
       hurt(p, dmgOf(p, 0.07));
       p.rootUntil = Date.now() + 2200;                           // sunucu: 2,2 sn hareket edemez (move olayı reddedilir)
       if (p.socket) p.socket.emit('rooted', { sec: 2.2 });
@@ -65,7 +70,7 @@ function tick(zone, m, t, dd, now, alive) {
   } else {
     delay = Math.round(2600 * fast);
     const r = m.enraged ? 13 : 11, cx = m.x, cz = m.z;
-    zone.emit('trCast', { id: m.id, kind, x: cx, z: cz, r, delay });
+    zone.emit('trCast', { id: m.id, kind, th, x: cx, z: cz, r, delay });
     after = () => { for (const p of targets()) if (Math.hypot(p.x - cx, p.z - cz) < r + 0.4) hurt(p, dmgOf(p, 0.3)); };
   }
   m.castUntil = now + delay + 500;
