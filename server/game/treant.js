@@ -19,7 +19,7 @@ function tick(zone, m, t, dd, now, alive) {
     return true;
   }
   const cfg = d.bossCfg || {}, th = cfg.theme || 'wood';
-  const mult = m.enraged ? 1.25 : 1, fast = m.enraged ? 0.7 : 1;
+  const mult = (m.enraged ? 1.25 : 1) * (cfg.dmg || 1), fast = m.enraged ? 0.7 : 1;
   if (!m.nextSkill) m.nextSkill = now + 1500;
   if (now < m.nextSkill) return false;
   m.ry = Math.atan2(t.x - m.x, t.z - m.z);

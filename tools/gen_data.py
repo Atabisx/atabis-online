@@ -961,6 +961,14 @@ def build(items):
                  'tier': 0, 'seed': 8181, 'bounds': [-95, 145], 'spawns': [{'mob': 'ateskolem', 'count': 18}, {'mob': 'kurbaga2', 'count': 22}],
                  'bosses': ['b2golem'] * 3 + ['b2kurbaga'] * 3 + ['b2treant'] * 2 + ['b2magma'] * 2 + ['b2cerberus'] * 2, 'stoneDrops': [], 'stones': 0, 'noSpawn': [[25, 14, 22]],
                  'spawn': [25, 14], 'portals': [], 'decor': []})
+    # Treant'ta eklenen telegraflı boss savaşı (yerde uyarı, alev/ışık efektli yetenekler, öfke modu) tüm boss'lara da verilir.
+    # Hariç: dünya boss'u, zindan kraliçesi, ışınlanan Noel boss'u (kendi yapay zekâları var), zaten Treant tarzı olanlar.
+    SKIP_AI = {'dunyaboss', 'zkralice', 'noel_boss'}
+    for k, d in mobs.items():
+        if not d.get('boss') or d.get('treant') or d.get('worldBoss') or k in SKIP_AI or d.get('teleport'): continue
+        aura = str((d.get('style') or {}).get('aura', '')).lstrip('#')
+        warm = len(aura) == 6 and int(aura[0:2], 16) > 0xb0 and int(aura[4:6], 16) < 0x90
+        d['treant'] = True; d['bossCfg'] = {'theme': 'fire' if warm or not aura else 'dark', 'rooted': False, 'dmg': 0.7}
     for m in maps:   # silinen haritalar: kimse giremez, yaratık doğmaz (harita numaraları kaymasın diye kayıt kalır)
         if m['name'] in ('Kum Denizi', 'Çöl Ovası', 'Noel Baba Diyarı'):
             m.update({'hidden': True, 'spawns': [], 'bosses': [], 'bossSpots': [], 'portals': [], 'stones': 0, 'removed': True})

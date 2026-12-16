@@ -2036,3 +2036,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
   - **Magma**: ateş yumruğu (golem darbesi efekti), lav dalgası (çizgi boyunca alev sütunları), 3-4 yerde lav patlaması (ayağındaki daire), ateş novası. Köklemez.
   - **Cerberus**: pençe darbesi, **atılma** (çizgi boyunca hamle yapar, yoldakiler hasar alır, boss çizginin ucuna gider), cehennem alevi (oyuncu ayağında mor alev), uluma (çevre patlaması). Köklemez.
   - İkisinde de can %20'nin altında öfke (kırmızı/parlak gözler, hızlı beceri, ×1,25 hasar).
+
+### 9.253 Tüm boss'lara Treant tarzı savaş
+- Dünya boss'u, zindan kraliçesi ve Noel boss'u hariç **bütün boss'lar** (Boss Vadisi 2, Kasırga/Lav/Kum/Buz haritaları, Ejder Yuvası vb.) artık Treant'taki telegraflı sistemi kullanır: yerde kırmızı uyarı (daire/şerit), gecikmeli gerçek hasar, uluma/nova, can %20'de öfke.
+- Efektler ateş + ışık: sıcak renkli boss'lar **ateş** (alev sütunları, golem darbesi, parlama ışıkları), diğerleri **mor cehennem alevi**. Köklemezler. Hasar çarpanı 0,7 (eski boss'lar daha hafif vursun diye).
+- Not: Treant/Magma/Cerberus gibi gövdesi kodla oynayan modeller dışındakilerde gövde animasyonu değişmedi (yalnız uyarı + efekt + hasar mekaniği eklendi).

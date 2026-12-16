@@ -3730,18 +3730,18 @@ function treantCastFx(c) {
     teleLine(c.x, c.z, c.dx, c.dz, c.len, c.w, c.delay);
     setTimeout(() => {
       if (c.kind === 'dash') { for (let i = 1; i <= 6; i++) { const d = i / 6 * c.len; fx.shockwave(c.x + c.dx * d, c.z + c.dz * d, 2.6, '#a07aff', 0.5); } fx.camShake(0.5, 0.35, c.x + c.dx * c.len, c.z + c.dz * c.len); }
-      else if (th === 'fire') { const n = 8; for (let i = 1; i <= n; i++) { const d = i / n * c.len; fx.later(() => fx.fireColumn(c.x + c.dx * d, c.z + c.dz * d, 1.1, 0.35, 4.5, 1.1, { grow: 0.2 }), i * 45); } fx.camShake(0.4, 0.4, c.x + c.dx * c.len / 2, c.z + c.dz * c.len / 2); }
+      else if (th === 'fire') { const n = 8; for (let i = 1; i <= n; i++) { const d = i / n * c.len; fx.later(() => { fx.fireColumn(c.x + c.dx * d, c.z + c.dz * d, 1.1, 0.35, 4.5, 1.1, { grow: 0.2 }); if (i % 2) fx.flash(c.x + c.dx * d, 1.4, c.z + c.dz * d, '#ffa050', 90, 0.4); }, i * 45); } fx.camShake(0.4, 0.4, c.x + c.dx * c.len / 2, c.z + c.dz * c.len / 2); }
       else treantRoots(c.x, c.z, c.dx, c.dz, c.len, c.w);
       sfx.hit('stone', false, pos);
     }, c.kind === 'dash' ? Math.max(0, c.delay - 80) : c.delay);
   } else if (c.kind === 'vine') {
     for (const [x, z] of c.spots) { teleDisc(x, z, c.r, c.delay, () => {
-      if (th === 'fire') { fx.fireColumn(x, z, c.r * 0.55, 0.5, 6, 1.4, { grow: 0.2 }); fx.shockwave(x, z, c.r, '#ff8a3a', 0.5); }
-      else if (th === 'dark') { fx.fireColumn(x, z, c.r * 0.5, 0.4, 5, 1.2, { grow: 0.2 }); fx.shockwave(x, z, c.r, '#9a6aff', 0.5); }
+      if (th === 'fire') { fx.fireColumn(x, z, c.r * 0.55, 0.5, 6, 1.4, { grow: 0.2 }); fx.shockwave(x, z, c.r, '#ff8a3a', 0.5); fx.flash(x, 1.6, z, '#ffa050', 130, 0.5); }
+      else if (th === 'dark') { fx.fireColumn(x, z, c.r * 0.5, 0.4, 5, 1.2, { grow: 0.2 }); fx.shockwave(x, z, c.r, '#9a6aff', 0.5); fx.flash(x, 1.6, z, '#a070ff', 130, 0.5); }
       else treantVines(x, z, c.r, 1500);
       sfx.hit('stone', false, { x, z }); }); }
   } else {
-    teleDisc(c.x, c.z, c.r, c.delay, () => { th === 'wood' ? fx.treantBurst(c.x, c.z, c.r) : (fx.shockwave(c.x, c.z, c.r, colA, 0.8), fx.shockwave(c.x, c.z, c.r * 0.7, '#ffffff', 0.6), fx.blastDome(c.x, c.z, c.r * 0.5, colA), fx.camShake(1.0, 0.7, c.x, c.z)); sfx.dragonRoar({ x: c.x, z: c.z }); });
+    teleDisc(c.x, c.z, c.r, c.delay, () => { th === 'wood' ? fx.treantBurst(c.x, c.z, c.r) : (fx.shockwave(c.x, c.z, c.r, colA, 0.8), fx.shockwave(c.x, c.z, c.r * 0.7, '#ffffff', 0.6), fx.blastDome(c.x, c.z, c.r * 0.5, colA), fx.camShake(1.0, 0.7, c.x, c.z), fx.flash(c.x, 3, c.z, colA, 220, 0.6)); sfx.dragonRoar({ x: c.x, z: c.z }); });
     sfx.hit('stone', false, pos);
   }
 }
