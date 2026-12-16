@@ -3337,4 +3337,4 @@ export function treantBurst(x, z, R = 11) {
   blastDome(x, z, R * 0.55, '#6dff5a'); embers(x, 1.5, z, 30, R * 0.5, 7); shakeCam(1.0, 0.7, x, z);
 }
 export const camShake = (a, d, x, z) => shakeCam(a, d, x, z);
-export { flash, later, fireColumn, blastDome };
+export { flash, later, fireColumn, blastDome, meshFx, spriteAnim, vfxGeo };

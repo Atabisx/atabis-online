@@ -2048,3 +2048,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.255 +9 eşya ışığı (Metin2 tarzı)
 - Zırhı veya silahı **+9** olan oyuncunun ayağı altında iki ters dönen gökkuşağı/camgöbeği halka, gövdeyi saran renk değiştiren ışık sütunu, göğüste parıltı ve yükselen kıvılcımlar çıkar (`updateP9Fx`). Mevcut silah şimşeği/kabuk/zırh hologramı aynen duruyor.
 - Performans: ışık yok, hepsi eklemeli sprite/plane; yalnız 40 m içindekilerde çizilir, +9 bitince kaldırılır.
+
+### 9.256 Treant çift yumruk (mevcut efektlerle)
+- Treant'ın yumruk saldırısı: iki kol birlikte başın üstüne kalkar (gövde hafif geri), son 130 ms'de ikisi aynı anda yere çok sert iner; temas anı = sunucunun hasar anı (1,25 sn). Kollar artık ellerle birlikte ayrılıyor (kol ölçeği ×1,2), bacaklar eğilmede yerde kalır.
+- Efektler YENİ DEĞİL, projedeki mevcutlar: CobaltVFX sayfaları (`explosionsim`, `burst`, `smoke` toz, `sparkles`, `shockrings`, `shockwave`), `combat_vfx.glb` (`SpikeBurst`, `ShockwaveRing`) ve `hit` vuruş sprite'ı. Başlangıç noktası kolların yere değdiği ölçülen nokta (`treant.js fists()`, kol köşelerinin en alçağı); rastgele konum yok. Boyut/süre saldırı yarıçapına (iç 5 m, dış şok dalgası 10 m) bağlı.
+- Sunucu hasar dairesi yumrukların hizasına (boss'un 1,2 m önü) alındı; diğer boss/saldırılar değişmedi.
