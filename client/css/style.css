@@ -1168,3 +1168,8 @@ body.desk #mineBtn { bottom: 100px; }
 .kf-flash{background:radial-gradient(circle at center,rgba(255,235,230,.9) 0%,rgba(255,40,50,.55) 55%,rgba(255,0,20,0) 100%);animation:kfflash 3.4s linear forwards}
 @keyframes kfvig{0%{opacity:0}10%{opacity:.85}74%{opacity:.85}78%{opacity:1}100%{opacity:0}}
 @keyframes kfflash{0%,74%{opacity:0}75.5%{opacity:.8}86%{opacity:0}100%{opacity:0}}
+
+/* karakter seçimi / oluşturma: güncel ejderha logosu (yazı logosunun yerine) */
+.logo.small.logo-img { transform: translateX(-50%); top: max(4px, env(safe-area-inset-top)); animation: none; filter: drop-shadow(0 4px 10px rgba(0,0,0,.85)); }
+.logo.small.logo-img img { display: block; width: min(300px, 38vw); max-height: 15vh; object-fit: contain; }
+@media (max-height: 460px) { .logo.small.logo-img img { width: min(210px, 30vw); max-height: 20vh; } }
