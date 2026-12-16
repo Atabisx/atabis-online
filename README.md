@@ -2088,3 +2088,7 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.263 Zırh dönüşüm zincirlerindeki tüm zırhlar denendi, her zırh kendi dokusuyla
 - Zincirlerdeki 10 zırh modeli (altın paladin, yıldız, auric, ağır plaka, ejder plaka, kemik, ejder derisi, kızıl pul, altın pul, gök paladin) Daelithra ve Paladin üzerinde headless Chrome'da denendi (durağan poz): hepsi karakterin gövdesini koruyarak oturdu.
 - Zırh parçaları artık zırhın kendi GLB dokusunu taşır (yüklenince uygulanır): her zırh farklı desen/renk görünür. Sunucu/envanter değişmedi. Telefonda ve gerçek animasyonda denenmedi.
+
+### 9.264 Her zırhın kendi omuzluğu ve göğüslüğü
+- 8 zırh ailesi için ayrı omuzluk ve göğüslük deseni (`armorparts.js` VARIANT): Yıldız (5 uçlu diken omuzluk + çift yıldız amblem), Auric (kanat gibi 3 kat omuzluk + güneş ışınları), Ağır Plaka (kalın kutu plakalar + yatay kaburga plakaları ve perçin), Ejder Plaka (boynuzlu omuzluk + ejder burnu/boynuz + pul sıraları), Kemik (kemik dikenler + kaburga), Ejder Derisi (yüzgeç omuzluk + pul pul göğüs), Pullu (üst üste binen pul omuzluk ve bantlar), Paladin (kanat tüyü omuzluk + haç). Her zırh yine kendi dokusunu taşır.
+- Headless Chrome'da Paladin ve Daelithra üzerinde 8 aile denendi (durağan poz). Telefonda ve gerçek animasyonda denenmedi; Paladin'de beyaz elbise göğüs plakasını kısmen örter.
