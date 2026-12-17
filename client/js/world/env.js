@@ -23,7 +23,7 @@ export function moodFor(def, th) {
   const k = kindOf(def, th);
   if (def.theme === 'arena' || k === 'none') return null;
   const M = {
-    snow: { sky: '#cfe0ff', gr: '#8a9aa8', hi: 0.95, sun: '#fff0dd', si: 1.9, ex: 0.98 },
+    snow: { sky: '#cfe0ff', gr: '#7f93a8', hi: 0.82, sun: '#ffeccf', si: 1.65, ex: 0.94 },
     green: { sky: '#d6ecff', gr: '#566e36', hi: 0.85, sun: '#ffe9c0', si: 2.1, ex: 0.97 },
     desert: { sky: '#fff0d0', gr: '#8a6a3a', hi: 0.9, sun: '#ffd9a0', si: 2.2, ex: 0.95 },
     dark: { sky: '#ffa070', gr: '#5a2214', hi: 1.75, sun: '#ff9a5a', si: 2.1, ex: 1.05 },
@@ -108,7 +108,7 @@ export function buildHorizon(def, th, rnd) {
   const kind = kindOf(def, th);
   if (kind === 'none' || def.model || ['ice_cave', 'kabak', 'arena'].includes(def.theme)) return null;
   const pal = {
-    snow: ['#8793aa', '#dfe8f2', true], green: ['#4c6a58', '#8aa090', false], desert: ['#a87c52', '#d9b080', false],
+    snow: ['#6b84aa', '#eef5fc', true], green: ['#4c6a58', '#8aa090', false], desert: ['#a87c52', '#d9b080', false],
     dark: ['#3a1e1a', '#6a3226', false], rock: ['#6e6a62', '#a49c90', false], swamp: ['#46583e', '#7a8a6a', false],
   }[kind];
   const sky = new THREE.Color(th.sky), rock = new THREE.Color(pal[0]), top = new THREE.Color(pal[1]);

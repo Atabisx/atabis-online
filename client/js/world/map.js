@@ -17,7 +17,7 @@ export const circles = [];     // {x,z,r}
 // ---------- temalar ----------
 const THEMES = {
   // tek köy: karlı kış köyü, üzerine kar yağar
-  village_winter: { ground: '#eef3f6', ground2: '#e6edf1', path: '#b9c3cc', plaza: '#cfd8df', sky: '#c9d6e2', fog: [40, 100], snow: true,
+  village_winter: { ground: '#dde8f1', ground2: '#d3e0ec', path: '#b9c3cc', plaza: '#cfd8df', sky: '#b4cfe8', fog: [60, 165], snow: true,
     village: { wall: '#f0e8d6', roofs: ['#8c3a2b', '#3b4650', '#6e3b2a'], snowRoof: true, asian: true }, props: { snowpine: 12, rock: 5, snowman: 1, snowpile: 8 } },
   pine_forest: { ground: '#5e8a45', ground2: '#5a8642', path: '#8a7a55', sky: '#a8c8dc', fog: [35, 95], props: { m_kaya_tas: 8, m_kafes_cit: 2, m_orman_hani: 1, rockcl: 7, flowers: 10, fern: 16, stump: 7, glowshroom: 5, pine: 70, tree: 12, rock: 14, mushroom: 14, log: 10, m_totem: 2, m_c_yesil: 3, m_s_sarmasik: 2 } },
   // iki ayrı çöl: sarı kum tepeleri ve kızıl kanyon
@@ -516,15 +516,15 @@ function obelisk(X, Z) {
 // köy: ev, kuyu, dükkân tezgâhları, fenerler, ışınlayıcı
 // NPC'ler dış halkadaki boş evlerin önüne, birbirinden ≥ 19 birim uzağa dağıtıldı (ışınlayıcı meydanda kalır)
 export const NPC_SPOTS = {
-  // satıcılar evlere paylaştırıldı: meydandaki büyük ev (Market + Silahçı), küçük tapınak (Kâhin), iki han (Zırhçı, Kostümcü | Depo, Demirci, Seyis)
-  market: { x: 14.8, z: 16.8, name: 'Market (İksir)', kind: 'potions' },
-  weapons: { x: 18.2, z: 16.8, name: 'Silahçı', kind: 'weapons' },
-  armor: { x: 46.8, z: 16.8, name: 'Zırhçı', kind: 'armor' },
+  // satıcılar: Çin salonlarında aralarında ~5,5 m boşlukla; Simyacı ve Demirci açık alanda kendi araçlarının önünde
+  market: { x: 12.4, z: 16.8, name: 'Market (İksir)', kind: 'potions' },
+  weapons: { x: 17.9, z: 16.8, name: 'Silahçı', kind: 'weapons' },
+  armor: { x: 46, z: 16.8, name: 'Zırhçı', kind: 'armor' },
   teleport: { x: 28.5, z: 33.8, name: 'Işınlayıcı', kind: 'teleport' },
-  stable: { x: 50.2, z: 33.2, name: 'Silahçı', kind: 'stable' },
-  blacksmith: { x: 46.8, z: 33.2, name: 'Demirci', kind: 'blacksmith' },
-  depot: { x: 43.2, z: 33.2, name: 'Depo', kind: 'depot' },
-  oracle: { x: 14.8, z: 33.2, name: 'Kâhin', kind: 'oracle' },
+  stable: { x: 50.4, z: 33.2, name: 'Silahçı', kind: 'stable' },
+  blacksmith: { x: 34.5, z: 17.0, name: 'Demirci', kind: 'blacksmith' },
+  depot: { x: 41.6, z: 33.2, name: 'Depo', kind: 'depot' },
+  oracle: { x: 15, z: 33.2, name: 'Kâhin', kind: 'oracle' },
   alchemist: { x: 34.5, z: 33.3, name: 'Simyacı', kind: 'alchemist' },
   guide: { x: 25, z: 25, name: 'Rehber', kind: 'guide' },
 };
@@ -1298,8 +1298,30 @@ function modelProp(name, x, z, rnd, rot) {
 }
 
 // Çin salonu NPC evi: önü (merdiven) +z'ye bakar, rot 0/π/±π/2; arka ve yan duvarlar çarpışır, ön açık kalır (NPC'ler önde/içinde durur)
+const REDLAMP = new THREE.MeshStandardMaterial({ color: '#c8281c', emissive: '#ff5a22', emissiveIntensity: 0.9, roughness: 0.6, metalness: 0 });
+const REDLAMP_GEO = new THREE.SphereGeometry(0.24, 10, 8);
+const DRIFT_GEO = new THREE.SphereGeometry(1, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), DRIFT_MAT = new THREE.MeshStandardMaterial({ color: '#eef4fa', roughness: 0.95, metalness: 0 });
+function drift(X, Z, s, rnd) {   // yumuşak, yassı kar birikintisi (kenarları zemine karışır); taş yol/meydan bandına girmez
+  if (Math.abs(X - 25) < 6.2 || Math.abs(Z - 25) < 6.2) return;
+  const m = new THREE.Mesh(DRIFT_GEO, DRIFT_MAT); m.scale.set(s * (1.2 + rnd() * 0.6), s * 0.28, s * (0.8 + rnd() * 0.4)); m.rotation.y = rnd() * 3.14; m.position.set(X, -0.02, Z); m.receiveShadow = true; group.add(m);
+}
+function hallDetails(x, z, rot, rnd) {
+  const c = Math.cos(rot), sn = Math.sin(rot), W = 13.4 / 2, D = 8.9 / 2, W2 = (a, b) => [x + a * c + b * sn, z - a * sn + b * c];
+  // saçaklardan sarkan kırmızı kâğıt fenerler (titreşen sıcak ışık; ışık kaynağı yok, ucuz)
+  for (const a of [-W + 0.9, -W / 2, 0, W / 2, W - 0.9]) {
+    const [px, pz] = W2(a, D + 0.55), l = new THREE.Mesh(REDLAMP_GEO, REDLAMP); l.scale.y = 1.2; l.position.set(px, 3.15, pz); l.castShadow = false; group.add(l);
+    const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.5, 4), mat('#3a2a1c')); cord.position.set(px, 3.65, pz); group.add(cord);
+  }
+  pulse(REDLAMP, 0.85, 0.25, 3.1);
+  // bina diplerinde kar birikintileri (sert beyaz küre değil, yassı yumuşak yığınlar)
+  for (let i = 0; i < 7; i++) {
+    const a = -W + 0.6 + i * (2 * W - 1.2) / 6 + (rnd() - 0.5) * 0.8, [px, pz] = W2(a, D + 0.5 + rnd() * 1.1);
+    drift(px, pz, 0.6 + rnd() * 0.5, rnd);
+  }
+  for (const sd of [-1, 1]) { const [px, pz] = W2(sd * (W + 0.7), -D * 0.2 + rnd()); drift(px, pz, 1.0 + rnd() * 0.5, rnd); }
+}
 function chinaHall(x, z, rot, rnd) {
-  modelProp('cin_salon', x, z, rnd, rot);
+  modelProp('cin_salon', x, z, rnd, rot); hallDetails(x, z, rot, rnd);
   const W = 13.4 / 2, D = 8.9 / 2, c = Math.cos(rot), sn = Math.sin(rot);
   for (const [x0, z0, x1, z1] of [[-W, -D, W, -D + 1.0], [-W, -D, -W + 0.9, D - 1.5], [W - 0.9, -D, W, D - 1.5]]) {
     const pts = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]].map(([a, b]) => [x + a * c + b * sn, z - a * sn + b * c]);
@@ -1321,7 +1343,13 @@ function buildJapanese(rnd, def = {}) {
   // batı yolunun iki yanında karşılıklı iki han (doğudaki çiftin aynısı, düz hizalı): kuzeydeki Market + Silahçı, güneydeki Kâhin + Simyacı
   chinaHall(15, 13.3, 0, rnd); chinaHall(15, 36.7, Math.PI, rnd);   // NPC evleri: iki Çin salonu (Market+Silahçı | Kâhin), önleri meydana bakar
   // iki geleneksel ev: batı ve kuzey-doğu
-  modelProp('iksir_makinesi', 34.5, 37.2, rnd, Math.PI);   // Simyacı açık alanda (güney yol kenarı), arkasında iksir dağıtıcı
+  modelProp('iksir_makinesi', 34.5, 37.2, rnd, Math.PI);
+  // sokak ve NPC alanı süsleri: fıçı, sandık, odun yığını, bayrak (NPC'lerden >= 2,5 m uzak)
+  for (const [bx, bz] of [[31.4, 37.4], [37.6, 36.6], [31.2, 13.6], [37.8, 14.0], [9.0, 19.6], [52.6, 19.4], [9.2, 30.6], [52.4, 30.2]]) barrel(bx, bz, true);
+  for (const [cx2, cz2, cs] of [[37.8, 38.7, 1.0], [31.3, 11.9, 1.1], [10.4, 20.6, 0.9], [51.2, 20.5, 1.0], [10.4, 29.4, 1.0]]) crate(cx2, cz2, cs, true);
+  logPile(38.4, 11.6); logPile(30.6, 39.6);
+  for (const [bx, bz] of [[20.0, 5.5], [30.0, 5.5], [20.0, 44.5], [30.0, 44.5]]) banner(bx, bz, rnd);   // kuzey/güney giriş yollarının iki yanında bayraklar
+   // Simyacı açık alanda (güney yol kenarı), arkasında iksir dağıtıcı
   chinaHall(46, 13.3, 0, rnd); chinaHall(46, 36.7, Math.PI, rnd);   // doğuda iki Çin salonu (Zırhçı | Depo, Demirci, Seyis)   // iki büyük ahşap han karşılıklı; avluları doğu yoluna bakar, satıcılar avlularda
   P('j_shed', 52, -22, -0.4); P('j_straw_1_basket', 44, -14, 0);
   // her yana akçaağaç ve çiçek: yol, meydan, NPC ve kapı çevresi boş bırakılır
@@ -2169,7 +2197,7 @@ export function loadMap(scene, def) {
         const d = Math.hypot(T[i][0] - T[j][0], T[i][1] - T[j][1]); if (d < 10.5) S.push([[T[i][0], T[i][2] * 0.8, T[i][1]], [T[j][0], T[j][2] * 0.8, T[j][1]]]);
       }
       group.add(buildXmas(rnd, { trees: T, strings: S }));
-      for (const [x, z] of [[-3, 2], [18, 1], [-3, 16], [35, 12], [3, 22]]) modelProp('cali_genis', x, z, rnd);
+      for (const [x, z] of [[-3, 2], [18, 1], [-3, 16], [31, 3], [3, 22]]) modelProp('cali_genis', x, z, rnd);
       modelProp('agac_banyan', 38, 6, rnd);
     }
     for (const m of dynamic) group.add(m);

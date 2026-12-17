@@ -756,8 +756,8 @@ def build(items):
                                'slots': [[MKX - 7.5 + k * 3, MKZ + sz] for sz in (-7, 7) for k in range(6)]}
             entry['shrine'] = [4, 10]
         if i == 0:
-            # Demirci malzemesi (ocak): köydeki demircinin (46.8, 33.2) arkasında, meydana sırtı dönük
-            entry['decor'] = [['demirci_ocagi', 51.0, 34.8, -1.93]]
+            # Demirci malzemesi (ocak): açık alandaki demircinin (34.5, 17.0) arkasında, demirciye bakar
+            entry['decor'] = [['demirci_ocagi', 34.5, 13.3, 0.0]]
         if i == 1:
             # Kızılçam Ormanı: ortasında kullanıcının getirdiği Uyanış Adası modeli (tools/takiglb.py + tools/mapglb.py)
             entry['model'] = {'file': 'ada_koy', 'scale': 70, 'x': 25, 'z': 25}

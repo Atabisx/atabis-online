@@ -2120,3 +2120,11 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Atıf: Dark magic potion, r.m.kowalewski, CC-BY-4.0, https://sketchfab.com/3d-models/dark-magic-potion-f8f2974eb1a144e48559b0fd3944ce2d
 - `dark-magic-potion.zip` (Vial_LP.fbx) aynı şişenin FBX kopyası; `magic-potion.zip` yalnız 7z içerik + doku, 7z açıcı olmadığı için kullanılmadı.
 - Headless Chrome'da şişeler ve köydeki yerleşim denendi; envanter simgesi ve gerçek telefonda denenmedi.
+
+### 9.269 Demirci açık alana, NPC aralıkları ve köy görsel iyileştirmesi
+- **Demirci**: Çin salonundan çıkarıldı, açık alana (34,5 / 17,0) alındı; arkasında (34,5 / 13,3) `demirci_ocagi` modeli demirciye bakar. Eski ocak yeri (51; 34,8) salon içine düştüğü için taşındı (`tools/gen_data.py` decor). Güneydeki Simyacı ile birlikte iki açık alan NPC'si oldu.
+- **NPC aralıkları**: salonlardaki NPC'ler arası 3,4 m yerine ~5,5 m (Market 12,4 / Silahçı 17,9; Depo 41,6 / Silahçı 50,4); Zırhçı ve Kâhin salonun ortasına çekildi.
+- **Renk ve görünürlük (kış köyü)**: kar zemini bembeyaz yerine mavimsi tona çekildi (`#dde8f1`), güneş/ortam ışığı ve pozlama kısıldı (`env.js` snow mood: hi 0,82 / sun 1,65 / ex 0,94) — çatılar, taş yol, ahşap ve kar birbirinden ayrılıyor; sis [40,100] → [60,165] ve gökyüzü daha doygun mavi; uzak dağlar daha koyu mavi tepeli, karlı zirveli (derinlik).
+- **Detaylar**: salon saçaklarında titreşen kırmızı kâğıt fenerler (ışık kaynağı yok, tek paylaşılan malzeme + `pulse`), bina diplerinde yumuşak kar birikintileri (paylaşılan geometri, yol bandına girmez), NPC alanlarında fıçı/sandık/odun yığını, giriş yollarında dört bayrak.
+- Zaten var olan ve korunan: PBR ortam haritası, bake edilmiş zemin AO'su, PCF yumuşak gölge, ufuk dağları, kar yağışı, ağaç sallanması. Geometri, NPC mantığı, kontroller değişmedi. Poligon artışı küçük (~60 basit mesh).
+- Yapılmayanlar (dürüstçe): pencere ışığı için salon dokusu işlenmedi (fenerler kullanıldı); ek post-process AO / bloom eklenmedi (mobil maliyet); LOD/instancing yeni eklenmedi; gerçek Android telefonda FPS ölçülmedi, yalnız headless Chrome'da bakıldı.
