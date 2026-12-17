@@ -2165,3 +2165,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.275 Admin panelinden GM ata / al
 - Oyuncu sayfasında **GM yap / GM'liğini al** düğmesi (`POST /api/admin/gm`). Liste veritabanında `settings.gm_names` altında saklanır, açılışta `config.gmNames`'e eklenir; `.env GM_NAMES` hâlâ geçerli (oradakiler panelden alınamaz). Oyundaki oyuncu yeniden girsin diye oyundan atılır.
 - Test edilmeyen: gerçek veritabanı (sunucu kodu burada çalışmıyor, sadece söz dizimi denendi).
+
+### 9.276 GM rozeti: yeni logo (taçlı, ejderhalı) + animasyon
+- `client/img/gm.png` yenilendi; rozet hafifçe süzülür, parıltısı nabız gibi atar ve logonun şekli içinde bir ışık şeridi gezer (CSS `mask`, yalnızca CSS). Telefonda gözle denenmedi.
