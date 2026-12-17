@@ -2141,3 +2141,9 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - `models.js`: `orumcek` (skel, boy 1,0 m; yalnız Idle var, yürüme/koşma/saldırı da Idle kullanır, Galiark gibi).
 - Yeni boss **Şeytani Örümcek** (`b2orumcek`, ölçek 2,2, Kurbağa Reisi'nin 14 katı can, kırmızı aura, telegraflı boss yapay zekâsı). Girişte Mantar Muhafızı'nın yanında (18, 25) doğar; `bosses`/`bossSpots` listelerine 2. sıraya eklendi (öteki boss'ların noktaları aynı kaldı).
 - Headless Chrome'da üç karelik Idle ve üstten bakış denendi (yüzü +z); oyunda canlı dövüş ve boyut gerçek telefonda denenmedi.
+
+### 9.272 Örümcek kıskaç vuruşu, Mantar zehir tükürüğü
+- **Şeytani Örümcek:** boss yumruk yeteneğinde iki kıskaç (`arm_L/R_biped1`) başın üstüne kalkar, son 130 ms'de sertçe iner, gövde çöker; temas anında kırmızı yer çarpması + şok dalgası + kamera sarsıntısı (`clawStrike`/`clawAnimate`, `game.js`). Modelde saldırı klibi olmadığı için kemikler kodla oynatılır.
+- **Mantar Muhafızı:** tüm yetenekleri (`bossCfg.theme = 'poison'`) yeşil zehir olur: ağzından (`mixamorigHead`) yeşil damlacık akıntısı hedefe fırlar, `Atk` klibi oynar, düşünce zehir bulutu + yeşil şok dalgası (vine: üç noktaya, root: çizgi boyunca, burst: büyük bulut). Uyarı diski yeşil (`teleDisc` renk parametresi aldı).
+- `tools/gen_data.py`: iki boss için `bossCfg` (fw 2,6 / 4,0). Hasar alanları öteki boss'larla aynı sunucu mantığı.
+- Sayfa yüklemesi headless Chrome'da hatasız; efektlerin görünüşü ve zamanlaması gerçek oyunda/telefonda denenmedi.

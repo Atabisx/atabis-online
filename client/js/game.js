@@ -2553,6 +2553,7 @@ function updateMobs(dt) {
     }
     if (!(m.frozenUntil > performance.now())) m.v.update(m.t, m.moving, atk, dt);
     if (m.v.treant) treantAnimate(m);
+    if (m.claw) clawAnimate(m);
     if (m.fs) {   // golem: iki kolu başının üstüne kaldırır (0-0.6), hızla yere çakar (0.6-0.7), bekler, geri döner
       if (!m.arms) { m.arms = []; m.v.root.traverse((o) => { if (o.isBone && /^upper_arm[LR]$/.test(o.name)) m.arms.push(o); }); }
       const u = m.atkT > 0 ? 1 - m.atkT / 1.0 : -1;
@@ -3761,10 +3762,10 @@ function useSkill(key) {
 
 // ---------- dünya boss'u: büyük saldırı uyarısı ----------
 // yerde kırmızı daire dolar; dolunca ateş patlar (dairenin dışına kaçan kurtulur)
-function teleDisc(x, z, r, delay, onDone) {
+function teleDisc(x, z, r, delay, onDone, col) {
   const g = new THREE.Group(); g.position.set(x, 0.08, z);
-  const edge = new THREE.Mesh(new THREE.RingGeometry(r - 0.18, r, 48), new THREE.MeshBasicMaterial({ color: '#ff3a1a', transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide }));
-  const fill = new THREE.Mesh(new THREE.CircleGeometry(r, 48), new THREE.MeshBasicMaterial({ color: '#ff2a0a', transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide }));
+  const edge = new THREE.Mesh(new THREE.RingGeometry(r - 0.18, r, 48), new THREE.MeshBasicMaterial({ color: col || '#ff3a1a', transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide }));
+  const fill = new THREE.Mesh(new THREE.CircleGeometry(r, 48), new THREE.MeshBasicMaterial({ color: col || '#ff2a0a', transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide }));
   edge.rotation.x = fill.rotation.x = -Math.PI / 2;
   g.add(fill, edge); scene.add(g);
   const dur = delay / 1000;
@@ -3836,7 +3837,10 @@ function treantDoublePunch(c, m, pos, fire) {
 function treantCastFx(c) {
   const m = mobs[c.id]; if (m) m.tr = { kind: c.kind, t0: performance.now(), D: c.delay };
   const pos = m ? m.v.root.position : { x: c.x, z: c.z };
-  const th = c.th || 'wood';
+  const sm = m && m.def && m.def.style && m.def.style.model;
+  if (sm === 'mantar' && c.th === 'poison') { poisonCast(c, m, pos); return; }
+  if (sm === 'orumcek' && c.kind === 'punch') { clawStrike(c, m, pos); return; }
+  const th = c.th === 'claw' ? 'fire' : (c.th || 'wood');
   const colA = th === 'fire' ? '#ff6a2a' : th === 'dark' ? '#8a4aff' : '#ff8a3a';
   if (c.kind === 'punch') {
     if (th === 'wood') { treantDoublePunch(c, m, pos, false); return; }
@@ -3867,6 +3871,53 @@ function treantCastFx(c) {
   }
 }
 const _easeO = (u) => 1 - (1 - u) * (1 - u);
+// ---- Mantar Muhafızı: ağzından yeşil zehir ----
+const POISON = ['#7dff3a', '#9aff5a', '#4fe02a'];
+function poisonCloud(x, z, r, n = 36) {
+  fx.shockwave(x, z, r, '#7dff3a', 0.9); fx.shockwave(x, z, r * 0.6, '#c8ff8a', 0.6); fx.flash(x, 1.2, z, '#7dff3a', 200, 0.6);
+  for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, d = Math.sqrt(Math.random()) * r;
+    fx.emit(x + Math.cos(a) * d, 0.2, z + Math.sin(a) * d, { vx: (Math.random() - 0.5) * 0.6, vy: 0.5 + Math.random() * 1.3, vz: (Math.random() - 0.5) * 0.6, color: POISON[i % 3], size: 0.5 + Math.random() * 0.6, life: 0.9 + Math.random() * 0.9, grow: 1.2 }); }
+}
+const _mouthV = new THREE.Vector3();
+function mouthPos(m) {
+  let b = null; m.v.root.traverse((o) => { if (!b && o.isBone && /mixamorigHead$/.test(o.name)) b = o; });
+  m.v.root.updateMatrixWorld(true);
+  if (b) { b.getWorldPosition(_mouthV); return { x: _mouthV.x, y: _mouthV.y - groundH(_mouthV.x, _mouthV.z), z: _mouthV.z }; }
+  return { x: m.v.root.position.x, y: (m.height || 2) * 0.75, z: m.v.root.position.z };
+}
+function poisonSpit(m, tx, tz, ms) {
+  const o = mouthPos(m), N = 16;
+  for (let i = 0; i < N; i++) fx.later(() => {
+    const k = i / (N - 1), y = o.y * (1 - k) + 0.3 * k + Math.sin(k * Math.PI) * 0.9;
+    for (let q = 0; q < 3; q++) fx.emit(o.x + (tx - o.x) * k + (Math.random() - 0.5) * 0.25, y, o.z + (tz - o.z) * k + (Math.random() - 0.5) * 0.25, { vx: (Math.random() - 0.5) * 0.5, vy: Math.random() * 0.4, vz: (Math.random() - 0.5) * 0.5, color: POISON[q % 3], size: 0.3 + Math.random() * 0.3, life: 0.5 + Math.random() * 0.3, grow: 0.8 });
+  }, i * (ms / N));
+}
+function poisonCast(c, m, pos) {
+  const G = '#5cff2a', D = c.delay, k = c.kind;
+  const spitAt = (x, z) => { setTimeout(() => { if (mobs[m.id]) m.atkT = 0.4; }, Math.max(0, D - 650)); setTimeout(() => { if (mobs[m.id]) poisonSpit(m, x, z, 330); }, Math.max(0, D - 380)); };
+  if (k === 'punch') { spitAt(c.x, c.z); teleDisc(c.x, c.z, c.r, D, () => { poisonCloud(c.x, c.z, c.r); fx.camShake(0.4, 0.3, c.x, c.z); sfx.hit('stone', false, { x: c.x, z: c.z }); }, G); teleRing(c.x, c.z, c.r2, D, '#7dff3a'); }
+  else if (k === 'vine') { c.spots.forEach(([x, z], i) => { setTimeout(() => { if (mobs[m.id]) { m.atkT = 0.4; poisonSpit(m, x, z, 330); } }, Math.max(0, D - 380 + i * 60)); teleDisc(x, z, c.r, D, () => { poisonCloud(x, z, c.r, 24); sfx.hit('stone', false, { x, z }); }, G); }); }
+  else if (k === 'root' || k === 'dash') { teleLine(c.x, c.z, c.dx, c.dz, c.len, c.w, D); spitAt(c.x + c.dx * c.len * 0.6, c.z + c.dz * c.len * 0.6);
+    setTimeout(() => { for (let i = 1; i <= 8; i++) fx.later(() => poisonCloud(c.x + c.dx * i / 8 * c.len, c.z + c.dz * i / 8 * c.len, c.w * 0.7, 8), i * 50); sfx.hit('stone', false, pos); }, D); }
+  else { setTimeout(() => { if (mobs[m.id]) m.atkT = 0.4; }, Math.max(0, D - 500)); teleDisc(c.x, c.z, c.r, D, () => { poisonCloud(c.x, c.z, c.r, 90); fx.blastDome(c.x, c.z, c.r * 0.5, '#7dff3a'); fx.camShake(0.9, 0.6, c.x, c.z); sfx.dragonRoar({ x: c.x, z: c.z }); }, G); }
+}
+// ---- Şeytani Örümcek: iki kıskaç başın üstüne kalkar, sertçe iner ----
+function clawStrike(c, m, pos) {
+  m.claw = { t0: performance.now(), D: c.delay };
+  teleDisc(c.x, c.z, c.r, c.delay, () => { fx.groundSlam(c.x, c.z, '#ff4d3d', c.r, 1.6); fx.shockwave(c.x, c.z, c.r2, '#ff9a7a', 0.8); fx.camShake(0.8, 0.5, c.x, c.z); sfx.hit('stone', true, { x: c.x, z: c.z }); });
+  teleRing(c.x, c.z, c.r2, c.delay, '#ff6a4a');
+}
+function clawAnimate(m) {
+  const cl = m.claw; if (!cl) return;
+  const t = performance.now() - cl.t0;
+  if (t > cl.D + 500) { m.claw = null; return; }
+  if (!m.clawBones) { m.clawBones = []; m.v.root.traverse((o) => { if (o.isBone && /^arm_[LR]_biped[12]$/.test(o.name)) m.clawBones.push(o); }); }
+  const slamAt = cl.D - 130, up = slamAt * 0.65, ease = (u) => 1 - (1 - u) * (1 - u);
+  let a1;   // biped1: omuz (X: + kaldırır, - indirir), biped2: dirsek kıvrımı
+  if (t < slamAt) a1 = 1.1 * ease(Math.min(1, t / up)); else if (t < cl.D + 150) a1 = -0.55; else a1 = -0.55 * (1 - Math.min(1, (t - cl.D - 150) / 350));
+  for (const b of m.clawBones) { if (/biped1$/.test(b.name)) { b.rotateX(a1); b.rotateY((b.name[4] === 'L' ? 1 : -1) * (t < slamAt ? 0.25 : -0.3) * Math.abs(a1)); } }
+  m.v.root.position.y -= t > slamAt && t < cl.D + 250 ? 0.18 : 0;   // çarpmada gövde çöker
+}
 function treantAnimate(m) {
   const c = m.v.treant, tr = m.tr, now = performance.now();
   c.rage += ((m.rage ? 1 : 0) - c.rage) * 0.08;

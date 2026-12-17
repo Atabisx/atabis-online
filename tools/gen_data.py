@@ -956,7 +956,7 @@ def build(items):
     bm = dict(mobs['kurbaga']); bm.update({'name': 'Mantar Muhafızı', 'scale': 2.2, 'hp': bm['hp'] * 14, 'atk': int(bm['atk'] * 1.5), 'boss': True, 'respawn': 120, 'hitR': 2.2, 'range': 3.4, 'aggro': 11,
                                            'style': {'model': 'mantar', 'aura': '#c77dff'}}); mobs['b2mantar'] = bm   # girişin bekçisi: iskeletli, animasyonlu mantar yaratığı
     bo = dict(mobs['kurbaga']); bo.update({'name': 'Şeytani Örümcek', 'scale': 2.2, 'hp': bo['hp'] * 14, 'atk': int(bo['atk'] * 1.5), 'boss': True, 'respawn': 120, 'hitR': 2.2, 'range': 3.4, 'aggro': 11,
-                                           'style': {'model': 'orumcek', 'aura': '#ff4d3d'}}); mobs['b2orumcek'] = bo   # girişin ikinci bekçisi
+                                           'style': {'model': 'orumcek', 'aura': '#ff4d3d'}}); mobs['b2orumcek'] = bo; bo['treant'] = True; bo['bossCfg'] = {'theme': 'claw', 'rooted': False, 'fw': 2.6, 'dmg': 0.7}; bm['treant'] = True; bm['bossCfg'] = {'theme': 'poison', 'rooted': False, 'fw': 4.0, 'dmg': 0.7}   # girişin ikinci bekçisi
     tr = dict(mobs['b2golem']); tr.update({'name': 'Treant, Kadim Orman Devi', 'scale': 1.0, 'hp': int(fg['hp'] * 16), 'atk': int(fg['atk'] * 1.5), 'respawn': 150, 'hitR': 3.6, 'range': 5.5, 'aggro': 14, 'speed': 2.6,
                                            'treant': True, 'style': {'model': 'treant', 'aura': '#7dff6a'}}); mobs['b2treant'] = tr
     mg = dict(mobs['b2golem']); mg.update({'name': 'Magma Elementali', 'scale': 1.0, 'hp': int(fg['hp'] * 16), 'atk': int(fg['atk'] * 1.5), 'respawn': 150, 'hitR': 3.4, 'range': 5.5, 'aggro': 14, 'speed': 2.8,
