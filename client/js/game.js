@@ -5,6 +5,7 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { mat, esc } from './util.js';
 import { buildAmbient } from './world/ambient.js';
 import { ensureMapAssets } from './mapdl.js';
+import { fitMask, MASK_FIT } from './entities/mask.js';
 import { streamFocus, moodFor, horizonFar, themeOf, loadMap, updateMap, setMapQuality, colliders, circles, BOUNDS, groundH, blockedAt, hasGround, setGroundEnabled } from './world/map.js';
 import { buildMob } from './entities/mobs.js';
 import { buildArmorParts } from './entities/armorparts.js';
@@ -1254,6 +1255,15 @@ function applyLook(p, look) {
   let wMesh = null;
   if (w) { wMesh = weaponMesh(w); attach(p, calib.sword, wMesh); wMesh.visible = !p.rod; }
   p.wMesh = wMesh; p.wMeshL = null;
+  // yüz maskesi: baş kemiğine, kafanın ölçüsüne göre oturtulur (mask.js)
+  { const mk = ITEMS[p.look.mask], tok = p._maskTok = (p._maskTok || 0) + 1;
+    const head = p.boneMap && (p.boneMap.mixamorigHead || Object.values(p.boneMap).find((b) => /head$/i.test(b.name)));
+    if (mk && mk.model && head) loadModel(`models/items/${mk.model}.glb`).then((scene) => {
+      if (p._maskTok !== tok || !p.model) return;
+      const node = scene.children[0], dims = (node && node.userData && node.userData.dims) || [1, 1.3, 0.6];
+      const r = fitMask(p.model, head, scene, dims, MASK_FIT[p.cls] || MASK_FIT[p.skin] || {});
+      if (r) p.equipMeshes.push(r.frame);
+    }).catch((e) => console.warn('Maske takılamadı', e)); }
   { const sp = w && w.type === 'staff' && w.model && ITEM_MODELS[w.model];   // asa: ucunda sürekli büyü parıltısı
     p.staffSpec = w && w.type === 'staff' ? { tip: sp ? sp.len * (1 - sp.grip) - 0.04 : (w.len || 1.5) - 0.3, col: w.color, big: w.model === 'sihirli_asa' } : null; p.isStaff = !!p.staffSpec; }
   if (w && (w.dual || /Hançer/i.test(w.name || '')) && calib.swordL) { const l = weaponMesh(w); attach(p, calib.swordL, l); l.visible = !p.rod; p.wMeshL = l; }   // Kızıl Çift Uçlu Hançer iki elde
@@ -2617,7 +2627,7 @@ function dropMesh(d) {
   } else if (def.slot === 'armor' && !(def.model && ITEM_MODELS[def.model] && ITEM_MODELS[def.model].fit)) {
     shape = def.plate ? chestMesh(def) : new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.34, 0.2), mat('#d9cfb8'));
     shape.position.y = 0.3;
-  } else if (def.model && ITEM_MODELS[def.model] && ['bracelet', 'earring', 'necklace', 'helmet', 'armor', 'costume', 'stone', 'use', 'gem'].includes(def.slot) && ITEM_MODELS[def.model].fit) {
+  } else if (def.model && ITEM_MODELS[def.model] && ['bracelet', 'earring', 'necklace', 'helmet', 'armor', 'costume', 'mask', 'stone', 'use', 'gem'].includes(def.slot) && ITEM_MODELS[def.model].fit) {
     // takı ve taç: yerde kendi modeliyle görünür
     shape = itemModel(def.model, null); shape.position.y = 0.35;
   } else if (def.slot === 'helmet') {
@@ -2671,8 +2681,9 @@ let myGm = false;
 let selected = null;   // {uid} veya {slot}
 const EQUIP = ['weapon', 'armor', 'helmet', 'shoes', 'bracelet', 'earring', 'shield', 'necklace'];
 const BONUS_NAMES = {"maxhp":["Maks. Can",""],"maxmp":["Maks. Mana",""],"atk":["Saldırı Değeri",""],"def":["Savunma",""],"b_str":["Güç",""],"b_dex":["Çeviklik",""],"b_int":["Zekâ",""],"b_vit":["Can (Dayanıklılık)",""],"avgdmg":["Ortalama Hasar","%"],"skill":["Beceri Hasarı","%"],"pierce":["Delici Vuruş","%"],"crit":["Kritik Vuruş Şansı","%"],"atkspeed":["Saldırı Hızı","%"],"cast":["Beceri Kullanma Hızı","%"],"monster":["Canavarlara Karşı Güç","%"],"vs_hayvan":["Hayvanlara Karşı Güç","%"],"vs_seytan":["Şeytanlara Karşı Güç","%"],"vs_mistik":["Mistiklere Karşı Güç","%"],"vs_ork":["Orklara Karşı Güç","%"],"vs_olumsuz":["Ölümsüzlere Karşı Güç","%"],"vs_insan":["Yarı İnsanlara (Oyunculara) Karşı Güç","%"],"poison":["Zehirleme Şansı","%"],"bleed":["Kanatma Şansı","%"],"faint":["Sersemletme Şansı","%"],"slow":["Yavaşlatma Şansı","%"],"hpsteal":["Hasardan Can Çalma","%"],"mpsteal":["Hasardan Mana Çalma","%"],"reflect":["Yakın Dövüş Hasarını Yansıtma","%"],"block":["Yakın Dövüş Vuruşunu Engelleme","%"],"blockpierce":["Engellemeyi Delme","%"],"avgdef":["Ortalama Hasara Dayanıklılık","%"],"dodge":["Okları Savuşturma","%"],"res_ates":["Ateş Direnci","%"],"res_simsek":["Şimşek Direnci","%"],"res_ruzgar":["Rüzgâr Direnci","%"],"res_buyu":["Büyü Direnci","%"],"def_kilic":["Kılıç Savunması","%"],"def_hancer":["Hançer Savunması","%"],"def_asa":["Asa Savunması","%"],"def_agir":["Balta ve Çekiç Savunması","%"],"def_mizrak":["Mızrak Savunması","%"],"hpregen":["Can Yenileme","%"],"movespeed":["Hareket Hızı","%"],"exp":["Tecrübe Bonusu","%"],"yang":["Yang Bonusu","%"],"drop":["Eşya Düşme Şansı","%"],"vs_savasci":["Şövalyelere Karşı Güç","%"],"vs_ninja":["Suikastçılara Karşı Güç","%"],"vs_sura":["Lanetlilere Karşı Güç","%"],"vs_saman":["Büyücülere Karşı Güç","%"],"vs_okcu":["Fatihlere Karşı Güç","%"],"vs_elf":["Solgun Elf Suikastçılarına Karşı Güç","%"]};
-const SLOT_NAMES = { costume: 'Kostüm', wings: 'Kanat', pet: 'Evcil hayvan', stone: 'Ruh taşı', material: 'Malzeme', weapon: 'Silah', armor: 'Zırh', helmet: 'Miğfer', shoes: 'Ayakkabı', bracelet: 'Bilezik', earring: 'Küpe', shield: 'Kalkan', necklace: 'Kolye', potion: 'İksir', use: 'Kullanılır', fish: 'Balık', gem: 'Değerli taş' };
+const SLOT_NAMES = { mask: 'Maske', costume: 'Kostüm', wings: 'Kanat', pet: 'Evcil hayvan', stone: 'Ruh taşı', material: 'Malzeme', weapon: 'Silah', armor: 'Zırh', helmet: 'Miğfer', shoes: 'Ayakkabı', bracelet: 'Bilezik', earring: 'Küpe', shield: 'Kalkan', necklace: 'Kolye', potion: 'İksir', use: 'Kullanılır', fish: 'Balık', gem: 'Değerli taş' };
 const ICONS = {
+  mask: '<path d="M12 3C7 3 4 6 4 10c0 4 2 7 5 8l1-3h4l1 3c3-1 5-4 5-8 0-4-3-7-8-7z"/><path d="M8 10l2 1M16 10l-2 1M10 15h4"/>',
   weapon: '<path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/>',
   armor: '<path d="M8 3 4 6v5l3 1v9h10v-9l3-1V6l-4-3-2 2h-4z"/>',
   helmet: '<path d="M4 15a8 8 0 0 1 16 0v3H4z"/><path d="M12 7v-3"/>',
@@ -2723,6 +2734,7 @@ function iconBuilder(key, def) {
     return g;
   };
   if (s === 'costume' && def.model && ITEM_MODELS[def.model]) return () => itemModel(def.model, null);
+  if (s === 'mask' && def.model && ITEM_MODELS[def.model]) return () => itemModel(def.model, null);
   if (s === 'shoes') return () => icons.bootsMesh(def);
   if (s === 'bracelet') return () => (def.model && ITEM_MODELS[def.model] ? itemModel(def.model, null) : icons.braceletMesh(def));
   if (s === 'earring') return () => (def.model && ITEM_MODELS[def.model] ? itemModel(def.model, null) : icons.earringMesh(def));
@@ -4818,7 +4830,7 @@ function loginShowcase() {
   const eq = {}; for (const [slot, base] of [['weapon', wt], ['armor', 'armor'], ['helmet', 'helmet'], ['shield', 'shield'], ['shoes', 'shoes']]) { const k = top(base); if (k) eq[slot] = { key: k }; }
   lobbyShowChar({ id: 'login', name: '', class: loginCls, level: 1, equip: eq });
 }
-const lookFromEquip = (e) => ({ weapon: e && e.weapon ? e.weapon.key : null, armor: e && e.armor ? e.armor.key : null, helmet: e && e.helmet ? e.helmet.key : null, shield: e && e.shield ? e.shield.key : null });
+const lookFromEquip = (e) => ({ weapon: e && e.weapon ? e.weapon.key : null, armor: e && e.armor ? e.armor.key : null, helmet: e && e.helmet ? e.helmet.key : null, shield: e && e.shield ? e.shield.key : null, mask: e && e.mask ? e.mask.key : null });
 // c: { id, name, class, level, equip } — sunakta gösterilecek karakter (null: kimse)
 export async function lobbyShowChar(c) {
   if (lobby.lineOn) clearLine();

@@ -2147,3 +2147,9 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - **Mantar Muhafızı:** tüm yetenekleri (`bossCfg.theme = 'poison'`) yeşil zehir olur: ağzından (`mixamorigHead`) yeşil damlacık akıntısı hedefe fırlar, `Atk` klibi oynar, düşünce zehir bulutu + yeşil şok dalgası (vine: üç noktaya, root: çizgi boyunca, burst: büyük bulut). Uyarı diski yeşil (`teleDisc` renk parametresi aldı).
 - `tools/gen_data.py`: iki boss için `bossCfg` (fw 2,6 / 4,0). Hasar alanları öteki boss'larla aynı sunucu mantığı.
 - Sayfa yüklemesi headless Chrome'da hatasız; efektlerin görünüşü ve zamanlaması gerçek oyunda/telefonda denenmedi.
+
+### 9.273 Yüz maskeleri (4 adet): karakterin yüzüne ölçüye göre oturur
+- Yeni eşya yuvası **Maske** (envanterde ayakkabının yanı; `EQUIP_SLOTS` sonuna `mask` eklendi, `looks()` ile herkese görünür). Modeller `client/models/items/mask_{hayalet,kral,kemik,golge}.glb` (`tools/maskprep.py` ile yüz +z'ye döndürülüp genişlik 1'e ölçeklendi; en ağırı 218 bin üçgenden ~20 bine indirildi, doku 512; toplam 3,3 MB).
+- Eşyalar: Hayalet Yüz Maskesi (Sv. 20), Bronz Kral Maskesi (40), Kemik Maskesi (60), Gölge Maskesi (80). Her biri **delici vuruş +%2 ve kritik vuruş +%2** verir (`bonus`, ipucunda görünür). Sadece boss'lardan düşer (%0,15–0,4).
+- `client/js/entities/mask.js` (`fitMask`): maske `Head` kemiğine bağlanır; ölçüm bağlama duruşunda, deri uygulanmış köşelerle (kafanın en ön %30'luk dilimi) yapılıp maske genişliğe/yüksekliğe göre büyütülür ve yüzün önüne konur; anlık animasyon duruşu etkilemez. `MASK_FIT`: sınıfa özel ince ayar (Elf, Savaşçı). 10 sınıfın hepsi başsız-kadraj render'ıyla denendi (Okçu ve İmparatoriçe kasklı, İblis ejder yüzlü: maske yüze/kaskın önüne gelir).
+- Test edilmeyen: gerçek oyunda yetenek/boss düşme oranı, telefonda FPS, saldırı/koşu animasyonlarında maskenin duruşu. Deneme için GM: `/esya maske_kral`.

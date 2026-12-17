@@ -299,6 +299,12 @@ def build_items():
     for key, name, model, color, lv, pr, st in CROWNS:
         items[key] = {'name': name, 'slot': 'helmet', 'lv': lv, 'rarity': 2, 'color': color, 'price': pr, 'model': model,
                       'desc': 'Başa takılan taç. Sadece boss\'lardan düşer.', **st}
+    # yüz maskeleri (kullanıcının getirdiği 4 model): yüze bire bir oturur; her biri 2 efsun verir: delici vuruş +%2, kritik vuruş +%2. Sadece boss'lardan düşer.
+    MASKS = [('maske_hayalet', 'Hayalet Yüz Maskesi', 'mask_hayalet', '#d9d2c4', 20, 150000), ('maske_kral', 'Bronz Kral Maskesi', 'mask_kral', '#b58a52', 40, 400000),
+             ('maske_kemik', 'Kemik Maskesi', 'mask_kemik', '#cfc6b4', 60, 900000), ('maske_golge', 'Gölge Maskesi', 'mask_golge', '#6b6f80', 80, 1600000)]
+    for key, name, model, color, lv, pr in MASKS:
+        items[key] = {'name': name, 'slot': 'mask', 'lv': lv, 'rarity': 3, 'color': color, 'price': pr, 'model': model, 'bonus': {'pierce': 2, 'crit': 2},
+                      'desc': 'Yüze takılan maske; karakterin yüzüne oturur. Efsunlu: delici vuruş +%2 ve kritik vuruş +%2. Sadece boss\'lardan düşer.'}
     COSTUMES = []
     for key, name, color, pr in COSTUMES:
         items[key] = {'name': name, 'slot': 'costume', 'lv': 1, 'price': pr, 'rarity': 1, 'color': color, 'tint': color,
@@ -702,7 +708,7 @@ def build(items):
                       'speed': 5.2, 'range': min(3.6, 2.4 * scale), 'cd': 2000, 'boss': True, 'respawn': 120,
                       'drops': [[k, 0.28] for k in own] + [[k, 0.12] for k in nxt] + [[k, 0.035] for k in leg]
                                + [['kanat_isik', 0.003], ['kanat_ibris', 0.002], ['kanat_karanlik', 0.0015], ['kanat_yarasa', 0.005], ['kanat_kugu', 0.01], ['kanat_peri', 0.006], ['pet_ejder', 0.005], ['pet_kurt', 0.01],
-                                  ['tac_gumus', 0.006], ['tac_kutsal', 0.003]],
+                                  ['tac_gumus', 0.006], ['tac_kutsal', 0.003], ['maske_hayalet', 0.004], ['maske_kral', 0.003], ['maske_kemik', 0.002], ['maske_golge', 0.0015]],
                       'potions': [[('p_hp2' if lv < 40 else 'p_hp3' if lv < 75 else 'p_hp4'), 1.0],
                                   [('p_mp2' if lv < 40 else 'p_mp3' if lv < 75 else 'p_mp4'), 1.0],
                                   ['p_green', 0.3], ['p_speed', 0.3], ['efsun_degis', 0.2]],

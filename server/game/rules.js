@@ -10,7 +10,7 @@ const START_LEVEL = 70;         // yeni karakterler bu seviyede başlar
 const INV_SIZE = 45;            // bir envanter sayfası (Metin2 gibi 5×9)
 // açılmış envanter sayfası kadar yuva (1. sayfa hep açık; 2. ve 3. sayfa görevlerle açılır)
 const invSize = (p) => INV_SIZE * (1 + Math.max(0, Math.min(2, (p && p.quests && p.quests.bag) || 0)));
-const EQUIP_SLOTS = ['weapon', 'armor', 'helmet', 'shoes', 'bracelet', 'earring', 'shield', 'necklace', 'costume', 'wings', 'pet'];
+const EQUIP_SLOTS = ['weapon', 'armor', 'helmet', 'shoes', 'bracelet', 'earring', 'shield', 'necklace', 'costume', 'wings', 'pet', 'mask'];
 // yükseltilebilen, efsunlanabilen, taş takılabilen ekipman (görünüş eşyaları hariç)
 const GEAR_SLOTS = EQUIP_SLOTS.slice(0, 8);
 const BASE_SPEED = 6;          // m/sn

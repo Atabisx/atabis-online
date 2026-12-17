@@ -587,6 +587,7 @@ export const ITEM_MODELS = {
   kupe_halka: { armor: true, fit: 0.5, y: 0 }, kupe_mavi: { armor: true, fit: 0.5, y: 0 }, kolye_inci: { armor: true, fit: 0.55, y: 0 }, kolye_kum: { armor: true, fit: 0.55, y: 0 }, kolye_damla: { armor: true, fit: 0.55, y: 0 }, kolye_kurt: { armor: true, fit: 0.55, y: 0 }, kolye_yakut: { armor: true, fit: 0.6, y: 0 }, kolye_safir: { armor: true, fit: 0.5, y: 0 },
   obsidyen_kilic: { grip: 0.12, len: 1.3, center: true }, kryven_kilic: { grip: 0.1, len: 1.15, center: true },
   maske: { armor: true, height: 0.32, y: -0.04, fit: 0.5 }, istiridye: { armor: true, fit: 0.5, y: 0 },
+  mask_hayalet: { armor: true, fit: 0.5, y: 0 }, mask_kral: { armor: true, fit: 0.5, y: 0 }, mask_kemik: { armor: true, fit: 0.5, y: 0 }, mask_golge: { armor: true, fit: 0.5, y: 0 },
   gumus_tac: { armor: true, fit: 0.5, y: 0 }, kutsal_tac: { armor: true, fit: 0.5, y: 0 },
   // efsun nesneleri ve ruh taşları (kullanıcının modelleri)
   yumurta_pet: { armor: true, fit: 0.5, y: 0 },

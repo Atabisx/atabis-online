@@ -47,7 +47,7 @@ function createWorld(io) {
   // ---------- oyuncu yardımcıları ----------
   function looks(p) {
     const l = {};
-    for (const s of ['weapon', 'armor', 'helmet', 'shield', 'costume', 'wings', 'pet']) l[s] = p.equip[s] ? p.equip[s].key : null;
+    for (const s of ['weapon', 'armor', 'helmet', 'shield', 'costume', 'wings', 'pet', 'mask']) l[s] = p.equip[s] ? p.equip[s].key : null;
     const quarryLook = !!(p.zone && p.zone.def.quarry);   // Taş Ocağı'nda herkesin elinde kazma görünür
     l.wingEvo = p.equip.wings ? R.wingEvo(p.equip.wings) : 0;
     l.tf = R.tfOn(p) ? 1 : 0;
