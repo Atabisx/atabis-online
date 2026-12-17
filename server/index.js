@@ -16,6 +16,12 @@ const gzipStatic = require('./gzip');
 async function main() {
   await db.migrate();
   await overrides.load(db);
+  // yönetim panelinden eklenen GM'ler (.env GM_NAMES'e ek olarak)
+  try {
+    const gr = await db.query("SELECT value FROM settings WHERE key = 'gm_names'");
+    const extra = gr.rows[0] ? (typeof gr.rows[0].value === 'string' ? JSON.parse(gr.rows[0].value) : gr.rows[0].value) : [];
+    for (const n of extra) { const l = String(n).toLocaleLowerCase('tr-TR'); if (!require('./config').gmNames.includes(l)) require('./config').gmNames.push(l); }
+  } catch (e) { console.warn('GM listesi okunamadı', e.message); }
 
   const app = express();
   app.set('trust proxy', true);

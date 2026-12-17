@@ -27,6 +27,25 @@ function routes(app, world) {
     catch (e) { res.status(400).json({ error: e.message || 'İşlem yapılamadı.' }); }
   };
 
+  // GM ata / al: panelden eklenenler veritabanında (settings.gm_names) saklanır; .env'dekiler panelden alınamaz
+  app.post('/api/admin/gm', ...guard, act(async (b) => {
+    const name = String(b.name || '').trim(); const l = name.toLocaleLowerCase('tr-TR');
+    const r = await db.query('SELECT name FROM characters WHERE lower(name) = $1', [l]);
+    if (!r.rows[0]) throw new Error(`${name} adında karakter yok.`);
+    const real = r.rows[0].name; const rl = real.toLocaleLowerCase('tr-TR');
+    const envGm = (process.env.GM_NAMES || 'Atabis').split(',').map((s) => s.trim().toLocaleLowerCase('tr-TR'));
+    const cur = await db.query("SELECT value FROM settings WHERE key = 'gm_names'");
+    let list = cur.rows[0] ? (typeof cur.rows[0].value === 'string' ? JSON.parse(cur.rows[0].value) : cur.rows[0].value) : [];
+    list = list.filter((n) => String(n).toLocaleLowerCase('tr-TR') !== rl);
+    if (b.on) { list.push(real); if (!config.gmNames.includes(rl)) config.gmNames.push(rl); }
+    else {
+      if (envGm.includes(rl)) throw new Error('Bu GM .env dosyasından (GM_NAMES) geliyor; panelden alınamaz.');
+      const i = config.gmNames.indexOf(rl); if (i >= 0) config.gmNames.splice(i, 1);
+    }
+    await db.query("INSERT INTO settings (key, value) VALUES ('gm_names', $1) ON CONFLICT (key) DO UPDATE SET value = $1", [JSON.stringify(list)]);
+    let kicked = false; try { if (A.online().some((o) => o.name === real)) { A.kick(real); kicked = true; } } catch (e) { /* yoksay */ }
+    return { ok: true, msg: `${real} artık ${b.on ? 'GM' : 'GM değil'}.${kicked ? ' Oyundaysa yeniden girmesi için oyundan atıldı.' : ''}` };
+  }));
   app.get('/api/admin/me', ...guard, (req, res) => res.json({ username: req.account.username }));
 
   app.get('/api/admin/summary', ...guard, act(async () => {
@@ -54,6 +73,7 @@ function routes(app, world) {
   app.get('/api/admin/player/:name', ...guard, act(async (b, req) => {
     const c = await A.character(req.params.name);
     if (!c) throw new Error(`${req.params.name} adında karakter yok.`);
+    c.gm = config.gmNames.includes(String(c.name).toLocaleLowerCase('tr-TR'));
     return c;
   }));
 

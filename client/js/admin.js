@@ -252,6 +252,7 @@ async function openPlayer(name) {
       <div class="row"><input class="in" id="aEp" type="number" value="100" style="width:90px"><button class="btn" id="bEp">EP ekle</button></div>
       ${c.online ? `<div class="row"><select class="in" id="aMap" style="width:150px">${MAPS.map((m) => `<option value="${m.id}" ${m.id === c.map ? 'selected' : ''}>${esc(m.name)}</option>`).join('')}</select><button class="btn" id="bTp">Işınla</button></div>
       <div class="row"><button class="btn red" id="bKick">Oyundan at</button></div>` : ''}
+      <div class="row"><button class="btn ${c.gm ? 'red' : 'gold'}" id="bGm">${c.gm ? "GM'liğini al" : 'GM yap'}</button>${c.gm ? '<span class="pill r2">GM</span>' : ''}</div>
     </div>
     <h3>Eşya ver</h3>
     <div class="row"><input class="in" id="gKey" list="itemList" placeholder="Eşya adı ya da anahtarı (ör. sword7)" style="flex:1;min-width:180px">
@@ -271,6 +272,7 @@ async function openPlayer(name) {
   $('bEp').onclick = () => run('/api/admin/ep', { name: c.name, amount: Number($('aEp').value) }, again);
   if ($('bTp')) $('bTp').onclick = () => run('/api/admin/teleport', { name: c.name, map: Number($('aMap').value) }, again);
   if ($('bKick')) $('bKick').onclick = () => { if (confirm(c.name + ' oyundan atılsın mı?')) run('/api/admin/kick', { name: c.name }, again); };
+  $('bGm').onclick = () => { if (confirm(c.name + (c.gm ? " GM'likten çıkarılsın mı?" : ' GM yapılsın mı? (Tüm yönetim yetkisi alır)'))) run('/api/admin/gm', { name: c.name, on: !c.gm }, again); };
   $('gGo').onclick = () => {
     let key = $('gKey').value.trim();
     if (!ITEMS[key]) { const f = Object.keys(ITEMS).find((k) => ITEMS[k].name.toLocaleLowerCase('tr-TR') === key.toLocaleLowerCase('tr-TR')); if (f) key = f; }

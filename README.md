@@ -2161,3 +2161,7 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - **Altın Anka Kanadı** seviye şartı 75 → 1 (kuşanma engeli seviye şartıydı olabilir; kodda başka engel bulunamadı).
 - Maske: varsayılan ölçek 1.06→1.02, öne konum 0.40→0.46 (yüze biraz daha yapışık). Telefonda gözle doğrulanmadı.
 - Test edilmeyen: gerçek sunucu/telefon; balonun kalabalıkta okunurluğu.
+
+### 9.275 Admin panelinden GM ata / al
+- Oyuncu sayfasında **GM yap / GM'liğini al** düğmesi (`POST /api/admin/gm`). Liste veritabanında `settings.gm_names` altında saklanır, açılışta `config.gmNames`'e eklenir; `.env GM_NAMES` hâlâ geçerli (oradakiler panelden alınamaz). Oyundaki oyuncu yeniden girsin diye oyundan atılır.
+- Test edilmeyen: gerçek veritabanı (sunucu kodu burada çalışmıyor, sadece söz dizimi denendi).
