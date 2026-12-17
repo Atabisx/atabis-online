@@ -874,7 +874,7 @@ function createWorld(io) {
         return;
       }
       if (it.key === 'sandik_kanat') {
-        const wing = roll([['kanat_peri', 22], ['kanat_kugu', 22], ['kanat_yarasa', 22], ['kanat_isik', 16], ['kanat_ibris', 8], ['kanat_karanlik', 6], ['kanat_melek', 4]].filter(([k]) => R.ITEMS[k]));
+        const wing = roll([['kanat_peri', 22], ['kanat_kugu', 22], ['kanat_yarasa', 22], ['kanat_isik', 16], ['kanat_ibris', 8], ['kanat_karanlik', 6], ['kanat_melek', 4], ['kanat_mavi_ejder', 4], ['kanat_altin_anka', 4]].filter(([k]) => R.ITEMS[k]));
         consume(it);
         if (!addItem(p, wing, 1)) { addItem(p, 'sandik_kanat', 1); notice(p, 'Envanterin dolu!'); sendInv(p); return; }
         notice(p, `Kanat Sandığından ${R.ITEMS[wing].name} çıktı!`);

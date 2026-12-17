@@ -284,12 +284,14 @@ def build_items():
              ('kanat_isik', 'Işık Kanadı', 'model', '#fff6d8', '#ffd27a', 55, 0, 2, {'atk': 22, 'hp': 300, 'mp': 200}),
              ('kanat_ibris', 'Yanardöner Kanat', 'model', '#e8f4ff', '#b8e6ff', 65, 0, 2, {'atk': 28, 'hp': 340, 'mp': 250, 'def': 10}),
              ('kanat_karanlik', 'Düşmüş Melek Kanadı', 'model', '#2a2a30', '#c0183e', 80, 0, 2, {'atk': 38, 'hp': 420, 'def': 16}),
-             ('kanat_melek', 'Melek Kanadı', 'model', '#f4f1ea', '#fff4d8', 60, 0, 2, {'atk': 24, 'hp': 320, 'mp': 220, 'def': 10})]
+             ('kanat_melek', 'Melek Kanadı', 'model', '#f4f1ea', '#fff4d8', 60, 0, 2, {'atk': 24, 'hp': 320, 'mp': 220, 'def': 10}),
+             ('kanat_mavi_ejder', 'Mavi Ejder Kanadı', 'model', '#2a9ad8', '#3fb8ff', 70, 0, 2, {'atk': 32, 'hp': 380, 'mp': 200, 'def': 14}),
+             ('kanat_altin_anka', 'Altın Anka Kanadı', 'model', '#e8b54a', '#7fd8ff', 75, 0, 2, {'atk': 34, 'hp': 400, 'mp': 260, 'def': 12})]
     items['kanat_hale'] = {'name': 'Işık Kanadı', 'slot': 'wings', 'lv': 1, 'price': 0, 'rarity': 3, 'color': '#bfe3ff', 'hp': 120, 'mp': 80, 'def': 4,
                             'wing': {'kind': 'halo', 'color': '#bfe3ff', 'glow': '#8fd0ff'}, 'desc': 'Omuzlarından açılan ışıklı yarım kanatlar ve çevrende dönen kıvılcımlar. Herkese hediye; Parlak, Kadim ve Ölümsüz kademelerine evrimleşir.'}
     for key, name, kind, color, glow, lv, pr, rar, st in WINGS:
         items[key] = {'name': name, 'slot': 'wings', 'lv': lv, 'price': pr or 5000000, 'rarity': rar, 'color': color,
-                      'wing': {'kind': kind, 'color': color, 'glow': glow, **({'model': key, 'scale': 1.15, **({'flap': 'up'} if key == 'kanat_melek' else {})} if kind == 'model' else {})}, 'desc': 'Sırtına takılan kanat. ' + ('Sadece boss\'lardan düşer.' if not pr else 'Kostümcüden alınır, boss\'lardan da düşebilir.'), **st}
+                      'wing': {'kind': kind, 'color': color, 'glow': glow, **({'model': key, 'scale': {'kanat_mavi_ejder': 0.85, 'kanat_altin_anka': 1.4}.get(key, 1.15), **({'flap': 'up'} if key in ('kanat_melek', 'kanat_altin_anka') else {})} if kind == 'model' else {})}, 'desc': 'Sırtına takılan kanat. ' + ('Sadece boss\'lardan düşer.' if not pr else 'Kostümcüden alınır, boss\'lardan da düşebilir.'), **st}
     # taçlar (kullanıcının getirdiği modeller): miğfer yerine takılır, sadece boss'lardan nadiren düşer
     # (fiyat dükkânda satılmaz, sadece NPC'ye satarken çeyreği alınır; 'tier' yok ki sıradan düşme listelerine girmesin)
     CROWNS = [('tac_gumus', 'Mücevherli Gümüş Taç', 'gumus_tac', '#c9cdd8', 43, 400000, {'def': 42, 'hp': 160, 'mp': 100}),

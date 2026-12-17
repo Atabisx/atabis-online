@@ -2104,3 +2104,10 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Çarpışma: arka ve yan duvarlar engel, ön açık. Çöl köyü ve diğer haritalar değişmedi.
 - Meshy modeli (kurbağa çıkartmalı taş blok) ve Voidfang kılıcı (siyah büyük kılıç) incelendi, oyuna eklenmedi.
 - Headless Chrome'da yerleşim görüldü (gece/karanlık sahne); gerçek telefonda denenmedi.
+
+### 9.267 İki yeni kanat: Mavi Ejder ve Altın Anka
+- Yüklenen `dragon_wings_blue.glb` → **Mavi Ejder Kanadı** (`kanat_mavi_ejder`, lv 70, atk 32/hp 380/mp 200/def 14, ölçek 0,85): omuzdan aşağı sarkan kemikli mavi zarlı ejder kanadı. `tools/wingglb_split.py` ile sol/sağ düğümlere bölündü, kök omuz noktasına alındı, arkaya bakacak şekilde çevrildi (346 KB).
+- Yüklenen `wing-379.zip` (SZ_Wing_233.fbx, iskeletli, alfa dokulu) → **Altın Anka Kanadı** (`kanat_altin_anka`, lv 75, atk 34/hp 400/mp 260/def 12, ölçek 1,4, melek gibi yukarı-aşağı çırpma): `tools/fbxwing2glb.py` ile dinlenme pozunda sabit mesh'e çevrildi (413 KB). İskelet animasyonu kullanılmadı.
+- İkisi de boss düşürme listesinde (ağırlık 4); Kostümcüde satılmaz. `shared/items.json` yeniden üretildi.
+- Headless Chrome'da basit gövde üzerinde boyut/duruş denendi; gerçek karakter ve telefonda denenmedi.
+- `chinese-hall.zip` ikinci kez yüklenmiş; aynı dosya (9.266'daki salon).
