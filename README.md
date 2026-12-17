@@ -2097,3 +2097,10 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Zırh GLB'si (`models/items/zirh_*.glb`) karakterin ölçüsüne oturtulur (tam takımlar boy ve omuz genişliğine, göğüslükler gövde yüksekliğine/omuz genişliğine göre), kask/boyun/kol altı/bacaklar atılır, geri kalan (göğüs, sırt, omuz) karakterin kendi iskeletine en yakın kemik parçalarına göre ağırlıklandırılıp `SkinnedMesh` olarak bağlanır; animasyonla birlikte hareket eder. Aynı sınıf+zırh için sonuç önbelleğe alınır.
 - Kemer, önkol, uyluk, diz, incik parçaları prosedürel kalır ve zırhın doku ortalama rengini alır. Model yüklenene/oturana kadar eski prosedürel göğüslük/omuzluk yedek olarak çizilir. Kemik zırhında omuzluk yok olduğundan prosedürel omuzluk kalır.
 - Headless Chrome'da Paladin ve Daelithra üzerinde Yıldız, Auric, Ağır Plaka, Ejder Plaka, Kemik, Ejder Derisi, Kızıl Pul denendi (durağan poz). Gerçek animasyonda/telefonda denenmedi; poligonu yüksek zırhlar (40k+ köşe) çok oyunculu ekranda mobilde ağır olabilir, gerekirse sadeleştirilir.
+
+### 9.266 Köydeki NPC evleri: Çin salonu
+- Yüklenen `chinese-hall.zip` (HZ116.fbx, 3 parça, 3 ayrı doku) `tools/fbxmulti2glb.py` ile tek GLB'ye çevrildi (`client/models/props/cin_salon.glb`, ~1,2 MB, doku 1024). Boy 6,4 m, önü (merdiven) +z'ye bakar.
+- Atabis Köyü'nde dört ahşap han yerine dört Çin salonu: kuzeyde Market+Silahçı ve Zırhçı, güneyde Kâhin+Simyacı ve Depo+Demirci+Seyis. NPC konumları aynı kaldı (salonun önünde/içinde). Dış halkadaki iki köy evi de Çin salonuyla değiştirildi (merkeze bakar).
+- Çarpışma: arka ve yan duvarlar engel, ön açık. Çöl köyü ve diğer haritalar değişmedi.
+- Meshy modeli (kurbağa çıkartmalı taş blok) ve Voidfang kılıcı (siyah büyük kılıç) incelendi, oyuna eklenmedi.
+- Headless Chrome'da yerleşim görüldü (gece/karanlık sahne); gerçek telefonda denenmedi.

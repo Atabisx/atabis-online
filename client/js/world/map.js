@@ -596,7 +596,7 @@ function buildOuterVillage(th, rnd, R, def = {}) {
   ring.forEach(([deg, rad], i) => {
     if (i !== 1 && i !== 6) return;   // küçük evlerin çoğu kaldırıldı; yalnız iki tane kalır
     const a = deg * Math.PI / 180, cx = VC + Math.cos(a) * rad, cz = VC + Math.sin(a) * rad;
-    if (!def.noHouse) { modelProp('koy_evi', cx, cz, rnd, Math.atan2(VC - cx, VC - cz)); return; }   // iki katlı taş-ahşap ev (balkonlu), kapısı meydana bakar
+    if (!def.noHouse) { modelProp('cin_salon', cx, cz, rnd, Math.atan2(VC - cx, VC - cz)); circles.push({ x: cx, z: cz, r: 3.6 }); return; }   // iki katlı taş-ahşap ev (balkonlu), kapısı meydana bakar
     const w = 2.6 + rnd() * 0.8, d = 2.0 + rnd() * 0.4;
     house(cx / S - w / 2, cz / S - d / 2, w, d, 1.2 + rnd() * 0.3, 1.0, roof(i), v.wall, { rnd, snow: !!v.snowRoof, shutter: ['#3d6a4a', '#7a2f2a', '#2f4f7a'][i % 3] });
     if (i % 2 === 0) barrel(cx + w * S * 0.5 + 1.2, cz + d * S * 0.5 + 1.5, !!v.snowRoof);
@@ -1210,6 +1210,7 @@ function banner(X, Z, rnd) {
 const MODEL_PROPS = {
   col_agac1: { h: 3.2, r: 0.05, v: 0.3 }, col_agac2: { h: 3.8, r: 0.05, v: 0.3 }, col_agac3: { h: 4.0, r: 0.05, v: 0.3 }, col_agac4: { h: 2.7, r: 0.06, v: 0.3 },   // Kum Denizi: kuru çöl ağaçları
   koy_evi: { h: 7.5, r: 0.5, v: 0 },
+  cin_salon: { h: 6.4, r: 0, v: 0 },   // Çin salonu (iki katlı, kırmızı sütunlu): köydeki NPC evleri
   sonbahar_hus: { h: 7, r: 0.03, v: 0.25 },   // yüklenen ağaçlar: sonbahar huş, ayakta ölü ağaç
   demirci_ocagi: { h: 3.4, r: 0.55, v: 0 }, cicek_tarla: { h: 0.7, r: 0, v: 0.3 }, kuru_ot: { h: 0.55, r: 0, v: 0.3 },   // yeni Demirci Köyü: ocak, tarla çiçeği, kuru ot öbeği
   kafes_cit: { h: 1.6, r: 0.5, v: 0.1 }, kaya_tas: { h: 0.5, r: 0, v: 0.35 },   // Whisperwind köyünden: kafes çit paneli (3.9 m uzun) ve yassı kaya
@@ -1295,6 +1296,16 @@ function modelProp(name, x, z, rnd, rot) {
   if (cfg.r) circles.push({ x, z, r: (cfg.h || cfg.w) * cfg.r });
 }
 
+// Çin salonu NPC evi: önü (merdiven) +z'ye bakar, rot 0/π/±π/2; arka ve yan duvarlar çarpışır, ön açık kalır (NPC'ler önde/içinde durur)
+function chinaHall(x, z, rot, rnd) {
+  modelProp('cin_salon', x, z, rnd, rot);
+  const W = 13.4 / 2, D = 8.9 / 2, c = Math.cos(rot), sn = Math.sin(rot);
+  for (const [x0, z0, x1, z1] of [[-W, -D, W, -D + 1.0], [-W, -D, -W + 0.9, D - 1.5], [W - 0.9, -D, W, D - 1.5]]) {
+    const pts = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]].map(([a, b]) => [x + a * c + b * sn, z - a * sn + b * c]);
+    colliders.push({ x0: Math.min(...pts.map((q) => q[0])), z0: Math.min(...pts.map((q) => q[1])), x1: Math.max(...pts.map((q) => q[0])), z1: Math.max(...pts.map((q) => q[1])) });
+  }
+}
+
 // Japon tapınak seti: köy meydanı, yol girişleri, tapınak ve ev öbekleri (dünya koordinatları, merkez VC=25)
 let flowerCount = 0;
 function buildJapanese(rnd, def = {}) {
@@ -1307,9 +1318,9 @@ function buildJapanese(rnd, def = {}) {
   for (const [x, z] of [[21.5, -2], [28.5, -2], [21.5, 52], [28.5, 52], [54, 21.5], [54, 28.5], [-4, 21.5], [-4, 28.5]]) P('j_lamp_1', x, z, 0);
   // küçük tapınak ve çevresi (güney)
   // batı yolunun iki yanında karşılıklı iki han (doğudaki çiftin aynısı, düz hizalı): kuzeydeki Market + Silahçı, güneydeki Kâhin + Simyacı
-  P('orman_hani', 13, 13.3, Math.PI / 2); P('orman_hani', 13, 36.7, -Math.PI / 2);
+  chinaHall(15, 13.3, 0, rnd); chinaHall(15, 36.7, Math.PI, rnd);   // NPC evleri: iki Çin salonu (Market+Silahçı | Kâhin+Simyacı), önleri meydana bakar
   // iki geleneksel ev: batı ve kuzey-doğu
-  P('orman_hani', 45, 13.3, Math.PI / 2); P('orman_hani', 45, 36.7, -Math.PI / 2);   // iki büyük ahşap han karşılıklı; avluları doğu yoluna bakar, satıcılar avlularda
+  chinaHall(46, 13.3, 0, rnd); chinaHall(46, 36.7, Math.PI, rnd);   // doğuda iki Çin salonu (Zırhçı | Depo, Demirci, Seyis)   // iki büyük ahşap han karşılıklı; avluları doğu yoluna bakar, satıcılar avlularda
   P('j_shed', 52, -22, -0.4); P('j_straw_1_basket', 44, -14, 0);
   // her yana akçaağaç ve çiçek: yol, meydan, NPC ve kapı çevresi boş bırakılır
   const VR = 58, free = (x, z, m) => {
