@@ -79,7 +79,7 @@ const CATS = [
   ['zirh', 'Zırh', (d) => d.slot === 'armor'],
   ['kask', 'Kask', (d) => d.slot === 'helmet'],
   ['kalkan', 'Kalkan', (d) => d.slot === 'shield'],
-  ['taki', 'Ayakkabı ve Takı', (d) => ['shoes', 'bracelet', 'earring', 'necklace'].includes(d.slot)],
+  ['taki', 'Takı', (d) => ['bracelet', 'earring', 'necklace'].includes(d.slot)],
   ['kozmetik', 'Kanat, Kostüm, Pet', (d) => ['wings', 'costume', 'pet'].includes(d.slot)],
   ['iksir', 'İksir ve Kullanılan', (d) => ['potion', 'use'].includes(d.slot)],
   ['diger', 'Diğer', (d) => ['stone', 'gem', 'material', 'fish'].includes(d.slot) || !d.slot],

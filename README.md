@@ -2153,3 +2153,11 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Eşyalar: Hayalet Yüz Maskesi (Sv. 20), Bronz Kral Maskesi (40), Kemik Maskesi (60), Gölge Maskesi (80). Her biri **delici vuruş +%2 ve kritik vuruş +%2** verir (`bonus`, ipucunda görünür). Sadece boss'lardan düşer (%0,15–0,4).
 - `client/js/entities/mask.js` (`fitMask`): maske `Head` kemiğine bağlanır; ölçüm bağlama duruşunda, deri uygulanmış köşelerle (kafanın en ön %30'luk dilimi) yapılıp maske genişliğe/yüksekliğe göre büyütülür ve yüzün önüne konur; anlık animasyon duruşu etkilemez. `MASK_FIT`: sınıfa özel ince ayar (Elf, Savaşçı). 10 sınıfın hepsi başsız-kadraj render'ıyla denendi (Okçu ve İmparatoriçe kasklı, İblis ejder yüzlü: maske yüze/kaskın önüne gelir).
 - Test edilmeyen: gerçek oyunda yetenek/boss düşme oranı, telefonda FPS, saldırı/koşu animasyonlarında maskenin duruşu. Deneme için GM: `/esya maske_kral`.
+
+### 9.274 Ayakkabı kaldırıldı, GM rozeti resim, sohbet balonu, Anka kanadı
+- **Ayakkabı sistemi silindi**: yuva (`EQUIP_SLOTS`, `GEAR_SLOTS`, set, efsun listeleri, kit, zindan ödülü), eşya üretimi (`gen_data.py` GEAR) ve arayüz düğmesi çıkarıldı. Eski kayıtlardaki `shoes*` eşyaları girişte "bilinmeyen anahtar" olarak atılır (karşılığı iade edilmez).
+- **GM rozeti**: `client/img/gm.png` (kırmızı-altın GM yazısı) altın taç/yazı yerine kullanılıyor.
+- **Sohbet balonu**: herkese açık sohbette yazılan mesaj oyuncunun başının üstünde 4-7 sn görünür (`chatBubble`, sunucu `chat` olayına `id` eklendi). Grup/lonca mesajları balon çıkarmaz.
+- **Altın Anka Kanadı** seviye şartı 75 → 1 (kuşanma engeli seviye şartıydı olabilir; kodda başka engel bulunamadı).
+- Maske: varsayılan ölçek 1.06→1.02, öne konum 0.40→0.46 (yüze biraz daha yapışık). Telefonda gözle doğrulanmadı.
+- Test edilmeyen: gerçek sunucu/telefon; balonun kalabalıkta okunurluğu.

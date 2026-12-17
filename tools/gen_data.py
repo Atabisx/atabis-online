@@ -25,7 +25,7 @@ WEAPONS = [  # (tür, ad, sınıflar, uzunluk)
     ('staff', 'Asa', ['saman'], 1.55),
 ]
 GEAR = [  # (yuva, ad, fiyat çarpanı)
-    ('armor', 'Zırh', 0.9), ('helmet', 'Miğfer', 0.6), ('shoes', 'Çizme', 0.5),
+    ('armor', 'Zırh', 0.9), ('helmet', 'Miğfer', 0.6),
     ('bracelet', 'Bilezik', 0.7), ('earring', 'Küpe', 0.7), ('shield', 'Kalkan', 0.65), ('necklace', 'Kolye', 0.7),
 ]
 # Metin2 gibi evrim: +9 olan eşya demircide bir üst kademedeki eşyaya dönüşür (Sv. 70-99 sunucusu: 9. kademeden 14.'ye)
@@ -286,7 +286,7 @@ def build_items():
              ('kanat_karanlik', 'Düşmüş Melek Kanadı', 'model', '#2a2a30', '#c0183e', 80, 0, 2, {'atk': 38, 'hp': 420, 'def': 16}),
              ('kanat_melek', 'Melek Kanadı', 'model', '#f4f1ea', '#fff4d8', 60, 0, 2, {'atk': 24, 'hp': 320, 'mp': 220, 'def': 10}),
              ('kanat_mavi_ejder', 'Mavi Ejder Kanadı', 'model', '#2a9ad8', '#3fb8ff', 70, 0, 2, {'atk': 32, 'hp': 380, 'mp': 200, 'def': 14}),
-             ('kanat_altin_anka', 'Altın Anka Kanadı', 'model', '#e8b54a', '#7fd8ff', 75, 0, 2, {'atk': 34, 'hp': 400, 'mp': 260, 'def': 12})]
+             ('kanat_altin_anka', 'Altın Anka Kanadı', 'model', '#e8b54a', '#7fd8ff', 1, 0, 2, {'atk': 34, 'hp': 400, 'mp': 260, 'def': 12})]
     items['kanat_hale'] = {'name': 'Işık Kanadı', 'slot': 'wings', 'lv': 1, 'price': 0, 'rarity': 3, 'color': '#bfe3ff', 'hp': 120, 'mp': 80, 'def': 4,
                             'wing': {'kind': 'halo', 'color': '#bfe3ff', 'glow': '#8fd0ff'}, 'desc': 'Omuzlarından açılan ışıklı yarım kanatlar ve çevrende dönen kıvılcımlar. Herkese hediye; Parlak, Kadim ve Ölümsüz kademelerine evrimleşir.'}
     for key, name, kind, color, glow, lv, pr, rar, st in WINGS:

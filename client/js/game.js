@@ -115,6 +115,14 @@ function makeLabel(text, color, withHp) {
   return { el, hp, tn };
 }
 const tmpV = new THREE.Vector3();
+// oyuncunun yazdığı mesaj başının üstünde balon olarak birkaç saniye görünür (yalnızca herkese açık sohbet)
+function chatBubble(id, text, gm) {
+  const o = id && players[id]; if (!o || !o.label || !text) return;
+  if (o.bubble) { o.bubble.remove(); clearTimeout(o.bubbleT); }
+  const b = document.createElement('div'); b.className = 'cbub' + (gm ? ' gm' : ''); b.textContent = String(text).slice(0, 80);
+  o.label.el.appendChild(b); o.bubble = b;
+  o.bubbleT = setTimeout(() => { b.remove(); if (o.bubble === b) o.bubble = null; }, 4000 + Math.min(3000, text.length * 60));
+}
 function placeLabel(label, x, y, z) {
   tmpV.set(x, y, z).project(camera);
   if (tmpV.z > 1) { label.el.style.display = 'none'; return; }
@@ -1461,7 +1469,7 @@ function createPlayer(p) {
   if (p.gm) {
     // Metin2 tarzı GM rozeti
     const b = document.createElement('div'); b.className = 'gmtag';
-    b.innerHTML = '<span class="gmcrown">♛</span><span class="gmtxt">GM</span>';
+    b.innerHTML = '<img src="img/gm.png" alt="GM" draggable="false">';
     obj.label.el.insertBefore(b, obj.label.tn);
     obj.label.el.classList.add('gm');
   }
@@ -2679,7 +2687,7 @@ let myLevel = 1;
 let myName = '';
 let myGm = false;
 let selected = null;   // {uid} veya {slot}
-const EQUIP = ['weapon', 'armor', 'helmet', 'shoes', 'bracelet', 'earring', 'shield', 'necklace'];
+const EQUIP = ['weapon', 'armor', 'helmet', 'bracelet', 'earring', 'shield', 'necklace'];
 const BONUS_NAMES = {"maxhp":["Maks. Can",""],"maxmp":["Maks. Mana",""],"atk":["Saldırı Değeri",""],"def":["Savunma",""],"b_str":["Güç",""],"b_dex":["Çeviklik",""],"b_int":["Zekâ",""],"b_vit":["Can (Dayanıklılık)",""],"avgdmg":["Ortalama Hasar","%"],"skill":["Beceri Hasarı","%"],"pierce":["Delici Vuruş","%"],"crit":["Kritik Vuruş Şansı","%"],"atkspeed":["Saldırı Hızı","%"],"cast":["Beceri Kullanma Hızı","%"],"monster":["Canavarlara Karşı Güç","%"],"vs_hayvan":["Hayvanlara Karşı Güç","%"],"vs_seytan":["Şeytanlara Karşı Güç","%"],"vs_mistik":["Mistiklere Karşı Güç","%"],"vs_ork":["Orklara Karşı Güç","%"],"vs_olumsuz":["Ölümsüzlere Karşı Güç","%"],"vs_insan":["Yarı İnsanlara (Oyunculara) Karşı Güç","%"],"poison":["Zehirleme Şansı","%"],"bleed":["Kanatma Şansı","%"],"faint":["Sersemletme Şansı","%"],"slow":["Yavaşlatma Şansı","%"],"hpsteal":["Hasardan Can Çalma","%"],"mpsteal":["Hasardan Mana Çalma","%"],"reflect":["Yakın Dövüş Hasarını Yansıtma","%"],"block":["Yakın Dövüş Vuruşunu Engelleme","%"],"blockpierce":["Engellemeyi Delme","%"],"avgdef":["Ortalama Hasara Dayanıklılık","%"],"dodge":["Okları Savuşturma","%"],"res_ates":["Ateş Direnci","%"],"res_simsek":["Şimşek Direnci","%"],"res_ruzgar":["Rüzgâr Direnci","%"],"res_buyu":["Büyü Direnci","%"],"def_kilic":["Kılıç Savunması","%"],"def_hancer":["Hançer Savunması","%"],"def_asa":["Asa Savunması","%"],"def_agir":["Balta ve Çekiç Savunması","%"],"def_mizrak":["Mızrak Savunması","%"],"hpregen":["Can Yenileme","%"],"movespeed":["Hareket Hızı","%"],"exp":["Tecrübe Bonusu","%"],"yang":["Yang Bonusu","%"],"drop":["Eşya Düşme Şansı","%"],"vs_savasci":["Şövalyelere Karşı Güç","%"],"vs_ninja":["Suikastçılara Karşı Güç","%"],"vs_sura":["Lanetlilere Karşı Güç","%"],"vs_saman":["Büyücülere Karşı Güç","%"],"vs_okcu":["Fatihlere Karşı Güç","%"],"vs_elf":["Solgun Elf Suikastçılarına Karşı Güç","%"]};
 const SLOT_NAMES = { mask: 'Maske', costume: 'Kostüm', wings: 'Kanat', pet: 'Evcil hayvan', stone: 'Ruh taşı', material: 'Malzeme', weapon: 'Silah', armor: 'Zırh', helmet: 'Miğfer', shoes: 'Ayakkabı', bracelet: 'Bilezik', earring: 'Küpe', shield: 'Kalkan', necklace: 'Kolye', potion: 'İksir', use: 'Kullanılır', fish: 'Balık', gem: 'Değerli taş' };
 const ICONS = {
@@ -4406,8 +4414,8 @@ export function startGame(sock, opts = {}) {
     pendingPick.delete(id);
     removeDrop(id);
   });
-  socket.on('chat', ({ name, text, gm, channel }) => log(channel === 'party' ? `<b class="chatparty">[Grup] ${esc(name)}:</b> <span class="chatparty">${esc(text)}</span>`
-    : channel === 'guild' ? `<b class="chatguild">[Lonca] ${esc(name)}:</b> <span class="chatguild">${esc(text)}</span>` : gm ? `<b class="gmchat">[GM] ${esc(name)}:</b> <span class="gmchat">${esc(text)}</span>` : `<b>${esc(name)}:</b> ${esc(text)}`));
+  socket.on('chat', ({ id, name, text, gm, channel }) => { chatBubble(id, text, gm); log(channel === 'party' ? `<b class="chatparty">[Grup] ${esc(name)}:</b> <span class="chatparty">${esc(text)}</span>`
+    : channel === 'guild' ? `<b class="chatguild">[Lonca] ${esc(name)}:</b> <span class="chatguild">${esc(text)}</span>` : gm ? `<b class="gmchat">[GM] ${esc(name)}:</b> <span class="gmchat">${esc(text)}</span>` : `<b>${esc(name)}:</b> ${esc(text)}`); });
   socket.on('openTeleport', () => openShop('teleport', 'IŞINLANMA YÜZÜĞÜ'));
   socket.on('revived', ({ x, z }) => {
     amDead = false; deadEl.classList.remove('open'); clearInterval(deadTimer);
@@ -4827,7 +4835,7 @@ function loginShowcase() {
   if (!loginCls || !CLASSES[loginCls]) loginCls = (window.__heroCls && CLASSES[window.__heroCls] && window.__heroCls) || keys[Math.floor(Math.random() * keys.length)];
   const wt = String((CLASSES[loginCls] || {}).startWeapon || 'sword0').replace(/\d+$/, '');
   const top = (b) => (ITEMS[b + '15_L'] ? b + '15_L' : ITEMS[b + '15'] ? b + '15' : null);
-  const eq = {}; for (const [slot, base] of [['weapon', wt], ['armor', 'armor'], ['helmet', 'helmet'], ['shield', 'shield'], ['shoes', 'shoes']]) { const k = top(base); if (k) eq[slot] = { key: k }; }
+  const eq = {}; for (const [slot, base] of [['weapon', wt], ['armor', 'armor'], ['helmet', 'helmet'], ['shield', 'shield']]) { const k = top(base); if (k) eq[slot] = { key: k }; }
   lobbyShowChar({ id: 'login', name: '', class: loginCls, level: 1, equip: eq });
 }
 const lookFromEquip = (e) => ({ weapon: e && e.weapon ? e.weapon.key : null, armor: e && e.armor ? e.armor.key : null, helmet: e && e.helmet ? e.helmet.key : null, shield: e && e.shield ? e.shield.key : null, mask: e && e.mask ? e.mask.key : null });

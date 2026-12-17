@@ -209,11 +209,14 @@ body.hurt canvas { filter: saturate(1.4) brightness(0.85) sepia(0.3) hue-rotate(
 }
 
 /* GM etiketi (Metin2 tarzı) */
-.label .gmtag { display: block; width: max-content; margin: 0 auto 4px; padding: 2px 10px 2px 7px; border-radius: 7px; border: 1px solid #fff3a0;
-  background: linear-gradient(110deg, #a86a00 0%, #ffd23f 30%, #fff8d0 48%, #ffd23f 62%, #a86a00 100%); background-size: 260% 100%;
-  color: #3a2200; font-weight: 900; font-size: 13px; letter-spacing: .12em; text-shadow: 0 1px 0 rgba(255,255,255,.55);
-  animation: gmShine 2.4s linear infinite, gmBob 1.8s ease-in-out infinite, gmGlow 1.8s ease-in-out infinite; }
-.label .gmtag .gmcrown { display: inline-block; margin-right: 4px; color: #7a3d00; font-size: 12px; animation: gmSpin 3.6s ease-in-out infinite; }
+.label .gmtag { display: block; width: max-content; margin: 0 auto 2px; padding: 0; animation: gmBob 1.8s ease-in-out infinite; }
+.label .gmtag img { display: block; width: 92px; height: auto; filter: drop-shadow(0 0 5px rgba(255,150,40,.85)) drop-shadow(0 1px 1px #000); }
+/* oyuncu sohbet balonu: yazılan mesaj başının üstünde birkaç saniye görünür */
+.label .cbub { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); margin-bottom: 6px; max-width: 190px; width: max-content; padding: 4px 9px; border-radius: 10px;
+  background: rgba(255,255,255,.94); color: #1c1a16; font-size: 12px; font-weight: 600; line-height: 1.25; text-shadow: none; white-space: normal; word-break: break-word; box-shadow: 0 2px 8px rgba(0,0,0,.45); animation: cbubIn .18s ease-out; }
+.label .cbub::after { content: ""; position: absolute; left: 50%; top: 100%; margin-left: -5px; border: 5px solid transparent; border-top-color: rgba(255,255,255,.94); }
+.label .cbub.gm { background: #fff1c2; border: 1px solid #e6a62a; }
+@keyframes cbubIn { from { opacity: 0; transform: translate(-50%, 6px) scale(.9); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
 @keyframes gmShine { from { background-position: 130% 0; } to { background-position: -130% 0; } }
 @keyframes gmBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 @keyframes gmGlow { 0%, 100% { box-shadow: 0 0 6px rgba(255,210,60,.7), 0 0 0 rgba(255,240,160,0); } 50% { box-shadow: 0 0 14px rgba(255,210,60,1), 0 0 26px rgba(255,240,160,.55); } }
@@ -597,7 +600,7 @@ body.ingame #autoBtn { display: flex; }
 #invright { display: flex; flex-direction: column; gap: 0; }
 #equipcol { --es: 48px; width: auto; display: grid; gap: 5px; padding: 8px; border-radius: 4px; border: 1px solid #3e3320;
   grid-template-columns: repeat(4, var(--es)); grid-template-rows: var(--es) var(--es) var(--es) var(--es) auto; justify-content: center; align-content: center;
-  grid-template-areas: "ear helm neck wing" "weap arm shld pet" "weap arm brac cos" ". shoe mask ." "stat stat stat stat";
+  grid-template-areas: "ear helm neck wing" "weap arm shld pet" "weap arm brac cos" ". mask . ." "stat stat stat stat";
   background: radial-gradient(ellipse at 50% 45%, rgba(232,181,74,.10), transparent 60%),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 120'%3E%3Cpath fill='%23ffffff' fill-opacity='.05' d='M50 6a12 12 0 1 1 0 24a12 12 0 1 1 0-24zM30 34h40l10 34-8 3-6-20v66H54V82h-8v35H34V51l-6 20-8-3z'/%3E%3C/svg%3E") center/62% no-repeat, #0f0d09; }
 .eq { position: relative; height: auto !important; width: 100%; padding: 0; justify-content: center; border-radius: 4px; border: 1px solid #4a3c22;

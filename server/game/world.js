@@ -197,7 +197,7 @@ function createWorld(io) {
       if (!R.ITEMS[key]) continue;
       const cur = p.equip[slot];
       if (again && cur && cur.key === key) { cur.up = Math.max(cur.up || 0, up); continue; }
-      if (again && slot !== 'shoes') continue;
+      if (again) continue;
       const it = { uid: p.nextUid++, key, ...(up ? { up } : {}) };
       if (!cur) p.equip[slot] = it; else if (room()) p.inventory.push(it);
     }
@@ -249,7 +249,7 @@ function createWorld(io) {
     // eski kuşanılanlar çantaya
     for (const slot of R.EQUIP_SLOTS) if (p.equip[slot] && p.inventory.length < R.invSize(p)) p.inventory.push(p.equip[slot]);
     p.equip = { weapon: maxedItem(top(wtype)), armor: maxedItem(top('armor')), helmet: maxedItem(top('helmet')),
-      shoes: maxedItem(top('shoes')), bracelet: maxedItem(top('bracelet')), earring: maxedItem(top('earring')), shield: maxedItem(top('shield')), necklace: maxedItem(top('necklace')) };
+      bracelet: maxedItem(top('bracelet')), earring: maxedItem(top('earring')), shield: maxedItem(top('shield')), necklace: maxedItem(top('necklace')) };
     const give = [['isin_yuzugu', 1], ['at_muhru', 1], ['savas_muhru', 1], ['mamut_muhru', 1], ['raptor_muhru', 1], ['olta', 1], ['yem', 200], ['p_hp4', 200], ['p_mp4', 200], ['p_green', 50], ['p_speed', 50], ['efsun', 100], ['efsun_degis', 100]];
     for (const [key, n] of give) {
       if (!R.ITEMS[key] || p.inventory.some((i) => i.key === key)) continue;
@@ -1473,7 +1473,7 @@ function createWorld(io) {
       const t = String(text || '').replace(/[<>&"'\\]/g, '').trim().slice(0, 80);
       if (p.gm && t.startsWith('/')) { gmCommand(p, t); return; }
       if (t && (social.chat(p, t) || guilds.chat(p, t))) return;
-      if (t && p.zone) p.zone.emit('chat', { name: p.name, text: t, gm: !!p.gm });
+      if (t && p.zone) p.zone.emit('chat', { id: p.id, name: p.name, text: t, gm: !!p.gm });
     });
 
     socket.on('disconnect', () => {
