@@ -2111,3 +2111,12 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - İkisi de boss düşürme listesinde (ağırlık 4); Kostümcüde satılmaz. `shared/items.json` yeniden üretildi.
 - Headless Chrome'da basit gövde üzerinde boyut/duruş denendi; gerçek karakter ve telefonda denenmedi.
 - `chinese-hall.zip` ikinci kez yüklenmiş; aynı dosya (9.266'daki salon).
+
+### 9.268 Renkli iksir şişeleri ve Simyacı + iksir dağıtıcı
+- "Dark magic potion" (CC-BY 4.0, r.m.kowalewski / Sketchfab) şişesi `tools/potion_variants.py` ile 6 renk varyantına çevrildi (`client/models/items/iksir_kirmizi|mavi|yesil|sari|mor|beyaz.glb`, ~540 KB, doku 512): sıvının (doygun piksellerin) tonu değiştirilir, kapak/sarmal/cam aynı kalır. Normal/ORM dokuları atıldı.
+- İksirler rengine göre şişe seçer (`potionColorKey`): kırmızı (HP, el_guc), mavi (MP, el_hiz), yeşil (Yeşil İksir, el_can), sarı (Hız, EXP yüzüğü/şans eldiveni), mor (diğer), beyaz/gümüş (gri tonlu, el_savun). Envanter simgesi, yerdeki düşen eşya ve dükkân aynı modeli kullanır; eski tek şişe + renk boyama kaldırıldı.
+- Yüklenen `potion-dispenser.zip` (endmodel1.fbx, 23 parça, 4 doku seti) `tools/fbxscene2glb.py` ile tek GLB'ye çevrildi (`client/models/props/iksir_makinesi.glb`, 1,2 MB, 3,4 m): kütük gövdeli iksir dağıtıcı. Zemin düzlemi atıldı, cam parçalarda saydamlık kullanılmadı.
+- Simyacı Çin salonundan çıkarıldı; güney yolun kenarında açık alana (34,5 / 33,3) kondu, arkasında (z 37,2) iksir dağıtıcı var ve NPC'ye bakar.
+- Atıf: Dark magic potion, r.m.kowalewski, CC-BY-4.0, https://sketchfab.com/3d-models/dark-magic-potion-f8f2974eb1a144e48559b0fd3944ce2d
+- `dark-magic-potion.zip` (Vial_LP.fbx) aynı şişenin FBX kopyası; `magic-potion.zip` yalnız 7z içerik + doku, 7z açıcı olmadığı için kullanılmadı.
+- Headless Chrome'da şişeler ve köydeki yerleşim denendi; envanter simgesi ve gerçek telefonda denenmedi.

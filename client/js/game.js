@@ -2691,11 +2691,18 @@ const ICONS = {
   pet: '<circle cx="12" cy="15" r="5"/><circle cx="6" cy="9" r="2"/><circle cx="18" cy="9" r="2"/><circle cx="9" cy="5" r="1.6"/><circle cx="15" cy="5" r="1.6"/>',
 };
 // ---------- gerçekçi 3D simgeler (icons.js) ----------
-function potionModelOf(def) {   // bütün iksirler (kırmızı/mavi/mor/yeşil/otomatik...) aynı sarmaşıklı şişe modeli; yalnız sıvı rengi değişir
+function potionColorKey(col) {   // iksirin rengine en yakın şişe: kırmızı / mavi / yeşil / sarı / mor / beyaz (gri-gümüş)
+  const c = new THREE.Color(col), hsl = {}; c.getHSL(hsl); const h = hsl.h * 360;
+  if (hsl.s < 0.25) return 'beyaz';
+  if (h < 25 || h >= 335) return 'kirmizi';
+  if (h < 70) return 'sari';
+  if (h < 170) return 'yesil';
+  if (h < 255) return 'mavi';
+  return 'mor';
+}
+function potionModelOf(def) {   // iksirler rengine göre ayrı şişe modeli (kırmızı/mavi/yeşil/sarı/mor/beyaz)
   if (!def.color) return icons.potionMesh(def);
-  const g = itemModel('iksir', icons.potionMesh(def));
-  g.userData.ready.then(() => g.traverse((o) => { if (o.isMesh && o.material && o.material.name === 'sivi') { o.material = o.material.clone(); o.material.color.set(def.color); o.material.emissive.set(def.color); o.material.emissiveIntensity = 0.3; } }));
-  return g;
+  return itemModel('iksir_' + potionColorKey(def.color), icons.potionMesh(def));
 }
 function iconBuilder(key, def) {
   const s = def.slot;

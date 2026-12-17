@@ -525,7 +525,7 @@ export const NPC_SPOTS = {
   blacksmith: { x: 46.8, z: 33.2, name: 'Demirci', kind: 'blacksmith' },
   depot: { x: 43.2, z: 33.2, name: 'Depo', kind: 'depot' },
   oracle: { x: 14.8, z: 33.2, name: 'Kâhin', kind: 'oracle' },
-  alchemist: { x: 18.2, z: 33.2, name: 'Simyacı', kind: 'alchemist' },
+  alchemist: { x: 34.5, z: 33.3, name: 'Simyacı', kind: 'alchemist' },
   guide: { x: 25, z: 25, name: 'Rehber', kind: 'guide' },
 };
 const LAKE_NPCS = [
@@ -1210,7 +1210,8 @@ function banner(X, Z, rnd) {
 const MODEL_PROPS = {
   col_agac1: { h: 3.2, r: 0.05, v: 0.3 }, col_agac2: { h: 3.8, r: 0.05, v: 0.3 }, col_agac3: { h: 4.0, r: 0.05, v: 0.3 }, col_agac4: { h: 2.7, r: 0.06, v: 0.3 },   // Kum Denizi: kuru çöl ağaçları
   koy_evi: { h: 7.5, r: 0.5, v: 0 },
-  cin_salon: { h: 6.4, r: 0, v: 0 },   // Çin salonu (iki katlı, kırmızı sütunlu): köydeki NPC evleri
+  cin_salon: { h: 6.4, r: 0, v: 0 },
+  iksir_makinesi: { h: 3.4, r: 0.3, v: 0 },   // kütük gövdeli iksir dağıtıcı: Simyacı'nın arkasında   // Çin salonu (iki katlı, kırmızı sütunlu): köydeki NPC evleri
   sonbahar_hus: { h: 7, r: 0.03, v: 0.25 },   // yüklenen ağaçlar: sonbahar huş, ayakta ölü ağaç
   demirci_ocagi: { h: 3.4, r: 0.55, v: 0 }, cicek_tarla: { h: 0.7, r: 0, v: 0.3 }, kuru_ot: { h: 0.55, r: 0, v: 0.3 },   // yeni Demirci Köyü: ocak, tarla çiçeği, kuru ot öbeği
   kafes_cit: { h: 1.6, r: 0.5, v: 0.1 }, kaya_tas: { h: 0.5, r: 0, v: 0.35 },   // Whisperwind köyünden: kafes çit paneli (3.9 m uzun) ve yassı kaya
@@ -1318,8 +1319,9 @@ function buildJapanese(rnd, def = {}) {
   for (const [x, z] of [[21.5, -2], [28.5, -2], [21.5, 52], [28.5, 52], [54, 21.5], [54, 28.5], [-4, 21.5], [-4, 28.5]]) P('j_lamp_1', x, z, 0);
   // küçük tapınak ve çevresi (güney)
   // batı yolunun iki yanında karşılıklı iki han (doğudaki çiftin aynısı, düz hizalı): kuzeydeki Market + Silahçı, güneydeki Kâhin + Simyacı
-  chinaHall(15, 13.3, 0, rnd); chinaHall(15, 36.7, Math.PI, rnd);   // NPC evleri: iki Çin salonu (Market+Silahçı | Kâhin+Simyacı), önleri meydana bakar
+  chinaHall(15, 13.3, 0, rnd); chinaHall(15, 36.7, Math.PI, rnd);   // NPC evleri: iki Çin salonu (Market+Silahçı | Kâhin), önleri meydana bakar
   // iki geleneksel ev: batı ve kuzey-doğu
+  modelProp('iksir_makinesi', 34.5, 37.2, rnd, Math.PI);   // Simyacı açık alanda (güney yol kenarı), arkasında iksir dağıtıcı
   chinaHall(46, 13.3, 0, rnd); chinaHall(46, 36.7, Math.PI, rnd);   // doğuda iki Çin salonu (Zırhçı | Depo, Demirci, Seyis)   // iki büyük ahşap han karşılıklı; avluları doğu yoluna bakar, satıcılar avlularda
   P('j_shed', 52, -22, -0.4); P('j_straw_1_basket', 44, -14, 0);
   // her yana akçaağaç ve çiçek: yol, meydan, NPC ve kapı çevresi boş bırakılır
