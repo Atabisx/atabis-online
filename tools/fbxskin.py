@@ -127,7 +127,7 @@ def main():
     for c in conns:
         if c[0] == 'OO': parent.setdefault(c[1], []).append(c[2]); kids.setdefault(c[2], []).append(c[1])
         elif c[0] == 'OP': op.setdefault(c[2], []).append((c[1], c[3]))
-    gs = p70(find(top, 'GlobalSettings')[0]); unit = float(gs.get('UnitScaleFactor', [1])[0])
+    gs = p70(find(top, 'GlobalSettings')[0]); unit = float(os.environ.get('UNIT') or gs.get('UnitScaleFactor', [1])[0])   # UNIT=100: dosya santimetre cinsinden (UnitScaleFactor yanlış), ölçek GLB kökünde ayarlanır
     models = {i: o for i, o in objs.items() if o['name'] == 'Model'}
     # dünya matrisleri (dosyadaki duruş)
     W = {}
@@ -285,6 +285,10 @@ def main():
                  world=np.array([conv @ bw for bw in BW]), parent=np.array([bidx.get(([p for p in parent.get(b, []) if p in boneset] or [None])[0], -1) for b in blist]))
     # bağlama pozu ile dosya pozunu karşılaştır (dönüşüm formülünün doğruluğu)
     err = [np.abs(world(b) - TL[b]).max() for b in TL]
+    if os.environ.get('DBG'):
+        np.set_printoptions(precision=2,suppress=True,linewidth=150)
+        for b in list(TL)[:2]: print(name_of(models[b]),'\nworld',world(b),'\nTL',TL[b])
+        print('Mbind',Mbind)
     print('kemik', len(blist), 'deri kemiği', len(TL), 'bağlama farkı en çok', round(max(err), 4) if err else None)
     # kemiklerin dünya matrisi: bağlama pozu (TransformLink) varsa o, yoksa dosya pozu.
     # Bağlama pozuyla kurulan iskelet, örgüyü olduğu gibi gösterir.

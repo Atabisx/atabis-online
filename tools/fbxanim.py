@@ -117,7 +117,7 @@ def main():
         cname, path = spec.split('=', 1)
         stack = None
         if '#' in path: path, stack = path.split('#', 1)
-        models, base, anim, parent, unit, (t0, t1), byname = load_motion(path, stack)
+        models, base, anim, parent, unit, (t0, t1), byname = load_motion(path, stack); unit = float(os.environ.get('UNIT') or unit)
         conv = np.diag([unit / 100.0] * 3 + [1.0])
         n = max(2, int(round((t1 - t0) * a.fps)) + 1)
         times = np.arange(n) / a.fps

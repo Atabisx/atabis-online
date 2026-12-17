@@ -2134,3 +2134,10 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Klipler: Idle, Idle2 (uzun bekleme), Walk, Run, Atk, Death, Death2. `models.js`: `mantar` (skel, boy 1,5 m; Death2 henüz kullanılmıyor).
 - Yeni boss **Mantar Muhafızı** (`b2mantar`, ölçek 2,2, Kurbağa Reisi'nin 14 katı can, 1,5 katı saldırı, mor aura, öteki boss'lar gibi telegraflı Treant yapay zekâsı): Boss Vadisi 2'de doğuş noktasının hemen önünde (25, 24). Haritanın diğer boss'ları eski yerlerinde kalsın diye `bossSpots` açıkça yazıldı (eski otomatik noktalar aynı sırayla).
 - Headless Chrome'da altı kare (bekle, yürü, koş, saldır x2, ölüm) denendi; oyunda canlı dövüş, hasar ve düşme listesi (kurbağa boss'unun düşme tablosunu kullanır) telefonda denenmedi. Emissive doku (parlayan kısımlar) kullanılmadı.
+
+### 9.271 Şeytani Örümcek: Boss Vadisi 2 girişinde ikinci animasyonlu boss
+- `Idle.fbx` (Demonic Spider, 68 kemik, 21 bin köşe, tek hareket: Idle) + gövde/el dokuları → `client/models/mobs/orumcek.glb` (1,4 MB; `glbslim` ile 106 bin köşeden ~10 bine indi, doku 1024).
+- Dosyanın santimetre/ölçek kaydı yanlış olduğu için `tools/fbxskin.py` ve `tools/fbxanim.py`'ye `UNIT=<çarpan>` ortam değişkeni eklendi (burada `UNIT=0.01 ... --meshworld`); `DBG=1` bağlama matrislerini döker.
+- `models.js`: `orumcek` (skel, boy 1,0 m; yalnız Idle var, yürüme/koşma/saldırı da Idle kullanır, Galiark gibi).
+- Yeni boss **Şeytani Örümcek** (`b2orumcek`, ölçek 2,2, Kurbağa Reisi'nin 14 katı can, kırmızı aura, telegraflı boss yapay zekâsı). Girişte Mantar Muhafızı'nın yanında (18, 25) doğar; `bosses`/`bossSpots` listelerine 2. sıraya eklendi (öteki boss'ların noktaları aynı kaldı).
+- Headless Chrome'da üç karelik Idle ve üstten bakış denendi (yüzü +z); oyunda canlı dövüş ve boyut gerçek telefonda denenmedi.

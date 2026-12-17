@@ -616,7 +616,7 @@ LEVEL_MAPS = {
         ('lb_sirtlan', 'Sırtlan Reisi Kahkaha', 87, 'wolf', '#c9a36a', 2.6, {'model': 'sirtlan', 'aura': '#ffb347', 'hitR': 2.6, 'n': 3}),
         ('lb_uzayli', 'Uzaylı Avcı', 88, 'humanoid', '#7fd1a8', 2.4, {'model': 'uzayli', 'aura': '#7fffd4', 'hitR': 3.0, 'n': 3})]),
 }
-ALLOWED_BOSSES = {'daelithra', 'dragona', 'sakura_ejder', 'galiark', 'gulyabani', 'kobra', 'hiclik', 'ejdermuhafiz', 'noel_boss', 'lb_uzayli', 'lb_sirtlan', 'lb_ates', 'zej_golge', 'zkralice', 'dunyaboss', 'b2golem', 'b2treant', 'b2magma', 'b2cerberus', 'b2kurbaga', 'b2mantar'}   # oyunda kalan tüm boss'lar
+ALLOWED_BOSSES = {'daelithra', 'dragona', 'sakura_ejder', 'galiark', 'gulyabani', 'kobra', 'hiclik', 'ejdermuhafiz', 'noel_boss', 'lb_uzayli', 'lb_sirtlan', 'lb_ates', 'zej_golge', 'zkralice', 'dunyaboss', 'b2golem', 'b2treant', 'b2magma', 'b2cerberus', 'b2kurbaga', 'b2mantar', 'b2orumcek'}   # oyunda kalan tüm boss'lar
 KEEP_BOSSES = {'zkralice', 'dunyaboss'}   # olay sistemleri buna bağlı: zindan ve dünya boss'u
 # metin haritalarının dev boss'ları: para ve level kasılır (her harita farklı, 3'er tane, çok büyük)
 GIANT_BOSSES = {
@@ -955,6 +955,8 @@ def build(items):
                                            'style': {'model': 'kurbaga', 'aura': '#9fff7f'}}); mobs['b2kurbaga'] = bf
     bm = dict(mobs['kurbaga']); bm.update({'name': 'Mantar Muhafızı', 'scale': 2.2, 'hp': bm['hp'] * 14, 'atk': int(bm['atk'] * 1.5), 'boss': True, 'respawn': 120, 'hitR': 2.2, 'range': 3.4, 'aggro': 11,
                                            'style': {'model': 'mantar', 'aura': '#c77dff'}}); mobs['b2mantar'] = bm   # girişin bekçisi: iskeletli, animasyonlu mantar yaratığı
+    bo = dict(mobs['kurbaga']); bo.update({'name': 'Şeytani Örümcek', 'scale': 2.2, 'hp': bo['hp'] * 14, 'atk': int(bo['atk'] * 1.5), 'boss': True, 'respawn': 120, 'hitR': 2.2, 'range': 3.4, 'aggro': 11,
+                                           'style': {'model': 'orumcek', 'aura': '#ff4d3d'}}); mobs['b2orumcek'] = bo   # girişin ikinci bekçisi
     tr = dict(mobs['b2golem']); tr.update({'name': 'Treant, Kadim Orman Devi', 'scale': 1.0, 'hp': int(fg['hp'] * 16), 'atk': int(fg['atk'] * 1.5), 'respawn': 150, 'hitR': 3.6, 'range': 5.5, 'aggro': 14, 'speed': 2.6,
                                            'treant': True, 'style': {'model': 'treant', 'aura': '#7dff6a'}}); mobs['b2treant'] = tr
     mg = dict(mobs['b2golem']); mg.update({'name': 'Magma Elementali', 'scale': 1.0, 'hp': int(fg['hp'] * 16), 'atk': int(fg['atk'] * 1.5), 'respawn': 150, 'hitR': 3.4, 'range': 5.5, 'aggro': 14, 'speed': 2.8,
@@ -963,8 +965,8 @@ def build(items):
                                            'treant': True, 'bossCfg': {'theme': 'dark', 'rooted': False, 'dash': True}, 'style': {'model': 'cerberus', 'aura': '#a05aff'}}); mobs['b2cerberus'] = cb
     maps.append({'id': len(maps), 'name': 'Boss Vadisi 2', 'minLevel': 1, 'theme': 'forge_village', 'village': False,
                  'tier': 0, 'seed': 8181, 'bounds': [-95, 145], 'spawns': [{'mob': 'ateskolem', 'count': 18}, {'mob': 'kurbaga2', 'count': 22}],
-                 'bosses': ['b2mantar'] + ['b2golem'] * 3 + ['b2kurbaga'] * 3 + ['b2treant'] * 2 + ['b2magma'] * 2 + ['b2cerberus'] * 2, 'stoneDrops': [], 'stones': 0, 'noSpawn': [[25, 14, 22]],
-                 'bossSpots': [[25, 24], [133, 133], [133, -83], [-83, 133], [25, 15], [25, 127], [29, -85], [125, 15], [81, 75], [81, -37], [25, 71], [77, 135], [133, 67]],   # 1. nokta: girişte Mantar Muhafızı; kalanlar eski otomatik noktalar (aynı sırayla)
+                 'bosses': ['b2mantar', 'b2orumcek'] + ['b2golem'] * 3 + ['b2kurbaga'] * 3 + ['b2treant'] * 2 + ['b2magma'] * 2 + ['b2cerberus'] * 2, 'stoneDrops': [], 'stones': 0, 'noSpawn': [[25, 14, 22]],
+                 'bossSpots': [[25, 24], [18, 25], [133, 133], [133, -83], [-83, 133], [25, 15], [25, 127], [29, -85], [125, 15], [81, 75], [81, -37], [25, 71], [77, 135], [133, 67]],   # 1. nokta: girişte Mantar Muhafızı, 2.: Şeytani Örümcek; kalanlar eski otomatik noktalar (aynı sırayla)
                  'spawn': [25, 14], 'portals': [], 'decor': []})
     # Treant'ta eklenen telegraflı boss savaşı (yerde uyarı, alev/ışık efektli yetenekler, öfke modu) tüm boss'lara da verilir.
     # Hariç: dünya boss'u, zindan kraliçesi, ışınlanan Noel boss'u (kendi yapay zekâları var), zaten Treant tarzı olanlar.
