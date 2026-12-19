@@ -1753,7 +1753,7 @@ function setMount(p, on) {
     p.group.add(p.horse.root);
   } else if (kind && !p.horse) {
     // önce kodla çizilmiş at görünür, binek modeli yüklenince onunla değişir
-    p.horse = buildMob({ shape: 'horse', color: kind === 'kaplan' ? '#3a3632' : kind === 'raptor' ? '#c9702a' : kind === 'mamut' ? '#8a7a6a' : '#6b4a2e', scale: 1 }, null);
+    p.horse = buildMob({ shape: 'horse', color: kind === 'savasati' ? '#6a2a1a' : kind === 'kaplan' ? '#3a3632' : kind === 'raptor' ? '#c9702a' : kind === 'mamut' ? '#8a7a6a' : '#6b4a2e', scale: 1 }, null);
     p.group.add(p.horse.root);
     p.horse.onModel = () => { if (p.mounted) seatRider(p); };
     attachMountModel(p.horse, kind);
@@ -2780,7 +2780,7 @@ function iconBuilder(key, def) {
   if (def.glove) return () => icons.gloveMesh();
   if (def.timed && def.timed.kind === 'expring') return () => icons.ringMesh('#ffd23f');
   if (def.timed) return () => potionModelOf({ ...def, color: def.color || '#e0453a' });
-  if (key === 'at_muhru' || key === 'savas_muhru' || key === 'mamut_muhru' || key === 'raptor_muhru') return () => mountIcon(key === 'at_muhru' ? 'at' : key === 'mamut_muhru' ? 'yunlu_mamut' : key === 'raptor_muhru' ? 'raptor_binek' : 'kaplan_binek');
+  if (key === 'at_muhru' || key === 'savas_muhru' || key === 'mamut_muhru' || key === 'raptor_muhru' || key === 'savasati_muhru') return () => mountIcon(key === 'savasati_muhru' ? 'tekboynuz' : key === 'at_muhru' ? 'at' : key === 'mamut_muhru' ? 'yunlu_mamut' : key === 'raptor_muhru' ? 'raptor_binek' : 'kaplan_binek');
   if (key === 'bulut_muhru') return () => buildCloudMount().root;
   if (key === 'isin_yuzugu') return () => icons.ringMesh();
   return null;
@@ -2801,7 +2801,7 @@ const ICON_POSE = { pet: { ry: 0.45, rx: 0.06 }, weapon: { rz: -0.8, ry: 0.35 },
 function itemIcon(key, def, size = 26, slot) {
   if (def && key) {
     const b = iconBuilder(key, def);
-    const url = b && icons.iconURL(key, b, key === 'at_muhru' || key === 'savas_muhru' || key === 'mamut_muhru' || key === 'raptor_muhru' ? MOUNT_ICON_POSE : ICON_POSE[def.slot]);
+    const url = b && icons.iconURL(key, b, key === 'at_muhru' || key === 'savas_muhru' || key === 'mamut_muhru' || key === 'raptor_muhru' || key === 'savasati_muhru' ? MOUNT_ICON_POSE : ICON_POSE[def.slot]);
     if (url) return `<img class="ico3d" src="${url}" width="${size + 8}" height="${size + 8}" alt="" draggable="false">`;
   }
   return iconSvg(def, size, slot);
@@ -3516,7 +3516,7 @@ function updateSkillCooldowns() {
 // ---------- at ve balık butonları ----------
 const mountBtn = document.getElementById('mountBtn'), fishBtn = document.getElementById('fishBtn');
 mountBtn.addEventListener('click', () => {
-  const it = inv.inventory.find((i) => i.key === 'raptor_muhru') || inv.inventory.find((i) => i.key === 'mamut_muhru') || inv.inventory.find((i) => i.key === 'savas_muhru') || inv.inventory.find((i) => i.key === 'at_muhru');
+  const it = inv.inventory.find((i) => i.key === 'savasati_muhru') || inv.inventory.find((i) => i.key === 'raptor_muhru') || inv.inventory.find((i) => i.key === 'mamut_muhru') || inv.inventory.find((i) => i.key === 'savas_muhru') || inv.inventory.find((i) => i.key === 'at_muhru');
   if (it && socket) socket.emit('useItem', it.uid);
 });
 let fishState = 'idle';
@@ -3531,9 +3531,9 @@ function setFishState(st) {
   fishBtn.textContent = st === 'idle' ? 'Olta at' : st === 'wait' ? 'Bekle…' : 'ÇEK!';
 }
 function updateToolButtons() {
-  mountBtn.style.display = inv.inventory.some((i) => i.key === 'at_muhru' || i.key === 'savas_muhru' || i.key === 'mamut_muhru' || i.key === 'raptor_muhru') ? 'flex' : 'none';
+  mountBtn.style.display = inv.inventory.some((i) => i.key === 'at_muhru' || i.key === 'savas_muhru' || i.key === 'mamut_muhru' || i.key === 'raptor_muhru' || i.key === 'savasati_muhru') ? 'flex' : 'none';
   // düğmede bineğin kendi 3D simgesi (at ya da savaş kaplanı)
-  const mk = inv.inventory.some((i) => i.key === 'raptor_muhru') ? 'raptor_muhru' : inv.inventory.some((i) => i.key === 'mamut_muhru') ? 'mamut_muhru' : inv.inventory.some((i) => i.key === 'savas_muhru') ? 'savas_muhru' : 'at_muhru';
+  const mk = inv.inventory.some((i) => i.key === 'savasati_muhru') ? 'savasati_muhru' : inv.inventory.some((i) => i.key === 'raptor_muhru') ? 'raptor_muhru' : inv.inventory.some((i) => i.key === 'mamut_muhru') ? 'mamut_muhru' : inv.inventory.some((i) => i.key === 'savas_muhru') ? 'savas_muhru' : 'at_muhru';
   if (mountBtn.style.display !== 'none' && (mountBtn.dataset.k !== mk || !mountBtn.querySelector('img'))) {
     mountBtn.dataset.k = mk; mountBtn.innerHTML = itemIcon(mk, ITEMS[mk], 34);
   }
@@ -3856,6 +3856,29 @@ function treantDoublePunch(c, m, pos, fire) {
     fx.camShake(1.0, 0.55, cx, cz); sfx.hit('stone', true, { x: cx, z: cz });
   }, c.delay);
 }
+// yerel oyuncuyu hedef noktaya yumuşakça kaydırır (geri savrulma); hop: sıçrama yüksekliği
+function slideMe(x, z, D, hop) {
+  const me = players[myId]; if (!me || !isFinite(x)) return;
+  const x0 = me.group.position.x, z0 = me.group.position.z, t0 = performance.now();
+  const step = () => { const k = Math.min(1, (performance.now() - t0) / D), e = 1 - Math.pow(1 - k, 3); me.group.position.x = x0 + (x - x0) * e; me.group.position.z = z0 + (z - z0) * e; me.group.position.y = Math.sin(k * Math.PI) * hop + (hasGround() ? groundH(me.group.position.x, me.group.position.z) : 0); if (k < 1) requestAnimationFrame(step); };
+  step();
+}
+// boss darbesini hissettir: kırmızı ekran kenarı + sert kamera sarsıntısı + geri sarsılma
+let _hurtEl = null;
+function hurtFlash(power) {
+  if (!_hurtEl) { _hurtEl = document.createElement('div'); _hurtEl.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(ellipse at center, rgba(0,0,0,0) 38%, rgba(200,10,10,.75) 100%)'; document.body.appendChild(_hurtEl); }
+  _hurtEl.animate([{ opacity: Math.min(1, 0.55 + power * 0.4) }, { opacity: 0 }], { duration: 420 + power * 200, easing: 'ease-out' });
+}
+function bossHitFeel(m, p, target, noSlide) {
+  const mp = m.v.root.position, pp = p.group.position, dx = pp.x - mp.x, dz = pp.z - mp.z, d = Math.hypot(dx, dz) || 1;
+  fx.hitSpark({ x: pp.x, y: 1.2, z: pp.z }, true, 'blade');
+  fx.shockwave(pp.x, pp.z, 2.6, '#ff9a6a', 0.35);
+  if (target === myId) {
+    shake.amp = Math.max(shake.t > 0 ? shake.amp : 0, 1.1); shake.t = shake.dur = 0.5;
+    hurtFlash(1); if (!noSlide) slideMe(pp.x + dx / d * 1.25, pp.z + dz / d * 1.25, 260, 0.22);
+    if (navigator.vibrate) { try { navigator.vibrate(40); } catch (e) { /* yoksay */ } }
+  }
+}
 // gerçek kemik zincirli vuruş: omuz-kol-el IK ile yukarı kalkar, yere iner; efekt elin değdiği anda ve el konumunda çıkar
 function slamStrike(c, m, pos) {
   const col = c.th === 'dark' ? '#8a4aff' : c.th === 'wood' ? '#c8782a' : '#ff5a2a';
@@ -3871,6 +3894,7 @@ function treantCastFx(c) {
   const sm = m && m.def && m.def.style && m.def.style.model;
   if (c.kind === 'punch' && m && !m.v.treantFists && !(m.def.style && m.def.style.fireSlam) && sm !== 'orumcek' && sm !== 'mantar' && makeSlamRig(m.v.root)) { slamStrike(c, m, pos); return; }
   if (sm === 'mantar' && c.th === 'poison') { poisonCast(c, m, pos); return; }
+  if (sm === 'dragona' && c.kind !== 'punch') { poisonCast(c, m, pos); return; }   // Dragona: yumruk eliyle, diğer yetenekler ağzından zehir
   if (sm === 'orumcek' && c.kind === 'punch') { clawStrike(c, m, pos); return; }
   const th = c.th === 'claw' ? 'fire' : (c.th || 'wood');
   const colA = th === 'fire' ? '#ff6a2a' : th === 'dark' ? '#8a4aff' : '#ff8a3a';
@@ -3912,9 +3936,9 @@ function poisonCloud(x, z, r, n = 36) {
 }
 const _mouthV = new THREE.Vector3();
 function mouthPos(m) {
-  let b = null; m.v.root.traverse((o) => { if (!b && o.isBone && /mixamorigHead$/.test(o.name)) b = o; });
+  let b = null; m.v.root.traverse((o) => { if (!b && o.isBone && /^(mixamorigHead|Bip001[-_ ]?Head)$/i.test(o.name)) b = o; });
   m.v.root.updateMatrixWorld(true);
-  if (b) { b.getWorldPosition(_mouthV); return { x: _mouthV.x, y: _mouthV.y - groundH(_mouthV.x, _mouthV.z), z: _mouthV.z }; }
+  if (b) { b.getWorldPosition(_mouthV); if (/^Bip001/i.test(b.name)) { _mouthV.x += Math.sin(m.v.root.rotation.y) * 0.45; _mouthV.z += Math.cos(m.v.root.rotation.y) * 0.45; } return { x: _mouthV.x, y: _mouthV.y - groundH(_mouthV.x, _mouthV.z), z: _mouthV.z }; }
   return { x: m.v.root.position.x, y: (m.height || 2) * 0.75, z: m.v.root.position.z };
 }
 function poisonSpit(m, tx, tz, ms) {
@@ -4342,6 +4366,7 @@ export function startGame(sock, opts = {}) {
     if (by === myId) { log(`<b>Sistem:</b> ${esc(mobName)} yenildi.`); tutStats.kills++; }
     else if (boss) log(`<b>${esc(name)}</b> ${esc(mobName)} adlı boss'u yendi!`);
   });
+  socket.on('bossHit', ({ id, slide }) => { const bm = mobs[id], bp = players[myId]; if (bm && bp) bossHitFeel(bm, bp, myId, !slide); });
   socket.on('mobAttack', ({ id, target, dmg, miss }) => {
     const m = mobs[id];
     const fs = !!(m && m.def && m.def.style && m.def.style.fireSlam);   // ateş vuruşlu golem: 1 sn'lik yavaş kaldır-çak hareketi
@@ -4357,7 +4382,7 @@ export function startGame(sock, opts = {}) {
     if (m && p && m.def && m.def.boss) {
       const mp = m.v.root.position;
       m.ry = Math.atan2(p.group.position.x - mp.x, p.group.position.z - mp.z);
-      fx.hitSpark({ x: p.group.position.x, y: 1.2, z: p.group.position.z }, true, 'blade');
+      bossHitFeel(m, p, target);   // tüm boss'lar: sert temas, ekran kırmızılığı, sarsıntı, geri savrulma
     }
     // ateş vuruşlu golem: eliyle yere çakar, hedefin bulunduğu yerden alev çıkar
     if (m && p && m.def && m.def.style && m.def.style.fireSlam) { fx.golemFireSlam(p.group.position.x, p.group.position.z, m.def.boss ? 1.8 : 1.4); treantDoublePunch({ x: p.group.position.x, z: p.group.position.z, r: m.def.boss ? 5 : 4, r2: m.def.boss ? 10 : 8, delay: 0, noTele: true }, m, null, true); sfx.hit('stone', true, { x: p.group.position.x, z: p.group.position.z }); if (target === myId) { shake.amp = Math.max(shake.t > 0 ? shake.amp : 0, 0.7); shake.t = shake.dur = 0.4; } }
@@ -4430,12 +4455,7 @@ export function startGame(sock, opts = {}) {
     : channel === 'guild' ? `<b class="chatguild">[Lonca] ${esc(name)}:</b> <span class="chatguild">${esc(text)}</span>` : gm ? `<b class="gmchat">[GM] ${esc(name)}:</b> <span class="gmchat">${esc(text)}</span>` : `<b>${esc(name)}:</b> ${esc(text)}`); });
   socket.on('openTeleport', () => openShop('teleport', 'IŞINLANMA YÜZÜĞÜ'));
   // boss yumruğu: sunucu geri savurur; kısa süre yumuşakça kayar (ease-out) ve hafif sıçrar
-  socket.on('knock', ({ x, z, ms }) => {
-    const me = players[myId]; if (!me || !isFinite(x)) return;
-    const x0 = me.group.position.x, z0 = me.group.position.z, t0 = performance.now(), D = ms || 380;
-    const step = () => { const k = Math.min(1, (performance.now() - t0) / D), e = 1 - Math.pow(1 - k, 3); me.group.position.x = x0 + (x - x0) * e; me.group.position.z = z0 + (z - z0) * e; me.group.position.y = Math.sin(k * Math.PI) * 0.35 + (hasGround() ? groundH(me.group.position.x, me.group.position.z) : 0); if (k < 1) requestAnimationFrame(step); };
-    step();
-  });
+  socket.on('knock', ({ x, z, ms }) => slideMe(x, z, ms || 380, 0.35));
   socket.on('revived', ({ x, z }) => {
     amDead = false; deadEl.classList.remove('open'); clearInterval(deadTimer);
     const me = players[myId]; if (me) { me.dead = false; me.group.position.set(x, 0, z); fx.levelUp && fx.hitSpark(me.group.position, true, 'mob'); }
@@ -5290,7 +5310,7 @@ function loop() {
     d.t += dt;
     if (d.iconSpr && !d.iconSpr.userData.done) {
       const df = ITEMS[d.key], bl = df && iconBuilder(d.key, df);
-      const url = bl && icons.iconURL(d.key, bl, d.key === 'at_muhru' || d.key === 'savas_muhru' || d.key === 'mamut_muhru' || d.key === 'raptor_muhru' ? MOUNT_ICON_POSE : ICON_POSE[df.slot]);
+      const url = bl && icons.iconURL(d.key, bl, d.key === 'at_muhru' || d.key === 'savas_muhru' || d.key === 'mamut_muhru' || d.key === 'raptor_muhru' || key === 'savasati_muhru' ? MOUNT_ICON_POSE : ICON_POSE[df.slot]);
       if (url) {
         d.iconSpr.userData.done = true;
         new THREE.TextureLoader().load(url, (tex) => {

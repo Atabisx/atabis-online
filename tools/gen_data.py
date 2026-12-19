@@ -263,6 +263,7 @@ def build_items():
                          'lv': 25, 'price': 0, 'rarity': 2, 'color': '#c9a35a'}
     items['mamut_muhru'] = {'name': 'Yünlü Mamut Mührü', 'slot': 'use', 'desc': 'Kullanınca dev yünlü mamuta biner ya da iner. Mamutun üstünde saldırabilir ve beceri kullanabilirsin; at kadar hızlıdır. Mastodont ve Dev Yünlü Mamut boss\'larından düşer.', 'lv': 40, 'price': 0, 'rarity': 3, 'color': '#b8a58a'}
     items['raptor_muhru'] = {'name': 'Avcı Raptor Mührü', 'slot': 'use', 'desc': 'Kullanınca çevik Avcı Raptora biner ya da iner. Üstünde saldırabilir ve beceri kullanabilirsin; at kadar hızlıdır. Kadim Boss Vadisi bosslarından düşer.', 'lv': 40, 'price': 0, 'rarity': 4, 'color': '#e0802f'}
+    items['savasati_muhru'] = {'name': 'Kızıl Savaş Atı Mührü', 'slot': 'use', 'desc': 'Kullanınca Kızıl Savaş Atına biner ya da iner. Üstünde saldırabilir ve beceri kullanabilirsin; at kadar hızlısın. Boss Vadisi 2\'deki Kızıl Savaş Atı boss\'undan düşer.', 'lv': 40, 'price': 0, 'rarity': 4, 'color': '#c0461a'}
     items['bulut_muhru'] = {'name': 'Bulut Mührü', 'slot': 'use', 'desc': 'Kullanınca ayağının altında bir bulut belirir; bulutun üstünde süzülürsün. Bulutun üstünde saldırabilir ve beceri kullanabilirsin; at kadar hızlısın.',
                             'lv': 1, 'price': 0, 'rarity': 3, 'color': '#cfe6ff'}
     items['savas_muhru'] = {'name': 'Savaş Kaplanı Mührü', 'slot': 'use', 'desc': 'Kullanınca zırhlı savaş kaplanına biner ya da iner. Kaplanın üstünde saldırabilirsin; kaplan %76 daha hızlıdır.', 'lv': 50, 'price': 0, 'rarity': 2, 'color': '#e8b54a'}
@@ -964,7 +965,7 @@ def build(items):
     bo = dict(mobs['kurbaga']); bo.update({'name': 'Şeytani Örümcek', 'scale': 2.2, 'hp': bo['hp'] * 14, 'atk': int(bo['atk'] * 1.5), 'boss': True, 'respawn': 120, 'hitR': 2.2, 'range': 3.4, 'aggro': 11,
                                            'style': {'model': 'orumcek', 'aura': '#ff4d3d'}}); mobs['b2orumcek'] = bo; bo['treant'] = True; bo['bossCfg'] = {'theme': 'claw', 'rooted': False, 'fw': 2.6, 'dmg': 0.7}; bm['treant'] = True; bm['bossCfg'] = {'theme': 'poison', 'rooted': False, 'fw': 4.0, 'dmg': 0.7}   # girişin ikinci bekçisi
     bh = dict(mobs['kurbaga']); bh.update({'name': 'Kızıl Savaş Atı', 'scale': 2.4, 'hp': bh['hp'] * 14, 'atk': int(bh['atk'] * 1.5), 'boss': True, 'respawn': 120, 'hitR': 2.4, 'range': 3.6, 'aggro': 12,
-                                           'style': {'model': 'tekboynuz', 'aura': '#ff8a3a'}}); mobs['b2at'] = bh; bh['treant'] = True; bh['bossCfg'] = {'theme': 'fire', 'rooted': False, 'dash': True, 'fw': 3.2, 'dmg': 0.75}   # ileri hamle (dash) yapan atlı boss
+                                           'style': {'model': 'tekboynuz', 'aura': '#ff8a3a'}}); mobs['b2at'] = bh; bh.setdefault('drops', []).append(['savasati_muhru', 0.08]); bh['treant'] = True; bh['bossCfg'] = {'theme': 'fire', 'rooted': False, 'dash': True, 'fw': 3.2, 'dmg': 0.75}   # ileri hamle (dash) yapan atlı boss
     tr = dict(mobs['b2golem']); tr.update({'name': 'Treant, Kadim Orman Devi', 'scale': 1.0, 'hp': int(fg['hp'] * 16), 'atk': int(fg['atk'] * 1.5), 'respawn': 150, 'hitR': 3.6, 'range': 5.5, 'aggro': 14, 'speed': 2.6,
                                            'treant': True, 'style': {'model': 'treant', 'aura': '#7dff6a'}}); mobs['b2treant'] = tr
     mg = dict(mobs['b2golem']); mg.update({'name': 'Magma Elementali', 'scale': 1.0, 'hp': int(fg['hp'] * 16), 'atk': int(fg['atk'] * 1.5), 'respawn': 150, 'hitR': 3.4, 'range': 5.5, 'aggro': 14, 'speed': 2.8,
@@ -1103,7 +1104,7 @@ if __name__ == '__main__':
         _boss('sakura_ejder', 'Sakura Ejderi', 108, 2.2, 1.35, 1.0, 9.0, '#ffb3d0', {'model': 'sakura_ejder', 'breath': '#ff8ac8'})
         _boss('galiark', 'Galiark Kraliçesi', 107, 1.9, 1.3, 1.0, 3.6, '#7a1a2a', {'model': 'galiark'})
         _boss('daelithra', 'Daelithra', 110, 2.1, 1.6, 1.0, 3.4, '#3a1a3a', {'model': 'daelithra', 'sword': '#ff2a4a', 'swordModel': 'daelithra_kilic', 'swordPos': [-0.8, 1.25, 0.3], 'swordScale': 1.3, 'heavy': True})
-        _boss('dragona', 'Dragona Savaşçısı', 109, 2.0, 1.7, 1.0, 3.6, '#6a3a5a', {'model': 'dragona', 'sword': '#ff5a2a', 'swordModel': 'lav_kilic', 'swordPos': [-0.85, 1.3, 0.3], 'swordScale': 1.7, 'heavy': True})
+        _boss('dragona', 'Dragona Savaşçısı', 109, 2.0, 1.7, 1.0, 3.6, '#6a3a5a', {'model': 'dragona', 'heavy': True})
         _boss('gulyabani', 'Gulyabani', 104, 1.4, 1.15, 1.0, 3.0, '#3f6a3a', {'model': 'gulyabani'})
         for m in maps:
             if m['name'] == 'Boss Vadisi':

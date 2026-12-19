@@ -35,6 +35,7 @@ function tick(zone, m, t, dd, now, alive) {
     const dodge = R.totals(p).dodge;
     if (dodge && Math.random() * 100 < dodge * 0.5) { zone.emit('mobAttack', { id: m.id, target: p.id, dmg: 0, miss: true }); return; }
     zone.hooks.damagePlayer(p, dmg, m);
+    if (p.socket) p.socket.emit('bossHit', { id: m.id, slide: kind !== 'punch' });   // istemci: sert temas hissi (sarsıntı, kırmızı ekran)
   };
   const live = () => zone.mobs.has(m.id);
   const targets = () => [...zone.players.values()].filter((p) => !p.dead && p.zone === zone);

@@ -1774,7 +1774,6 @@ function kizilFirtina(sk, ctx, f, face, follow, T) {
   const S = fwd(0.95);    // çarpma noktası (karakter sıçrarken önüne düşer)
   const near = T.slice(0, 6);
   // --- 1. hazırlık: ayak altında kızıl-siyah halkalar, toplanan enerji ---
-  magicCircle(cp.x, cp.z, 3.9, CR, 2.7, { follow, spin: 2.5, alpha: 0.6 });
   magicCircle(cp.x, cp.z, 2.9, RED, 2.7, { follow, spin: 6, alpha: 0.9 });
   magicCircle(cp.x, cp.z, 2.1, DK, 2.7, { follow, spin: -8, alpha: 1.0 });
   magicCircle(cp.x, cp.z, 1.3, HOT, 2.4, { follow, spin: 12, alpha: 0.7 });
@@ -1787,7 +1786,7 @@ function kizilFirtina(sk, ctx, f, face, follow, T) {
   const bn = caster && caster.bones;
   if (!wL && wR && bn && bn.arm && bn.armL) { mirror = wR.clone(true); mirror.matrixAutoUpdate = false; scene.add(mirror); wL = mirror; }
   const rib = [wR, wL].map((w) => (w ? makeRibbon(RED, HOT, qn(30) + 6, 0.3) : null));
-  const rib2 = [wR, wL].map((w) => (w ? makeRibbon(CR, RED, qn(22) + 6, 0.5) : null));   // geniş, sönük ikinci iz: motion blur
+  const rib2 = [wR, wL].map((w) => (w && FXQ > 0.9 ? makeRibbon(CR, RED, qn(22) + 6, 0.5) : null));   // geniş, sönük ikinci iz: motion blur
   const tip = (w, y, out) => { _kv.set(0, y, 0); w.localToWorld(_kv); return out.copy(_kv); };
   const gy = (x, z) => groundFn(x, z);
   const waves = [0.75, 1.15, 1.55, 1.95], fired = [false, false, false, false];
@@ -1812,7 +1811,7 @@ function kizilFirtina(sk, ctx, f, face, follow, T) {
       const w = blades[b]; if (!w || !w.parent) continue;
       tip(w, 0.0, _kv2); const A = { x: _kv2.x, y: _kv2.y, z: _kv2.z };
       tip(w, 1.45, _kv2); const B = { x: _kv2.x, y: _kv2.y, z: _kv2.z };
-      if (t > 0.15 && t < 2.75) { rib[b].push(A, B, t < 2.0 ? c : null); rib2[b].push({ x: A.x, y: A.y - 0.12, z: A.z }, { x: B.x, y: B.y + 0.25, z: B.z }, t < 2.0 ? c : null); }
+      if (t > 0.15 && t < 2.75) { rib[b].push(A, B, t < 2.0 ? c : null); if (rib2[b]) rib2[b].push({ x: A.x, y: A.y - 0.12, z: A.z }, { x: B.x, y: B.y + 0.25, z: B.z }, t < 2.0 ? c : null); }
       if (spinning) {   // bıçak boyunca kıvılcım ve kızıl duman
         const n = Math.max(1, Math.round(3 * FXQ));
         for (let j = 0; j < n; j++) {
@@ -1836,10 +1835,10 @@ function kizilFirtina(sk, ctx, f, face, follow, T) {
       const dirs = [];
       for (const w of blades) if (w && w.parent) { tip(w, 1.0, _kv2); dirs.push(Math.atan2(_kv2.x - c.x, _kv2.z - c.z)); }
       if (!dirs.length) dirs.push(face + i * 1.6, face + i * 1.6 + Math.PI);
-      const extra = FXQ > 0.55 ? dirs.map((d) => d + Math.PI / 2) : [];
+      const extra = FXQ > 0.9 ? dirs.map((d) => d + Math.PI / 2) : [];
       for (const d of dirs.concat(extra)) {
         crescentWave(c.x, c.z, d, RED, { r: 2.4 + i * 0.25, dist: R * 1.25, speed: 21, tilt: rnd(-0.25, 0.25), y: 1.0 });
-        if (FXQ > 0.5) crescentWave(c.x, c.z, d + 0.1, DK, { r: 2.0 + i * 0.2, dist: R * 1.1, speed: 19, tilt: rnd(-0.3, 0.3), y: 0.95 });
+        if (FXQ > 0.9) crescentWave(c.x, c.z, d + 0.1, DK, { r: 2.0 + i * 0.2, dist: R * 1.1, speed: 19, tilt: rnd(-0.3, 0.3), y: 0.95 });
       }
       shockwave(c.x, c.z, R * (0.55 + i * 0.1), RED, 0.65); shockwave(c.x, c.z, R * 0.35, '#ffffff', 0.35, { y: 0.9 });
       flash(c.x, 1.6, c.z, RED, 110, 0.5);
@@ -1856,20 +1855,18 @@ function kizilFirtina(sk, ctx, f, face, follow, T) {
   at(2.55, () => {
     blastDome(S.x, S.z, R * 0.95, RED);
     groundSlam(S.x, S.z, RED, R * 0.8, 1.8);
-    [0.35, 0.6, 0.85, 1.05].forEach((m, i) => later(() => shockwave(S.x, S.z, R * m, i % 2 ? HOT : RED, 0.7 + i * 0.08), i * 70));
-    fissure(S.x, S.z, 0, R * 1.05, RED, { n: 12, spread: 3.14, dur: 2.4, w: 0.34 });
-    fissure(S.x, S.z, 0.3, R * 0.7, HOT, { n: 7, spread: 3.14, dur: 1.8, w: 0.2 });
+    [0.4, 0.8].forEach((m, i) => later(() => shockwave(S.x, S.z, R * m, i % 2 ? HOT : RED, 0.7 + i * 0.08), i * 70));
+    fissure(S.x, S.z, 0, R * 1.05, RED, { n: 8, spread: 3.14, dur: 2.4, w: 0.34 });
+    fissure(S.x, S.z, 0.3, R * 0.7, HOT, { n: 4, spread: 3.14, dur: 1.8, w: 0.2 });
     flash(S.x, 2.5, S.z, '#ffffff', 190, 0.7); flash(S.x, 1.2, S.z, RED, 150, 1.1);
-    pillar(S.x, S.z, RED, 6, 0.8, { r: 1.1 }); pillar(S.x, S.z, '#ffffff', 6, 0.45, { r: 0.45 });
-    burst(S.x, 0.8, S.z, [RED, HOT, WH, '#ffb04a'], qn(120), 17, { size: 0.34, life: 1.1, up: 4, gravity: 6 });
-    burst(S.x, 0.5, S.z, [RED, DK], qn(50), 12, { flat: true, size: 0.5, life: 0.8, gravity: 2 });
-    flyRocks(S.x, S.z, R, RED, qn(16));
-    spikes(S.x, S.z, RED, qn(14), R * 0.7, { rock: '#14060a', glow: 0.9, h: 1.5, dur: 1.2 });
-    smokePuff(S.x, S.z, '#3a1414', qn(22));
-    for (let i = 0; i < qn(10); i++) { const a = Math.random() * 6.283, r = rnd(1.5, R * 0.7); lightning({ x: S.x, y: 0.4, z: S.z }, { x: S.x + Math.cos(a) * r, y: rnd(0.2, 1.4), z: S.z + Math.sin(a) * r }, i % 2 ? RED : HOT, 0.3); }
+    pillar(S.x, S.z, RED, 6, 0.8, { r: 1.1 });
+    burst(S.x, 0.8, S.z, [RED, HOT, WH, '#ffb04a'], qn(60), 17, { size: 0.34, life: 1.1, up: 4, gravity: 6 });
+    burst(S.x, 0.5, S.z, [RED, DK], qn(24), 12, { flat: true, size: 0.5, life: 0.8, gravity: 2 });
+    smokePuff(S.x, S.z, '#3a1414', qn(10));   // (kırmızı uçan taşlar ve yerde kalan kızıl dikenler kaldırıldı)
+    for (let i = 0; i < qn(4); i++) { const a = Math.random() * 6.283, r = rnd(1.5, R * 0.7); lightning({ x: S.x, y: 0.4, z: S.z }, { x: S.x + Math.cos(a) * r, y: rnd(0.2, 1.4), z: S.z + Math.sin(a) * r }, i % 2 ? RED : HOT, 0.3); }
     shakeCam(1.5, 1.1, S.x, S.z);
     for (const q of near) { critBlast(q, [RED, HOT, WH], 1.1); impact(q, RED, 1.5); }
-    for (let i = 0; i < 3; i++) later(() => shockwave(S.x, S.z, R * (0.5 + i * 0.3), CR, 0.8), 300 + i * 180);
+    later(() => shockwave(S.x, S.z, R * 0.7, CR, 0.8), 300);
   });
   at(2.95, () => dissipate(S.x, S.z, [RED, DK, HOT], { r: R * 0.55, smoke: DK, n: 30 }));
 }

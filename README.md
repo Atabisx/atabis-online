@@ -2181,3 +2181,10 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Yüklenen `Idle.fbx` (at, 34 deri kemiği, yalnız Idle klibi) + dokular: `UNIT=0.01 fbxskin.py --meshworld` → `fbxanim.py` → `glbslim.py --cell 0.0015 --tex 1024`; `client/models/mobs/tekboynuz.glb` (0,44 MB, +z öne bakar). `models.js`: `tekboynuz` (kind `skel`, size 1.7).
 - `gen_data.py`: boss `b2at` (Kızıl Savaş Atı, Kurbağa tabanlı, hp×14, ölçek 2.4, ateş auralı), Treant yapay zekâlı, `bossCfg {theme:'fire', dash:True}` (Cerberus gibi çizgi boyunca ileri hamle). Boss Vadisi 2'de ikinci Cerberus yerine bu boss geldi (son boss noktası). Yürüme/saldırı klibi olmadığından hareket sırasında Idle oynar; atın kafasında boynuz yok (model düz at).
 - Test: başsız Chrome'da 4 açıdan görüntü alındı; oyunda/telefonda denenmedi.
+
+### 9.279 Kızıl Savaş Atı bineği, Dragona'nın silahı gitti + zehir, boss vuruş hissi, Kızıl Fırtına sadeleşti
+- **Binek**: `savasati_muhru` (Kızıl Savaş Atı Mührü, Sv. 40, Kızıl Savaş Atı boss'undan %8) → `MOUNTS.savasati` (`tekboynuz.glb`, yalnız Idle klibi: koşarken bacaklar yürümez). Binme/inme, ikon, binek düğmesi, depo yasağı, GM kiti ve savaş atı görevi kontrolleri diğer binekler gibi.
+- **Dragona Savaşçısı**: elindeki kılıç kaldırıldı; yumruğu gerçek kol vuruşu (9.277), diğer yetenekleri (sarmaşık, çizgi, patlama) ağzından zehir tükürerek (`poisonCast`; kafa kemiği `Bip001-Head`, ağız biraz önde).
+- **Vuruş hissi (tüm boss'lar)**: boss'un darbesi karaktere değince kırmızı ekran kenarı, güçlü kamera sarsıntısı, titreşim (telefonda), 1,25 m geri kayma, temas kıvılcımı/halkası (`bossHitFeel`; Treant AI'lı boss'lar için sunucu `bossHit` olayı yollar).
+- **Kızıl Fırtına (Daelithra)**: bitişteki kırmızı uçan taşlar ve yerde kalan kızıl dikenler kaldırıldı; kasmayı azaltmak için parçacık/şok dalgası/yarık/şimşek sayıları düşürüldü, ikinci iz ve ek hilal dalgaları yalnız güçlü cihazda.
+- Test: sözdizimi + önceki görsel testler; telefonda ve sunucuda denenmedi.
