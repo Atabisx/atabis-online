@@ -1035,13 +1035,13 @@ function addGlowShell(root, color, list, p9) {
     const m = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.BackSide });
     m.userData.p9 = !!p9;
     const sh = new THREE.Mesh(o.geometry, m);
-    sh.userData.shell = true; sh.scale.setScalar(p9 ? 1.045 : 1.03); sh.renderOrder = 5;
+    sh.userData.shell = true; sh.scale.setScalar(p9 ? 1.1 : 1.03); sh.renderOrder = 5;
     o.add(sh);
     list.push(m);
     if (p9) {   // klasik +9: ince, yoğun iç ışık + silahın kenarlarından yayılan yumuşak dış hale
       const m2 = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.1, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.BackSide });
       m2.userData.outer = true;
-      const s2 = new THREE.Mesh(o.geometry, m2); s2.userData.shell = true; s2.scale.setScalar(1.11); s2.renderOrder = 5; o.add(s2); list.push(m2);
+      const s2 = new THREE.Mesh(o.geometry, m2); s2.userData.shell = true; s2.scale.setScalar(1.26); s2.renderOrder = 5; o.add(s2); list.push(m2);
     }
   }
 }
@@ -1182,10 +1182,10 @@ function updateAuras(p, dt, t) {
     const st = wa.stage, br = 0.5 + 0.5 * Math.sin(t * 1.2 + (p.armorAura ? p.armorAura.ph : 0)), fl = 0.5 + 0.5 * Math.sin(t * (st === 2 ? 2.2 : 1.4));   // yavaş, yumuşak nefes
     const hit = (p.atkT > 0 || p.swingT > 0 || p.castT > 0) ? 1 : 0; wa.boost = (wa.boost || 0) + (hit - (wa.boost || 0)) * Math.min(1, dt * (hit ? 18 : 5));   // saldırıda parlama kısa süre artar
     const bo = 1 + wa.boost * 1.6;
-    const base = [0, 0.03, 0.04, 0.055, 0.2][st], amp = [0, 0.01, 0.015, 0.02, 0.07][st];   // hafif, ince aura (%65 azaltıldı)
-    for (const m of wa.shellMats) { m.opacity = (base + amp * br) * bo * (m.userData.outer ? 0.45 : 1); if (st >= 2) m.color.copy(wa.cA).lerp(wa.cB, fl * (st >= 4 ? 0.7 : 0.45)); }
+    const base = [0, 0.03, 0.04, 0.055, 0.5][st], amp = [0, 0.01, 0.015, 0.02, 0.14][st];   // hafif, ince aura (%65 azaltıldı)
+    for (const m of wa.shellMats) { m.opacity = (base + amp * br) * bo * (m.userData.outer ? 0.4 : 1); if (st >= 2) m.color.copy(wa.cA).lerp(wa.cB, fl * (st >= 4 ? 0.7 : 0.45)); }
     if (wa.glow) {
-      wa.glow.material.opacity = (0.03 + 0.05 * br) * (wa.plus9 ? 1 + (wa.boost || 0) * 1.5 : 1); wa.glow.scale.setScalar(wa.len * (0.4 + 0.08 * br)); wa.glow.material.color.copy(wa.cA).lerp(wa.cB, fl * 0.4);
+      wa.glow.material.opacity = wa.plus9 ? (0.2 + 0.1 * br) * (1 + (wa.boost || 0) * 1.2) : 0.03 + 0.05 * br; wa.glow.scale.setScalar(wa.len * ((wa.plus9 ? 0.6 : 0.4) + 0.08 * br)); wa.glow.material.color.copy(wa.cA).lerp(wa.cB, fl * 0.4);
       for (const r of wa.rings) {   // +9: bıçak boyunca yükselen, genişleyip sönen enerji dalgaları
         const u = ((t * 0.7 + r.userData.ph) % 1 + 1) % 1;
         r.position.y = 0.08 + u * wa.len * 0.9; r.scale.setScalar(0.55 + u * 0.15); r.material.opacity = 0.16 * Math.sin(u * Math.PI);

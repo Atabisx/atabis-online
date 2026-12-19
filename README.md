@@ -2202,3 +2202,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Yeni görünüm: silahın kendi rengine yakın, beyaza çalan renk; ince ama yoğun iç ışık kabuğu (1,045×) + kenarlardan yayılan yumuşak dış hale (1,11×); yavaş nefes alma ve iki renk arasında akan ışık; bıçak boyunca yükselen küçük kıvılcımlar; hep açık.
 - Saldırı/vuruş/büyü sırasında parlama ve kıvılcım sayısı kısa süre artar, sonra yumuşakça söner (`wa.boost`).
 - Efekt silah mesh'ine bağlı, animasyonla birlikte hareket eder; zırh/vücut parlamaz. Mobilde ek maliyet: +9 silah başına bir ek kabuk. Telefonda denenmedi.
+
+### 9.283 +9 parlaması belirginleştirildi
+- Önceki ayar fazla silikti (iç kabuk opaklığı 0,07). İç kabuk 1,1×/0,5 opaklık, dış hale 1,26×, bıçak boyunca yumuşak ışık sprite'ı (0,2–0,3) güçlendirildi; saldırıda daha da artar.
