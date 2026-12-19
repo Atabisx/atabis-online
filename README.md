@@ -2205,3 +2205,9 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.283 +9 parlaması belirginleştirildi
 - Önceki ayar fazla silikti (iç kabuk opaklığı 0,07). İç kabuk 1,1×/0,5 opaklık, dış hale 1,26×, bıçak boyunca yumuşak ışık sprite'ı (0,2–0,3) güçlendirildi; saldırıda daha da artar.
+
+### 9.284 Boss yumrukları: 4 kemik animasyonlu saldırı
+- `slam.js` dört kipe ayrıldı (mixer'dan sonra kemik + IK, hazır klip yok): **down** (tek kol yukarıdan), **double** (iki kol birlikte kalkar, öne eğilir, iki yumruk yan yana iner), **sweep** (gövde yana burulur, kol geri çekilir, bütün gövdeyle yatay yumruk, devam edip toparlanır), **stomp** (bir ayak dizden bükülerek kalkar, sertçe basar, boss çevresinden dışa şok dalgası). Hepsinde hazırlık → vuruş → toparlanma; omurga, kalça/diz, omuz-dirsek-bilek birlikte çalışır.
+- Sunucu (`treant.js`): `bossCfg.moves` olan boss'lar yumruğu sırayla down → double → sweep → stomp yapar; her kipin kendi alanı/süresi/hasarı var (çift: büyük alan, yatay: önde daire, ayak: boss etrafında geniş halka). Hasar yalnız temas anında (`delay` sonunda). `trCast.mv` istemciye gider; telegraf dairesi hasar alanıyla aynı.
+- Etkin boss'lar (iki kol iskeleti doğrulananlar): Dragona Savaşçısı, Uzaylı (lb_uzayli), Sırtlan (lb_sirtlan). Diğer boss'lar eski yumruğunu korur.
+- Test: başsız Chrome'da dragona için dört kipin kareleri görüldü; Uzaylı/Sırtlan için yalnız iskelet bulundu; telefonda ve sunucuda denenmedi.

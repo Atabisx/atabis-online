@@ -3892,9 +3892,12 @@ function slamStrike(c, m, pos) {
   teleDisc(c.x, c.z, c.r, c.delay, null); teleRing(c.x, c.z, c.r2, c.delay, c.th === 'dark' ? '#b08aff' : '#ff8a4a');
   const dra = m.def.style && m.def.style.model === 'dragona';   // Dragona: SOL elle sert vurur + ağzından zehir fırlatır
   const rig = makeSlamRig(m.v.root, dra) || makeSlamRig(m.v.root), sc = Math.min(1.7, Math.max(0.8, ((rig.L1 + rig.L2) || 2.5) / 2.6)) * (dra ? 1.3 : 1);
-  m.slam = { t0: performance.now(), D: c.delay, gx: c.x, gz: c.z, hit: false, left: dra && !!makeSlamRig(m.v.root, true), hard: dra, onHit: (x, z) => {
-    fx.handSlam(x, z, sc, dra ? '#6aff3a' : col); sfx.hit('stone', true, { x, z });
-    if (dra) { fx.camShake(1.1, 0.5, x, z); poisonCloud(c.x, c.z, c.r); }
+  const mv = c.mv || 'down', pc = dra ? '#6aff3a' : col;
+  m.slam = { t0: performance.now(), D: c.delay, gx: c.x, gz: c.z, hit: false, mode: mv, left: dra && !!makeSlamRig(m.v.root, true), hard: dra && mv === 'down', onHit: (x, z) => {
+    if (mv === 'sweep') { fx.shockwave(x, z, 3.2, pc, 0.7); fx.shockwave(c.x, c.z, c.r, pc, 0.5); fx.camShake(0.8, 0.4, x, z); sfx.hit('stone', true, { x, z }); }   // gövde dönüşüyle savrulan yumruk: yatay şok
+    else if (mv === 'stomp') { fx.groundSlam(x, z, pc, c.r, 1.7); fx.shockwave(c.x, c.z, c.r2, pc, 0.8); fx.camShake(1.2, 0.55, c.x, c.z); sfx.hit('stone', true, { x, z }); }   // ayak basma: boss çevresinden dışa şok dalgası
+    else { fx.handSlam(x, z, sc * (mv === 'double' ? 1.25 : 1), pc); if (mv === 'double') fx.handSlam(c.x, c.z, sc * 0.9, pc); fx.camShake(mv === 'double' ? 1.2 : dra ? 1.1 : 0.8, 0.5, x, z); sfx.hit('stone', true, { x, z }); }
+    if (dra) poisonCloud(c.x, c.z, c.r);
   } };
   if (dra) setTimeout(() => { if (mobs[m.id]) poisonSpit(m, c.x, c.z, 330); }, Math.max(0, c.delay - 200));
 }

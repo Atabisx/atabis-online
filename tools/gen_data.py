@@ -1117,6 +1117,9 @@ if __name__ == '__main__':
             idx = [i for i, k in enumerate(bs) if k in ALLOWED_BOSSES]
             if m.get('bossSpots'): m['bossSpots'] = [m['bossSpots'][i] for i in idx if i < len(m['bossSpots'])]
             m['bosses'] = [bs[i] for i in idx]
+    for d in mobs.values():   # iki kollu iskeleti olan treant boss'lar: 4 farklı kemik animasyonlu yumruk (tek kol, çift, yatay, ayak basma)
+        if d.get('treant') and (d.get('style') or {}).get('model') in ('dragona', 'uzayli', 'sirtlan'):
+            d.setdefault('bossCfg', {})['moves'] = True
     for name, data in (('items.json', items), ('mobs.json', mobs), ('maps.json', maps), ('skills.json', SKILLS)):
         with open(os.path.join(ROOT, name), 'w', encoding='utf8') as f:
             json.dump(data, f, ensure_ascii=False, separators=(',', ':'))
