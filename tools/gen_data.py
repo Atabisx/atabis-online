@@ -624,7 +624,7 @@ LEVEL_MAPS = {
         ('lb_sirtlan', 'Sırtlan Reisi Kahkaha', 87, 'wolf', '#c9a36a', 2.6, {'model': 'sirtlan', 'aura': '#ffb347', 'hitR': 2.6, 'n': 3}),
         ('lb_uzayli', 'Uzaylı Avcı', 88, 'humanoid', '#7fd1a8', 2.4, {'model': 'uzayli', 'aura': '#7fffd4', 'hitR': 3.0, 'n': 3})]),
 }
-ALLOWED_BOSSES = {'daelithra', 'dragona', 'sakura_ejder', 'galiark', 'gulyabani', 'kobra', 'hiclik', 'ejdermuhafiz', 'noel_boss', 'lb_uzayli', 'lb_sirtlan', 'lb_ates', 'zej_golge', 'zkralice', 'dunyaboss', 'b2golem', 'b2treant', 'b2magma', 'b2cerberus', 'b2kurbaga', 'b2mantar', 'b2orumcek'}   # oyunda kalan tüm boss'lar
+ALLOWED_BOSSES = {'b2at', 'b1ates', 'b2alev', 'b2iblis', 'daelithra', 'dragona', 'sakura_ejder', 'galiark', 'gulyabani', 'kobra', 'hiclik', 'ejdermuhafiz', 'noel_boss', 'lb_uzayli', 'lb_sirtlan', 'lb_ates', 'zej_golge', 'zkralice', 'dunyaboss', 'b2golem', 'b2treant', 'b2magma', 'b2cerberus', 'b2kurbaga', 'b2mantar', 'b2orumcek'}   # oyunda kalan tüm boss'lar
 KEEP_BOSSES = {'zkralice', 'dunyaboss'}   # olay sistemleri buna bağlı: zindan ve dünya boss'u
 # metin haritalarının dev boss'ları: para ve level kasılır (her harita farklı, 3'er tane, çok büyük)
 GIANT_BOSSES = {
@@ -967,6 +967,11 @@ def build(items):
                                            'style': {'model': 'orumcek', 'aura': '#ff4d3d'}}); mobs['b2orumcek'] = bo; bo['treant'] = True; bo['bossCfg'] = {'theme': 'claw', 'rooted': False, 'fw': 2.6, 'dmg': 0.7}; bm['treant'] = True; bm['bossCfg'] = {'theme': 'poison', 'rooted': False, 'fw': 4.0, 'dmg': 0.7}   # girişin ikinci bekçisi
     bh = dict(mobs['kurbaga']); bh.update({'name': 'Kızıl Savaş Atı', 'scale': 2.4, 'hp': bh['hp'] * 14, 'atk': int(bh['atk'] * 1.5), 'boss': True, 'respawn': 120, 'hitR': 2.4, 'range': 3.6, 'aggro': 12,
                                            'style': {'model': 'tekboynuz', 'aura': '#ff8a3a'}}); mobs['b2at'] = bh; bh.setdefault('drops', []).append(['savasati_muhru', 0.08]); bh['treant'] = True; bh['bossCfg'] = {'theme': 'fire', 'rooted': False, 'dash': True, 'fw': 3.2, 'dmg': 0.75}   # ileri hamle (dash) yapan atlı boss
+    # Boss Vadisi'nin istenen boss'ları: Ateş Tükürgeci, Alev İblisi, İblis Muhafızı (hepsi büyütülmüş iskeletli boss'lar; saldırı yapay zekâsını aşağıdaki genel döngü verir)
+    for key, src, nm, aura in (('b1ates', 'atesbocek', 'Ateş Tükürgeci', '#ff6a3d'), ('b2alev', 'alevib', 'Alev İblisi', '#ff5a2a'), ('b2iblis', 'iblismuhafiz', 'İblis Muhafızı', '#b06bff')):
+        bb = json.loads(json.dumps(mobs[src])); bb.update({'name': nm, 'scale': round(bb.get('scale', 1.0) * 2.0, 2), 'hp': bb['hp'] * 14, 'atk': int(bb['atk'] * 1.5), 'boss': True, 'respawn': 120, 'hitR': 2.6, 'range': max(3.4, bb.get('range', 3.0) * 1.4), 'aggro': 11})
+        bb['style'] = dict(bb.get('style') or {}, aura=aura); mobs[key] = bb
+    mobs['b2kurbaga']['name'] = 'Boynuzlu Bataklık Kurbağası'
     tr = dict(mobs['b2golem']); tr.update({'name': 'Treant, Kadim Orman Devi', 'scale': 1.0, 'hp': int(fg['hp'] * 16), 'atk': int(fg['atk'] * 1.5), 'respawn': 150, 'hitR': 3.6, 'range': 5.5, 'aggro': 14, 'speed': 2.6,
                                            'treant': True, 'style': {'model': 'treant', 'aura': '#7dff6a'}}); mobs['b2treant'] = tr
     mg = dict(mobs['b2golem']); mg.update({'name': 'Magma Elementali', 'scale': 1.0, 'hp': int(fg['hp'] * 16), 'atk': int(fg['atk'] * 1.5), 'respawn': 150, 'hitR': 3.4, 'range': 5.5, 'aggro': 14, 'speed': 2.8,
@@ -975,7 +980,7 @@ def build(items):
                                            'treant': True, 'bossCfg': {'theme': 'dark', 'rooted': False, 'dash': True}, 'style': {'model': 'cerberus', 'aura': '#a05aff'}}); mobs['b2cerberus'] = cb
     maps.append({'id': len(maps), 'name': 'Boss Vadisi 2', 'minLevel': 1, 'theme': 'forge_village', 'village': False,
                  'tier': 0, 'seed': 8181, 'bounds': [-95, 145], 'spawns': [{'mob': 'ateskolem', 'count': 18}, {'mob': 'kurbaga2', 'count': 22}],
-                 'bosses': ['b2mantar', 'b2orumcek'] + ['b2golem'] * 3 + ['b2kurbaga'] * 3 + ['b2treant'] * 2 + ['b2magma'] * 2 + ['b2cerberus'] + ['b2at'], 'stoneDrops': [], 'stones': 0, 'noSpawn': [[25, 14, 22]],
+                 'bosses': ['b2orumcek'] * 3 + ['b2alev'] * 3 + ['b2iblis'] * 3 + ['b2kurbaga'] * 3 + ['b2at'], 'stoneDrops': [], 'stones': 0, 'noSpawn': [[25, 14, 22]],
                  'bossSpots': [[25, 24], [18, 25], [133, 133], [133, -83], [-83, 133], [25, 15], [25, 127], [29, -85], [125, 15], [81, 75], [81, -37], [25, 71], [77, 135], [133, 67]],   # 1. nokta: girişte Mantar Muhafızı, 2.: Şeytani Örümcek; kalanlar eski otomatik noktalar (aynı sırayla)
                  'spawn': [25, 14], 'portals': [], 'decor': []})
     # Treant'ta eklenen telegraflı boss savaşı (yerde uyarı, alev/ışık efektli yetenekler, öfke modu) tüm boss'lara da verilir.
@@ -1113,7 +1118,7 @@ if __name__ == '__main__':
         for m in maps:
             if m['name'] == 'Boss Vadisi':
                 m['fixedMobs'] = [{'mob': 'dragona', 'x': -46, 'z': zz} for zz in (13, 19, 25, 31, 37)]   # giriş (portal x=-62, doğuş x=-57) önünde 5 nöbetçi
-                m['bosses'] = list(m['bosses']) + ['hiclik'] * 10 + ['ejdermuhafiz'] * 10 + ['kobra'] * 10 + ['galiark'] * 6 + ['gulyabani'] * 6 + ['daelithra'] * 6
+                m['bosses'] = ['b1ates'] * 6 + ['galiark'] * 6 + ['lb_sirtlan'] * 6 + ['b2mantar'] * 6 + ['sakura_ejder'] * 2   # istenen: Ateş Tükürgeci, Galiark Kraliçesi, Sırtlan Reisi, Mantar Muhafızı (+ Sakura Ejderi: ejder bineğinin düştüğü yer)
     for m in maps:   # izin verilmeyen boss'lar her haritadan kalktı
         bs = m.get('bosses') or []
         if bs and isinstance(bs[0], str):

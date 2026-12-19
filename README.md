@@ -2223,3 +2223,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Yükselme yalnız görseldir: konum ve çarpışma yine yerdeki x/z ile sunucuda, yani duvarın/sınırın üstünden geçilmez. Ejderin ayrı bir uçuş klibi yok; bekleme `Idle`, hareket `Run` klibiyle oynar.
 - **Hata düzeltmesi**: kemikli binekler (`kind: 'skel'`, Kızıl Savaş Atı ve ejder) `attachMountModel`'de kemiksiz-model yoluyla (`animatedInstance`) yükleniyordu; artık `skelInstance` ile gerçek klipleriyle yüklenir.
 - Oturuş yeri başsız Chrome'da kapsül biniciyle ayarlandı (sırtta, kanat kökünün arkasında); gerçek karakterle denenmedi.
+
+### 9.287 Boss Vadisi 1 ve 2'nin boss'ları belirlendi
+- **Boss Vadisi** (1): Ateş Tükürgeci, Galiark Kraliçesi, Sırtlan Reisi Kahkaha, Mantar Muhafızı (her biri 6) + Sakura Ejderi ×2 (ejder bineğinin düştüğü yer; eskiden hiçbir haritada doğmuyordu). Eski Hiçlik/Ejder Muhafızı/Kobra/Gulyabani/Daelithra kaldırıldı; giriş nöbetçisi 5 Dragona Savaşçısı duruyor.
+- **Boss Vadisi 2**: Şeytani Örümcek, Alev İblisi, İblis Muhafızı, Boynuzlu Bataklık Kurbağası (her biri 3) + Kızıl Savaş Atı ×1 (bineğin düştüğü boss; `ALLOWED_BOSSES`'a eklenmediği için şimdiye dek hiç doğmuyordu, düzeltildi). Golem, Treant, Magma, Cerberus, Mantar kaldırıldı.
+- Yeni boss'lar (`b1ates`, `b2alev`, `b2iblis`): sıradan yaratıkların büyütülmüş, HP×14 iskeletli hâli; Treant saldırı yapay zekâsı genel döngüden gelir.
