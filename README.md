@@ -2228,3 +2228,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - **Boss Vadisi** (1): Ateş Tükürgeci, Galiark Kraliçesi, Sırtlan Reisi Kahkaha, Mantar Muhafızı (her biri 6) + Sakura Ejderi ×2 (ejder bineğinin düştüğü yer; eskiden hiçbir haritada doğmuyordu). Eski Hiçlik/Ejder Muhafızı/Kobra/Gulyabani/Daelithra kaldırıldı; giriş nöbetçisi 5 Dragona Savaşçısı duruyor.
 - **Boss Vadisi 2**: Şeytani Örümcek, Alev İblisi, İblis Muhafızı, Boynuzlu Bataklık Kurbağası (her biri 3) + Kızıl Savaş Atı ×1 (bineğin düştüğü boss; `ALLOWED_BOSSES`'a eklenmediği için şimdiye dek hiç doğmuyordu, düzeltildi). Golem, Treant, Magma, Cerberus, Mantar kaldırıldı.
 - Yeni boss'lar (`b1ates`, `b2alev`, `b2iblis`): sıradan yaratıkların büyütülmüş, HP×14 iskeletli hâli; Treant saldırı yapay zekâsı genel döngüden gelir.
+
+### 9.288 Sihirli Asa parıltısı tüm +9 silahlara
+- `p.plusSpec`: +9 silahların (asa ve yay hariç; çift hançerde iki el) ucunda Sihirli Asa'nın `staffMagic` efekti (`big`: dönen iki ışık noktası, altın/beyaz kıvılcımlar, tepede yıldız parlaması, bıçak boyunca akan kıvılcım) +9 parlama rengiyle sürekli çalışır. Kalite ölçeği (`FXQ`) ve uzaklık sınırı (30 m) geçerli. Telefonda denenmedi; yay ve zırhlara uygulanmadı.

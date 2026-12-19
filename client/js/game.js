@@ -1282,6 +1282,8 @@ function applyLook(p, look) {
     }).catch((e) => console.warn('Maske takılamadı', e)); }
   { const sp = w && w.type === 'staff' && w.model && ITEM_MODELS[w.model];   // asa: ucunda sürekli büyü parıltısı
     p.staffSpec = w && w.type === 'staff' ? { tip: sp ? sp.len * (1 - sp.grip) - 0.04 : (w.len || 1.5) - 0.3, col: w.color, big: w.model === 'sihirli_asa' } : null; p.isStaff = !!p.staffSpec; }
+  { const up9 = ((p.look && p.look.up && p.look.up.weapon) || 0) >= 9, sp2 = w && w.model && ITEM_MODELS[w.model];   // +9 silah: Sihirli Asa'daki gibi ucunda dönen ışık noktaları, parıltı ve akan kıvılcımlar
+    p.plusSpecL = null; p.plusSpec = up9 && w && w.type !== 'staff' && w.type !== 'bow' ? { tip: sp2 ? sp2.len * (1 - sp2.grip) - 0.04 : (w.len || 1.0) - 0.2, col: (p.weaponAura && p.weaponAura.color) || w.color || '#bfe4ff', big: true } : null; }
   if (w && (w.dual || /Hançer/i.test(w.name || '')) && calib.swordL) { const l = weaponMesh(w); attach(p, calib.swordL, l); l.visible = !p.rod; p.wMeshL = l; }   // Kızıl Çift Uçlu Hançer iki elde
   const cos = null;   // kostümler kaldırıldı: takılı olsa da görünmez
   if (p.custom) {
@@ -5278,6 +5280,7 @@ function loop() {
     updateHolo(p, clock.elapsedTime);
     updateP9Fx(p, clock.elapsedTime, dt);
     if (p.staffSpec && p.wMesh && !p.dead && nearMe(p, 45)) fx.staffMagic(p.wMesh, p.staffSpec, clock.elapsedTime, dt);
+    if (p.plusSpec && p.wMesh && !p.dead && nearMe(p, 30)) { if (p.weaponAura && p.weaponAura.color) p.plusSpec.col = p.weaponAura.color; fx.staffMagic(p.wMesh, p.plusSpec, clock.elapsedTime, dt); if (p.wMeshL) { p.plusSpecL = p.plusSpecL || { ...p.plusSpec }; fx.staffMagic(p.wMeshL, p.plusSpecL, clock.elapsedTime, dt); } }
     fx.beamTick(clock.elapsedTime);
     try { updateWeaponTrail(p, dt); } catch (e) { p.trail = null; }
     if (p.model) { if (p.id === myId ? amDead : p.dead) p.model.parent.rotation.x = p.actions && p.actions.Death && !p.mounted ? 0 : -Math.PI / 2; else if (!p.move) p.model.parent.rotation.x = 0; }
