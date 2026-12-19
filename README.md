@@ -2168,3 +2168,11 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.276 GM rozeti: yeni logo (taçlı, ejderhalı) + animasyon
 - `client/img/gm.png` yenilendi; rozet hafifçe süzülür, parıltısı nabız gibi atar ve logonun şekli içinde bir ışık şeridi gezer (CSS `mask`, yalnızca CSS). Telefonda gözle denenmedi.
+
+### 9.277 Boss gerçek kol vuruşu (iskelet üzerinde procedural IK) + geri savurma
+- Yeni `client/js/entities/slam.js`: modeli ve hazır animasyonları değiştirmeden, her karede mixer'dan sonra iskelet kemiklerini döndürür. Zincir: omurga (geri yaslan → öne çök, omuz burulması) → üst kol → ön kol → el (iki kemikli IK, dünya uzayında, dirsek kutup noktasına bükülür), dizler bükülür (çömelme, ayak yerinde kalır). Zaman çizelgesi: hazırlık (geri yaslanma, kol omuzdan yukarı) → tepe (hafif titreme) → son ~190 ms'de hızlanarak iniş → temas anı (`D`, sunucudaki hasar anıyla aynı) → kısa bekleme → toparlanma.
+- Kollar kısa olduğundan gövde öne eğilir, vuruşta kol en çok %50 uzar (yumruk iri görünür) ve hedef çok uzaksa boss ≤2,2 m öne atılır. El ve dirsek zemin yüksekliğinin altına inmez (zemine girmez).
+- Efekt elin değdiği anda ve **elin konumunda** çıkar (`fx.handSlam`, mevcut parçalardan: yarıklar, kırmızı-turuncu şok halkaları, havaya uçan taşlar, toz bulutu, ışık patlaması, kamera sarsıntısı).
+- Sunucu (`treant.js`): hasar temas anında; iç halkada %20, dış halkada %8 + merkezden dışa geri savurma (3,6 m / 1,6 m, `knock` olayı); istemci yumuşakça kayar ve hafif sıçrar.
+- Uygulanan: Treant AI'lı, sağ kol zinciri (Mixamo, Bip001, Devil/İblis vb.) bulunan iskeletli boss'lar (İblis, Boynuzlu Şeytan, Kurt Adam, Sakura Ejderi, Uzaylı, Dragona, Galiark, Kurbağa, Sırtlan, Ateş Tükürgeç...). Hâlâ kendi animasyonu olanlar: Golem, Mantar, Şeytani Örümcek, Treant tipi modeller.
+- Test: başsız Chrome'da İblis, Boynuzlu Şeytan, Dragona, Uzaylı üzerinde kare kare görüntü (el zemine 0,08–0,45 m yaklaşıyor). Telefonda/gerçek oyunda ve sunucu knockback'inde denenmedi.

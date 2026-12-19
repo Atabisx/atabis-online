@@ -3323,6 +3323,17 @@ export function golemFireSlam(x, z, s = 1) {
   fireBurst(x, 0.5, z, 80, 14, { up: 6, gravity: 5 }); embers(x, 0.3, z, 40, 4 * s, 8); scorch(x, z, 3.6 * s, 3.5); shakeCam(0.6, 0.45, x, z);
 }
 
+// boss elle yere vurma: toz bulutu, kırmızı-turuncu halka, havaya uçan taşlar, şok dalgası, ışık patlaması, kamera sarsıntısı
+export function handSlam(x, z, s = 1, color = '#ff5a2a') {
+  groundSlam(x, z, color, 4.2 * s, 1.8);
+  flash(x, 0.9, z, '#ffd09a', 170, 0.45); flash(x, 0.4, z, '#ff6a2a', 90, 0.7);
+  shockwave(x, z, 5.0 * s, '#ff7a3a', 0.55); later(() => shockwave(x, z, 9 * s, '#ffb070', 0.9), 110);
+  blastDome(x, z, 2.8 * s, '#ff6a2a'); flyRocks(x, z, 3.8 * s, '#6a5a50', 18);
+  for (let i = 0; i < 7; i++) fissure(x, z, i / 7 * Math.PI * 2 + 0.3, 4.4 * s, i % 2 ? '#ff7a2a' : '#ffc060', { n: 1, spread: 0 });
+  burst(x, 0.5, z, ['#9a8a74', '#7a6a54', '#c0b296'], 44, 6, { up: 4.5, size: 0.9, life: 1.5, gravity: 4 });   // yükselen toz bulutu
+  later(() => burst(x, 0.8, z, ['#8a7a64', '#a89a82'], 24, 4, { up: 3, size: 1.2, life: 1.8, gravity: 2 }), 140);
+  embers(x, 0.3, z, 22, 3.5 * s, 6); shakeCam(1.2, 0.6, x, z);
+}
 // ---- Treant boss ----
 // yumruk: toprak parçaları + yayılan şok dalgası (mobil için ölçülü parçacık sayısı)
 export function treantSlam(x, z, R1 = 4.2, R2 = 8.5) {

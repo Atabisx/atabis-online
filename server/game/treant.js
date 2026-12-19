@@ -44,7 +44,14 @@ function tick(zone, m, t, dd, now, alive) {
     const R1 = cfg.fw != null || th === 'wood' ? 5.0 : 4.2, R2 = cfg.fw != null || th === 'wood' ? 10 : 8.5, fw = cfg.fw != null ? cfg.fw : th === 'wood' ? 1.2 : 5.2;   // Treant: iki yumruk gövdenin iki yanında yere iner (~1,2 m önde)
     const cx = +(m.x + fx * fw).toFixed(2), cz = +(m.z + fz * fw).toFixed(2);
     zone.emit('trCast', { id: m.id, kind, th, x: cx, z: cz, r: R1, r2: R2, delay });
-    after = () => { for (const p of targets()) { const e = Math.hypot(p.x - cx, p.z - cz); if (e < R1 + 0.4) hurt(p, dmgOf(p, 0.2)); else if (e < R2 + 0.4) hurt(p, dmgOf(p, 0.08)); } };
+    // temas anında: yakındakilere alan hasarı + darbenin merkezinden dışa doğru geri savrulma (iç halka güçlü, dış halka hafif)
+    const knock = (p, e, dist) => {
+      if (p.dead || !p.socket) return;
+      const dx = e < 0.05 ? fx : (p.x - cx) / e, dz = e < 0.05 ? fz : (p.z - cz) / e;
+      p.x = zone.clampX(p.x + dx * dist); p.z = zone.clampX(p.z + dz * dist); p.lastMove = Date.now();
+      p.socket.emit('knock', { x: +p.x.toFixed(2), z: +p.z.toFixed(2), ms: 380 });
+    };
+    after = () => { for (const p of targets()) { const e = Math.hypot(p.x - cx, p.z - cz); if (e < R1 + 0.4) { hurt(p, dmgOf(p, 0.2)); knock(p, e, 3.6); } else if (e < R2 + 0.4) { hurt(p, dmgOf(p, 0.08)); knock(p, e, 1.6); } } };
   } else if (kind === 'root') {
     delay = Math.round(1500 * fast);
     const dash = !!cfg.dash;   // Cerberus: çizgi boyunca atılır (boss çizginin ucuna gider)

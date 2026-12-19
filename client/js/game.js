@@ -5,6 +5,7 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { mat, esc } from './util.js';
 import { buildAmbient } from './world/ambient.js';
 import { ensureMapAssets } from './mapdl.js';
+import { makeSlamRig, slamAnimate } from './entities/slam.js';
 import { fitMask, MASK_FIT } from './entities/mask.js';
 import { streamFocus, moodFor, horizonFar, themeOf, loadMap, updateMap, setMapQuality, colliders, circles, BOUNDS, groundH, blockedAt, hasGround, setGroundEnabled } from './world/map.js';
 import { buildMob } from './entities/mobs.js';
@@ -2572,6 +2573,7 @@ function updateMobs(dt) {
     if (!(m.frozenUntil > performance.now())) m.v.update(m.t, m.moving, atk, dt);
     if (m.v.treant) treantAnimate(m);
     if (m.claw) clawAnimate(m);
+    if (m.slam && !(m.frozenUntil > performance.now())) slamAnimate(m, groundH);
     if (m.fs) {   // golem: iki kolu başının üstüne kaldırır (0-0.6), hızla yere çakar (0.6-0.7), bekler, geri döner
       if (!m.arms) { m.arms = []; m.v.root.traverse((o) => { if (o.isBone && /^upper_arm[LR]$/.test(o.name)) m.arms.push(o); }); }
       const u = m.atkT > 0 ? 1 - m.atkT / 1.0 : -1;
@@ -3854,10 +3856,20 @@ function treantDoublePunch(c, m, pos, fire) {
     fx.camShake(1.0, 0.55, cx, cz); sfx.hit('stone', true, { x: cx, z: cz });
   }, c.delay);
 }
+// gerçek kemik zincirli vuruş: omuz-kol-el IK ile yukarı kalkar, yere iner; efekt elin değdiği anda ve el konumunda çıkar
+function slamStrike(c, m, pos) {
+  const col = c.th === 'dark' ? '#8a4aff' : c.th === 'wood' ? '#c8782a' : '#ff5a2a';
+  teleDisc(c.x, c.z, c.r, c.delay, null); teleRing(c.x, c.z, c.r2, c.delay, c.th === 'dark' ? '#b08aff' : '#ff8a4a');
+  const rig = makeSlamRig(m.v.root), sc = Math.min(1.7, Math.max(0.8, ((rig.L1 + rig.L2) || 2.5) / 2.6));
+  m.slam = { t0: performance.now(), D: c.delay, gx: c.x, gz: c.z, hit: false, onHit: (x, z) => {
+    fx.handSlam(x, z, sc, col); sfx.hit('stone', true, { x, z });
+  } };
+}
 function treantCastFx(c) {
   const m = mobs[c.id]; if (m) m.tr = { kind: c.kind, t0: performance.now(), D: c.delay };
   const pos = m ? m.v.root.position : { x: c.x, z: c.z };
   const sm = m && m.def && m.def.style && m.def.style.model;
+  if (c.kind === 'punch' && m && !m.v.treantFists && !(m.def.style && m.def.style.fireSlam) && sm !== 'orumcek' && sm !== 'mantar' && makeSlamRig(m.v.root)) { slamStrike(c, m, pos); return; }
   if (sm === 'mantar' && c.th === 'poison') { poisonCast(c, m, pos); return; }
   if (sm === 'orumcek' && c.kind === 'punch') { clawStrike(c, m, pos); return; }
   const th = c.th === 'claw' ? 'fire' : (c.th || 'wood');
@@ -4417,6 +4429,13 @@ export function startGame(sock, opts = {}) {
   socket.on('chat', ({ id, name, text, gm, channel }) => { chatBubble(id, text, gm); log(channel === 'party' ? `<b class="chatparty">[Grup] ${esc(name)}:</b> <span class="chatparty">${esc(text)}</span>`
     : channel === 'guild' ? `<b class="chatguild">[Lonca] ${esc(name)}:</b> <span class="chatguild">${esc(text)}</span>` : gm ? `<b class="gmchat">[GM] ${esc(name)}:</b> <span class="gmchat">${esc(text)}</span>` : `<b>${esc(name)}:</b> ${esc(text)}`); });
   socket.on('openTeleport', () => openShop('teleport', 'IŞINLANMA YÜZÜĞÜ'));
+  // boss yumruğu: sunucu geri savurur; kısa süre yumuşakça kayar (ease-out) ve hafif sıçrar
+  socket.on('knock', ({ x, z, ms }) => {
+    const me = players[myId]; if (!me || !isFinite(x)) return;
+    const x0 = me.group.position.x, z0 = me.group.position.z, t0 = performance.now(), D = ms || 380;
+    const step = () => { const k = Math.min(1, (performance.now() - t0) / D), e = 1 - Math.pow(1 - k, 3); me.group.position.x = x0 + (x - x0) * e; me.group.position.z = z0 + (z - z0) * e; me.group.position.y = Math.sin(k * Math.PI) * 0.35 + (hasGround() ? groundH(me.group.position.x, me.group.position.z) : 0); if (k < 1) requestAnimationFrame(step); };
+    step();
+  });
   socket.on('revived', ({ x, z }) => {
     amDead = false; deadEl.classList.remove('open'); clearInterval(deadTimer);
     const me = players[myId]; if (me) { me.dead = false; me.group.position.set(x, 0, z); fx.levelUp && fx.hitSpark(me.group.position, true, 'mob'); }
