@@ -395,6 +395,22 @@ export function skelInstance(gltf, spec) {
     flaps.ax = ax;
   }
   const tmpQ = new THREE.Quaternion();
+  // kodla adım atma: yalnızca Idle klibi olan bineklerde (Kızıl Savaş Atı) bacak kemikleri çaprazlama sallanır
+  const G = spec.gait, gb = {}; let gPh = Math.random() * 6, gMove = 0;
+  if (G) model.traverse((o) => { if (o.isBone) for (const k of ['fl', 'fr', 'bl', 'br']) if (G[k]) { const i = G[k].indexOf(o.name); if (i >= 0) (gb[k] = gb[k] || [])[i] = o; } });
+  const gAx = new THREE.Vector3(), gQ = new THREE.Quaternion(), gQi = new THREE.Quaternion(), gD = new THREE.Quaternion(), gL = new THREE.Vector3();
+  const rotAbout = (b, ang) => { if (!b || !b.parent) return; b.parent.updateWorldMatrix(true, false); b.parent.getWorldQuaternion(gQ); gQi.copy(gQ).invert(); gL.copy(gAx).applyQuaternion(gQi); gD.setFromAxisAngle(gL, ang); b.quaternion.premultiply(gD); b.updateMatrixWorld(true); };
+  const gaitStep = (moving, dt) => {
+    gMove += ((moving ? 1 : 0) - gMove) * Math.min(1, dt * 8);
+    if (gMove < 0.03) return;
+    gPh += dt * (G.freq || 7);
+    holder.updateWorldMatrix(true, false); holder.getWorldQuaternion(gQ); gAx.set(1, 0, 0).applyQuaternion(gQ);
+    for (const [k, off] of [['fl', 0], ['br', 0], ['fr', Math.PI], ['bl', Math.PI]]) {
+      const bb = gb[k]; if (!bb) continue;
+      rotAbout(bb[0], Math.sin(gPh + off) * (G.amp || 0.5) * gMove);                      // üst bacak ileri-geri
+      for (let i = 1; i < bb.length; i++) rotAbout(bb[i], Math.max(0, -Math.cos(gPh + off)) * (G.flex || 0.8) * gMove);   // alt bacak ileri savrulurken dizden bükülür
+    }
+  };
   const baseY = model.position.y;
   let tt = Math.random() * 10;
   function fadeTo(a, d = 0.2) {
@@ -433,6 +449,7 @@ export function skelInstance(gltf, spec) {
       }
     }
     mixer.update(dt);
+    if (G) gaitStep(moving, dt);
   }
   return {
     holder, update, size: spec.size,
@@ -517,8 +534,8 @@ export const MOUNTS = {
   // kullanıcının getirdiği Demir Kaplan Şövalyesi modelinden binicisi kesilerek çıkarıldı
   kaplan: { file: 'kaplan_binek', spec: { kind: 'quad', size: 1.35, legTop: 0.43, head: 0.21, tail: 0.1, freq: 7, amp: 0.42 }, riderY: 0.25, riderZ: -0.23, spread: 0.5 },   // eyer (sırt) yerden 1.2 m; kalça ~0.95 m
   raptor: { file: 'raptor_binek', spec: { kind: 'quad', size: 1.5, legTop: 0.55, head: 0.2, tail: 0.12, freq: 9, amp: 0.22 }, riderY: 0.05, riderZ: 0.5, spread: 0.4 },   // Avcı Raptor: iki ayaklı, kalçası yerden ~1 m
-  savasati: { file: 'tekboynuz', spec: { kind: 'skel', size: 1.75, clips: { idle: 'Idle', walk: 'Idle', run: 'Idle', atk: 'Idle' }, walkRate: 1.0 }, riderY: 0.4, riderZ: -0.05, spread: 0.45 },   // Kızıl Savaş Atı (boss'tan düşer)
-  ejder: { file: 'sakura_ejder', spec: { kind: 'skel', size: 3.6, clips: { idle: 'Idle', walk: 'Run', run: 'Run', atk: ['Atk', 'Atk2'] }, walkRate: 1.0 }, riderY: 1.25, riderZ: -0.75, spread: 0.5, fly: 2.2 },   // Sakura Ejderi: uçan binek (boss'tan düşer)
+  savasati: { file: 'tekboynuz', spec: { kind: 'skel', size: 1.75, clips: { idle: 'Idle', walk: 'Idle', run: 'Idle', atk: 'Idle' }, walkRate: 1.0, gait: { fl: ['LThigh', 'LForeleg'], fr: ['RThigh', 'RForeleg'], bl: ['BLThigh', 'BLThigh2'], br: ['BRThigh', 'BRThigh2'], amp: 0.5, flex: 0.9, freq: 8 } }, riderY: 0.4, riderZ: -0.05, spread: 0.45 },   // Kızıl Savaş Atı (boss'tan düşer)
+  ejder: { file: 'sakura_ejder', spec: { kind: 'skel', size: 3.6, clips: { idle: 'Idle', walk: 'Run', run: 'Run', atk: ['Atk', 'Atk2'] }, walkRate: 1.0 }, riderY: 0.7, riderZ: -0.75, spread: 0.5, fly: 3.0 },   // Sakura Ejderi: uçan binek (boss'tan düşer)
   mamut: { file: 'yunlu_mamut', spec: MOB_MODELS.yunlu_mamut, riderY: 2.15, riderZ: -0.6, spread: 0.8 },   // dev mastodont: sırtı yerden ~2,4 m
 };
 export const MOUNT = MOUNTS.at;

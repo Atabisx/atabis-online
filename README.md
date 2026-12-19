@@ -2234,3 +2234,7 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.289 At kişnemesi
 - `audio.js` `horseNeigh(pos)`: kodla üretilen (dosyasız) at sesi — yükselen çığlık, tepede titreme, düşüş ve burun soluğu. At ve Kızıl Savaş Atı'na binen herkes için bindikten ~2 sn sonra ve sonra dakikada bir çalar (başkalarında uzaklığa göre kısılır, 40 m). Ses gerçek bir kayıt değil, sentezdir; telefonda denenmedi.
+
+### 9.290 Ejder biniciyi oturttu, savaş atı adım atıyor
+- **Sakura Ejderi**: biniciyi sırtın alt kısmına oturtmak için `riderY` 1,25 → 0,7; uçuş yüksekliği 2,2 → 3,0 m.
+- **Kızıl Savaş Atı**: modelde yalnız `Idle` klibi olduğu için bacaklar kıpırdamıyordu. `skelInstance`'a `spec.gait` eklendi: hareket ederken bacak kemikleri (LThigh/LForeleg, RThigh/RForeleg, BLThigh/BLThigh2, BRThigh/BRThigh2) çapraz olarak ileri-geri sallanır, ileri savrulurken alt bacak dizden bükülür. Başsız Chrome'da bacakların hareketi görüldü; telefonda denenmedi.
