@@ -963,6 +963,8 @@ def build(items):
                                            'style': {'model': 'mantar', 'aura': '#c77dff'}}); mobs['b2mantar'] = bm   # girişin bekçisi: iskeletli, animasyonlu mantar yaratığı
     bo = dict(mobs['kurbaga']); bo.update({'name': 'Şeytani Örümcek', 'scale': 2.2, 'hp': bo['hp'] * 14, 'atk': int(bo['atk'] * 1.5), 'boss': True, 'respawn': 120, 'hitR': 2.2, 'range': 3.4, 'aggro': 11,
                                            'style': {'model': 'orumcek', 'aura': '#ff4d3d'}}); mobs['b2orumcek'] = bo; bo['treant'] = True; bo['bossCfg'] = {'theme': 'claw', 'rooted': False, 'fw': 2.6, 'dmg': 0.7}; bm['treant'] = True; bm['bossCfg'] = {'theme': 'poison', 'rooted': False, 'fw': 4.0, 'dmg': 0.7}   # girişin ikinci bekçisi
+    bh = dict(mobs['kurbaga']); bh.update({'name': 'Kızıl Savaş Atı', 'scale': 2.4, 'hp': bh['hp'] * 14, 'atk': int(bh['atk'] * 1.5), 'boss': True, 'respawn': 120, 'hitR': 2.4, 'range': 3.6, 'aggro': 12,
+                                           'style': {'model': 'tekboynuz', 'aura': '#ff8a3a'}}); mobs['b2at'] = bh; bh['treant'] = True; bh['bossCfg'] = {'theme': 'fire', 'rooted': False, 'dash': True, 'fw': 3.2, 'dmg': 0.75}   # ileri hamle (dash) yapan atlı boss
     tr = dict(mobs['b2golem']); tr.update({'name': 'Treant, Kadim Orman Devi', 'scale': 1.0, 'hp': int(fg['hp'] * 16), 'atk': int(fg['atk'] * 1.5), 'respawn': 150, 'hitR': 3.6, 'range': 5.5, 'aggro': 14, 'speed': 2.6,
                                            'treant': True, 'style': {'model': 'treant', 'aura': '#7dff6a'}}); mobs['b2treant'] = tr
     mg = dict(mobs['b2golem']); mg.update({'name': 'Magma Elementali', 'scale': 1.0, 'hp': int(fg['hp'] * 16), 'atk': int(fg['atk'] * 1.5), 'respawn': 150, 'hitR': 3.4, 'range': 5.5, 'aggro': 14, 'speed': 2.8,
@@ -971,7 +973,7 @@ def build(items):
                                            'treant': True, 'bossCfg': {'theme': 'dark', 'rooted': False, 'dash': True}, 'style': {'model': 'cerberus', 'aura': '#a05aff'}}); mobs['b2cerberus'] = cb
     maps.append({'id': len(maps), 'name': 'Boss Vadisi 2', 'minLevel': 1, 'theme': 'forge_village', 'village': False,
                  'tier': 0, 'seed': 8181, 'bounds': [-95, 145], 'spawns': [{'mob': 'ateskolem', 'count': 18}, {'mob': 'kurbaga2', 'count': 22}],
-                 'bosses': ['b2mantar', 'b2orumcek'] + ['b2golem'] * 3 + ['b2kurbaga'] * 3 + ['b2treant'] * 2 + ['b2magma'] * 2 + ['b2cerberus'] * 2, 'stoneDrops': [], 'stones': 0, 'noSpawn': [[25, 14, 22]],
+                 'bosses': ['b2mantar', 'b2orumcek'] + ['b2golem'] * 3 + ['b2kurbaga'] * 3 + ['b2treant'] * 2 + ['b2magma'] * 2 + ['b2cerberus'] + ['b2at'], 'stoneDrops': [], 'stones': 0, 'noSpawn': [[25, 14, 22]],
                  'bossSpots': [[25, 24], [18, 25], [133, 133], [133, -83], [-83, 133], [25, 15], [25, 127], [29, -85], [125, 15], [81, 75], [81, -37], [25, 71], [77, 135], [133, 67]],   # 1. nokta: girişte Mantar Muhafızı, 2.: Şeytani Örümcek; kalanlar eski otomatik noktalar (aynı sırayla)
                  'spawn': [25, 14], 'portals': [], 'decor': []})
     # Treant'ta eklenen telegraflı boss savaşı (yerde uyarı, alev/ışık efektli yetenekler, öfke modu) tüm boss'lara da verilir.

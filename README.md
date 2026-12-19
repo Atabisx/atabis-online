@@ -2176,3 +2176,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Sunucu (`treant.js`): hasar temas anında; iç halkada %20, dış halkada %8 + merkezden dışa geri savurma (3,6 m / 1,6 m, `knock` olayı); istemci yumuşakça kayar ve hafif sıçrar.
 - Uygulanan: Treant AI'lı, sağ kol zinciri (Mixamo, Bip001, Devil/İblis vb.) bulunan iskeletli boss'lar (İblis, Boynuzlu Şeytan, Kurt Adam, Sakura Ejderi, Uzaylı, Dragona, Galiark, Kurbağa, Sırtlan, Ateş Tükürgeç...). Hâlâ kendi animasyonu olanlar: Golem, Mantar, Şeytani Örümcek, Treant tipi modeller.
 - Test: başsız Chrome'da İblis, Boynuzlu Şeytan, Dragona, Uzaylı üzerinde kare kare görüntü (el zemine 0,08–0,45 m yaklaşıyor). Telefonda/gerçek oyunda ve sunucu knockback'inde denenmedi.
+
+### 9.278 Kızıl Savaş Atı (yeni boss, Boss Vadisi 2)
+- Yüklenen `Idle.fbx` (at, 34 deri kemiği, yalnız Idle klibi) + dokular: `UNIT=0.01 fbxskin.py --meshworld` → `fbxanim.py` → `glbslim.py --cell 0.0015 --tex 1024`; `client/models/mobs/tekboynuz.glb` (0,44 MB, +z öne bakar). `models.js`: `tekboynuz` (kind `skel`, size 1.7).
+- `gen_data.py`: boss `b2at` (Kızıl Savaş Atı, Kurbağa tabanlı, hp×14, ölçek 2.4, ateş auralı), Treant yapay zekâlı, `bossCfg {theme:'fire', dash:True}` (Cerberus gibi çizgi boyunca ileri hamle). Boss Vadisi 2'de ikinci Cerberus yerine bu boss geldi (son boss noktası). Yürüme/saldırı klibi olmadığından hareket sırasında Idle oynar; atın kafasında boynuz yok (model düz at).
+- Test: başsız Chrome'da 4 açıdan görüntü alındı; oyunda/telefonda denenmedi.
