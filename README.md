@@ -2188,3 +2188,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - **Vuruş hissi (tüm boss'lar)**: boss'un darbesi karaktere değince kırmızı ekran kenarı, güçlü kamera sarsıntısı, titreşim (telefonda), 1,25 m geri kayma, temas kıvılcımı/halkası (`bossHitFeel`; Treant AI'lı boss'lar için sunucu `bossHit` olayı yollar).
 - **Kızıl Fırtına (Daelithra)**: bitişteki kırmızı uçan taşlar ve yerde kalan kızıl dikenler kaldırıldı; kasmayı azaltmak için parçacık/şok dalgası/yarık/şimşek sayıları düşürüldü, ikinci iz ve ek hilal dalgaları yalnız güçlü cihazda.
 - Test: sözdizimi + önceki görsel testler; telefonda ve sunucuda denenmedi.
+
+### 9.280 Dragona Savaşçısı gerçekten elle vuruyor
+- Sebep: Dragona boss işaretli olmadığı için Treant yapay zekâsını almıyor, düz yaratık vuruşu yapıyordu (kılıç gidince hiçbir şey görünmüyordu). Artık `treant` + `bossCfg {theme dark, fw 2.6, dmg 0.5}`: yakında elini kaldırıp yere/karaktere vurur (9.277 kol IK, geri savurma, ekran hissi), diğer yetenekleri ağzından zehir tükürerek yapar. Telefonda denenmedi.

@@ -1105,6 +1105,7 @@ if __name__ == '__main__':
         _boss('galiark', 'Galiark Kraliçesi', 107, 1.9, 1.3, 1.0, 3.6, '#7a1a2a', {'model': 'galiark'})
         _boss('daelithra', 'Daelithra', 110, 2.1, 1.6, 1.0, 3.4, '#3a1a3a', {'model': 'daelithra', 'sword': '#ff2a4a', 'swordModel': 'daelithra_kilic', 'swordPos': [-0.8, 1.25, 0.3], 'swordScale': 1.3, 'heavy': True})
         _boss('dragona', 'Dragona Savaşçısı', 109, 2.0, 1.7, 1.0, 3.6, '#6a3a5a', {'model': 'dragona', 'heavy': True})
+        mobs['dragona']['treant'] = True; mobs['dragona']['bossCfg'] = {'theme': 'dark', 'rooted': False, 'fw': 2.6, 'dmg': 0.5}   # elini kaldırıp vurur (punch) + ağzından zehir (diğer yetenekler)
         _boss('gulyabani', 'Gulyabani', 104, 1.4, 1.15, 1.0, 3.0, '#3f6a3a', {'model': 'gulyabani'})
         for m in maps:
             if m['name'] == 'Boss Vadisi':
