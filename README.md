@@ -2231,3 +2231,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.288 Sihirli Asa parıltısı tüm +9 silahlara
 - `p.plusSpec`: +9 silahların (asa ve yay hariç; çift hançerde iki el) ucunda Sihirli Asa'nın `staffMagic` efekti (`big`: dönen iki ışık noktası, altın/beyaz kıvılcımlar, tepede yıldız parlaması, bıçak boyunca akan kıvılcım) +9 parlama rengiyle sürekli çalışır. Kalite ölçeği (`FXQ`) ve uzaklık sınırı (30 m) geçerli. Telefonda denenmedi; yay ve zırhlara uygulanmadı.
+
+### 9.289 At kişnemesi
+- `audio.js` `horseNeigh(pos)`: kodla üretilen (dosyasız) at sesi — yükselen çığlık, tepede titreme, düşüş ve burun soluğu. At ve Kızıl Savaş Atı'na binen herkes için bindikten ~2 sn sonra ve sonra dakikada bir çalar (başkalarında uzaklığa göre kısılır, 40 m). Ses gerçek bir kayıt değil, sentezdir; telefonda denenmedi.

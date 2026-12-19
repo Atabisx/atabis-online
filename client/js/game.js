@@ -5260,6 +5260,10 @@ function loop() {
     } else if (!updateAtkAnim(p, dt)) setAnim(p, p.moving && p.swingT <= 0 && !p.mounted ? 'Run' : idleName);
     if (p.mixer) p.mixer.update(dt);
     if (p.mounted && p.horse) p.horse.update(clock.elapsedTime, p.moving, 0, dt);
+    if (p.mounted === 'at' || p.mounted === 'savasati') {   // atlar dakikada bir kişner (bindikten ~2 sn sonra ilk ses)
+      if (p.neighT === undefined) p.neighT = 2;
+      p.neighT -= dt; if (p.neighT <= 0) { p.neighT = 60; sfx.horseNeigh(p.group.position); }
+    } else p.neighT = undefined;
     { const ft = p.mounted && p.horse && p.horse.modelLoaded && MOUNTS[p.mounted] && MOUNTS[p.mounted].fly || 0; p.flyH = (p.flyH || 0) + (ft - (p.flyH || 0)) * Math.min(1, dt * 2.5);   // Sakura Ejderi: yerden yükselip havada süzülür
       if (p.flyH > 0.02 && p.horse && p.model) { const bob = Math.sin(clock.elapsedTime * 1.9) * 0.12 * (p.flyH / Math.max(0.1, ft || p.flyH)); p.horse.root.position.y = p.flyH + bob; p.model.parent.position.y = riderBaseY(p) + p.flyH + bob; if (p.moving && Math.random() < dt * 8) { const gp = p.group.position; fx.emit(gp.x + (Math.random() - 0.5) * 1.6, gp.y + p.flyH - 0.4, gp.z + (Math.random() - 0.5) * 1.6, { vy: -0.3, color: '#ffc4e0', life: 0.9, size: 0.3 }); } }
       else if (p.horse && p.horse.root.position.y) p.horse.root.position.y = 0; }

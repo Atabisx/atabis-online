@@ -463,6 +463,21 @@ export function dragonRoar(pos) {
   noise({ dur: 1.0, vol: 0.3 * v, type: 'lowpass', f0: 900, f1: 160, q: 1.2 });
   noise({ t: 0.05, dur: 0.5, vol: 0.18 * v, f0: 1800, f1: 600, q: 2 });
 }
+// at kişnemesi: yükselen tiz çığlık, titreyen tepe ve hırıltılı düşüş + soluk (binekli atlar dakikada bir)
+export function horseNeigh(pos) {
+  if (!ready()) return;
+  const v = near(pos, 40); if (v <= 0) return;
+  const n = ctx.currentTime, o = ctx.createOscillator(), vb = ctx.createOscillator(), vg = ctx.createGain(), fl = ctx.createBiquadFilter(), g = ctx.createGain();
+  o.type = 'sawtooth'; o.frequency.setValueAtTime(420, n); o.frequency.exponentialRampToValueAtTime(980, n + 0.35); o.frequency.setValueAtTime(980, n + 0.5); o.frequency.exponentialRampToValueAtTime(330, n + 1.25);   // çığlık yükselir, titrer, düşer
+  vb.frequency.value = 26; vg.gain.setValueAtTime(0, n); vg.gain.linearRampToValueAtTime(60, n + 0.45); vg.gain.linearRampToValueAtTime(12, n + 1.2);   // tepede titreme (kişneme)
+  vb.connect(vg); vg.connect(o.frequency);
+  fl.type = 'bandpass'; fl.Q.value = 2.2; fl.frequency.setValueAtTime(1100, n); fl.frequency.linearRampToValueAtTime(1900, n + 0.4); fl.frequency.linearRampToValueAtTime(800, n + 1.25);
+  env(g, n, 0.06, 0.34 * v, 1.3);
+  o.connect(fl); fl.connect(g); g.connect(master);
+  o.start(n); vb.start(n); o.stop(n + 1.4); vb.stop(n + 1.4);
+  noise({ t: 0.0, dur: 0.45, vol: 0.12 * v, f0: 2600, f1: 1400, q: 1.5 });
+  noise({ t: 1.15, dur: 0.4, vol: 0.1 * v, type: 'lowpass', f0: 700, f1: 200, q: 1 });   // sonda burun soluğu
+}
 // seviye atlama: kısa zafer melodisi
 export function levelUp() {
   if (!ready()) return;
