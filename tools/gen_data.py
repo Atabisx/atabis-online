@@ -994,6 +994,12 @@ def build(items):
         aura = str((d.get('style') or {}).get('aura', '')).lstrip('#')
         warm = len(aura) == 6 and int(aura[0:2], 16) > 0xb0 and int(aura[4:6], 16) < 0x90
         d['treant'] = True; d['bossCfg'] = {'theme': 'fire' if warm or not aura else 'dark', 'rooted': False, 'dmg': 0.7}
+    # boss'lar uzaktan değil yakından vurur: menzil gövde boyuna göre kısılır (menzilli/nefesli/dünya boss'ları hariç)
+    for k, d in mobs.items():
+        if not d.get('boss') or d.get('treant') or k in ('dunyaboss', 'zkralice', 'ej_cadi', 'ej_demon', 'noel_boss', 'ejdermuhafiz'): continue
+        st = d.get('style') or {}
+        if st.get('breath') or st.get('inferno') or st.get('hitR') or d.get('range') is None: continue
+        d['range'] = round(min(d['range'], max(1.8, 0.9 + 0.55 * (d.get('scale') or 1.0))), 1)
     if 'b2golem' in mobs and mobs['b2golem'].get('bossCfg'): mobs['b2golem']['bossCfg']['fw'] = 3.0   # golem yumrukları ~3 m önde yere iner
     for m in maps:   # silinen haritalar: kimse giremez, yaratık doğmaz (harita numaraları kaymasın diye kayıt kalır)
         if m['name'] in ('Kum Denizi', 'Çöl Ovası', 'Noel Baba Diyarı'):

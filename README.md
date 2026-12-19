@@ -2261,3 +2261,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.296 Tüm boss'lar doğal vuruş
 - Otomatik boss yapay zekâsı (yer telegrafı, ışık sütunu, yay şeklinde uyarı, yumruk varyantları) kapatıldı (`AUTO_BOSS_AI = False`): Uzaylı Avcı, Sırtlan Reisi, Buz/Golem/Leopar/Mamut, Kurbağa, Kaplumbağa, Ejderler, Ateş/Alev/İblis boss'ları artık kendi modellerinin normal saldırısını yapar. Elle tasarlı kalanlar: Dragona, Mantar Muhafızı (ağızdan zehir), Şeytani Örümcek, Kızıl Savaş Atı, Treant, Magma, Cerberus.
 - Sunucuda denenmedi.
+
+### 9.297 Bosslar yakından vurur
+- Boss saldırı menzili gövde boyuna göre kısaltıldı (`min(menzil, max(1.8, 0.9 + 0.55·ölçek))`): ör. Uzaylı Avcı 4,0 → 2,2 m, Sırtlan 3,6 → 2,3 m. Menzilli/nefesli boss'lar (Cadı/Demon Ejder, Dünya Boss'u, Zindan Kraliçesi) ve elle tasarlı treant tipleri değişmedi. Sunucuda denenmedi.
