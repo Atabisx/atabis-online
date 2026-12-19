@@ -412,7 +412,7 @@ export function skelInstance(gltf, spec) {
     }
   };
   // vuruş klibi olmayan (atk = Idle) yaratıklar: kodla "baş üstünden aşağı" vuruş — geriye gerilir, öne çöker, yerine döner
-  const chop = !!C.atk && C.atk === C.idle && spec.chop !== false;
+  const chop = !!C.atk && C.atk === C.idle && spec.chop === true;   // varsayılan kapalı: bosslar kendi saldırısını korur
   let chopT = -1;
   const ss = (x) => { x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); };
   const chopStep = (dt) => {

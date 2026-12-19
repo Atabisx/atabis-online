@@ -2250,3 +2250,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - **Boss ölümü**: bosslar (kendi ölüm klibi olmayanlar) artık yana değil geriye doğru, 1,6 sn'de yumuşakça sırtüstü düşer. "Death – fall backwards" klibi yalnız insansı iskelete oturduğu için bosslara kodla aynı hareket verildi.
 - **Sakura Ejderi (binek)**: yürüme/koşma klipleri ejderi dikilip yukarı baktırıyordu; hareketteyken de dengeli duran `Idle` klibi kullanılıyor.
 - Telefonda denenmedi; klipler başsız Chrome'da görüldü. Death02'nin son karesi ayakta ve eğik kalıyor, o yüzden yıkılma kodla eklendi.
+
+### 9.294 Boss vuruşları eski haline döndü
+- 9.292'deki kodla "baş üstünden vurma" hareketi varsayılan olarak kapatıldı (`spec.chop === true` ile açılır). Tüm bosslar kendi saldırı animasyon/özelliklerini aynen koruyor.
