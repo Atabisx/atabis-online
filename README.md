@@ -2253,3 +2253,7 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.294 Boss vuruşları eski haline döndü
 - 9.292'deki kodla "baş üstünden vurma" hareketi varsayılan olarak kapatıldı (`spec.chop === true` ile açılır). Tüm bosslar kendi saldırı animasyon/özelliklerini aynen koruyor.
+
+### 9.295 Hayvan/ejder bosslar doğal vuruş yapar
+- Tüm boss'lara otomatik verilen telegraflı "sütun/ışın" yapay zekâsı hayvan ve ejder boss'larda saçma görünüyordu (kurt başına dev ateş sütunu vb.). Artık şu modeller bu yapay zekâdan hariç, normal ısırık/pençe vuruşu yapar: Sırtlan Reisi, Kar Leoparı, Yünlü Mamut, Kurbağalar, Kaplumbağa, Kertenkele, Gölge/Demon/Cadı Ejderi (`BEAST_MODELS`, gen_data.py). İnsansı/golem/örümcek/Treant tipi boss'lar eskisi gibi.
+- Sunucuda çalıştırılmadı; veri üretildi ve `node --check` geçti.

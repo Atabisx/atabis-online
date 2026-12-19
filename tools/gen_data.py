@@ -986,8 +986,10 @@ def build(items):
     # Treant'ta eklenen telegraflı boss savaşı (yerde uyarı, alev/ışık efektli yetenekler, öfke modu) tüm boss'lara da verilir.
     # Hariç: dünya boss'u, zindan kraliçesi, ışınlanan Noel boss'u (kendi yapay zekâları var), zaten Treant tarzı olanlar.
     SKIP_AI = {'dunyaboss', 'zkralice', 'noel_boss'}
+    BEAST_MODELS = {'sirtlan', 'kar_leopari', 'yunlu_mamut', 'kurbaga', 'kaplumbaga', 'kertenkele', 'golge_ejder', 'demon_ejder', 'cadi_ejder'}
     for k, d in mobs.items():
         if not d.get('boss') or d.get('treant') or d.get('worldBoss') or k in SKIP_AI or d.get('teleport'): continue
+        if (d.get('style') or {}).get('model') in BEAST_MODELS: continue   # hayvan/ejder boss'lar sütun-ışın yerine kendi doğal ısırık/pençe vuruşunu yapar
         aura = str((d.get('style') or {}).get('aura', '')).lstrip('#')
         warm = len(aura) == 6 and int(aura[0:2], 16) > 0xb0 and int(aura[4:6], 16) < 0x90
         d['treant'] = True; d['bossCfg'] = {'theme': 'fire' if warm or not aura else 'dark', 'rooted': False, 'dmg': 0.7}
