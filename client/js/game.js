@@ -2553,12 +2553,13 @@ function killMobVisual(m, boss) {
 function updateCorpses(dt) {
   for (let i = corpses.length - 1; i >= 0; i--) {
     const c = corpses[i]; c.t += dt;
-    const fallT = c.boss ? 1.0 : 0.6, fall = Math.min(1, c.t / fallT), e = fall * fall;     // hızlanarak devrilir
+    const fallT = c.boss ? 1.6 : 0.6, fall = Math.min(1, c.t / fallT), e = c.boss ? fall * fall * (3 - 2 * fall) : fall * fall;     // hızlanarak devrilir (boss: sendeleyip sırtüstü)
     const bounce = fall >= 1 ? Math.sin(Math.min(1, (c.t - fallT) / 0.25) * Math.PI) * 0.06 : 0;
     let y;
     if (c.anim) { c.anim.update(c.t, false, 0, dt); y = c.y0; }
     else {
-      c.root.rotation.z = c.side * (Math.PI / 2) * e - c.side * bounce;
+      if (c.boss) { c.root.rotation.x = -(Math.PI / 2) * e + bounce; c.root.rotation.z = 0; }   // boss: geriye doğru, sırtüstü düşer
+      else c.root.rotation.z = c.side * (Math.PI / 2) * e - c.side * bounce;
       y = c.y0 + c.half * Math.sin(e * Math.PI / 2);
     }
     if (fall >= 1 && !c.dust) {
@@ -5296,7 +5297,13 @@ function loop() {
     if (p.plusSpec && p.wMesh && !p.dead && nearMe(p, 30)) { if (p.weaponAura && p.weaponAura.color) p.plusSpec.col = p.weaponAura.color; fx.staffMagic(p.wMesh, p.plusSpec, clock.elapsedTime, dt); if (p.wMeshL) { p.plusSpecL = p.plusSpecL || { ...p.plusSpec }; fx.staffMagic(p.wMeshL, p.plusSpecL, clock.elapsedTime, dt); } }
     fx.beamTick(clock.elapsedTime);
     try { updateWeaponTrail(p, dt); } catch (e) { p.trail = null; }
-    if (p.model) { if (p.id === myId ? amDead : p.dead) p.model.parent.rotation.x = p.actions && p.actions.Death && !p.mounted ? 0 : -Math.PI / 2; else if (!p.move) p.model.parent.rotation.x = 0; }
+    if (p.model) { if (p.id === myId ? amDead : p.dead) {
+      if (p.actions && p.actions.Death && !p.mounted) {   // Death02 sendeleme klibi bitince karakter sırtüstü yere yıkılır
+        if (!p.deadSince) p.deadSince = performance.now();
+        const k = Math.min(1, Math.max(0, ((performance.now() - p.deadSince) / 1000 - 0.7) / 0.7));
+        p.model.parent.rotation.x = -(Math.PI / 2) * k * k * (3 - 2 * k);
+      } else p.model.parent.rotation.x = -Math.PI / 2;
+    } else { p.deadSince = 0; if (!p.move) p.model.parent.rotation.x = 0; } }
     if (p.spirit) {
       // ruh: havada süzülür, hafifçe sallanır, yakına gelen oyuncuya döner
       const sp = p.spirit, t = clock.elapsedTime + sp.phase;

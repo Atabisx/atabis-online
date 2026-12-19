@@ -2244,3 +2244,9 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.292 Bosslar baş üstünden aşağı vurur
 - Yalnız `Idle` klibi olan yaratıklar (Galiark Kraliçesi, Dragona, Kurt Adam, Kızıl Savaş Atı, Şeytani Örümcek) vururken Idle klibini baştan oynatıp sıçrıyordu. Artık kodla doğal bir vuruş yapıyorlar: gövde geriye gerilir (silah başın üstünde), hızla öne-aşağı çöker, kısa kalır, yerine döner (`skelInstance` içinde `chop`, `chopDur`/`chopPitch` ile ayarlanır). Başsız Chrome'da Galiark ile bakıldı; telefonda ve silahın gerçek konumuyla denenmedi.
+
+### 9.293 Ölüm animasyonları, ejder duruşu
+- **Karakter ölümü**: `kq_olum.glb` artık `Death02` (0,9 sn sendeleme); klip bitince karakter sırtüstü yere yıkılır.
+- **Boss ölümü**: bosslar (kendi ölüm klibi olmayanlar) artık yana değil geriye doğru, 1,6 sn'de yumuşakça sırtüstü düşer. "Death – fall backwards" klibi yalnız insansı iskelete oturduğu için bosslara kodla aynı hareket verildi.
+- **Sakura Ejderi (binek)**: yürüme/koşma klipleri ejderi dikilip yukarı baktırıyordu; hareketteyken de dengeli duran `Idle` klibi kullanılıyor.
+- Telefonda denenmedi; klipler başsız Chrome'da görüldü. Death02'nin son karesi ayakta ve eğik kalıyor, o yüzden yıkılma kodla eklendi.

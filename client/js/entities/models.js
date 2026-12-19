@@ -552,7 +552,7 @@ export const MOUNTS = {
   kaplan: { file: 'kaplan_binek', spec: { kind: 'quad', size: 1.35, legTop: 0.43, head: 0.21, tail: 0.1, freq: 7, amp: 0.42 }, riderY: 0.25, riderZ: -0.23, spread: 0.5 },   // eyer (sırt) yerden 1.2 m; kalça ~0.95 m
   raptor: { file: 'raptor_binek', spec: { kind: 'quad', size: 1.5, legTop: 0.55, head: 0.2, tail: 0.12, freq: 9, amp: 0.22 }, riderY: 0.05, riderZ: 0.5, spread: 0.4 },   // Avcı Raptor: iki ayaklı, kalçası yerden ~1 m
   savasati: { file: 'tekboynuz', spec: { kind: 'skel', size: 1.75, clips: { idle: 'Idle', walk: 'Idle', run: 'Idle', atk: 'Idle' }, walkRate: 1.0, gait: { fl: ['LThigh', 'LForeleg'], fr: ['RThigh', 'RForeleg'], bl: ['BLThigh', 'BLThigh2'], br: ['BRThigh', 'BRThigh2'], amp: 0.5, flex: 0.9, freq: 8 } }, riderY: 0.4, riderZ: -0.05, spread: 0.45 },   // Kızıl Savaş Atı (boss'tan düşer)
-  ejder: { file: 'sakura_ejder', spec: { kind: 'skel', size: 3.6, clips: { idle: 'Idle', walk: 'Run', run: 'Run', atk: ['Atk', 'Atk2'] }, walkRate: 1.0 }, riderY: 0.7, riderZ: -0.75, spread: 0.5, fly: 3.0 },   // Sakura Ejderi: uçan binek (boss'tan düşer)
+  ejder: { file: 'sakura_ejder', spec: { kind: 'skel', size: 3.6, clips: { idle: 'Idle', walk: 'Idle', run: 'Idle', atk: ['Atk', 'Atk2'] }, walkRate: 1.0 }, riderY: 0.7, riderZ: -0.75, spread: 0.5, fly: 3.0 },   // Sakura Ejderi: uçan binek (boss'tan düşer)
   mamut: { file: 'yunlu_mamut', spec: MOB_MODELS.yunlu_mamut, riderY: 2.15, riderZ: -0.6, spread: 0.8 },   // dev mastodont: sırtı yerden ~2,4 m
 };
 export const MOUNT = MOUNTS.at;
