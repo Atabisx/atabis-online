@@ -2217,3 +2217,9 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - **Ölüm**: karakter ölünce `Death` klibi bir kez oynar (geriye savrulup sırtüstü düşer), son karede yatar; eskiden model 90° yatırılıyordu, klip yoksa hâlâ o eski yatış kullanılır. Dirilince bekleme/koşuya geçer. Başka oyuncuların ölümünde de aynı.
 - **Öfke** (`s_ofke`, Şövalye 5. yetenek): 30 sn saldırı gücü (+15 +6/sv), saldırı hızı +%15, hareket hızı +%10; 40 mana, 60 sn bekleme. Yetenek `Rage` klibini (2,2 sn çömelip kükreme) oynatır; kızıl halka/kubbe, kükreme anında şok dalgası ve kamera sarsıntısı.
 - Başsız Chrome'da iki klip kare kare doğrulandı (ölüm: sırtüstü düşüş; öfke: çömelme-kasılma). Oyunda/telefonda denenmedi.
+
+### 9.286 Sakura Ejderi: uçan binek + kemikli binek düzeltmesi
+- **Sakura Ejderi Mührü** (`ejder_muhru`, Sv. 60): Boss Vadisi'ndeki Sakura Ejderi'nden %5 düşer; GM kitinde de var. Kullanınca ejdere biner, yerden ~2,2 m yükselip havada süzülür (hafif iniş-çıkış, hareket ederken pembe toz izi). Üstünde saldırı/beceri kullanılır, mühür depoya konmaz.
+- Yükselme yalnız görseldir: konum ve çarpışma yine yerdeki x/z ile sunucuda, yani duvarın/sınırın üstünden geçilmez. Ejderin ayrı bir uçuş klibi yok; bekleme `Idle`, hareket `Run` klibiyle oynar.
+- **Hata düzeltmesi**: kemikli binekler (`kind: 'skel'`, Kızıl Savaş Atı ve ejder) `attachMountModel`'de kemiksiz-model yoluyla (`animatedInstance`) yükleniyordu; artık `skelInstance` ile gerçek klipleriyle yüklenir.
+- Oturuş yeri başsız Chrome'da kapsül biniciyle ayarlandı (sırtta, kanat kökünün arkasında); gerçek karakterle denenmedi.

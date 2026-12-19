@@ -263,6 +263,7 @@ def build_items():
                          'lv': 25, 'price': 0, 'rarity': 2, 'color': '#c9a35a'}
     items['mamut_muhru'] = {'name': 'Yünlü Mamut Mührü', 'slot': 'use', 'desc': 'Kullanınca dev yünlü mamuta biner ya da iner. Mamutun üstünde saldırabilir ve beceri kullanabilirsin; at kadar hızlıdır. Mastodont ve Dev Yünlü Mamut boss\'larından düşer.', 'lv': 40, 'price': 0, 'rarity': 3, 'color': '#b8a58a'}
     items['raptor_muhru'] = {'name': 'Avcı Raptor Mührü', 'slot': 'use', 'desc': 'Kullanınca çevik Avcı Raptora biner ya da iner. Üstünde saldırabilir ve beceri kullanabilirsin; at kadar hızlıdır. Kadim Boss Vadisi bosslarından düşer.', 'lv': 40, 'price': 0, 'rarity': 4, 'color': '#e0802f'}
+    items['ejder_muhru'] = {'name': 'Sakura Ejderi Mührü', 'slot': 'use', 'desc': 'Kullanınca Sakura Ejderine biner ya da iner; havada süzülürsün. Üstünde saldırabilir ve beceri kullanabilirsin. Boss Vadisi\'ndeki Sakura Ejderi\'nden düşer.', 'lv': 60, 'price': 0, 'rarity': 5, 'color': '#ff8ac8'}
     items['savasati_muhru'] = {'name': 'Kızıl Savaş Atı Mührü', 'slot': 'use', 'desc': 'Kullanınca Kızıl Savaş Atına biner ya da iner. Üstünde saldırabilir ve beceri kullanabilirsin; at kadar hızlısın. Boss Vadisi 2\'deki Kızıl Savaş Atı boss\'undan düşer.', 'lv': 40, 'price': 0, 'rarity': 4, 'color': '#c0461a'}
     items['bulut_muhru'] = {'name': 'Bulut Mührü', 'slot': 'use', 'desc': 'Kullanınca ayağının altında bir bulut belirir; bulutun üstünde süzülürsün. Bulutun üstünde saldırabilir ve beceri kullanabilirsin; at kadar hızlısın.',
                             'lv': 1, 'price': 0, 'rarity': 3, 'color': '#cfe6ff'}
@@ -1103,6 +1104,7 @@ if __name__ == '__main__':
                       'color': color, 'speed': 5.2, 'range': rng, 'aggro': 0, 'respawn': 60, 'style': style})
             mobs[key] = b
         _boss('sakura_ejder', 'Sakura Ejderi', 108, 2.2, 1.35, 1.0, 9.0, '#ffb3d0', {'model': 'sakura_ejder', 'breath': '#ff8ac8'})
+        mobs['sakura_ejder'].setdefault('drops', []).append(['ejder_muhru', 0.05])
         _boss('galiark', 'Galiark Kraliçesi', 107, 1.9, 1.3, 1.0, 3.6, '#7a1a2a', {'model': 'galiark'})
         _boss('daelithra', 'Daelithra', 110, 2.1, 1.6, 1.0, 3.4, '#3a1a3a', {'model': 'daelithra', 'sword': '#ff2a4a', 'swordModel': 'daelithra_kilic', 'swordPos': [-0.8, 1.25, 0.3], 'swordScale': 1.3, 'heavy': True})
         _boss('dragona', 'Dragona Savaşçısı', 109, 2.0, 1.7, 1.0, 3.6, '#6a3a5a', {'model': 'dragona', 'heavy': True})

@@ -1760,7 +1760,7 @@ function setMount(p, on) {
     p.group.add(p.horse.root);
   } else if (kind && !p.horse) {
     // önce kodla çizilmiş at görünür, binek modeli yüklenince onunla değişir
-    p.horse = buildMob({ shape: 'horse', color: kind === 'savasati' ? '#6a2a1a' : kind === 'kaplan' ? '#3a3632' : kind === 'raptor' ? '#c9702a' : kind === 'mamut' ? '#8a7a6a' : '#6b4a2e', scale: 1 }, null);
+    p.horse = buildMob({ shape: 'horse', color: kind === 'ejder' ? '#ff8ac8' : kind === 'savasati' ? '#6a2a1a' : kind === 'kaplan' ? '#3a3632' : kind === 'raptor' ? '#c9702a' : kind === 'mamut' ? '#8a7a6a' : '#6b4a2e', scale: 1 }, null);
     p.group.add(p.horse.root);
     p.horse.onModel = () => { if (p.mounted) seatRider(p); };
     attachMountModel(p.horse, kind);
@@ -2791,7 +2791,7 @@ function iconBuilder(key, def) {
   if (def.glove) return () => icons.gloveMesh();
   if (def.timed && def.timed.kind === 'expring') return () => icons.ringMesh('#ffd23f');
   if (def.timed) return () => potionModelOf({ ...def, color: def.color || '#e0453a' });
-  if (key === 'at_muhru' || key === 'savas_muhru' || key === 'mamut_muhru' || key === 'raptor_muhru' || key === 'savasati_muhru') return () => mountIcon(key === 'savasati_muhru' ? 'tekboynuz' : key === 'at_muhru' ? 'at' : key === 'mamut_muhru' ? 'yunlu_mamut' : key === 'raptor_muhru' ? 'raptor_binek' : 'kaplan_binek');
+  if (key === 'at_muhru' || key === 'savas_muhru' || key === 'mamut_muhru' || key === 'raptor_muhru' || key === 'savasati_muhru' || key === 'ejder_muhru') return () => mountIcon(key === 'ejder_muhru' ? 'ejder_yavru' : key === 'savasati_muhru' ? 'tekboynuz' : key === 'at_muhru' ? 'at' : key === 'mamut_muhru' ? 'yunlu_mamut' : key === 'raptor_muhru' ? 'raptor_binek' : 'kaplan_binek');
   if (key === 'bulut_muhru') return () => buildCloudMount().root;
   if (key === 'isin_yuzugu') return () => icons.ringMesh();
   return null;
@@ -2812,7 +2812,7 @@ const ICON_POSE = { pet: { ry: 0.45, rx: 0.06 }, weapon: { rz: -0.8, ry: 0.35 },
 function itemIcon(key, def, size = 26, slot) {
   if (def && key) {
     const b = iconBuilder(key, def);
-    const url = b && icons.iconURL(key, b, key === 'at_muhru' || key === 'savas_muhru' || key === 'mamut_muhru' || key === 'raptor_muhru' || key === 'savasati_muhru' ? MOUNT_ICON_POSE : ICON_POSE[def.slot]);
+    const url = b && icons.iconURL(key, b, key === 'at_muhru' || key === 'savas_muhru' || key === 'mamut_muhru' || key === 'raptor_muhru' || key === 'savasati_muhru' || key === 'ejder_muhru' ? MOUNT_ICON_POSE : ICON_POSE[def.slot]);
     if (url) return `<img class="ico3d" src="${url}" width="${size + 8}" height="${size + 8}" alt="" draggable="false">`;
   }
   return iconSvg(def, size, slot);
@@ -3528,7 +3528,7 @@ function updateSkillCooldowns() {
 // ---------- at ve balık butonları ----------
 const mountBtn = document.getElementById('mountBtn'), fishBtn = document.getElementById('fishBtn');
 mountBtn.addEventListener('click', () => {
-  const it = inv.inventory.find((i) => i.key === 'savasati_muhru') || inv.inventory.find((i) => i.key === 'raptor_muhru') || inv.inventory.find((i) => i.key === 'mamut_muhru') || inv.inventory.find((i) => i.key === 'savas_muhru') || inv.inventory.find((i) => i.key === 'at_muhru');
+  const it = inv.inventory.find((i) => i.key === 'ejder_muhru') || inv.inventory.find((i) => i.key === 'savasati_muhru') || inv.inventory.find((i) => i.key === 'raptor_muhru') || inv.inventory.find((i) => i.key === 'mamut_muhru') || inv.inventory.find((i) => i.key === 'savas_muhru') || inv.inventory.find((i) => i.key === 'at_muhru');
   if (it && socket) socket.emit('useItem', it.uid);
 });
 let fishState = 'idle';
@@ -3543,9 +3543,9 @@ function setFishState(st) {
   fishBtn.textContent = st === 'idle' ? 'Olta at' : st === 'wait' ? 'Bekle…' : 'ÇEK!';
 }
 function updateToolButtons() {
-  mountBtn.style.display = inv.inventory.some((i) => i.key === 'at_muhru' || i.key === 'savas_muhru' || i.key === 'mamut_muhru' || i.key === 'raptor_muhru' || i.key === 'savasati_muhru') ? 'flex' : 'none';
+  mountBtn.style.display = inv.inventory.some((i) => i.key === 'at_muhru' || i.key === 'savas_muhru' || i.key === 'mamut_muhru' || i.key === 'raptor_muhru' || i.key === 'savasati_muhru' || i.key === 'ejder_muhru') ? 'flex' : 'none';
   // düğmede bineğin kendi 3D simgesi (at ya da savaş kaplanı)
-  const mk = inv.inventory.some((i) => i.key === 'savasati_muhru') ? 'savasati_muhru' : inv.inventory.some((i) => i.key === 'raptor_muhru') ? 'raptor_muhru' : inv.inventory.some((i) => i.key === 'mamut_muhru') ? 'mamut_muhru' : inv.inventory.some((i) => i.key === 'savas_muhru') ? 'savas_muhru' : 'at_muhru';
+  const mk = inv.inventory.some((i) => i.key === 'ejder_muhru') ? 'ejder_muhru' : inv.inventory.some((i) => i.key === 'savasati_muhru') ? 'savasati_muhru' : inv.inventory.some((i) => i.key === 'raptor_muhru') ? 'raptor_muhru' : inv.inventory.some((i) => i.key === 'mamut_muhru') ? 'mamut_muhru' : inv.inventory.some((i) => i.key === 'savas_muhru') ? 'savas_muhru' : 'at_muhru';
   if (mountBtn.style.display !== 'none' && (mountBtn.dataset.k !== mk || !mountBtn.querySelector('img'))) {
     mountBtn.dataset.k = mk; mountBtn.innerHTML = itemIcon(mk, ITEMS[mk], 34);
   }
@@ -5258,6 +5258,9 @@ function loop() {
     } else if (!updateAtkAnim(p, dt)) setAnim(p, p.moving && p.swingT <= 0 && !p.mounted ? 'Run' : idleName);
     if (p.mixer) p.mixer.update(dt);
     if (p.mounted && p.horse) p.horse.update(clock.elapsedTime, p.moving, 0, dt);
+    { const ft = p.mounted && p.horse && p.horse.modelLoaded && MOUNTS[p.mounted] && MOUNTS[p.mounted].fly || 0; p.flyH = (p.flyH || 0) + (ft - (p.flyH || 0)) * Math.min(1, dt * 2.5);   // Sakura Ejderi: yerden yükselip havada süzülür
+      if (p.flyH > 0.02 && p.horse && p.model) { const bob = Math.sin(clock.elapsedTime * 1.9) * 0.12 * (p.flyH / Math.max(0.1, ft || p.flyH)); p.horse.root.position.y = p.flyH + bob; p.model.parent.position.y = riderBaseY(p) + p.flyH + bob; if (p.moving && Math.random() < dt * 8) { const gp = p.group.position; fx.emit(gp.x + (Math.random() - 0.5) * 1.6, gp.y + p.flyH - 0.4, gp.z + (Math.random() - 0.5) * 1.6, { vy: -0.3, color: '#ffc4e0', life: 0.9, size: 0.3 }); } }
+      else if (p.horse && p.horse.root.position.y) p.horse.root.position.y = 0; }
     if (p.mounted === 'bulut' && p.horse && p.model) {       // bulutla birlikte hafifçe süzülür; giderken arkada bulut izi
       p.model.parent.position.y = riderBaseY(p) + Math.sin(clock.elapsedTime * 1.7) * 0.05;
       if (p.moving && Math.random() < dt * 14) { const gp = p.group.position; fx.emit(gp.x + (Math.random() - 0.5) * 0.8, gp.y + 0.15, gp.z + (Math.random() - 0.5) * 0.8, { vy: 0.2, color: '#e8f4ff', life: 0.9, size: 0.45 }); }
@@ -5331,7 +5334,7 @@ function loop() {
     d.t += dt;
     if (d.iconSpr && !d.iconSpr.userData.done) {
       const df = ITEMS[d.key], bl = df && iconBuilder(d.key, df);
-      const url = bl && icons.iconURL(d.key, bl, d.key === 'at_muhru' || d.key === 'savas_muhru' || d.key === 'mamut_muhru' || d.key === 'raptor_muhru' || key === 'savasati_muhru' ? MOUNT_ICON_POSE : ICON_POSE[df.slot]);
+      const url = bl && icons.iconURL(d.key, bl, d.key === 'at_muhru' || d.key === 'savas_muhru' || d.key === 'mamut_muhru' || d.key === 'raptor_muhru' || key === 'savasati_muhru' || key === 'ejder_muhru' ? MOUNT_ICON_POSE : ICON_POSE[df.slot]);
       if (url) {
         d.iconSpr.userData.done = true;
         new THREE.TextureLoader().load(url, (tex) => {
