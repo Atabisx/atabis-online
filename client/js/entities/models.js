@@ -411,6 +411,22 @@ export function skelInstance(gltf, spec) {
       for (let i = 1; i < bb.length; i++) rotAbout(bb[i], Math.max(0, -Math.cos(gPh + off)) * (G.flex || 0.8) * gMove);   // alt bacak ileri savrulurken dizden bükülür
     }
   };
+  // vuruş klibi olmayan (atk = Idle) yaratıklar: kodla "baş üstünden aşağı" vuruş — geriye gerilir, öne çöker, yerine döner
+  const chop = !!C.atk && C.atk === C.idle && spec.chop !== false;
+  let chopT = -1;
+  const ss = (x) => { x = x < 0 ? 0 : x > 1 ? 1 : x; return x * x * (3 - 2 * x); };
+  const chopStep = (dt) => {
+    if (chopT < 0) return;
+    chopT += dt;
+    const D = spec.chopDur || 0.75, u = chopT / D;
+    let pitch, fwd;
+    if (u < 0.45) { const k = ss(u / 0.45); pitch = -0.38 * k; fwd = -0.05 * k; }                 // silahı başının üstüne kaldırır: gövde geriye
+    else if (u < 0.6) { const k = ss((u - 0.45) / 0.15); pitch = -0.38 + 0.98 * k; fwd = -0.05 + 0.3 * k; }   // hızla aşağı indirir
+    else if (u < 0.75) { pitch = 0.6; fwd = 0.25; }                                                 // vuruşta kısa süre kalır
+    else { const k = ss((u - 0.75) / 0.25); pitch = 0.6 * (1 - k); fwd = 0.25 * (1 - k); }
+    if (u >= 1) { chopT = -1; pitch = 0; fwd = 0; }
+    holder.rotation.x = pitch * (spec.chopPitch || 1); holder.position.z = fwd * spec.size;
+  };
   const baseY = model.position.y;
   let tt = Math.random() * 10;
   function fadeTo(a, d = 0.2) {
@@ -435,7 +451,7 @@ export function skelInstance(gltf, spec) {
     if (spec.hover) model.position.y = baseY + spec.hover * spec.size * (0.35 + 0.08 * Math.sin(tt * 2.2));
     if (!C.atk) holder.position.z = (atk || 0) * 0.18 * spec.size;
     if (!dead) {
-      if (atk > 0 && lastAtk === 0 && C.atk) once(C.atk, 0.9);
+      if (atk > 0 && lastAtk === 0 && C.atk) { if (chop) chopT = 0; else once(C.atk, 0.9); }
       lastAtk = atk > 0 ? atk : 0;
       if (oneShot && (!oneShot.isRunning() || oneShot.time >= oneShot.getClip().duration - 0.05)) oneShot = null;
       // uzun süre boşta kalınca ara sıra böğürür
@@ -449,6 +465,7 @@ export function skelInstance(gltf, spec) {
       }
     }
     mixer.update(dt);
+    if (chop) chopStep(dt);
     if (G) gaitStep(moving, dt);
   }
   return {

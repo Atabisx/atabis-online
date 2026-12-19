@@ -2241,3 +2241,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.291 Öfke ve ölüm animasyonu düzeldi
 - `kq_ofke` / `kq_olum` klipleri Unreal kemik adları (`pelvis`, `thigh_l`…) taşıyordu; oyun mixamo adlarıyla eşlediği için yalnız baş hareket ediyor, karakter boş duruyordu. Yükleme sırasında adlar mixamo karşılıklarına çevriliyor (`ue2mx`). Başsız Chrome'da savaşçı modelinde çömelme/kasılma doğru oynuyor; telefonda denenmedi.
+
+### 9.292 Bosslar baş üstünden aşağı vurur
+- Yalnız `Idle` klibi olan yaratıklar (Galiark Kraliçesi, Dragona, Kurt Adam, Kızıl Savaş Atı, Şeytani Örümcek) vururken Idle klibini baştan oynatıp sıçrıyordu. Artık kodla doğal bir vuruş yapıyorlar: gövde geriye gerilir (silah başın üstünde), hızla öne-aşağı çöker, kısa kalır, yerine döner (`skelInstance` içinde `chop`, `chopDur`/`chopPitch` ile ayarlanır). Başsız Chrome'da Galiark ile bakıldı; telefonda ve silahın gerçek konumuyla denenmedi.
