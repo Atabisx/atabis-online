@@ -1005,6 +1005,7 @@ SKILLS = {
         sk('s_firtina', 'Kasırga', 'Havaya sıçrayıp dönerek yere çakılır; çevresindekileri biçer ve 1 saniye sersemletir.', 'aoe', 25, 4, 10, '#ff7a2a', radius=4.5, mult=1.3, multLv=0.1, combo=1, stun=1.2),
         sk('s_hamle', 'Yıldırım Atılışı', 'İleri atılır, vardığı yerdeki düşmanlara vurur.', 'dash', 20, 3, 12, '#ff5a1a', radius=3, dist=7, mult=1.8, multLv=0.14, combo=2),
         sk('s_demir', 'Tunç Deri', '60 saniye savunmanı artırır.', 'self', 30, 3, 60, '#ffb02e', buff={'stat': 'def', 'base': 10, 'perLv': 4, 'dur': 60}),
+        sk('s_ofke', 'Öfke', 'Çömelip kükrer; 30 saniye saldırı gücünü, saldırı hızını ve hareket hızını artırır (Metin2 Şövalye öfkesi).', 'self', 40, 3, 60, '#ff2a1a', buff={'stat': 'atk', 'base': 15, 'perLv': 6, 'dur': 30, 'extra': {'atkspeed': 15, 'movespeed': 10}}),
     ],
     'ninja': [
         sk('n_golge', 'Gölge Darbesi', 'Hedefin arkasına sıçrar; her zaman kritik vuran, kısa süre sersemleten sinsi bir darbe.', 'single', 18, 3, 7, '#3fe0ff', range=4.8, mult=2.0, multLv=0.15, crit=True, combo=2, stun=0.8),

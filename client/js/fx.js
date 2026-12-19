@@ -1155,6 +1155,12 @@ function signature(sk, ctx, K, tier) {
       hits(null, 360); end(800, e.x, e.z, { r: 2, smoke: '#3a2018' });
       break;
     }
+    case 's_ofke': {   // Öfke: yerden kızıl halkalar yükselir, kükreme anında şok dalgası ve ekran sarsıntısı
+      risingRings(f.x, f.z, '#ff3a1a', 5, 1.8, 3.4, { follow });
+      later(() => { flash(f.x, 1.6, f.z, '#ff5a2a', 120, 0.9); shockwave(f.x, f.z, 6.5, '#ff4a2a', 0.8); groundSlam(f.x, f.z, '#ff3a1a', 3.4, 1.1); shakeCam(0.7, 0.5, f.x, f.z); }, 1000);
+      end(2200, f.x, f.z, { r: 3, smoke: '#3a1008' });
+      break;
+    }
     case 's_demir': {
       risingRings(f.x, f.z, cols[1], 4, 1.5, 2.6, { follow });
       later(() => { flash(f.x, 1.6, f.z, cols[1], 80, 0.5); shockwave(f.x, f.z, 3, cols[0], 0.5); shakeCam(0.2, 0.2, f.x, f.z); }, 260);
@@ -2224,6 +2230,12 @@ function skillBody(sk0, ctx, tier) {
       }, 140);
       break;
     }
+    case 's_ofke':    // Öfke: kan kırmızısı kubbe, yerden yükselen kor, toplanan enerji
+      if (follow) dome(follow, '#ff3a1a', 2.2, 1.9);
+      charge(follow, null, '#ff3a1a', 1.0);
+      if (follow) { later(() => burst(follow.x, 1.1, follow.z, ['#ff3a1a', '#ffb02e'], 40, 7, { size: 0.26, life: 0.6 }), 1000); orbit(follow, '#ff5a2a', 1.7, 6, 1.0, 1.6); }
+      magicCircle(f.x, f.z, 2.6, '#ff3a1a', 2.0, { follow });
+      break;
     case 's_demir':    // demir beden: rün halkaları, dönen çelik kıymıklar, kalkan küresi
       // imza: çelik altıgen kalkan kubbesi
       if (follow) dome(follow, '#dfe6ee', 1.6, 1.45);

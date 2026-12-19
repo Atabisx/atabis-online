@@ -2211,3 +2211,9 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Sunucu (`treant.js`): `bossCfg.moves` olan boss'lar yumruğu sırayla down → double → sweep → stomp yapar; her kipin kendi alanı/süresi/hasarı var (çift: büyük alan, yatay: önde daire, ayak: boss etrafında geniş halka). Hasar yalnız temas anında (`delay` sonunda). `trCast.mv` istemciye gider; telegraf dairesi hasar alanıyla aynı.
 - Etkin boss'lar (iki kol iskeleti doğrulananlar): Dragona Savaşçısı, Uzaylı (lb_uzayli), Sırtlan (lb_sirtlan). Diğer boss'lar eski yumruğunu korur.
 - Test: başsız Chrome'da dragona için dört kipin kareleri görüldü; Uzaylı/Sırtlan için yalnız iskelet bulundu; telefonda ve sunucuda denenmedi.
+
+### 9.285 Ölüm animasyonu + Şövalye "Öfke" yeteneği
+- Kullanıcının getirdiği iki Unreal-iskeletli animasyon (`Hit - landing impact`, `Action - monster transformation`) mesh'ten arındırılıp `client/models/anim/kq_olum.glb` (88 KB) ve `kq_ofke.glb` (149 KB) oldu; mevcut KinemIQ klipleriyle aynı yoldan (`kqClips` → `retargetClips`) bütün sınıf modellerine uyarlanıyor.
+- **Ölüm**: karakter ölünce `Death` klibi bir kez oynar (geriye savrulup sırtüstü düşer), son karede yatar; eskiden model 90° yatırılıyordu, klip yoksa hâlâ o eski yatış kullanılır. Dirilince bekleme/koşuya geçer. Başka oyuncuların ölümünde de aynı.
+- **Öfke** (`s_ofke`, Şövalye 5. yetenek): 30 sn saldırı gücü (+15 +6/sv), saldırı hızı +%15, hareket hızı +%10; 40 mana, 60 sn bekleme. Yetenek `Rage` klibini (2,2 sn çömelip kükreme) oynatır; kızıl halka/kubbe, kükreme anında şok dalgası ve kamera sarsıntısı.
+- Başsız Chrome'da iki klip kare kare doğrulandı (ölüm: sırtüstü düşüş; öfke: çömelme-kasılma). Oyunda/telefonda denenmedi.

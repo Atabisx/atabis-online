@@ -624,7 +624,7 @@ const modelReady = (async () => {
   if (atk) { try { atk.scene.rotation.y = calibrate(atk.scene).faceOffset - calib.faceOffset; } catch (e) { console.warn('Kılıç animasyonu hazırlanamadı', e); } }
   // KinemIQ / Quaternius kılıç animasyonları (CC0): kılıçla bekleme, kılıç savurma, kılıçla savunma
   const kq = {};
-  await Promise.all([['idle', 'kq_kilic_bekle'], ['slash', 'kq_kilic_vurus'], ['block', 'kq_kilic_blok']].map(async ([k, f]) => {
+  await Promise.all([['idle', 'kq_kilic_bekle'], ['slash', 'kq_kilic_vurus'], ['block', 'kq_kilic_blok'], ['death', 'kq_olum'], ['rage', 'kq_ofke']].map(async ([k, f]) => {
     const g2 = await loadGlb(`models/anim/${f}.glb`); if (!g2) return;
     try { g2.scene.rotation.y = calibrate(g2.scene).faceOffset - calib.faceOffset; kq[k] = g2; } catch (e) { console.warn('KinemIQ animasyonu hazırlanamadı', f, e); }
   }));
@@ -1813,6 +1813,7 @@ const MOVES = {
   s_firtina: { dur: 0.95, jump: 1.6, jumpAt: [0.05, 0.9], spin: 3, combos: [[0.2, 0], [0.45, 1], [0.84, 2]] },
   s_hamle: { dur: 0.5, lean: 0.5, lunge: 0.8, combos: [[0.55, 2]] },
   s_demir: { dur: 0.8, jump: 0.55, jumpAt: [0.05, 0.48], cast: 'raise' },
+  s_ofke: { dur: 2.2, clip: 'Rage' },
   n_golge: { dur: 0.6, jump: 1.1, jumpAt: [0, 0.6], flip: 1, lunge: 1.2, combos: [[0.6, 2]] },
   n_zehir: { dur: 0.45, lean: 0.25, combos: [[0, 1]] },
   n_yagmur: { dur: 1.0, jump: 2.6, jumpAt: [0, 0.85], flip: -1, spin: 0.5, combos: [[0.3, 0], [0.5, 1], [0.82, 2]] },
@@ -1917,6 +1918,7 @@ function startMove(p, sk) {
   p.move = { spec, t: 0, fired: 0 };
   if (spec.cast) { p.castT = p.castDur = Math.max(0.6, spec.dur); p.castKind = spec.cast; }
   if (spec.bow) { p.swingT = SWING_T; p.combo = 0; }
+  if (spec.clip && p.actions && p.actions[spec.clip] && !p.mounted) { p.swingT = 0; playOnce(p, spec.clip); }   // hazır kemik klibi (Öfke)
 }
 const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
 function nearMe(p, r) { const me = players[myId]; return !me || p === me || Math.hypot(me.group.position.x - p.group.position.x, me.group.position.z - p.group.position.z) < r; }
@@ -2160,6 +2162,8 @@ function kqClips(sc, kq) {
     const c = one(kq.block, 'kqblock');
     if (c) { const sub = THREE.AnimationUtils.subclip(c, 'Block', 0, 30, 30); sub.userData = { speed: 1.4 }; out.push(sub); }
   }
+  if (kq.death) { const c = one(kq.death, 'Death'); if (c) { c.userData = { speed: 1.0 }; out.push(c); } }   // ölüm: geriye savrulup sırtüstü yere düşer (son kare yatışta kalır)
+  if (kq.rage) { const c = one(kq.rage, 'Rage'); if (c) { c.userData = { speed: 1.0 }; out.push(c); } }     // Öfke: çömelip güç toplar, kasılır (Şövalye)
   return out;
 }
 // tek seferlik klip (savunma): bekleme/koşmanın üstüne kısa süre oynar
@@ -3371,6 +3375,7 @@ const SKILL_ICONS = {
   s_ucluk: '<path d="M4 20 14 4"/><path d="M8 21 18 6"/><path d="M12 22 21 9"/>',
   s_firtina: '<path d="M12 3a9 9 0 1 1-8.5 6"/><path d="M12 7a5 5 0 1 1-4.7 3.3"/><path d="m12 12 7-9"/><path d="m17 3 2 0 0 2"/>',
   s_hamle: '<path d="M3 12h13"/><path d="m12 6 6 6-6 6"/><path d="M3 7h5"/><path d="M3 17h5"/><path d="M21 4v16"/>',
+  s_ofke: '<path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-6 1-10z"/><path d="M9 20c0-2 1-3 3-3s3 1 3 3"/>',
   s_demir: '<path d="M12 2 4 5v6c0 5 3.5 9 8 11 4.5-2 8-6 8-11V5z"/><path d="M12 7v10"/><path d="M8 11h8"/>',
   n_golge: '<path d="M14 3a8 8 0 1 0 7 11 6 6 0 0 1-7-11z"/><path d="m3 21 7-7"/><path d="m8 14 2 2"/>',
   n_zehir: '<path d="M12 3s5 6 5 10a5 5 0 0 1-10 0c0-4 5-10 5-10z"/><path d="m4 21 5-5"/><path d="m6 15 3 3"/>',
@@ -5247,7 +5252,10 @@ function loop() {
     p.group.rotation.y = angleLerp(p.group.rotation.y, p.ry, 1 - Math.exp(-14 * dt));
     // kılıç tutan karakter dururken KinemIQ kılıçla bekleme duruşunda
     const idleName = p.actions.SwordIdle && p.look && false && p.look.weapon && !p.mounted ? 'SwordIdle' : 'Idle';
-    if (!updateAtkAnim(p, dt)) setAnim(p, p.moving && p.swingT <= 0 && !p.mounted ? 'Run' : idleName);
+    const deadNow = p.id === myId ? amDead : p.dead;
+    if (deadNow && p.actions.Death && !p.mounted) {   // ölüm klibi: bir kez oynar, son karede yatar
+      if (p.current !== 'Death') { const a = p.actions.Death, from = p.actions[p.current]; a.reset(); a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; a.setEffectiveTimeScale(1); a.setEffectiveWeight(1); a.play(); if (from && from !== a) a.crossFadeFrom(from, 0.1, false); p.current = 'Death'; p.atkT = 0; }
+    } else if (!updateAtkAnim(p, dt)) setAnim(p, p.moving && p.swingT <= 0 && !p.mounted ? 'Run' : idleName);
     if (p.mixer) p.mixer.update(dt);
     if (p.mounted && p.horse) p.horse.update(clock.elapsedTime, p.moving, 0, dt);
     if (p.mounted === 'bulut' && p.horse && p.model) {       // bulutla birlikte hafifçe süzülür; giderken arkada bulut izi
@@ -5269,7 +5277,7 @@ function loop() {
     if (p.staffSpec && p.wMesh && !p.dead && nearMe(p, 45)) fx.staffMagic(p.wMesh, p.staffSpec, clock.elapsedTime, dt);
     fx.beamTick(clock.elapsedTime);
     try { updateWeaponTrail(p, dt); } catch (e) { p.trail = null; }
-    if (p.model) { if (p.id === myId ? amDead : p.dead) p.model.parent.rotation.x = -Math.PI / 2; else if (!p.move) p.model.parent.rotation.x = 0; }
+    if (p.model) { if (p.id === myId ? amDead : p.dead) p.model.parent.rotation.x = p.actions && p.actions.Death && !p.mounted ? 0 : -Math.PI / 2; else if (!p.move) p.model.parent.rotation.x = 0; }
     if (p.spirit) {
       // ruh: havada süzülür, hafifçe sallanır, yakına gelen oyuncuya döner
       const sp = p.spirit, t = clock.elapsedTime + sp.phase;
