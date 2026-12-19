@@ -3883,16 +3883,19 @@ function bossHitFeel(m, p, target, noSlide) {
 function slamStrike(c, m, pos) {
   const col = c.th === 'dark' ? '#8a4aff' : c.th === 'wood' ? '#c8782a' : '#ff5a2a';
   teleDisc(c.x, c.z, c.r, c.delay, null); teleRing(c.x, c.z, c.r2, c.delay, c.th === 'dark' ? '#b08aff' : '#ff8a4a');
-  const rig = makeSlamRig(m.v.root), sc = Math.min(1.7, Math.max(0.8, ((rig.L1 + rig.L2) || 2.5) / 2.6));
-  m.slam = { t0: performance.now(), D: c.delay, gx: c.x, gz: c.z, hit: false, onHit: (x, z) => {
-    fx.handSlam(x, z, sc, col); sfx.hit('stone', true, { x, z });
+  const dra = m.def.style && m.def.style.model === 'dragona';   // Dragona: SOL elle sert vurur + ağzından zehir fırlatır
+  const rig = makeSlamRig(m.v.root, dra) || makeSlamRig(m.v.root), sc = Math.min(1.7, Math.max(0.8, ((rig.L1 + rig.L2) || 2.5) / 2.6)) * (dra ? 1.3 : 1);
+  m.slam = { t0: performance.now(), D: c.delay, gx: c.x, gz: c.z, hit: false, left: dra && !!makeSlamRig(m.v.root, true), hard: dra, onHit: (x, z) => {
+    fx.handSlam(x, z, sc, dra ? '#6aff3a' : col); sfx.hit('stone', true, { x, z });
+    if (dra) { fx.camShake(1.1, 0.5, x, z); poisonCloud(c.x, c.z, c.r); }
   } };
+  if (dra) setTimeout(() => { if (mobs[m.id]) poisonSpit(m, c.x, c.z, 330); }, Math.max(0, c.delay - 200));
 }
 function treantCastFx(c) {
   const m = mobs[c.id]; if (m) m.tr = { kind: c.kind, t0: performance.now(), D: c.delay };
   const pos = m ? m.v.root.position : { x: c.x, z: c.z };
   const sm = m && m.def && m.def.style && m.def.style.model;
-  if (c.kind === 'punch' && m && !m.v.treantFists && !(m.def.style && m.def.style.fireSlam) && sm !== 'orumcek' && sm !== 'mantar' && makeSlamRig(m.v.root)) { slamStrike(c, m, pos); return; }
+  if (c.kind === 'punch' && m && !m.v.treantFists && !(m.def.style && m.def.style.fireSlam) && sm !== 'orumcek' && sm !== 'mantar' && (makeSlamRig(m.v.root) || makeSlamRig(m.v.root, true))) { slamStrike(c, m, pos); return; }
   if (sm === 'mantar' && c.th === 'poison') { poisonCast(c, m, pos); return; }
   if (sm === 'dragona' && c.kind !== 'punch') { poisonCast(c, m, pos); return; }   // Dragona: yumruk eliyle, diğer yetenekler ağzından zehir
   if (sm === 'orumcek' && c.kind === 'punch') { clawStrike(c, m, pos); return; }

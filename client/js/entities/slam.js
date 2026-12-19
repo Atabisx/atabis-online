@@ -8,12 +8,14 @@ const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3
 const wp = (o, v) => o.getWorldPosition(v);
 
 // sağ kol adları: Mixamo, Bip001, bip01, Rigify (ORG/DEF), upper_arm.R vb.
-const UPPER = [/^mixamorig:?RightArm$/i, /^Bip001[-_ ]R[-_ ]?UpperArm$/i, /^bip01_r_upperarm$/i, /^(Devil1_)?RightArm$/, /^upper_arm[._-]?R$/i];
+const UPPER_L = [/^mixamorig:?LeftArm$/i, /^Bip001[-_ ]L[-_ ]?UpperArm$/i, /^bip01_l_upperarm$/i, /^(Devil1_)?LeftArm$/, /^upper_arm[._-]?L$/i];
+const UPPER_R = [/^mixamorig:?RightArm$/i, /^Bip001[-_ ]R[-_ ]?UpperArm$/i, /^bip01_r_upperarm$/i, /^(Devil1_)?RightArm$/, /^upper_arm[._-]?R$/i];
 const rx = (re) => (o) => o.isBone && re.test(o.name);
 const firstChild = (b, re) => b.children.find((o) => o.isBone && re.test(o.name));
 
-export function makeSlamRig(root) {
-  if (root.userData._slamRig !== undefined) return root.userData._slamRig;
+export function makeSlamRig(root, left) {
+  const KEY = left ? '_slamRigL' : '_slamRig', UPPER = left ? UPPER_L : UPPER_R;
+  if (root.userData[KEY] !== undefined) return root.userData[KEY];
   // yalnızca gerçekten deriye bağlı kemikler (bazı modellerde aynı adlı kılavuz kemikler de bulunur)
   const set = new Set(); root.traverse((o) => { if (o.isSkinnedMesh && o.skeleton) o.skeleton.bones.forEach((b) => set.add(b)); });
   const bones = [...set]; if (!bones.length) root.traverse((o) => { if (o.isBone) bones.push(o); });
@@ -23,7 +25,7 @@ export function makeSlamRig(root) {
     const f2 = firstChild(b, /fore|lower/i), h2 = f2 && firstChild(f2, /hand/i);
     if (f2 && h2) { up = b; fore = f2; hand = h2; break; }
   }
-  if (!up) return (root.userData._slamRig = null);
+  if (!up) return (root.userData[KEY] = null);
   // omurga: köprücükten (varsa) yukarı doğru en fazla 3 kemik; kök/armature atlanır
   const spine = []; let p = up.parent;
   while (p && p.isBone && spine.length < 3) { if (/hip|pelvis/i.test(p.name)) break; if (/spine|chest|torso|abdomen/i.test(p.name)) spine.push(p); p = p.parent; }
@@ -36,7 +38,7 @@ export function makeSlamRig(root) {
     if (sh && ft) legs.push({ th: b, sh, ft });
   }
   const rig = { up, fore, hand, spine, legs: legs.slice(0, 2), L1: 0, L2: 0 };
-  root.userData._slamRig = rig; return rig;
+  root.userData[KEY] = rig; return rig;
 }
 
 // dünya uzayında: bone'un child'a bakan yönünü hedef yöne çevirir
@@ -81,7 +83,7 @@ function measure(rig, root) {
 export function slamAnimate(m, groundH) {
   const s = m.slam; if (!s) return;
   const t = performance.now() - s.t0, T_END = s.D + 700;
-  const root = m.v.root, rig = makeSlamRig(root); if (!rig) { m.slam = null; return; }
+  const root = m.v.root, rig = makeSlamRig(root, s.left); if (!rig) { m.slam = null; return; }
   if (!rig.L1) measure(rig, root);
   if (t > T_END) { rig.up.scale.copy(rig.sc0); m.slam = null; return; }
   rig.up.scale.copy(rig.sc0);   // her kare başlangıç ölçeğinden başla (mixer ölçeği sıfırlamayabilir)
@@ -98,7 +100,7 @@ export function slamAnimate(m, groundH) {
   }
 
   // zaman çizelgesi: 0..W hazırlık (geri yaslan + kol kalkar), W..D-STRIKE tepe (titreme), D-STRIKE..D iniş, D..D+120 bekle, sonra toparlan
-  const STRIKE = 190, W = Math.max(300, s.D - STRIKE - 120);
+  const STRIKE = s.hard ? 120 : 190, W = Math.max(300, s.D - STRIKE - 120);
   let raise = 0, strike = 0, rec = 0;
   if (t < s.D - STRIKE) raise = ease(cl(t / W)); else raise = 1;
   if (t >= s.D - STRIKE) strike = Math.pow(cl((t - (s.D - STRIKE)) / STRIKE), 2.2);   // hızlanarak iner
@@ -108,7 +110,7 @@ export function slamAnimate(m, groundH) {
   const gyG = groundH(s.gx, s.gz), hold0 = L * 0.97;
   if (s.sl === undefined) { const cn = (hold0 * 0.9 + gyG - (rig.hipY - rig.dropMax)) / rig.Ls; s.sl = Math.min(0.9, Math.max(0.45, Math.acos(Math.min(1, Math.max(-1, cn))) - rig.phi0)); }
   const lean = (-0.30 * lift + s.sl * strike) * body;          // gövde: önce geri, sonra öne çök
-  const twist = (-0.45 * lift + 0.30 * strike) * body;         // omuzlar: geri döner, sonra ileri
+  const twist = (-0.45 * lift + 0.30 * strike) * body * (s.left ? -1 : 1);         // omuzlar: geri döner, sonra ileri
   const shake = (t > W * 0.7 && t < s.D - STRIKE ? Math.sin(t * 0.09) * 0.02 : 0);
 
   // gövde: omurga kemiklerine eşit dağıt (dünya yan ekseni = pitch, dikey eksen = burulma)
@@ -130,7 +132,7 @@ export function slamAnimate(m, groundH) {
   } else crouch = rig.dropMax * kn;
   root.position.x += f.x * lunge; root.position.z += f.z * lunge; root.position.y -= crouch;
   // vuruş anında kol hafifçe uzar (en çok %40): kısa kollu devlerin eli de yere yetişir (yumruk iri görünür)
-  const sc = 1 + 0.5 * strike * body; if (sc > 1.001) rig.up.scale.copy(rig.sc0).multiplyScalar(sc);
+  const sc = 1 + (s.hard ? 0.6 : 0.5) * strike * body; if (sc > 1.001) rig.up.scale.copy(rig.sc0).multiplyScalar(sc);
   root.updateMatrixWorld(true);
   const Le = L * sc, L1e = rig.L1 * sc, L2e = rig.L2 * sc;
 

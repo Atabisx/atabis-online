@@ -2191,3 +2191,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.280 Dragona Savaşçısı gerçekten elle vuruyor
 - Sebep: Dragona boss işaretli olmadığı için Treant yapay zekâsını almıyor, düz yaratık vuruşu yapıyordu (kılıç gidince hiçbir şey görünmüyordu). Artık `treant` + `bossCfg {theme dark, fw 2.6, dmg 0.5}`: yakında elini kaldırıp yere/karaktere vurur (9.277 kol IK, geri savurma, ekran hissi), diğer yetenekleri ağzından zehir tükürerek yapar. Telefonda denenmedi.
+
+### 9.281 Dragona: sol elle sert vuruş + ağzından zehir
+- `slam.js`: `makeSlamRig(root, left)` sol kol zinciri (Bip001 L UpperArm vb.), sol kolda burulma işareti ters; `s.hard` ile daha kısa/hızlı iniş (120 ms) ve %60'a kadar kol uzaması.
+- Dragona yumruğu: sol el kalkıp yere sertçe iner, yeşil el darbesi + kamera sarsıntısı + zehir bulutu; darbeden hemen önce ağzından zehir fırlatır (`poisonSpit`). Diğer yetenekleri zaten ağızdan zehir.
+- Test: başsız Chrome'da sol kol kalkıp iniyor (görsel doğrulandı); gerçek oyunda/telefonda denenmedi.
