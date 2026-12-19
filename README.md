@@ -2257,3 +2257,7 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.295 Hayvan/ejder bosslar doğal vuruş yapar
 - Tüm boss'lara otomatik verilen telegraflı "sütun/ışın" yapay zekâsı hayvan ve ejder boss'larda saçma görünüyordu (kurt başına dev ateş sütunu vb.). Artık şu modeller bu yapay zekâdan hariç, normal ısırık/pençe vuruşu yapar: Sırtlan Reisi, Kar Leoparı, Yünlü Mamut, Kurbağalar, Kaplumbağa, Kertenkele, Gölge/Demon/Cadı Ejderi (`BEAST_MODELS`, gen_data.py). İnsansı/golem/örümcek/Treant tipi boss'lar eskisi gibi.
 - Sunucuda çalıştırılmadı; veri üretildi ve `node --check` geçti.
+
+### 9.296 Tüm boss'lar doğal vuruş
+- Otomatik boss yapay zekâsı (yer telegrafı, ışık sütunu, yay şeklinde uyarı, yumruk varyantları) kapatıldı (`AUTO_BOSS_AI = False`): Uzaylı Avcı, Sırtlan Reisi, Buz/Golem/Leopar/Mamut, Kurbağa, Kaplumbağa, Ejderler, Ateş/Alev/İblis boss'ları artık kendi modellerinin normal saldırısını yapar. Elle tasarlı kalanlar: Dragona, Mantar Muhafızı (ağızdan zehir), Şeytani Örümcek, Kızıl Savaş Atı, Treant, Magma, Cerberus.
+- Sunucuda denenmedi.
