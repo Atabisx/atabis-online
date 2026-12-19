@@ -973,7 +973,7 @@ const WPAL_DEF = ['#7fc8ff', '#ffffff'];   // normal silah: mavi-beyaz
 function weaponAuraOf(def, up, cls, base) {
   if (!def || up < 4) return base;
   let [c1, c2] = WPAL[cls] || WPAL_DEF; const stage = up >= 9 ? 4 : up >= 8 ? 3 : up >= 6 ? 2 : 1;
-  if (stage === 4) { c1 = '#fff1c4'; c2 = '#ffffff'; }   // +9: Metin2 tarzı beyaz-altın parlama
+  if (stage === 4) { c1 = '#' + new THREE.Color(base && base.color || '#bfe4ff').lerp(new THREE.Color('#ffffff'), 0.4).getHexString(); c2 = '#ffffff'; }   // +9: klasik Metin2 — silahın kendi rengine yakın, beyaza çalan ince parlama
   return { color: c1, color2: c2, stage, plus9: stage === 4, k: [0, 0.18, 0.3, 0.46, 0.62][stage], lightCol: c1, boltDots: c2 };
 }
 function glowTex() {
@@ -988,7 +988,7 @@ function addWeaponExtras(wa, root, len) {
   const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: wa.color, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false }));
   glow.position.y = len * 0.5; glow.scale.setScalar(len * 0.7); grp.add(glow);
   wa.glow = glow; wa.rings = [];
-  if (wa.plus9) {
+  if (false) {   // +9 halkaları kaldırıldı (klasik Metin2 +9'da halka yok)
     for (let i = 0; i < 2; i++) {
       const m = new THREE.Mesh(new THREE.TorusGeometry(0.1 + i * 0.03, 0.006, 5, 22), new THREE.MeshBasicMaterial({ color: i ? wa.color2 : wa.color, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false }));
       m.rotation.x = Math.PI / 2; m.userData.ph = i * 3.1; m.frustumCulled = false; grp.add(m); wa.rings.push(m);
@@ -1038,6 +1038,11 @@ function addGlowShell(root, color, list, p9) {
     sh.userData.shell = true; sh.scale.setScalar(p9 ? 1.045 : 1.03); sh.renderOrder = 5;
     o.add(sh);
     list.push(m);
+    if (p9) {   // klasik +9: ince, yoğun iç ışık + silahın kenarlarından yayılan yumuşak dış hale
+      const m2 = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.1, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.BackSide });
+      m2.userData.outer = true;
+      const s2 = new THREE.Mesh(o.geometry, m2); s2.userData.shell = true; s2.scale.setScalar(1.11); s2.renderOrder = 5; o.add(s2); list.push(m2);
+    }
   }
 }
 function setupAuras(p, wMesh, w, a) {
@@ -1054,7 +1059,7 @@ function setupAuras(p, wMesh, w, a) {
     let ready = null;
     mesh.traverse((o) => { if (o.userData && o.userData.ready) ready = o.userData.ready; });
     if (ready) ready.then(go); else go();
-    if (A.plus9) addLightning(A, mesh);
+    // (+9 şimşekleri kaldırıldı: klasik Metin2 +9 yalnız kenar ışığı + hafif kıvılcım)
     // (+9 uzun mavi ışık sütunu kaldırıldı: kılıcın üstünde uzun çubuk gibi duruyordu; parlama kabuğu + şimşek + halkalar kaldı)
     if (A.stage >= 3) addWeaponExtras(A, mesh, A.len);
     return A;
@@ -1175,10 +1180,12 @@ function updateAuras(p, dt, t) {
   if (wa && wa.stage && wa.shellMats && !p.dead) {
     // nefes alır gibi yavaşça artıp azalan parlama; +6'dan itibaren iki renk arasında akan ışık
     const st = wa.stage, br = 0.5 + 0.5 * Math.sin(t * 1.2 + (p.armorAura ? p.armorAura.ph : 0)), fl = 0.5 + 0.5 * Math.sin(t * (st === 2 ? 2.2 : 1.4));   // yavaş, yumuşak nefes
-    const base = [0, 0.03, 0.04, 0.055, 0.07][st], amp = [0, 0.01, 0.015, 0.02, 0.025][st];   // hafif, ince aura (%65 azaltıldı)
-    for (const m of wa.shellMats) { m.opacity = base + amp * br; if (st >= 2) m.color.copy(wa.cA).lerp(wa.cB, fl * (st >= 4 ? 0.7 : 0.45)); }
+    const hit = (p.atkT > 0 || p.swingT > 0 || p.castT > 0) ? 1 : 0; wa.boost = (wa.boost || 0) + (hit - (wa.boost || 0)) * Math.min(1, dt * (hit ? 18 : 5));   // saldırıda parlama kısa süre artar
+    const bo = 1 + wa.boost * 1.6;
+    const base = [0, 0.03, 0.04, 0.055, 0.2][st], amp = [0, 0.01, 0.015, 0.02, 0.07][st];   // hafif, ince aura (%65 azaltıldı)
+    for (const m of wa.shellMats) { m.opacity = (base + amp * br) * bo * (m.userData.outer ? 0.45 : 1); if (st >= 2) m.color.copy(wa.cA).lerp(wa.cB, fl * (st >= 4 ? 0.7 : 0.45)); }
     if (wa.glow) {
-      wa.glow.material.opacity = 0.03 + 0.05 * br; wa.glow.scale.setScalar(wa.len * (0.4 + 0.08 * br)); wa.glow.material.color.copy(wa.cA).lerp(wa.cB, fl * 0.4);
+      wa.glow.material.opacity = (0.03 + 0.05 * br) * (wa.plus9 ? 1 + (wa.boost || 0) * 1.5 : 1); wa.glow.scale.setScalar(wa.len * (0.4 + 0.08 * br)); wa.glow.material.color.copy(wa.cA).lerp(wa.cB, fl * 0.4);
       for (const r of wa.rings) {   // +9: bıçak boyunca yükselen, genişleyip sönen enerji dalgaları
         const u = ((t * 0.7 + r.userData.ph) % 1 + 1) % 1;
         r.position.y = 0.08 + u * wa.len * 0.9; r.scale.setScalar(0.55 + u * 0.15); r.material.opacity = 0.16 * Math.sin(u * Math.PI);
@@ -1188,7 +1195,7 @@ function updateAuras(p, dt, t) {
   if (wa && wa.mesh.parent) {
     if (wa.bolts) { wa.boltT -= dt; if (wa.boltT <= 0) { wa.boltT = 0.16 + Math.random() * 0.2; zapBolts(wa); } }
     // bıçak boyunca kıvılcımlar
-    wa.acc += dt * 10 * wa.k;
+    wa.acc += dt * 10 * wa.k * (1 + (wa.boost || 0) * 2.5);
     while (wa.acc > 1) {
       wa.acc -= 1;
       _av.set((Math.random() - 0.5) * 0.04, 0.1 + Math.random() * wa.len, 0);

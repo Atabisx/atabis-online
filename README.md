@@ -2196,3 +2196,9 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - `slam.js`: `makeSlamRig(root, left)` sol kol zinciri (Bip001 L UpperArm vb.), sol kolda burulma işareti ters; `s.hard` ile daha kısa/hızlı iniş (120 ms) ve %60'a kadar kol uzaması.
 - Dragona yumruğu: sol el kalkıp yere sertçe iner, yeşil el darbesi + kamera sarsıntısı + zehir bulutu; darbeden hemen önce ağzından zehir fırlatır (`poisonSpit`). Diğer yetenekleri zaten ağızdan zehir.
 - Test: başsız Chrome'da sol kol kalkıp iniyor (görsel doğrulandı); gerçek oyunda/telefonda denenmedi.
+
+### 9.282 Klasik Metin2 +9 silah parlaması
+- Mevcut +9 sistemi (`weaponAuraOf`, `addGlowShell`, `updateAuras`) yeniden ayarlandı, yeni sistem yazılmadı. Kaldırıldı: şimşek ağları ve dönen enerji halkaları.
+- Yeni görünüm: silahın kendi rengine yakın, beyaza çalan renk; ince ama yoğun iç ışık kabuğu (1,045×) + kenarlardan yayılan yumuşak dış hale (1,11×); yavaş nefes alma ve iki renk arasında akan ışık; bıçak boyunca yükselen küçük kıvılcımlar; hep açık.
+- Saldırı/vuruş/büyü sırasında parlama ve kıvılcım sayısı kısa süre artar, sonra yumuşakça söner (`wa.boost`).
+- Efekt silah mesh'ine bağlı, animasyonla birlikte hareket eder; zırh/vücut parlamaz. Mobilde ek maliyet: +9 silah başına bir ek kabuk. Telefonda denenmedi.
