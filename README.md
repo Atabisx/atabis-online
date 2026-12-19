@@ -2238,3 +2238,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.290 Ejder biniciyi oturttu, savaş atı adım atıyor
 - **Sakura Ejderi**: biniciyi sırtın alt kısmına oturtmak için `riderY` 1,25 → 0,7; uçuş yüksekliği 2,2 → 3,0 m.
 - **Kızıl Savaş Atı**: modelde yalnız `Idle` klibi olduğu için bacaklar kıpırdamıyordu. `skelInstance`'a `spec.gait` eklendi: hareket ederken bacak kemikleri (LThigh/LForeleg, RThigh/RForeleg, BLThigh/BLThigh2, BRThigh/BRThigh2) çapraz olarak ileri-geri sallanır, ileri savrulurken alt bacak dizden bükülür. Başsız Chrome'da bacakların hareketi görüldü; telefonda denenmedi.
+
+### 9.291 Öfke ve ölüm animasyonu düzeldi
+- `kq_ofke` / `kq_olum` klipleri Unreal kemik adları (`pelvis`, `thigh_l`…) taşıyordu; oyun mixamo adlarıyla eşlediği için yalnız baş hareket ediyor, karakter boş duruyordu. Yükleme sırasında adlar mixamo karşılıklarına çevriliyor (`ue2mx`). Başsız Chrome'da savaşçı modelinde çömelme/kasılma doğru oynuyor; telefonda denenmedi.

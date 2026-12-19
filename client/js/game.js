@@ -2150,8 +2150,17 @@ function atkClips(clips) {
   return out;
 }
 // KinemIQ kılıç klipleri: kılıçla bekleme (Idle yerine, savaş duruşu), 4. vuruş, savunma
+// Unreal mannequin kemik adları -> mixamo adları (ölüm/öfke klipleri; yoksa retarget yalnız başı hareket ettirir)
+const UE2MX = { pelvis: 'Hips', spine_01: 'Spine', spine_02: 'Spine1', spine_03: 'Spine2', neck_01: 'Neck', Head: 'Head', clavicle_l: 'LeftShoulder', upperarm_l: 'LeftArm', lowerarm_l: 'LeftForeArm', hand_l: 'LeftHand', clavicle_r: 'RightShoulder', upperarm_r: 'RightArm', lowerarm_r: 'RightForeArm', hand_r: 'RightHand', thigh_l: 'LeftUpLeg', calf_l: 'LeftLeg', foot_l: 'LeftFoot', ball_l: 'LeftToeBase', thigh_r: 'RightUpLeg', calf_r: 'RightLeg', foot_r: 'RightFoot', ball_r: 'RightToeBase' };
+function ue2mx(g2) {
+  if (!g2 || g2._mx) return g2; g2._mx = true;
+  g2.scene.traverse((o) => { if (UE2MX[o.name]) o.name = UE2MX[o.name]; });
+  for (const c of g2.animations) for (const t of c.tracks) { const i = t.name.indexOf('.'), n = t.name.slice(0, i); if (UE2MX[n]) t.name = UE2MX[n] + t.name.slice(i); }
+  return g2;
+}
 function kqClips(sc, kq) {
   const out = [];
+  ue2mx(kq.death); ue2mx(kq.rage);
   const one = (g2, name) => { const c = retargetClips(g2.scene, sc, g2.animations)[0]; if (c) c.name = name; return c; };
   if (kq.idle) {
     const c = one(kq.idle, 'SwordIdle'); if (c) out.push(c);
