@@ -630,7 +630,7 @@ LEVEL_MAPS = {
         ('lb_sirtlan', 'Sırtlan Reisi Kahkaha', 87, 'wolf', '#c9a36a', 2.6, {'model': 'sirtlan', 'aura': '#ffb347', 'hitR': 2.6, 'n': 3}),
         ('lb_uzayli', 'Uzaylı Avcı', 88, 'humanoid', '#7fd1a8', 2.4, {'model': 'uzayli', 'aura': '#7fffd4', 'hitR': 3.0, 'n': 3})]),
 }
-ALLOWED_BOSSES = {'b2at', 'b1ates', 'b2alev', 'b2iblis', 'daelithra', 'dragona', 'sakura_ejder', 'galiark', 'gulyabani', 'kobra', 'hiclik', 'ejdermuhafiz', 'noel_boss', 'lb_uzayli', 'lb_sirtlan', 'lb_ates', 'zej_golge', 'zkralice', 'dunyaboss', 'b2golem', 'b2treant', 'b2magma', 'b2cerberus', 'b2kurbaga', 'b2mantar', 'b2orumcek'}   # oyunda kalan tüm boss'lar
+ALLOWED_BOSSES = {'valak', 'b2at', 'b1ates', 'b2alev', 'b2iblis', 'daelithra', 'dragona', 'sakura_ejder', 'galiark', 'gulyabani', 'kobra', 'hiclik', 'ejdermuhafiz', 'noel_boss', 'lb_uzayli', 'lb_sirtlan', 'lb_ates', 'zej_golge', 'zkralice', 'dunyaboss', 'b2golem', 'b2treant', 'b2magma', 'b2cerberus', 'b2kurbaga', 'b2mantar', 'b2orumcek'}   # oyunda kalan tüm boss'lar
 KEEP_BOSSES = {'zkralice', 'dunyaboss'}   # olay sistemleri buna bağlı: zindan ve dünya boss'u
 # metin haritalarının dev boss'ları: para ve level kasılır (her harita farklı, 3'er tane, çok büyük)
 GIANT_BOSSES = {
@@ -990,10 +990,15 @@ def build(items):
                  'bossSpots': [[25, 24], [18, 25], [133, 133], [133, -83], [-83, 133], [25, 15], [25, 127], [29, -85], [125, 15], [81, 75], [81, -37], [25, 71], [77, 135], [133, 67]],   # 1. nokta: girişte Mantar Muhafızı, 2.: Şeytani Örümcek; kalanlar eski otomatik noktalar (aynı sırayla)
                  'spawn': [25, 14], 'portals': [], 'decor': []})
     # Tapınak Meydanı: kullanıcının getirdiği oyulmuş daire tapınak; güvenli, yaratıksız; Işınlayıcı ile girilip çıkılır (mevcut haritaların kimlikleri değişmez: sona eklenir)
-    maps.append({'id': len(maps), 'name': 'Tapınak Meydanı', 'minLevel': 1, 'theme': 'ruins', 'village': False, 'safe': True, 'tapinak': True,
+    maps.append({'id': len(maps), 'name': 'Tapınak Meydanı', 'minLevel': 1, 'theme': 'ruins', 'village': False, 'safe': True, 'tpOk': True,
                  'tier': 0, 'seed': 1122, 'bounds': [-35, 85], 'spawns': [], 'bosses': [], 'stoneDrops': [], 'stones': 0, 'spawn': [25, 25], 'portals': [],
                  'npcList': [{'kind': 'teleport', 'name': 'Işınlayıcı', 'x': 25, 'z': 31}],
                  'model': {'file': 'tapinak', 'scale': 3, 'x': 25, 'z': 25, 'noSkirt': True}})
+    # Valak Vadisi: kullanıcının getirdiği kayalık vadi haritası; ortasında boss Valak. Girişte Işınlayıcı (çıkış için).
+    maps.append({'id': len(maps), 'name': 'Valak Vadisi', 'minLevel': 100, 'theme': 'ruins', 'village': False, 'tpOk': True, 'tier': 13, 'seed': 3344, 'bounds': [-70, 120],
+                 'spawns': [], 'bosses': ['valak'], 'bossSpots': [[25, 25]], 'stoneDrops': [], 'stones': 0, 'spawn': [25, 85], 'portals': [],
+                 'npcList': [{'kind': 'teleport', 'name': 'Işınlayıcı', 'x': 25, 'z': 80}],
+                 'model': {'file': 'valak_vadisi', 'scale': 2.5, 'x': 25, 'z': 25, 'noSkirt': True}})
     # Treant'ta eklenen telegraflı boss savaşı (yerde uyarı, alev/ışık efektli yetenekler, öfke modu) tüm boss'lara da verilir.
     # Hariç: dünya boss'u, zindan kraliçesi, ışınlanan Noel boss'u (kendi yapay zekâları var), zaten Treant tarzı olanlar.
     AUTO_BOSS_AI = False   # istenen: tüm boss'lar kendi doğal vuruşunu yapar (otomatik sütun/ışın/yer telegrafı yok)
@@ -1130,6 +1135,7 @@ if __name__ == '__main__':
             mobs[key] = b
         _boss('sakura_ejder', 'Sakura Ejderi', 108, 2.2, 1.35, 1.0, 9.0, '#ffb3d0', {'model': 'sakura_ejder', 'breath': '#ff8ac8'})
         mobs['sakura_ejder'].setdefault('drops', []).append(['ejder_muhru', 0.05])
+        _boss('valak', 'Valak', 112, 2.4, 1.5, 1.0, 5.0, '#8a2a2a', {'model': 'valak', 'aura': '#ff3a3a'})
         _boss('galiark', 'Galiark Kraliçesi', 107, 1.9, 1.3, 1.0, 3.6, '#7a1a2a', {'model': 'galiark'})
         _boss('daelithra', 'Daelithra', 110, 2.1, 1.6, 1.0, 3.4, '#3a1a3a', {'model': 'daelithra', 'sword': '#ff2a4a', 'swordModel': 'daelithra_kilic', 'swordPos': [-0.8, 1.25, 0.3], 'swordScale': 1.3, 'heavy': True})
         _boss('dragona', 'Dragona Savaşçısı', 109, 2.0, 1.7, 1.0, 3.6, '#6a3a5a', {'model': 'dragona', 'heavy': True})
@@ -1148,8 +1154,8 @@ if __name__ == '__main__':
     for d in mobs.values():   # iki kollu iskeleti olan treant boss'lar: 4 farklı kemik animasyonlu yumruk (tek kol, çift, yatay, ayak basma)
         if d.get('treant') and (d.get('style') or {}).get('model') in ('dragona', 'uzayli', 'sirtlan'):
             d.setdefault('bossCfg', {})['moves'] = True
-    for k in ('galiark', 'b1ates', 'lb_sirtlan', 'lb_uzayli', 'b2mantar', 'sakura_ejder'):   # Anka Kuşu Mührü: Boss Vadisi / Kadim Boss Vadisi bosslarından nadiren
-        if k in mobs and not any(d[0] == 'anka_muhru' for d in mobs[k].get('drops', [])): mobs[k].setdefault('drops', []).append(['anka_muhru', 0.04 if k == 'sakura_ejder' else 0.02])
+    for k in ('valak', 'galiark', 'b1ates', 'lb_sirtlan', 'lb_uzayli', 'b2mantar', 'sakura_ejder'):   # Anka Kuşu Mührü: Boss Vadisi / Kadim Boss Vadisi bosslarından nadiren
+        if k in mobs and not any(d[0] == 'anka_muhru' for d in mobs[k].get('drops', [])): mobs[k].setdefault('drops', []).append(['anka_muhru', 0.04 if k in ('sakura_ejder', 'valak') else 0.02])
     for name, data in (('items.json', items), ('mobs.json', mobs), ('maps.json', maps), ('skills.json', SKILLS)):
         with open(os.path.join(ROOT, name), 'w', encoding='utf8') as f:
             json.dump(data, f, ensure_ascii=False, separators=(',', ':'))
