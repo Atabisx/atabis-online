@@ -1,9 +1,9 @@
-# Tek dokulu (Image_0 = renk) iskeletsiz FBX (magma-elemental, cerberus) -> küçük dokulu GLB. Kullanım: monsterglb.py girdi.fbx çıktı.glb [doku=1024]
+# (isteğe bağlı 4. argüman: dış doku dosyası) Tek dokulu (Image_0 = renk) iskeletsiz FBX (magma-elemental, cerberus) -> küçük dokulu GLB. Kullanım: monsterglb.py girdi.fbx çıktı.glb [doku=1024]
 import sys, os, io, json, struct
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, fbx
 from PIL import Image
-src, dst = sys.argv[1:3]; TS = int(sys.argv[3]) if len(sys.argv) > 3 else 1024
+src, dst = sys.argv[1:3]; TS = int(sys.argv[3]) if len(sys.argv) > 3 else 1024; EXT = sys.argv[4] if len(sys.argv) > 4 else None
 ver, top = fbx.parse(src); ob = fbx.find(top, 'Objects')[0]
 geo = [o for o in ob['ch'] if o['name'] == 'Geometry' and fbx.child(o, 'PolygonVertexIndex')][0]
 V = fbx.child(geo, 'Vertices')['props'][0].reshape(-1, 3).astype(np.float64)
@@ -55,6 +55,8 @@ for arr, ty in ((P.astype(np.float32), 'VEC3'), (N.astype(np.float32), 'VEC3'), 
     accs.append(a); ab.append(len(accs) - 1)
 accs.append({'bufferView': add(ind.tobytes(), 34963), 'componentType': 5125, 'count': len(ind), 'type': 'SCALAR'})
 def img(key, fmt, size):
+    if EXT:
+        im = Image.open(EXT).convert('RGB').resize((size, size), Image.LANCZOS); buf = io.BytesIO(); im.save(buf, fmt, quality=85); return add(buf.getvalue())
     k = [n for n in vid if n.endswith(key) and not n.endswith(key + '_roughness') and not n.endswith(key + '_metallic')][0]
     im = Image.open(io.BytesIO(vid[k])).convert('RGB'); im = im.resize((size, size), Image.LANCZOS)
     buf = io.BytesIO(); im.save(buf, fmt, **({'quality': 85} if fmt == 'JPEG' else {'optimize': True})); return add(buf.getvalue())

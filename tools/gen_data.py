@@ -264,6 +264,7 @@ def build_items():
     items['mamut_muhru'] = {'name': 'Yünlü Mamut Mührü', 'slot': 'use', 'desc': 'Kullanınca dev yünlü mamuta biner ya da iner. Mamutun üstünde saldırabilir ve beceri kullanabilirsin; at kadar hızlıdır. Mastodont ve Dev Yünlü Mamut boss\'larından düşer.', 'lv': 40, 'price': 0, 'rarity': 3, 'color': '#b8a58a'}
     items['raptor_muhru'] = {'name': 'Avcı Raptor Mührü', 'slot': 'use', 'desc': 'Kullanınca çevik Avcı Raptora biner ya da iner. Üstünde saldırabilir ve beceri kullanabilirsin; at kadar hızlıdır. Kadim Boss Vadisi bosslarından düşer.', 'lv': 40, 'price': 0, 'rarity': 4, 'color': '#e0802f'}
     items['ejder_muhru'] = {'name': 'Sakura Ejderi Mührü', 'slot': 'use', 'desc': 'Kullanınca Sakura Ejderine biner ya da iner; havada süzülürsün. Üstünde saldırabilir ve beceri kullanabilirsin. Boss Vadisi\'ndeki Sakura Ejderi\'nden düşer.', 'lv': 60, 'price': 0, 'rarity': 5, 'color': '#ff8ac8'}
+    items['anka_muhru'] = {'name': 'Anka Kuşu Mührü', 'slot': 'use', 'desc': 'Kullanınca Anka Kuşuna biner ya da iner; havada süzülürsün. Üstünde saldırabilir ve beceri kullanabilirsin. Boss Vadisi bosslarından nadiren düşer.', 'lv': 60, 'price': 0, 'rarity': 5, 'color': '#4fbf8a'}
     items['savasati_muhru'] = {'name': 'Kızıl Savaş Atı Mührü', 'slot': 'use', 'desc': 'Kullanınca Kızıl Savaş Atına biner ya da iner. Üstünde saldırabilir ve beceri kullanabilirsin; at kadar hızlısın. Boss Vadisi 2\'deki Kızıl Savaş Atı boss\'undan düşer.', 'lv': 40, 'price': 0, 'rarity': 4, 'color': '#c0461a'}
     items['bulut_muhru'] = {'name': 'Bulut Mührü', 'slot': 'use', 'desc': 'Kullanınca ayağının altında bir bulut belirir; bulutun üstünde süzülürsün. Bulutun üstünde saldırabilir ve beceri kullanabilirsin; at kadar hızlısın.',
                             'lv': 1, 'price': 0, 'rarity': 3, 'color': '#cfe6ff'}
@@ -390,8 +391,9 @@ def build_items():
             ('pet_yumurta_ejder', 'Yumurtadan Çıkan Ejder', 'dog', '#f0a060', {'hp': 500, 'mp': 250, 'crit': 3}, 'Can +500, mana +250, kritik +%3', 'yumurta_ejder'),
             ('pet_kristal_ejder', 'Kristal Ejder', 'dog', '#7a5cff', {'atk': 40, 'def': 15, 'hp': 400, 'crit': 4}, 'Saldırı +40, savunma +15, can +400, kritik +%4', 'kristal_ejder'),
             ('pet_koloss', 'Kızıl Karanlık Koloss', 'dog', '#5a0e0e', {'atk': 45, 'def': 15, 'hp': 450, 'crit': 4}, 'Saldırı +45, savunma +15, can +450, kritik +%4', 'kizil_koloss'),
-            ('pet_leopar', 'Kar Leoparı Yavrusu', 'dog', '#cfd8e6', {'atk': 38, 'crit': 4, 'dodge': 4, 'hp': 300}, 'Saldırı +38, kritik +%4, kaçınma +%4, can +300', 'kar_leopari')]
-    PET_SCALE = {'kar_leopari': 0.5, 'kizil_koloss': 0.4, 'horoz': 2.4, 'tavuk': 2.6, 'masal_tilki': 0.9, 'kabak': 2.4}   # küçük modeller pet olunca büyütülür
+            ('pet_leopar', 'Kar Leoparı Yavrusu', 'dog', '#cfd8e6', {'atk': 38, 'crit': 4, 'dodge': 4, 'hp': 300}, 'Saldırı +38, kritik +%4, kaçınma +%4, can +300', 'kar_leopari'),
+            ('pet_fennec', 'Fennek Tilkisi', 'dog', '#e8b87a', {'crit': 5, 'dodge': 5, 'atk': 25}, 'Saldırı +25, kritik +%5, kaçınma +%5', 'fennec_tilki')]
+    PET_SCALE = {'fennec_tilki': 0.8, 'kar_leopari': 0.5, 'kizil_koloss': 0.4, 'horoz': 2.4, 'tavuk': 2.6, 'masal_tilki': 0.9, 'kabak': 2.4}   # küçük modeller pet olunca büyütülür
     for key, name, shape, color, bonus, text, model in PETS:
         items[key] = {'name': name, 'slot': 'pet', 'lv': 1, 'price': 5000000, 'rarity': 2 if key in ('pet_ejder', 'pet_efsane_ejder', 'pet_mavi_ejder', 'pet_kristal_ejder', 'pet_koloss', 'pet_leopar') else 1, 'color': color,
                       'pet': {'shape': 'worm' if shape == 'snake' else shape, 'color': color, 'model': model, **({'scale': PET_SCALE[model]} if model in PET_SCALE else {}), **({'glide': True} if model == 'kizil_koloss' else {})}, 'bonus': bonus,
@@ -1141,6 +1143,8 @@ if __name__ == '__main__':
     for d in mobs.values():   # iki kollu iskeleti olan treant boss'lar: 4 farklı kemik animasyonlu yumruk (tek kol, çift, yatay, ayak basma)
         if d.get('treant') and (d.get('style') or {}).get('model') in ('dragona', 'uzayli', 'sirtlan'):
             d.setdefault('bossCfg', {})['moves'] = True
+    for k in ('galiark', 'b1ates', 'lb_sirtlan', 'lb_uzayli', 'b2mantar', 'sakura_ejder'):   # Anka Kuşu Mührü: Boss Vadisi / Kadim Boss Vadisi bosslarından nadiren
+        if k in mobs and not any(d[0] == 'anka_muhru' for d in mobs[k].get('drops', [])): mobs[k].setdefault('drops', []).append(['anka_muhru', 0.04 if k == 'sakura_ejder' else 0.02])
     for name, data in (('items.json', items), ('mobs.json', mobs), ('maps.json', maps), ('skills.json', SKILLS)):
         with open(os.path.join(ROOT, name), 'w', encoding='utf8') as f:
             json.dump(data, f, ensure_ascii=False, separators=(',', ':'))

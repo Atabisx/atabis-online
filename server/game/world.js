@@ -26,7 +26,7 @@ const HORSE_QUEST = { level: 25, mob: 'vkurt', count: 20 };
 // balık tutarken takılanlar: balıklar, istiridye, yapraklar, efsun nesneleri ve nadiren pet sandığı
 const FISH_TABLE = [['b_hamsi', 34], ['b_sazan', 22], ['b_alabalik', 13], ['b_levrek', 8], ['b_yayin', 3], ['istiridye', 4], ['b_cizme', 5],
   ['yaprak_mor', 4], ['yaprak_mavi', 3], ['yaprak_kirmizi', 2], ['efsun', 2.5], ['efsun_degis', 2], ['pet_yumurta', 2.5]];
-const PET_BOX = [['pet_kurt', 20], ['pet_tilki', 20], ['pet_fantazi_tilki', 8], ['pet_limon_civciv', 8], ['pet_emberkit', 6], ['pet_mavi_ejder', 3], ['pet_efsane_ejder', 2], ['pet_ejder', 3], ['pet_yumurta_ejder', 5], ['pet_kristal_ejder', 2], ['pet_koloss', 2], ['pet_leopar', 3]];
+const PET_BOX = [['pet_kurt', 20], ['pet_tilki', 20], ['pet_fantazi_tilki', 8], ['pet_limon_civciv', 8], ['pet_emberkit', 6], ['pet_mavi_ejder', 3], ['pet_efsane_ejder', 2], ['pet_ejder', 3], ['pet_yumurta_ejder', 5], ['pet_kristal_ejder', 2], ['pet_koloss', 2], ['pet_leopar', 3], ['pet_fennec', 6]];
 
 const HERBS = ['ot_zumrut', 'ot_altin', 'ot_alev', 'ot_kaya', 'ot_kan', 'ot_bulut'];
 const PEARLS = [['inci_beyaz', 70], ['inci_mavi', 25], ['inci_kirmizi', 5]];
@@ -250,7 +250,7 @@ function createWorld(io) {
     for (const slot of R.EQUIP_SLOTS) if (p.equip[slot] && p.inventory.length < R.invSize(p)) p.inventory.push(p.equip[slot]);
     p.equip = { weapon: maxedItem(top(wtype)), armor: maxedItem(top('armor')), helmet: maxedItem(top('helmet')),
       bracelet: maxedItem(top('bracelet')), earring: maxedItem(top('earring')), shield: maxedItem(top('shield')), necklace: maxedItem(top('necklace')) };
-    const give = [['isin_yuzugu', 1], ['at_muhru', 1], ['savas_muhru', 1], ['mamut_muhru', 1], ['raptor_muhru', 1], ['savasati_muhru', 1], ['ejder_muhru', 1], ['olta', 1], ['yem', 200], ['p_hp4', 200], ['p_mp4', 200], ['p_green', 50], ['p_speed', 50], ['efsun', 100], ['efsun_degis', 100]];
+    const give = [['isin_yuzugu', 1], ['at_muhru', 1], ['savas_muhru', 1], ['mamut_muhru', 1], ['raptor_muhru', 1], ['savasati_muhru', 1], ['ejder_muhru', 1], ['anka_muhru', 1], ['olta', 1], ['yem', 200], ['p_hp4', 200], ['p_mp4', 200], ['p_green', 50], ['p_speed', 50], ['efsun', 100], ['efsun_degis', 100]];
     for (const [key, n] of give) {
       if (!R.ITEMS[key] || p.inventory.some((i) => i.key === key)) continue;
       if (p.inventory.length >= R.invSize(p)) break;
@@ -759,7 +759,7 @@ function createWorld(io) {
       const cd = R.attackCooldown(p);
       if (now - p.lastAttack < cd) return;
       if (p.zone.def.safe) return;
-      if (p.quests.warhorse !== 'done' && p.mounted !== 'mamut' && p.mounted !== 'raptor' && p.mounted !== 'bulut' && p.mounted !== 'savasati' && p.mounted !== 'ejder') setMounted(p, false);   // savaş atıyla atın üstünde vurulabilir
+      if (p.quests.warhorse !== 'done' && p.mounted !== 'mamut' && p.mounted !== 'raptor' && p.mounted !== 'bulut' && p.mounted !== 'savasati' && p.mounted !== 'ejder' && p.mounted !== 'anka') setMounted(p, false);   // savaş atıyla atın üstünde vurulabilir
       p.combo = now - p.lastAttack < 1200 ? (p.combo + 1) % 3 : 0;
       p.lastAttack = now;
       p.zone.attack(p, p.combo);
@@ -920,11 +920,11 @@ function createWorld(io) {
         sendInv(p);
         return;
       }
-      if (it.key === 'at_muhru' || it.key === 'savas_muhru' || it.key === 'mamut_muhru' || it.key === 'raptor_muhru' || it.key === 'bulut_muhru' || it.key === 'savasati_muhru' || it.key === 'ejder_muhru') {
+      if (it.key === 'at_muhru' || it.key === 'savas_muhru' || it.key === 'mamut_muhru' || it.key === 'raptor_muhru' || it.key === 'bulut_muhru' || it.key === 'savasati_muhru' || it.key === 'ejder_muhru' || it.key === 'anka_muhru') {
         if (p.zone && p.zone.def.safe && !p.mounted) { notice(p, 'Burada ata binemezsin.'); return; }
-        const kind = it.key === 'ejder_muhru' ? 'ejder' : it.key === 'savasati_muhru' ? 'savasati' : it.key === 'raptor_muhru' ? 'raptor' : it.key === 'savas_muhru' ? 'kaplan' : it.key === 'mamut_muhru' ? 'mamut' : it.key === 'bulut_muhru' ? 'bulut' : 'at';
+        const kind = it.key === 'anka_muhru' ? 'anka' : it.key === 'ejder_muhru' ? 'ejder' : it.key === 'savasati_muhru' ? 'savasati' : it.key === 'raptor_muhru' ? 'raptor' : it.key === 'savas_muhru' ? 'kaplan' : it.key === 'mamut_muhru' ? 'mamut' : it.key === 'bulut_muhru' ? 'bulut' : 'at';
         setMounted(p, p.mounted ? false : kind);
-        notice(p, p.mounted ? (kind === 'bulut' ? 'Bulutun üstünde süzülüyorsun. Üstünde saldırabilirsin.' : kind === 'kaplan' ? 'Savaş kaplanına bindin.' : kind === 'mamut' ? 'Yünlü Mamuta bindin. Üstünde saldırabilirsin.' : kind === 'raptor' ? 'Avcı Raptora bindin. Üstünde saldırabilirsin.' : kind === 'savasati' ? 'Kızıl Savaş Atına bindin. Üstünde saldırabilirsin.' : kind === 'ejder' ? 'Sakura Ejderine bindin; havada süzülüyorsun. Üstünde saldırabilirsin.' : 'Atına bindin.') : 'Bineğinden indin.');
+        notice(p, p.mounted ? (kind === 'bulut' ? 'Bulutun üstünde süzülüyorsun. Üstünde saldırabilirsin.' : kind === 'kaplan' ? 'Savaş kaplanına bindin.' : kind === 'mamut' ? 'Yünlü Mamuta bindin. Üstünde saldırabilirsin.' : kind === 'raptor' ? 'Avcı Raptora bindin. Üstünde saldırabilirsin.' : kind === 'savasati' ? 'Kızıl Savaş Atına bindin. Üstünde saldırabilirsin.' : kind === 'anka' ? 'Anka Kuşuna bindin; havada süzülüyorsun. Üstünde saldırabilirsin.' : kind === 'ejder' ? 'Sakura Ejderine bindin; havada süzülüyorsun. Üstünde saldırabilirsin.' : 'Atına bindin.') : 'Bineğinden indin.');
         return;
       }
       if (it.key === 'olta' || it.key === 'yem') { notice(p, 'Balık tutmak için Gümüş Göl kıyısına git.'); return; }

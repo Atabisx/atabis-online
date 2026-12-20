@@ -2294,3 +2294,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.303 Kapı görseli kaldırıldı, ejder yatay uçuş
 - Geçit kapılarının (taş çerçeve + mavi alan) görseli her haritada gizlendi; geçit hâlâ konum ve yazıyla çalışır.
 - Ejder binek: model öne 34° yatırıldı (`spec.pitch`), daha yüksekte (4.2 m) uçar; biniciyi sırtın ortasına oturtacak şekilde riderY/riderZ ayarlandı (test sahnesinde ölçüldü).
+
+### 9.304 Taş kapı, Anka Kuşu bineği, Fennek Tilkisi peti
+- Geçit kapıları artık kullanıcının taş kapı modeli (`models/mobs/tas_kapi.glb`, FBX'ten `tools/fbxmesh2glb.py` ile; dış doku argümanı eklendi).
+- Anka Kuşu bineği: `Anka Kuşu Mührü` (`anka_muhru`). Statik model `tools/anka2glb.py` ile gövde/sol kanat/sağ kanat/kuyruk düğümlerine bölündü (3,5 MB), kanat ve kuyruk kodla çırpılır (`ankaInstance`). Havada süzülür (Sakura Ejderi gibi). Galiark, Ateş Tükürgeci, Sırtlan Reisi, Uzaylı Avcı, Mantar Muhafızı bosslarından %2, Sakura Ejderi'nden %4 düşer; GM kitinde de var.
+- Fennek Tilkisi (`pet_fennec`): iskeletli+animasyonlu model, Fennek Çöl Çevikliği becerisi (kaçınma), Nesne Market'te 200, pet kutusundan da çıkar.

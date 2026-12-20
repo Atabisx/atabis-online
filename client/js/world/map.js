@@ -1831,9 +1831,15 @@ function portalMesh(X, Z, color) {
   const field = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 4.6), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false }));
   field.rotation.y = Math.PI / 2; field.position.y = 2.4;
   g.add(l, r, top, field);
-  g.visible = false;   // kapı görseli kaldırıldı; geçit yalnız konum + yazıyla çalışır
+  g.visible = false;   // eski kutu çerçeve gizli; yerine kullanıcının taş kapı modeli
   g.position.set(X, 0, Z);
   group.add(g);
+  loadModel('models/mobs/tas_kapi.glb').then((src) => {
+    const m = src.clone(true), box = new THREE.Box3().setFromObject(m), c = box.getCenter(new THREE.Vector3());
+    const w = new THREE.Group(); m.position.set(-c.x, -box.min.y, -c.z); w.add(m); w.scale.setScalar(1.15); w.position.set(X, 0, Z);
+    m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    group.add(w);
+  }).catch((e) => console.warn('Kapı modeli yüklenemedi', e));
   return { group: g, field };
 }
 

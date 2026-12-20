@@ -64,6 +64,7 @@ export const MOB_MODELS = {
   uzayli:      { kind: 'skel', size: 1.4, clips: { idle: 'Idle', walk: 'Walk', run: 'Run', atk: ['Atk', 'Atk2'], die: 'Die' }, walkRate: 1.2 },
   kuzgun:      { kind: 'skel', size: 1.1, clips: {}, flap: /^(shoulder|Wing)/, flapAxis: [0, 0, 1], hover: 0.9 },
   sekreter:    { flutter: true, kind: 'bird', size: 2.0, legTop: 0.42, armX: 0.12, armMin: 0.45, shoulder: 0.7, headY: 0.82, tail: 0.2, freq: 12, amp: 0.5, graze: 0.6, grazeRate: 1.2 },
+  fennec_tilki: { kind: 'skel', size: 1.0, clips: { idle: 'CINEMA_4D_Principal', walk: 'CINEMA_4D_Principal' }, freezeIdle: true, walkRate: 1.4 },   // Fennek Tilkisi (evcil; kullanıcı modeli)
   masal_tilki: { kind: 'humanoid', size: 1.1, legTop: 0.12, armX: 0.2, armMin: 0.3, shoulder: 0.5, headY: 0.6, tail: 0.3, freq: 9, amp: 0.4 },
   // kullanıcının getirdiği yeni canavarlar
   cehennem_kopegi: { kind: 'quad', size: 1.5, legTop: 0.35, head: 0.3, tail: 0.12, freq: 11, amp: 0.5 },
@@ -561,18 +562,38 @@ export const MOUNTS = {
   kaplan: { file: 'kaplan_binek', spec: { kind: 'quad', size: 1.35, legTop: 0.43, head: 0.21, tail: 0.1, freq: 7, amp: 0.42 }, riderY: 0.36, riderZ: -0.23, spread: 0.8, offX: 0.165 },   // eyer (sırt) yerden 1.2 m; kalça ~0.95 m
   raptor: { file: 'raptor_binek', spec: { kind: 'quad', size: 1.5, legTop: 0.55, head: 0.2, tail: 0.12, freq: 9, amp: 0.22 }, riderY: 0.3, riderZ: 0.5, spread: 0.45 },   // Avcı Raptor: iki ayaklı, kalçası yerden ~1 m
   savasati: { file: 'tekboynuz', spec: { kind: 'skel', size: 1.75, clips: { idle: 'Idle', walk: 'Idle', run: 'Idle', atk: 'Idle' }, walkRate: 1.0, gait: { fl: ['LThigh', 'LForeleg'], fr: ['RThigh', 'RForeleg'], bl: ['BLThigh', 'BLThigh2'], br: ['BRThigh', 'BRThigh2'], amp: 0.5, flex: 0.9, freq: 8 } }, riderY: 0.45, riderZ: -0.05, spread: 0.35, offX: 0.056 },   // Kızıl Savaş Atı (boss'tan düşer)
+  anka: { file: 'anka', spec: { kind: 'anka', size: 4.6 }, riderY: 0.69, riderZ: 0, spread: 0.5, fly: 3.4 },   // Anka Kuşu: statik model, kanatlar/kuyruk kodla çırpılır
   ejder: { file: 'sakura_ejder', spec: { kind: 'skel', size: 3.6, clips: { idle: 'Idle', walk: 'Walk', run: 'Run', fire: 'Fire', roar: 'Roar', hit: 'Beaten' }, stripTracks: /(Hips|Spine|Neck|neck_|Head|jaw|tongue|eye_)/, walkRate: 1.0, pitch: 0.6, pitchY: 1.3 }, riderY: 1.75, riderZ: -0.3, spread: 0.6, offX: 0.45, fly: 4.2 },   // Sakura Ejderi: uçan binek (boss'tan düşer)
   mamut: { file: 'yunlu_mamut', spec: MOB_MODELS.yunlu_mamut, riderY: 2.85, riderZ: -0.6, spread: 0.35 },   // dev mastodont: sırtı yerden ~2,4 m
 };
 export const MOUNT = MOUNTS.at;
+// Anka Kuşu: parçalı statik model (body/wingL/wingR/tail düğümleri); kanat ve kuyruk kodla çırpılır
+function ankaInstance(gltf, spec) {
+  const holder = new THREE.Group(), model = gltf.scene.clone(true); holder.add(model);
+  model.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
+  const get = (n) => { let f = null; model.traverse((o) => { if (o.name === n) f = o; }); return f; };
+  const wl = get('wingL'), wr = get('wingR'), tail = get('tail'), bl = wl ? wl.rotation.z : 0, br = wr ? wr.rotation.z : 0, bt = tail ? tail.rotation.x : 0, by = model.position.y;
+  let tt = 0;
+  function update(t, moving, atk, dt) {
+    dt = dt || 0.016; tt += dt;
+    const sp = moving ? 7 : 3.6, amp = moving ? 0.42 : 0.3, w = Math.sin(tt * sp);
+    if (wl) wl.rotation.z = bl + w * amp; if (wr) wr.rotation.z = br - w * amp;
+    if (tail) tail.rotation.x = bt + Math.sin(tt * 2.2) * 0.1 + (moving ? 0.12 : 0);
+    holder.position.y = Math.sin(tt * sp) * 0.06 * (moving ? 1.2 : 0.8);
+    model.position.y = by;
+  }
+  return { holder, update, size: spec.size, hit() {}, die() { return false; }, roar() {}, play() {} };
+}
+
 export function attachMountModel(v, kind = 'at') {
   const M = MOUNTS[kind] || MOUNTS.at;
   v.mountKind = kind;
-  const skel = M.spec.kind === 'skel';   // kemikli binek (Kızıl Savaş Atı, Sakura Ejderi): gerçek klipler oynar
+  const anka = M.spec.kind === 'anka';
+  const skel = M.spec.kind === 'skel' || anka;   // kemikli binek (Kızıl Savaş Atı, Sakura Ejderi): gerçek klipler oynar
   (skel ? loadGltf(`models/mobs/${M.file}.glb`) : loadModel(`models/mobs/${M.file}.glb`)).then((scene) => {
     if (v.mountKind !== kind) return;   // bu arada binek değiştiyse eskisini koyma
     for (const c of [...v.root.children]) if (!c.userData.keep) v.root.remove(c);
-    const inst = skel ? skelInstance(scene, M.spec) : animatedInstance(scene, M.spec);
+    const inst = anka ? ankaInstance(scene, M.spec) : skel ? skelInstance(scene, M.spec) : animatedInstance(scene, M.spec);
     // eyer binicinin altına gelsin diye binek biraz öne kaydırılır
     inst.holder.children[0].position.z += -M.riderZ;
     v.root.add(inst.holder);
