@@ -2397,3 +2397,7 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.328 Orman Şamanı büyütüldü
 - Pet çok küçük kaldığı için boyu 1.2 → 2.0 m yapıldı (`models.js`). Oyunda denenmedi.
+
+### 9.329 Ateş Metini: kırmızı aura ve yukarıdaki yuvarlak ateş kaldırıldı
+- Taşın dibindeki kan gibi görünen kırmızı lav aurası (GIF düzlemi, 9.322/9.325) tamamen kaldırıldı. Nabız parlaması sırasında yukarıda görünen toplamsal yuvarlak parıltı küresi (9.327) kaldırıldı.
+- Gövdedeki nabız (lav damarlarının emissive parlayıp sönmesi) ve patlama anındaki kıvılcımlar kaldı; kıvılcımlar artık doğrudan göğüs kemiğinin dünya konumundan çıkar. (`client/img/lava_aura.png` dosyası kullanılmıyor, repoda duruyor.) Oyunda denenmedi.
