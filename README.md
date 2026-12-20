@@ -2270,3 +2270,7 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Kaplan, Savaş Atı ve Sakura Ejderi modelleri x ekseninde ortada değildi (0,05–0,45 m); `offX` ile gövde ortası biniciye hizalandı.
 - Binek yürürken/koşarken sekince (`holder.position.y`) biniciyi de aynı miktar taşır (`p.horse.seatY` → `riderBaseY`).
 - Telefonda ve gerçek zırhlı sınıflarda denenmedi; ölçüm Şövalye iskeletiyle yapıldı (diğer sınıflar `hipHeight` düzeltmesiyle aynı kalçaya oturur). Yana yatma (roll) senkronu eklenmedi.
+
+### 9.299 Alt kısayol çubuğu
+- Ekranın altında, joystick ile iksir tuşları arasında, ana menüdeki 18 bölümün hepsi için yuvarlak altın simgeler (Karakter, Beceriler, Görevler, Evcil hayvan, Kanat, Lonca, Zindan, Etkinlikler, Arkadaşlar, Sıralama, Başarımlar, Meslekler, Depo, Pazar, Nesne Market, Rehberler, Ayarlar). Yana kaydırılır; simgeler kendi çizimimiz (SVG). Dokununca menüdeki aynı işi yapar; Görevler/Karakter/Beceriler bildirim sayısı üstünde görünür. Sohbet kutusu çubuğun üstüne alındı.
+- Yalnız sahte bir sayfada (başsız Chrome, 780×360) görüntüsü kontrol edildi; oyunda ve telefonda denenmedi.

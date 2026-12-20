@@ -10,7 +10,7 @@ canvas { display: block; }
 #place b { display: block; color: #e8b54a; letter-spacing: .06em; font-size: 13px; }
 #place span { font-size: 10px; color: #c9c4b6; }
 #online { position: fixed; right: 12px; top: 10px; padding: 8px 12px; font-size: 12px; }
-#log { position: fixed; left: 150px; bottom: 12px; max-width: 46vw; padding: 6px 10px; font-size: 11px; line-height: 1.5; background: rgba(14,16,13,0.55); border-radius: 10px; pointer-events: none; }
+#log { position: fixed; left: 150px; bottom: 58px; max-width: 46vw; padding: 6px 10px; font-size: 11px; line-height: 1.5; background: rgba(14,16,13,0.55); border-radius: 10px; pointer-events: none; }
 #log div b { color: #8ec5ff; }
 #joy { position: fixed; left: 20px; bottom: 18px; width: 120px; height: 120px; border-radius: 50%; background: rgba(255,255,255,0.12); border: 2px solid rgba(255,255,255,0.32); }
 #knob { position: absolute; left: 36px; top: 36px; width: 48px; height: 48px; border-radius: 50%; background: rgba(255,255,255,0.6); box-shadow: 0 3px 8px rgba(0,0,0,.35); }
@@ -1201,3 +1201,11 @@ body.desk #mineBtn { bottom: 100px; }
 .charbox .charderived { margin: 4px 8px 0; padding: 6px !important; background: #121211 !important; border: 1px solid #3a3936 !important; border-radius: 2px !important; gap: 3px 8px; }
 .charbox .charderived span { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 2px 0 !important; border: 0 !important; color: #bdb8ad; font-size: 11px; }
 .charbox .charderived span b { float: none; min-width: 52px; text-align: center; color: #fff !important; background: #060605; border: 1px solid #3a3936; box-shadow: inset 0 1px 3px #000; padding: 1px 4px; border-radius: 1px; font-size: 11px; font-weight: 700; }
+
+/* alt kısayol çubuğu: menüdeki tüm bölümler tek dokunuşla (kaydırılır) */
+#iconBar { position: fixed; left: 148px; bottom: 10px; width: calc(100vw - 505px); max-width: 430px; min-width: 190px; height: 44px; display: flex; gap: 6px; align-items: center; padding: 3px 8px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; background: rgba(14,16,13,0.6); border: 1px solid rgba(232,181,74,0.35); border-radius: 24px; z-index: 6; -webkit-overflow-scrolling: touch; }
+#iconBar::-webkit-scrollbar { display: none; }
+#iconBar button { position: relative; flex: 0 0 auto; width: 36px; height: 36px; padding: 0; border-radius: 50%; border: 2px solid rgba(232,181,74,0.8); background: radial-gradient(circle at 35% 30%, #3a3526, #15140f 75%); color: #f0c866; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 6px rgba(0,0,0,.7); }
+#iconBar button:active { transform: scale(.92); border-color: #fff2c0; }
+#iconBar button svg { width: 21px; height: 21px; }
+#iconBar button i { position: absolute; right: -3px; top: -3px; min-width: 16px; height: 15px; padding: 0 3px; border-radius: 8px; background: #b23a24; color: #fff; font-style: normal; font-size: 9px; font-weight: 800; line-height: 15px; text-align: center; }
