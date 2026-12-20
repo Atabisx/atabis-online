@@ -3804,6 +3804,7 @@ function useSkill(key) {
     me.ry = Math.atan2(best.x - pos.x, best.z - pos.z) + FACE_OFFSET;
   }
   socket.emit('skill', { key, f: me.ry - FACE_OFFSET });
+  if (me.mounted && me.horse && me.horse.mountPlay) me.horse.mountPlay(Math.random() < 0.5 ? 'fire' : 'roar');
 }
 
 // ---------- dünya boss'u: büyük saldırı uyarısı ----------
@@ -4353,6 +4354,7 @@ export function startGame(sock, opts = {}) {
     const tm = target && (mobs[target] ? mobs[target].v.root.position : stones[target] ? stones[target] : players[target] ? players[target].group.position : null);
     if (p.cls === 'okcu' && tm) shootArrow(p, tm);
     sfx.swing(p.cls, p.group.position, combo || 0);
+    if (p.mounted && p.horse && p.horse.mountPlay) p.horse.mountPlay('atk');
     // Metin2 gibi bağırış: 3. kombo vuruşunda güçlü, diğerlerinde ara sıra kısa
     if (combo >= 2) sfx.shout(p.cls, true, p.group.position);
     else if (Math.random() < 0.5) sfx.shout(p.cls, false, p.group.position);

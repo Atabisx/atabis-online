@@ -2287,3 +2287,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Kırmızı ve mavi iksir düğmelerinde gerçek şişe resmi.
 - Sol üst kutuda seviye yerine karakterin yüz resmi (8 sn'de bir yenilenir, binekteyken değişmez); seviye köşede küçük.
 - Ejder binek: gövde/boyun/baş animasyon izleri atıldı, kanatlar ve kuyruk Walk klibiyle yeniden çırpılıyor, baş yukarı kalkmıyor.
+
+### 9.302 Ejder binek: tüm animasyonlar
+- Yürürken Walk, koşarken Run (baş/boyun/gövde izleri hâlâ atılı); saldırıda Atk/Atk2, beceri kullanınca Fire veya Roar, boşta dururken ara sıra Roar.
