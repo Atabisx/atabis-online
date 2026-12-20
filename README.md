@@ -2307,3 +2307,7 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.306 Valak (boss) ve Valak Vadisi (harita)
 - **Valak** (Sv. 112): kullanıcının `Valak.fbx` modeli (`tools/fbxskin.py` + `tools/fbxanim.py`, 2,8 MB). FBX'te tek klip (2,3 sn saldırı) var; boşta ilk karede durur, yürürken/saldırırken aynı klip oynar. Yürüme/boşta klipleri gelirse eklenir. %4 Anka Kuşu Mührü düşürür.
 - **Valak Vadisi** (harita id 31, sona eklendi; mevcut haritalar değişmedi, Sv. 100+): Blender "terrain distribute" sahnesi (352 MB, 1,4 M üçgen) `tools/terrain2glb.py` ile 7 MB'a (~150 bin üçgen) indirildi: zemin, 6 kaya grubu, 1 çalı grubu; yürünecek ızgara `valak_vadisi.json` (ölçek 2,5). Ortada Valak, güney girişte Işınlayıcı. Işınlayıcı kuralına `tpOk` bayrağı (`tapinak` bayrağının yerine) eklendi.
+
+### 9.307 Leviathan (binek)
+- **Leviathan** (FF7 Remake su ejderi, 99 MB GLB → 8,6 MB): `tools/glbslim.py` + yeni `tools/glbanimslim.py` (her 8. anahtar kare kalır, sabit izler atılır). Model dikey durduğu için `pitch 1.4` ile yatırıldı; uçan binek (`fly 3.0`). Klipler: boşta/yürü/koş = Idle, `fire` = Su Topu, `roar` = Enerji Toplama, `hit` = Kuyruk Savurma.
+- **Leviathan Mührü** (`leviathan_muhru`): Valak'tan %3 düşer; GM kitine de eklendi. Mühür önceliği: Leviathan > Anka > Ejder > …
