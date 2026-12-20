@@ -2280,3 +2280,10 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Kor Pala zinciri: Kryven Kılıcı (7. basamak) kaldırıldı.
 - Hançer zinciri: Katana, Lav Kılıcı, Gece Taşı Kılıcı basamakları siteden çıkarıldı (oyunda zaten Magma Hançeri'yle başlıyordu).
 - Hem `tools/gen_data.py` hem `client/site.html`. Kristal Kılıç yalnız Savaşçı başlangıç silahı olarak kaldı, evrilmez.
+
+### 9.301 HUD düzeni
+- Alt kısayol çubuğu yalnız Karakter (güç artırma), Görevler ve Etkinlikler.
+- Yang kutusunun üstünde EP (tecrübe) miktarı: `EP şimdiki / gereken`.
+- Kırmızı ve mavi iksir düğmelerinde gerçek şişe resmi.
+- Sol üst kutuda seviye yerine karakterin yüz resmi (8 sn'de bir yenilenir, binekteyken değişmez); seviye köşede küçük.
+- Ejder binek: gövde/boyun/baş animasyon izleri atıldı, kanatlar ve kuyruk Walk klibiyle yeniden çırpılıyor, baş yukarı kalkmıyor.

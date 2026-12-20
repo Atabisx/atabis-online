@@ -4515,6 +4515,7 @@ function setStats(level, exp, need) {
     b.classList.toggle('full', f >= 1);
   });
   document.getElementById('exptext').textContent = (k * 100).toFixed(k < 0.1 ? 2 : 1) + '%';
+  { const ea = document.getElementById('expAmt'); if (ea) ea.textContent = 'EP ' + Math.floor(exp).toLocaleString('tr-TR') + ' / ' + Math.floor(need).toLocaleString('tr-TR'); }
   document.getElementById('expRow').title = `Tecrübe: ${Math.floor(exp).toLocaleString('tr-TR')} / ${Math.floor(need).toLocaleString('tr-TR')}`;
 }
 
@@ -4869,6 +4870,39 @@ export function loginHero() {
     tick();
   });
 }
+// sol üstteki kutu için karakterin yüz resmi (ara sıra yenilenir)
+function snapFace(o) {
+  const W = 128, H = 128;
+  const rt = new THREE.WebGLRenderTarget(W, H, { samples: 4 });
+  const saved = [], keepOn = new Set(); o.group.traverse((x) => keepOn.add(x)); let up = o.group.parent; while (up) { keepOn.add(up); up = up.parent; }
+  scene.traverse((x) => { if (x.isLight || keepOn.has(x) || x === scene) return; saved.push([x, x.visible]); x.visible = false; });
+  o.group.traverse((x) => { if (x.isSprite) { saved.push([x, x.visible]); x.visible = false; } });
+  const box = new THREE.Box3().setFromObject(o.group), top = box.max.y, gp = o.group.position, ry = o.group.rotation.y;
+  const cam = new THREE.PerspectiveCamera(24, 1, 0.05, 30), hy = top - 0.2;
+  cam.position.set(gp.x + Math.sin(ry) * 1.35, hy + 0.05, gp.z + Math.cos(ry) * 1.35); cam.lookAt(gp.x, hy, gp.z);
+  const bg = scene.background, fog = scene.fog, hi = hemi.intensity, si = sun.intensity, cc = new THREE.Color(), ca = renderer.getClearAlpha(); renderer.getClearColor(cc);
+  scene.background = null; scene.fog = null; hemi.intensity = 1.3; sun.intensity = 2.4;
+  const sp = sun.position.clone(); sun.position.set(gp.x + 4, hy + 6, gp.z + 8);
+  renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, cam); renderer.setRenderTarget(null);
+  const buf = new Uint8Array(W * H * 4); renderer.readRenderTargetPixels(rt, 0, 0, W, H, buf); rt.dispose();
+  scene.background = bg; scene.fog = fog; hemi.intensity = hi; sun.intensity = si; sun.position.copy(sp); renderer.setClearColor(cc, ca);
+  for (const [x, v] of saved) x.visible = v;
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const ctx = c.getContext('2d'), im = ctx.createImageData(W, H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const sI = ((H - 1 - y) * W + x) * 4, d = (y * W + x) * 4, al = buf[sI + 3];
+    if (al) for (let k = 0; k < 3; k++) { const v = Math.min(1, buf[sI + k] / al); im.data[d + k] = Math.round(255 * Math.pow(v, 1 / 2.2)); }
+    im.data[d + 3] = al;
+  }
+  ctx.putImageData(im, 0, 0);
+  return c.toDataURL('image/png');
+}
+function updateFace() {
+  try {
+    const me = players[myId]; if (!me || !me.group || me.horse || me.dead) return;
+    const u = snapFace(me); if (u) { const el = document.getElementById('lv'); el.style.backgroundImage = 'url(' + u + ')'; el.classList.add('face'); }
+  } catch (e) { console.warn('portre', e); }
+}
+setTimeout(updateFace, 2500); setInterval(updateFace, 8000);
 function snapHero(o) {
   const W = 512, H = 832;
   const rt = new THREE.WebGLRenderTarget(W, H, { samples: 4 });

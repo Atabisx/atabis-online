@@ -1209,3 +1209,8 @@ body.desk #mineBtn { bottom: 100px; }
 #iconBar button:active { transform: scale(.92); border-color: #fff2c0; }
 #iconBar button svg { width: 21px; height: 21px; }
 #iconBar button i { position: absolute; right: -3px; top: -3px; min-width: 16px; height: 15px; padding: 0 3px; border-radius: 8px; background: #b23a24; color: #fff; font-style: normal; font-size: 9px; font-weight: 800; line-height: 15px; text-align: center; }
+
+#lv.face { width: 52px; height: 52px; background-size: cover; background-position: center top; background-color: #3a2a1c; align-items: flex-end; justify-content: flex-end; font-size: 12px; padding: 0 3px 1px; color: #fff; text-shadow: 0 0 3px #000, 0 0 3px #000; }
+#expAmt { position: fixed; right: 70px; top: 22px; padding: 4px 12px; font-size: 12px; font-weight: 800; color: #9fe0ff; }
+#potBtn svg, #mpBtn svg { width: 40px; height: 40px; }
+#iconBar { max-width: 190px; min-width: 0; width: 170px; justify-content: center; }
