@@ -2299,3 +2299,7 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Geçit kapıları artık kullanıcının taş kapı modeli (`models/mobs/tas_kapi.glb`, FBX'ten `tools/fbxmesh2glb.py` ile; dış doku argümanı eklendi).
 - Anka Kuşu bineği: `Anka Kuşu Mührü` (`anka_muhru`). Statik model `tools/anka2glb.py` ile gövde/sol kanat/sağ kanat/kuyruk düğümlerine bölündü (3,5 MB), kanat ve kuyruk kodla çırpılır (`ankaInstance`). Havada süzülür (Sakura Ejderi gibi). Galiark, Ateş Tükürgeci, Sırtlan Reisi, Uzaylı Avcı, Mantar Muhafızı bosslarından %2, Sakura Ejderi'nden %4 düşer; GM kitinde de var.
 - Fennek Tilkisi (`pet_fennec`): iskeletli+animasyonlu model, Fennek Çöl Çevikliği becerisi (kaçınma), Nesne Market'te 200, pet kutusundan da çıkar.
+
+### 9.305 Tapınak Meydanı haritası, ışınlanma taşı
+- Yeni harita **Tapınak Meydanı** (id 30, sona eklendi; mevcut harita kimlikleri değişmedi): kullanıcının oyulmuş daire tapınağı (`p_112_engrave.fbx`, `tools/fbxscene2glb.py` yeni `ZUP=1` ayarıyla → `client/models/maps/tapinak.glb`, yürünecek ızgara `tapinak.json`, ölçek 3). Güvenli, yaratıksız; Işınlayıcı NPC'si ortada, Işınlayıcı listesinden girilir ve çıkılır (sunucu `isinlayici` kuralına `tapinak` bayrağı eklendi).
+- `portal - rock study.glb` (ışınlanma taşı, `models/props/isinlanma_tasi.glb`, 1,2 MB): her Işınlayıcı NPC'sinin arkasına (köy, Taş Ocağı, Slavica, yeni Tapınak) konur.

@@ -56,6 +56,9 @@ for mid, geo in geos.items():
                     p = R @ ((V[vi] + GT) * GS * LS) + T; n = R @ get(NL, Nd, k2, vi); u = get(UL, Ud, k2, vi)
                     buckets[f][0].append(p); buckets[f][1].append(n); buckets[f][2].append(u)
             cur = []; poly += 1
+if os.environ.get('ZUP'):   # PreRotation yoksa sahne Z-yukarıdır: (x, y, z) -> (x, z, -y)
+    for b in buckets:
+        if b[0]: b[0][:] = [np.array([q[0], q[2], -q[1]]) for q in b[0]]; b[1][:] = [np.array([q[0], q[2], -q[1]]) for q in b[1]]
 allP = np.concatenate([np.array(b[0]) for b in buckets if b[0]]); mn, mx = allP.min(0), allP.max(0)
 # Z yukarı zaten PreRotation ile Y yukarıya döndü (x, z, -y); ölçek/ortalama
 sc = H / (mx[1] - mn[1]); cx, cz = (mn[0] + mx[0]) / 2, (mn[2] + mx[2]) / 2

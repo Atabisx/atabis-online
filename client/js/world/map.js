@@ -2288,5 +2288,15 @@ export function loadMap(scene, def) {
   const portals = def.portals.map((p) => ({ ...p, ...portalMesh(p.x, p.z, '#7fb3ff') }));
   scene.add(group);
   addCustomProps(def, group);
+  // Işınlayıcı'nın arkasına kullanıcının ışınlanma taşı (portal kayaları) konur
+  for (const n of npcs) if (n.kind === 'teleport') {
+    let dx = n.x - 25, dz = n.z - 25; const dl = Math.hypot(dx, dz) || 1; dx /= dl; dz /= dl;   // meydanın tersi yönünde, NPC'nin arkasında
+    loadModel('models/props/isinlanma_tasi.glb').then((src) => {
+      const m = src.clone(true), box = new THREE.Box3().setFromObject(m), w = new THREE.Group();
+      m.position.y = -box.min.y; w.add(m); w.scale.setScalar(0.5); w.position.set(n.x + dx * 2.6, 0, n.z + dz * 2.6); w.rotation.y = Math.atan2(-dx, -dz);
+      m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+      group.add(w);
+    }).catch((e) => console.warn('Işınlanma taşı yüklenemedi', e));
+  }
   return { portals, npcs, weather: th.snow ? 'snow' : null };
 }

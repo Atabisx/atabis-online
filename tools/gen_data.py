@@ -989,6 +989,11 @@ def build(items):
                  'bosses': ['b2orumcek'] * 3 + ['b2alev'] * 3 + ['b2iblis'] * 3 + ['b2kurbaga'] * 3 + ['b2at'], 'stoneDrops': [], 'stones': 0, 'noSpawn': [[25, 14, 22]],
                  'bossSpots': [[25, 24], [18, 25], [133, 133], [133, -83], [-83, 133], [25, 15], [25, 127], [29, -85], [125, 15], [81, 75], [81, -37], [25, 71], [77, 135], [133, 67]],   # 1. nokta: girişte Mantar Muhafızı, 2.: Şeytani Örümcek; kalanlar eski otomatik noktalar (aynı sırayla)
                  'spawn': [25, 14], 'portals': [], 'decor': []})
+    # Tapınak Meydanı: kullanıcının getirdiği oyulmuş daire tapınak; güvenli, yaratıksız; Işınlayıcı ile girilip çıkılır (mevcut haritaların kimlikleri değişmez: sona eklenir)
+    maps.append({'id': len(maps), 'name': 'Tapınak Meydanı', 'minLevel': 1, 'theme': 'ruins', 'village': False, 'safe': True, 'tapinak': True,
+                 'tier': 0, 'seed': 1122, 'bounds': [-35, 85], 'spawns': [], 'bosses': [], 'stoneDrops': [], 'stones': 0, 'spawn': [25, 25], 'portals': [],
+                 'npcList': [{'kind': 'teleport', 'name': 'Işınlayıcı', 'x': 25, 'z': 31}],
+                 'model': {'file': 'tapinak', 'scale': 3, 'x': 25, 'z': 25, 'noSkirt': True}})
     # Treant'ta eklenen telegraflı boss savaşı (yerde uyarı, alev/ışık efektli yetenekler, öfke modu) tüm boss'lara da verilir.
     # Hariç: dünya boss'u, zindan kraliçesi, ışınlanan Noel boss'u (kendi yapay zekâları var), zaten Treant tarzı olanlar.
     AUTO_BOSS_AI = False   # istenen: tüm boss'lar kendi doğal vuruşunu yapar (otomatik sütun/ışın/yer telegrafı yok)

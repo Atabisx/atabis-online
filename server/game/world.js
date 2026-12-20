@@ -1163,7 +1163,7 @@ function createWorld(io) {
     socket.on('teleport', (to) => {
       const z = p.zone; if (!z || p.dead) return;
       const ring = p.gm || p.inventory.some((i) => i.key === 'isin_yuzugu');
-      if (!z.def.village && !z.def.fishing && !z.def.quarry && !ring) { notice(p, 'Işınlayıcı sadece köyde var. Işınlanma Yüzüğü ile her yerden ışınlanabilirsin.'); return; }
+      if (!z.def.village && !z.def.fishing && !z.def.quarry && !z.def.tapinak && !ring) { notice(p, 'Işınlayıcı sadece köyde var. Işınlanma Yüzüğü ile her yerden ışınlanabilirsin.'); return; }
       const target = R.MAPS[Number(to)];
       if (!target || target.id === z.id) return;
       if (target.hidden && !p.gm) { notice(p, `${target.name} buradan gidilemez.`); return; }
