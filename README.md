@@ -2368,3 +2368,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.320 Ateş Metini: baş da gizlendi
 - Ateş Metini (Firestone) modelinde kolların yanında kafa kemiği (`Bip01_Head`) de küçültülüp gizlendi; gövde yaşayan taş gibi dururken modelin tek animasyonu (2.67 sn döngü) oynamaya devam ediyor. Modelde başka klip (canlanma vb.) yok.
 - Oyunda denenmedi; yalnızca tek başına render edilip bakıldı.
+
+### 9.321 Ateş Metini: kırmızı ateş efekti
+- Ateş Metini'nin tepesinden yoğun kırmızı alevler yükseliyor, zeminde alev eteği çıkıyor ve yerdeki halka kırmızı olup nabız atıyor (eski turuncu alev efektinin üstüne). Oyunda denenmedi.
