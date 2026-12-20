@@ -2,7 +2,7 @@
 # Kullanım: python3 tools/glbanimslim.py girdi.glb çıktı.glb [--stride 6] [--keepT Hips,Trans]
 import sys, json, struct, argparse
 import numpy as np
-ap = argparse.ArgumentParser(); ap.add_argument('src'); ap.add_argument('dst'); ap.add_argument('--stride', type=int, default=6); ap.add_argument('--keepT', default='')
+ap = argparse.ArgumentParser(); ap.add_argument('src'); ap.add_argument('dst'); ap.add_argument('--stride', type=int, default=6); ap.add_argument('--keepT', default=''); ap.add_argument('--norm', action='store_true', help='her klibin zamanını 0dan başlat'); ap.add_argument('--drop', default='', help='bu regex ile eşleşen klipleri at')
 a = ap.parse_args()
 b = open(a.src, 'rb').read(); L = struct.unpack('<I', b[12:16])[0]; j = json.loads(b[20:20 + L]); BIN = b[20 + L + 8:]
 NC = {'SCALAR': 1, 'VEC3': 3, 'VEC4': 4}
@@ -15,7 +15,10 @@ def add(arr, typ):
     arr = np.ascontiguousarray(arr, np.float32); ac = {'componentType': 5126, 'count': len(arr), 'type': typ}
     if typ == 'SCALAR': ac['min'] = [float(arr.min())]; ac['max'] = [float(arr.max())]
     newbins.append((ac, arr.tobytes())); return -len(newbins)   # geçici negatif indeks
+import re
+if a.drop: j['animations'] = [x for x in j['animations'] if not re.search(a.drop, x.get('name', ''))]
 for an in j['animations']:
+    t0 = min(float(read(sm['input'])[:, 0].min()) for sm in an['samplers']) if a.norm else 0.0
     ch2 = []; smp = []; cache = {}
     for c in an['channels']:
         s = an['samplers'][c['sampler']]; t = read(s['input']); v = read(s['output']); nm = j['nodes'][c['target']['node']].get('name', ''); path = c['target']['path']
@@ -24,7 +27,7 @@ for an in j['animations']:
         idx = np.unique(np.append(np.arange(0, len(t), a.stride), len(t) - 1)); key = (c['sampler'], tuple(idx[:2]))
         if c['sampler'] not in cache:
             cache[c['sampler']] = None
-        ti = add(t[idx], 'SCALAR'); vi = add(v[idx], 'VEC4' if path == 'rotation' else 'VEC3')
+        ti = add(t[idx] - t0, 'SCALAR'); vi = add(v[idx], 'VEC4' if path == 'rotation' else 'VEC3')
         smp.append({'input': ti, 'output': vi, 'interpolation': s.get('interpolation', 'LINEAR')})
         ch2.append({'sampler': len(smp) - 1, 'target': c['target']})
     an['channels'] = ch2; an['samplers'] = smp

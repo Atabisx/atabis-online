@@ -66,6 +66,7 @@ export const MOB_MODELS = {
   sekreter:    { flutter: true, kind: 'bird', size: 2.0, legTop: 0.42, armX: 0.12, armMin: 0.45, shoulder: 0.7, headY: 0.82, tail: 0.2, freq: 12, amp: 0.5, graze: 0.6, grazeRate: 1.2 },
   valak: { kind: 'skel', size: 5.0, clips: { idle: 'Attack', walk: 'Attack', run: 'Attack', atk: 'Attack' }, freezeIdle: true, walkRate: 0.6 },   // Valak (boss; tek klip: saldırı, boşta ilk karede durur)
   cehennem_kurdu: { kind: 'skel', size: 2.4, clips: { idle: 'Run', walk: 'Run', run: 'Run', atk: 'Run' }, freezeIdle: true, walkRate: 0.7 },   // Cehennem Kurdu (boss; tek klip: koşu)
+  humanity: { kind: 'skel', size: 9.0, clips: { idle: 'Btl_Std01', walk: 'Btl_Walk01', run: 'Btl_Run01', atk: ['Btl_Atk01', 'Btl_Atk02', 'Btl_Atk03', 'Btl_Atk04', 'Btl_Skl01', 'Btl_Skl02', 'Btl_Skl03', 'Btl_Skl04', 'Btl_Skl05', 'Btl_Skl06', 'Btl_Skl07', 'Btl_Skl08'], hit: 'Dmg_Hit01', die: 'Dmg_Die01', roar: 'Btl_Int01' }, walkRate: 1.0 },   // Humanity (Mir4 Kara Ejder; boss, tüm klipler)
   lunagaron: { kind: 'skel', size: 1.3, clips: { idle: 'Pose', walk: 'Pose' }, freezeIdle: true, walkRate: 1.0 },   // Lunagaron (Monster Hunter; evcil)
   mantis: { kind: 'skel', size: 6.0, clips: { idle: 'C8', walk: 'C6', run: 'C6', atk: ['C3', 'C4'], hit: 'C7', roar: 'C0' }, walkRate: 1.0 },   // Gölge Alev Mantisi (boss)
   bahamut: { kind: 'skel', size: 7.0, clips: { idle: 'idle', walk: 'Fly', run: 'Fly', atk: 'attack' }, walkRate: 1.0 },   // Bahamut (FFX, kırmızı; boss)

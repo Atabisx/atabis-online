@@ -281,6 +281,16 @@ function createStone(s) {
   const body = new THREE.Mesh(stoneGeometry(s.shape || 0, rr), stoneMat);
   body.castShadow = true; body.receiveShadow = true; body.rotation.y = rr() * Math.PI * 2; body.position.y = -0.15;
   const inner = new THREE.Group(); inner.add(body);
+  if (plain) {   // Taş Ocağı taşı: mavi kristalli mağara kayası (kullanıcı modeli), mavi parıltılı
+    inner.remove(body); const ry = rr() * Math.PI * 2;
+    loadModel('models/mobs/mavi_kaya.glb').then((src) => {
+      const m = src.clone(true), bb = new THREE.Box3().setFromObject(m), k = 1.5 / Math.max(1e-3, bb.max.y - bb.min.y);
+      m.scale.setScalar(k); m.position.set(-(bb.min.x + bb.max.x) / 2 * k, -bb.min.y * k - 0.1, -(bb.min.z + bb.max.z) / 2 * k);
+      const h = new THREE.Group(); h.add(m); h.rotation.y = ry;
+      h.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.material = o.material.clone(); o.material.emissive = new THREE.Color('#2a6aff'); o.material.emissiveIntensity = 0.55; } });
+      inner.add(h);
+    }).catch(() => {});
+  }
   if (s.kind === 'kabak') {   // Kabak Metini: taş yerine kabak modeli
     inner.remove(body); const ry = rr() * Math.PI * 2;
     loadModel('models/mobs/kabak_feneri.glb').then((src) => {
@@ -354,7 +364,7 @@ function createStone(s) {
   // yerde hafif ışık halkası
   const glow = new THREE.Mesh(new THREE.RingGeometry(1.3, 2.6, 40), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.12, depthWrite: false, blending: THREE.AdditiveBlending }));
   glow.rotation.x = -Math.PI / 2; glow.position.y = 0.06;
-  if (plain) glow.visible = false;
+  if (plain) { glow.material.color.set('#3a7aff'); glow.material.opacity = 0.2; }
   g.add(inner, shards, glow);
   g.position.set(s.x, 0, s.z);
   scene.add(g);
@@ -514,7 +524,16 @@ function updateStones(dt, t) {
       }
     }
     if (s.hd) updateStoneHead(s, dt);
-    if (s.kind === 'tas') { s.flash = Math.max(0, s.flash - dt * 3); continue; }
+    if (s.kind === 'tas') {   // mavi kaya: etrafında mavi kıvılcımlar yükselir
+      s.flash = Math.max(0, s.flash - dt * 3);
+      const me = players[myId];
+      if (!me || Math.hypot(me.group.position.x - s.x, me.group.position.z - s.z) < 40) {
+        s.fl = (s.fl || 0) + dt;
+        while (s.fl > 0.12) { s.fl -= 0.12; const a = Math.random() * 6.283, r = 0.3 + Math.random() * 0.8;
+          fx.emit(s.x + Math.cos(a) * r, 0.3 + Math.random() * 1.1, s.z + Math.sin(a) * r, { vx: (Math.random() - 0.5) * 0.2, vy: 0.5 + Math.random() * 0.8, vz: (Math.random() - 0.5) * 0.2, color: Math.random() < 0.5 ? '#4a8aff' : '#9ad0ff', size: 0.2, life: 1.2, drag: 0.4, alpha: 0.9 }); }
+      }
+      continue;
+    }
     if (s.faceMat) s.faceMat.color.setRGB(1, 0.85 + Math.sin(t * 9 + s.phase) * 0.08 + Math.random() * 0.07, 0.35);
     if (!s.mat) continue;
     { const me2 = players[myId]; updateSpiritDragon(s, dt, t, !me2 || Math.hypot(me2.group.position.x - s.x, me2.group.position.z - s.z) < 55); }

@@ -2333,3 +2333,7 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.312 Cehennem Kurdu (boss) ve Işınlanma Kapısı
 - **Cehennem Kurdu** (Sv. 106): `cehennem_kurdu.glb` (0,75 MB). Modelde yalnızca tek klip (0,4 sn koşu) var; yürür/koşar/saldırırken oynar, duruşta ilk karede durur. Valak Vadisi'nde 3 adet.
 - **Işınlanma kapısı**: `isinlanma_portali.glb` (808 bin üçgen → 14 bin, 2,6 MB): mor taş kaide + halka. Her Işınlayıcı NPC'sinin yanında (taşın karşı yanında, 5,5 m), 3,4 m boyunda.
+
+### 9.313 Humanity (boss) ve mavi Taş Ocağı kayası
+- **Humanity** (Mir4 Kara Ejder, Sv. 122, menzilli): `humanity.glb` 3,4 MB, 30 klip (sinematikler hariç) — Std/Walk/Run, 4 Atk + 8 Skl (hepsi saldırı olarak rastgele oynar), Hit, Die, Int (kükreme). Zamanlar sıfırdan başlatıldı (`tools/glbanimslim.py --norm --drop`). Valak Vadisi'nde.
+- **Mavi kaya**: Taş Ocağı'nda kazmayla vurulan taşlar (`kind: 'tas'`) artık mavi kristalli mağara kayası (`mavi_kaya.glb`, 14 bin → 1,9 bin üçgen, yeni `tools/glbcluster.py`); mavi parıltı, yerde mavi halka, çevresinde mavi kıvılcımlar.
