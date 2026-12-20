@@ -2364,3 +2364,7 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Kullanıcının FFXII "Chaos" modeli (`client/models/mobs/chaos.glb`, orijinal 10 MB, küçültülmeden/değiştirilmeden) boss olarak eklendi: Lv124, menzil 9, mavi aura. Valak Vadisi'nde [60,70] noktasında doğar (yürünebilir olduğu ızgaradan kontrol edildi).
 - Modelin 4 klibi de kullanılıyor: `Idle` (bekleme/yürüme/koşma yerine) ve `Attack 1`, `Attack 2`, `Attack 3` (saldırılar rastgele). Yürüme/ölme/darbe klibi yok; boss süzülerek hareket eder.
 - Oyunda denenmedi; yalnızca model ve sözdizimi kontrol edildi.
+
+### 9.320 Ateş Metini: baş da gizlendi
+- Ateş Metini (Firestone) modelinde kolların yanında kafa kemiği (`Bip01_Head`) de küçültülüp gizlendi; gövde yaşayan taş gibi dururken modelin tek animasyonu (2.67 sn döngü) oynamaya devam ediyor. Modelde başka klip (canlanma vb.) yok.
+- Oyunda denenmedi; yalnızca tek başına render edilip bakıldı.

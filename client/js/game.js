@@ -323,7 +323,7 @@ function createStone(s) {
       const h = new THREE.Group(); h.add(m); h.rotation.y = ry;
       h.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; o.material = o.material.clone(); o.material.emissive = new THREE.Color('#ff5a10'); o.material.emissiveIntensity = 0.35; } });
       const st = stones[s.id];   // kollar küçültülür (taş gibi dursun); gövde animasyonu oynar
-      const arms = []; m.traverse((o) => { if (o.isBone && /(L|R)_(Clavicle|UpperArm)$/.test(o.name)) arms.push(o); });
+      const arms = []; m.traverse((o) => { if (o.isBone && /(L|R)_(Clavicle|UpperArm)$|Bip01_Head$/.test(o.name)) arms.push(o); });
       if (st) { st.arms = arms; if (src.animations && src.animations.length) { st.mixer = new THREE.AnimationMixer(m); st.mixer.clipAction(src.animations[0]).play(); } }
       arms.forEach((b) => b.scale.setScalar(0.0001));
       inner.add(h);
