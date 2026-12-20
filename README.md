@@ -2314,3 +2314,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.308 Parlayan Mantar (Boss Vadisi süsü)
 - `client/models/props/parlak_mantar.glb` (0,75 MB, 17 MB'tan; parlama için emissive 7,3×). `MODEL_PROPS.parlak_mantar` (1,8 m, boyu rastgele ±%35); Boss Vadisi (`demon`) ve Kadim Boss Vadisi (`dragon_valley`) temalarına 16'şar adet.
+
+### 9.309 Mavi iksir modeli
+- Kullanıcının `alchemical_potion.glb` (156 MB, 16 adet 4K doku) şişesi `glbslim --tex 512` + `glbstatic --cell 0.015` ile 2,8 MB'a indirildi (~58 bin üçgen). Sıvı, kristal ve madalyon parıltısı yeşilden maviye çevrildi. `client/models/items/iksir_mavi.glb` yerine kondu (tüm Mavi İksirler: p_mp1–p_mp4); eski dosya git geçmişinde.
