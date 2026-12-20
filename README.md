@@ -2340,3 +2340,9 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.314 Dokunaçlı Bitki (animasyonlu süs)
 - `client/models/props/dokuncali_bitki.glb` (0,8 MB): kemikli, 2 sn'lik dokunaç sallanma klibi (her bitki farklı fazda). Köyler, güvenli şehirler (Tapınak) ve arenalar (Savaş Meydanı, Crimson Arena) dışındaki tüm haritalara harita boyutuna göre ~7 adet serpilir; boyu 2,6–3,8 m genişlik; küçük çarpışma dairesi vardır (`map.js` buildMap, `plantMixers`).
+
+### 9.315 Elementel Taşlar (Taş Ocağı)
+- Taş Ocağı'ndaki kazmayla kırılan düz taşlar artık kullanıcının "elemental stones" modelinden: toprak, ateş, hava, su dikili taşları (her biri ~125 KB, `client/models/mobs/element_*.glb`). Sunucudaki `shape` (0–3) hangi elementin çıkacağını belirler; sunucu değişmedi.
+- Her taşın içindeki küre (`orb`) nabız gibi büyüyüp küçülür ve döner; vurulunca bir an parlar. Çevresinde elementin renginde kıvılcımlar yükselir (40 m içinde), zemin halkası da element renginde.
+- Eski mavi mağara kayası (`mavi_kaya.glb`) kaldırıldı. Kırma/vurma/sarsılma mantığı aynı.
+- Oyunda gerçek telefonda denenmedi; yalnızca modeller ve sözdizimi kontrol edildi.

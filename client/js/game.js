@@ -269,6 +269,7 @@ function stoneGeometry(shape, rr) {
   geo.translate(0, hh, 0);
   return geo;
 }
+const ELEMENTS = [{ f: 'toprak', c: ['#c9a060', '#8a6a3a'] }, { f: 'ates', c: ['#ff7a2a', '#ffd060'] }, { f: 'hava', c: ['#e8f4ff', '#a8d8ff'] }, { f: 'su', c: ['#4a8aff', '#9ad0ff'] }];
 function createStone(s) {
   if (stones[s.id]) return;
   const plain = s.kind === 'tas';      // Taş Ocağı'ndaki sıradan taş: rünsüz, ışıksız, daha küçük
@@ -281,13 +282,14 @@ function createStone(s) {
   const body = new THREE.Mesh(stoneGeometry(s.shape || 0, rr), stoneMat);
   body.castShadow = true; body.receiveShadow = true; body.rotation.y = rr() * Math.PI * 2; body.position.y = -0.15;
   const inner = new THREE.Group(); inner.add(body);
-  if (plain) {   // Taş Ocağı taşı: mavi kristalli mağara kayası (kullanıcı modeli), mavi parıltılı
-    inner.remove(body); const ry = rr() * Math.PI * 2;
-    loadModel('models/mobs/mavi_kaya.glb').then((src) => {
-      const m = src.clone(true), bb = new THREE.Box3().setFromObject(m), k = 1.5 / Math.max(1e-3, bb.max.y - bb.min.y);
-      m.scale.setScalar(k); m.position.set(-(bb.min.x + bb.max.x) / 2 * k, -bb.min.y * k - 0.1, -(bb.min.z + bb.max.z) / 2 * k);
+  if (plain) {   // Taş Ocağı taşı: kullanıcının elementel dikili taşları (toprak, ateş, hava, su); içindeki küre nabız atar ve döner
+    inner.remove(body); const ry = rr() * Math.PI * 2, el = ELEMENTS[(s.shape || 0) % 4];
+    loadModel('models/mobs/element_' + el.f + '.glb').then((src) => {
+      const m = src.clone(true), bb = new THREE.Box3().setFromObject(m), k = 2.3 / Math.max(1e-3, bb.max.y - bb.min.y);
+      m.scale.setScalar(k); m.position.y = -bb.min.y * k - 0.05;
       const h = new THREE.Group(); h.add(m); h.rotation.y = ry;
-      h.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.material = o.material.clone(); o.material.emissive = new THREE.Color('#2a6aff'); o.material.emissiveIntensity = 0.55; } });
+      let orb = null; m.traverse((o) => { if (o.name === 'orb') orb = o; if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+      const st = stones[s.id]; if (st) { st.orb = orb; st.orbS = orb ? orb.scale.x : 1; st.elColor = el.c; }
       inner.add(h);
     }).catch(() => {});
   }
@@ -364,7 +366,7 @@ function createStone(s) {
   // yerde hafif ışık halkası
   const glow = new THREE.Mesh(new THREE.RingGeometry(1.3, 2.6, 40), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.12, depthWrite: false, blending: THREE.AdditiveBlending }));
   glow.rotation.x = -Math.PI / 2; glow.position.y = 0.06;
-  if (plain) { glow.material.color.set('#3a7aff'); glow.material.opacity = 0.2; }
+  if (plain) { glow.material.color.set(ELEMENTS[(s.shape || 0) % 4].c[0]); glow.material.opacity = 0.2; }
   g.add(inner, shards, glow);
   g.position.set(s.x, 0, s.z);
   scene.add(g);
@@ -524,13 +526,14 @@ function updateStones(dt, t) {
       }
     }
     if (s.hd) updateStoneHead(s, dt);
-    if (s.kind === 'tas') {   // mavi kaya: etrafında mavi kıvılcımlar yükselir
+    if (s.kind === 'tas') {   // elementel taş: küre nabız atıp döner, çevresinde elementin renginde kıvılcımlar yükselir
       s.flash = Math.max(0, s.flash - dt * 3);
+      if (s.orb) { const pu = 1 + Math.sin(t * 2.4 + s.phase) * 0.12 + s.flash * 0.25; s.orb.scale.setScalar(s.orbS * pu); s.orb.rotation.y += dt * 1.6; s.orb.rotation.x += dt * 0.7; }
       const me = players[myId];
-      if (!me || Math.hypot(me.group.position.x - s.x, me.group.position.z - s.z) < 40) {
+      if (s.elColor && (!me || Math.hypot(me.group.position.x - s.x, me.group.position.z - s.z) < 40)) {
         s.fl = (s.fl || 0) + dt;
-        while (s.fl > 0.12) { s.fl -= 0.12; const a = Math.random() * 6.283, r = 0.3 + Math.random() * 0.8;
-          fx.emit(s.x + Math.cos(a) * r, 0.3 + Math.random() * 1.1, s.z + Math.sin(a) * r, { vx: (Math.random() - 0.5) * 0.2, vy: 0.5 + Math.random() * 0.8, vz: (Math.random() - 0.5) * 0.2, color: Math.random() < 0.5 ? '#4a8aff' : '#9ad0ff', size: 0.2, life: 1.2, drag: 0.4, alpha: 0.9 }); }
+        while (s.fl > 0.12) { s.fl -= 0.12; const a = Math.random() * 6.283, r = 0.3 + Math.random() * 0.7;
+          fx.emit(s.x + Math.cos(a) * r, 0.2 + Math.random() * 1.6, s.z + Math.sin(a) * r, { vx: (Math.random() - 0.5) * 0.2, vy: 0.5 + Math.random() * 0.8, vz: (Math.random() - 0.5) * 0.2, color: s.elColor[(Math.random() * 2) | 0], size: 0.2, life: 1.2, drag: 0.4, alpha: 0.9 }); }
       }
       continue;
     }
