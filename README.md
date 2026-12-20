@@ -2264,3 +2264,9 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.297 Bosslar yakından vurur
 - Boss saldırı menzili gövde boyuna göre kısaltıldı (`min(menzil, max(1.8, 0.9 + 0.55·ölçek))`): ör. Uzaylı Avcı 4,0 → 2,2 m, Sırtlan 3,6 → 2,3 m. Menzilli/nefesli boss'lar (Cadı/Demon Ejder, Dünya Boss'u, Zindan Kraliçesi) ve elle tasarlı treant tipleri değişmedi. Sunucuda denenmedi.
+
+### 9.298 Binek oturma sistemi
+- Her bineğin sırtı gerçek karakter (savaşçı iskeleti, 1,8 m) ve oyundaki `applyRide` pozu ile başsız Chrome'da ölçülüp yeniden ayarlandı: kalça kemiği omurga hizasının ~7 cm üstünde (içine gömülmez, havada kalmaz), bacaklar sağ/sol yana sarkar. Yeni `riderY` / `spread`: At 0.64/0.8, Kaplan 0.36/0.8, Raptor 0.30/0.45, Savaş Atı 0.45/0.35, Mamut 2.85/0.35, Sakura Ejderi 1.6/0.6 (riderZ 0.25: boyun dibi, kanatların arası).
+- Kaplan, Savaş Atı ve Sakura Ejderi modelleri x ekseninde ortada değildi (0,05–0,45 m); `offX` ile gövde ortası biniciye hizalandı.
+- Binek yürürken/koşarken sekince (`holder.position.y`) biniciyi de aynı miktar taşır (`p.horse.seatY` → `riderBaseY`).
+- Telefonda ve gerçek zırhlı sınıflarda denenmedi; ölçüm Şövalye iskeletiyle yapıldı (diğer sınıflar `hipHeight` düzeltmesiyle aynı kalçaya oturur). Yana yatma (roll) senkronu eklenmedi.

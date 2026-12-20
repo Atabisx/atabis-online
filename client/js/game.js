@@ -1781,7 +1781,7 @@ function hipHeight(p) {
   return p.hipH ?? null;
 }
 function riderBaseY(p) {
-  let lift = p.mounted ? (p.horse && p.horse.modelLoaded ? (p.horse.riderY || MOUNT.riderY) : 1.0) : 0;
+  let lift = p.mounted ? (p.horse && p.horse.modelLoaded ? (p.horse.riderY || MOUNT.riderY) + (p.horse.seatY || 0) : 1.0) : 0;
   if (p.mounted && p.mounted !== 'bulut') { const h = hipHeight(p); if (h) lift += HIP_REF - h; }
   const calib = p.calib || calibBase();
   return (calib ? -calib.minY / calib.k : 0) + lift;
@@ -5270,6 +5270,10 @@ function loop() {
     } else if (!updateAtkAnim(p, dt)) setAnim(p, p.moving && p.swingT <= 0 && !p.mounted ? 'Run' : idleName);
     if (p.mixer) p.mixer.update(dt);
     if (p.mounted && p.horse) p.horse.update(clock.elapsedTime, p.moving, 0, dt);
+    if (p.mounted && p.mounted !== 'bulut' && p.horse && p.horse.holder && p.horse.modelLoaded && p.model) {   // binek yürürken/koşarken sekince biniciyi sırtında taşır
+      p.horse.seatY = p.horse.holder.position.y;
+      if (!p.move && !deadNow && !(p.flyH > 0.02)) p.model.parent.position.y = riderBaseY(p);
+    } else if (p.horse) p.horse.seatY = 0;
     if (p.mounted === 'at' || p.mounted === 'savasati') {   // atlar dakikada bir kişner (bindikten ~2 sn sonra ilk ses)
       if (p.neighT === undefined) p.neighT = 2;
       p.neighT -= dt; if (p.neighT <= 0) { p.neighT = 60; sfx.horseNeigh(p.group.position); }
