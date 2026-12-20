@@ -2274,3 +2274,9 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.299 Alt kısayol çubuğu
 - Ekranın altında, joystick ile iksir tuşları arasında, ana menüdeki 18 bölümün hepsi için yuvarlak altın simgeler (Karakter, Beceriler, Görevler, Evcil hayvan, Kanat, Lonca, Zindan, Etkinlikler, Arkadaşlar, Sıralama, Başarımlar, Meslekler, Depo, Pazar, Nesne Market, Rehberler, Ayarlar). Yana kaydırılır; simgeler kendi çizimimiz (SVG). Dokununca menüdeki aynı işi yapar; Görevler/Karakter/Beceriler bildirim sayısı üstünde görünür. Sohbet kutusu çubuğun üstüne alındı.
 - Yalnız sahte bir sayfada (başsız Chrome, 780×360) görüntüsü kontrol edildi; oyunda ve telefonda denenmedi.
+
+### 9.300 Silah zincirlerinden dönüşüm kaldırma
+- Kristal Kılıç zinciri: Kristal Kılıç, Ayaz Büyük Kılıcı ve Mor Kılıç kaldırıldı (zincir Kızıl Kılıç'la başlar, metinden o düşer).
+- Kor Pala zinciri: Kryven Kılıcı (7. basamak) kaldırıldı.
+- Hançer zinciri: Katana, Lav Kılıcı, Gece Taşı Kılıcı basamakları siteden çıkarıldı (oyunda zaten Magma Hançeri'yle başlıyordu).
+- Hem `tools/gen_data.py` hem `client/site.html`. Kristal Kılıç yalnız Savaşçı başlangıç silahı olarak kaldı, evrilmez.
