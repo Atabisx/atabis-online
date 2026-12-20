@@ -2378,3 +2378,7 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.323 Ateş Metini: aura taşın arkasına
 - Lav aurası düzlemi taşın tam ortasında durup Firestone gövdesini (ve animasyonunu) örtüyordu. Artık kameradan 1.5 m uzağa, taşın arkasına konuyor; model derinlik testiyle önde çiziliyor. Oyunda denenmedi.
+
+### 9.324 Boss ölüm patlaması
+- Kullanıcının 3 efekt modeli (patlama / zemin çatlağı / ateş) analiz edildi; kare kare resme (sprite) çevirme denemesi yapıldı (`/tmp` aracı, repoya konmadı). Patlama modeli seyrek sarı çizgiler + gri toplar, ateş modeli neredeyse hareketsiz tek renkli blok, zemin çatlağı büyük bir plaka (altı boş) çıktı; oyuna konacak kalitede değil, bu yüzden eklenmedi.
+- Onun yerine oyunun mevcut CobaltVFX `explosionsim` sprite sayfasıyla boss ölümüne patlama eklendi: iki kademeli patlama + şok dalgası + duman (`mobDie` olayında, yalnız boss). Oyunda denenmedi.

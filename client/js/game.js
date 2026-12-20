@@ -4447,6 +4447,13 @@ export function startGame(sock, opts = {}) {
   socket.on('mobDie', ({ id, by, name, mobName, boss }) => {
     const dm = mobs[id];
     sfx.die(boss, dm ? dm.v.root.position : null);
+    if (dm && boss) {   // boss ölümü: kare kare patlama sayfası + şok dalgası + duman
+      const P = dm.v.root.position, sc = Math.max(5, Math.min(14, (dm.v.size || 6) * 1.4));
+      fx.sheetFx('explosionsim', P.x, P.y + sc * 0.35, P.z, '#ff7a1a', sc, 1.7, { anim: true, grow: 0.25 });
+      setTimeout(() => fx.sheetFx('explosionsim', P.x + 0.6, P.y + sc * 0.3, P.z - 0.4, '#ffb040', sc * 0.7, 1.4, { anim: true, grow: 0.25 }), 280);
+      fx.shockwave(P.x, P.z, sc * 0.8, '#ff9a30', 0.8);
+      fx.smokePuff(P.x, P.z, '#2a2420', 34);
+    }
     if (dm) killMobVisual(dm, boss); else removeMob(id);
     if (by === myId) { log(`<b>Sistem:</b> ${esc(mobName)} yenildi.`); tutStats.kills++; }
     else if (boss) log(`<b>${esc(name)}</b> ${esc(mobName)} adlı boss'u yendi!`);
