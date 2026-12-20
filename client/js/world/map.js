@@ -2335,5 +2335,18 @@ export function loadMap(scene, def) {
       group.add(w);
     }).catch((e) => console.warn('Işınlanma kapısı yüklenemedi', e));
   }
+  // Işınlanma alanının (NPC + taş + kapı) tam ortasına süzülen sihirli küre konur; kendi animasyonu oynar
+  for (const n of npcs) if (n.kind === 'teleport') {
+    let dx = n.x - 25, dz = n.z - 25; const dl = Math.hypot(dx, dz) || 1; dx /= dl; dz /= dl;
+    const cx = n.x + (dx * 2.6 - dz * 5.5) / 3, cz = n.z + (dz * 2.6 + dx * 5.5) / 3;
+    loadModel('models/props/sihirli_kure.glb').then((src) => {
+      const m = src.clone(true), box = new THREE.Box3().setFromObject(m), sz = box.getSize(new THREE.Vector3()), w = new THREE.Group();
+      const k = 1.7 / Math.max(1e-3, Math.max(sz.x, sz.y, sz.z)); m.scale.setScalar(k);
+      m.position.set(-(box.min.x + box.max.x) / 2 * k, -(box.min.y + box.max.y) / 2 * k, -(box.min.z + box.max.z) / 2 * k); w.add(m);
+      w.position.set(cx, groundH(cx, cz) + 2.1, cz);
+      if (src.animations && src.animations.length) { const mx = new THREE.AnimationMixer(m); mx.clipAction(src.animations[0]).play(); plantMixers.push(mx); }
+      group.add(w);
+    }).catch((e) => console.warn('Sihirli küre yüklenemedi', e));
+  }
   return { portals, npcs, weather: th.snow ? 'snow' : null };
 }

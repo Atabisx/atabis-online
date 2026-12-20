@@ -2346,3 +2346,7 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Her taşın içindeki küre (`orb`) nabız gibi büyüyüp küçülür ve döner; vurulunca bir an parlar. Çevresinde elementin renginde kıvılcımlar yükselir (40 m içinde), zemin halkası da element renginde.
 - Eski mavi mağara kayası (`mavi_kaya.glb`) kaldırıldı. Kırma/vurma/sarsılma mantığı aynı.
 - Oyunda gerçek telefonda denenmedi; yalnızca modeller ve sözdizimi kontrol edildi.
+
+### 9.316 Sihirli Küre (ışınlanma alanı)
+- Işınlayıcı NPC'sinin olduğu alanın (NPC + ışınlanma taşı + mor kapı) tam ortasında, yerden ~2 m yukarıda süzülen sihirli küre (`props/sihirli_kure.glb`, 160 KB, modelin kendi animasyonu oynar). Her haritada her "teleport" NPC'si için konur.
+- Işık eklenmedi (mobilde gölgelendirici yeniden derlemesin diye). Oyunda denenmedi.
