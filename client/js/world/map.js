@@ -2299,5 +2299,16 @@ export function loadMap(scene, def) {
       group.add(w);
     }).catch((e) => console.warn('Işınlanma taşı yüklenemedi', e));
   }
+  // Işınlayıcı'nın yanına (taşın karşı yanına) mor ışınlanma kapısı (kullanıcının fantezi portalı) konur
+  for (const n of npcs) if (n.kind === 'teleport') {
+    let dx = n.x - 25, dz = n.z - 25; const dl = Math.hypot(dx, dz) || 1; dx /= dl; dz /= dl;
+    loadModel('models/props/isinlanma_portali.glb').then((src) => {
+      const m = src.clone(true), box = new THREE.Box3().setFromObject(m), sz = box.getSize(new THREE.Vector3()), w = new THREE.Group();
+      const k = 3.4 / Math.max(1e-3, sz.y); m.scale.setScalar(k); m.position.set(-(box.min.x + box.max.x) / 2 * k, -box.min.y * k, -(box.min.z + box.max.z) / 2 * k); w.add(m);
+      w.position.set(n.x - dz * 5.5, 0, n.z + dx * 5.5); w.rotation.y = Math.atan2(-dx, -dz);
+      m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+      group.add(w);
+    }).catch((e) => console.warn('Işınlanma kapısı yüklenemedi', e));
+  }
   return { portals, npcs, weather: th.snow ? 'snow' : null };
 }

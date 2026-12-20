@@ -2329,3 +2329,7 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.311c Ateş Metini: kolsuz + efektli
 - Kemikli Firestone modelinde omuz/üst kol kemikleri küçültüldü (kolsuz gövde), animasyon klibi oynar; Kabak Metini gibi gövdeden/tepeden alev ve kıvılcım yükselir (`kind: 'ates'`).
+
+### 9.312 Cehennem Kurdu (boss) ve Işınlanma Kapısı
+- **Cehennem Kurdu** (Sv. 106): `cehennem_kurdu.glb` (0,75 MB). Modelde yalnızca tek klip (0,4 sn koşu) var; yürür/koşar/saldırırken oynar, duruşta ilk karede durur. Valak Vadisi'nde 3 adet.
+- **Işınlanma kapısı**: `isinlanma_portali.glb` (808 bin üçgen → 14 bin, 2,6 MB): mor taş kaide + halka. Her Işınlayıcı NPC'sinin yanında (taşın karşı yanında, 5,5 m), 3,4 m boyunda.

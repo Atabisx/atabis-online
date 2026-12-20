@@ -634,7 +634,7 @@ LEVEL_MAPS = {
         ('lb_sirtlan', 'Sırtlan Reisi Kahkaha', 87, 'wolf', '#c9a36a', 2.6, {'model': 'sirtlan', 'aura': '#ffb347', 'hitR': 2.6, 'n': 3}),
         ('lb_uzayli', 'Uzaylı Avcı', 88, 'humanoid', '#7fd1a8', 2.4, {'model': 'uzayli', 'aura': '#7fffd4', 'hitR': 3.0, 'n': 3})]),
 }
-ALLOWED_BOSSES = {'mantis', 'bahamut', 'valak', 'b2at', 'b1ates', 'b2alev', 'b2iblis', 'daelithra', 'dragona', 'sakura_ejder', 'galiark', 'gulyabani', 'kobra', 'hiclik', 'ejdermuhafiz', 'noel_boss', 'lb_uzayli', 'lb_sirtlan', 'lb_ates', 'zej_golge', 'zkralice', 'dunyaboss', 'b2golem', 'b2treant', 'b2magma', 'b2cerberus', 'b2kurbaga', 'b2mantar', 'b2orumcek'}   # oyunda kalan tüm boss'lar
+ALLOWED_BOSSES = {'cehennem_kurdu', 'mantis', 'bahamut', 'valak', 'b2at', 'b1ates', 'b2alev', 'b2iblis', 'daelithra', 'dragona', 'sakura_ejder', 'galiark', 'gulyabani', 'kobra', 'hiclik', 'ejdermuhafiz', 'noel_boss', 'lb_uzayli', 'lb_sirtlan', 'lb_ates', 'zej_golge', 'zkralice', 'dunyaboss', 'b2golem', 'b2treant', 'b2magma', 'b2cerberus', 'b2kurbaga', 'b2mantar', 'b2orumcek'}   # oyunda kalan tüm boss'lar
 KEEP_BOSSES = {'zkralice', 'dunyaboss'}   # olay sistemleri buna bağlı: zindan ve dünya boss'u
 # metin haritalarının dev boss'ları: para ve level kasılır (her harita farklı, 3'er tane, çok büyük)
 GIANT_BOSSES = {
@@ -1001,7 +1001,7 @@ def build(items):
                  'model': {'file': 'tapinak', 'scale': 3, 'x': 25, 'z': 25, 'noSkirt': True}})
     # Valak Vadisi: kullanıcının getirdiği kayalık vadi haritası; ortasında boss Valak. Girişte Işınlayıcı (çıkış için).
     maps.append({'id': len(maps), 'name': 'Valak Vadisi', 'minLevel': 100, 'theme': 'ruins', 'village': False, 'tpOk': True, 'tier': 13, 'seed': 3344, 'bounds': [-70, 120],
-                 'spawns': [], 'bosses': ['valak', 'mantis', 'bahamut'], 'bossSpots': [[25, 25], [-15, -15], [25, 65]], 'stoneDrops': [], 'stones': 0, 'spawn': [25, 85], 'portals': [],
+                 'spawns': [], 'bosses': ['valak', 'mantis', 'bahamut', 'cehennem_kurdu', 'cehennem_kurdu', 'cehennem_kurdu'], 'bossSpots': [[25, 25], [-15, -15], [25, 65], [55, 35], [-5, -15], [45, -5]], 'stoneDrops': [], 'stones': 0, 'spawn': [25, 85], 'portals': [],
                  'npcList': [{'kind': 'teleport', 'name': 'Işınlayıcı', 'x': 25, 'z': 80}],
                  'model': {'file': 'valak_vadisi', 'scale': 2.5, 'x': 25, 'z': 25, 'noSkirt': True}})
     # Treant'ta eklenen telegraflı boss savaşı (yerde uyarı, alev/ışık efektli yetenekler, öfke modu) tüm boss'lara da verilir.
@@ -1140,6 +1140,7 @@ if __name__ == '__main__':
             mobs[key] = b
         _boss('sakura_ejder', 'Sakura Ejderi', 108, 2.2, 1.35, 1.0, 9.0, '#ffb3d0', {'model': 'sakura_ejder', 'breath': '#ff8ac8'})
         mobs['sakura_ejder'].setdefault('drops', []).append(['ejder_muhru', 0.05])
+        _boss('cehennem_kurdu', 'Cehennem Kurdu', 106, 1.7, 1.4, 1.0, 3.0, '#c8421a', {'model': 'cehennem_kurdu', 'aura': '#ff5a1a'})
         _boss('mantis', 'Gölge Alev Mantisi', 114, 2.6, 1.6, 1.0, 5.0, '#c0561a', {'model': 'mantis', 'aura': '#ff7a1c'})
         _boss('bahamut', 'Bahamut', 118, 3.0, 1.7, 1.0, 12.0, '#7a1a2a', {'model': 'bahamut', 'breath': '#5fffb0'})
         _boss('valak', 'Valak', 112, 2.4, 1.5, 1.0, 5.0, '#8a2a2a', {'model': 'valak', 'aura': '#ff3a3a'})
