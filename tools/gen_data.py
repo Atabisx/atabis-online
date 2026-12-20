@@ -396,8 +396,9 @@ def build_items():
             ('pet_koloss', 'Kızıl Karanlık Koloss', 'dog', '#5a0e0e', {'atk': 45, 'def': 15, 'hp': 450, 'crit': 4}, 'Saldırı +45, savunma +15, can +450, kritik +%4', 'kizil_koloss'),
             ('pet_leopar', 'Kar Leoparı Yavrusu', 'dog', '#cfd8e6', {'atk': 38, 'crit': 4, 'dodge': 4, 'hp': 300}, 'Saldırı +38, kritik +%4, kaçınma +%4, can +300', 'kar_leopari'),
             ('pet_fennec', 'Fennek Tilkisi', 'dog', '#e8b87a', {'crit': 5, 'dodge': 5, 'atk': 25}, 'Saldırı +25, kritik +%5, kaçınma +%5', 'fennec_tilki'),
-            ('pet_lunagaron', 'Lunagaron', 'dog', '#4a5a8a', {'atk': 55, 'crit': 6}, 'Saldırı +55, kritik +%6', 'lunagaron')]
-    PET_SCALE = {'lunagaron': 1.0, 'fennec_tilki': 0.8, 'kar_leopari': 0.5, 'kizil_koloss': 0.4, 'horoz': 2.4, 'tavuk': 2.6, 'masal_tilki': 0.9, 'kabak': 2.4}   # küçük modeller pet olunca büyütülür
+            ('pet_lunagaron', 'Lunagaron', 'dog', '#4a5a8a', {'atk': 55, 'crit': 6}, 'Saldırı +55, kritik +%6', 'lunagaron'),
+            ('pet_saman', 'Orman Şamanı', 'dog', '#7ab030', {'atk': 40, 'mp': 300, 'crit': 4}, 'Saldırı +40, mana +300, kritik +%4', 'orman_samani')]
+    PET_SCALE = {'lunagaron': 1.0, 'orman_samani': 1.0, 'fennec_tilki': 0.8, 'kar_leopari': 0.5, 'kizil_koloss': 0.4, 'horoz': 2.4, 'tavuk': 2.6, 'masal_tilki': 0.9, 'kabak': 2.4}   # küçük modeller pet olunca büyütülür
     for key, name, shape, color, bonus, text, model in PETS:
         items[key] = {'name': name, 'slot': 'pet', 'lv': 1, 'price': 5000000, 'rarity': 2 if key in ('pet_ejder', 'pet_efsane_ejder', 'pet_mavi_ejder', 'pet_kristal_ejder', 'pet_koloss', 'pet_leopar') else 1, 'color': color,
                       'pet': {'shape': 'worm' if shape == 'snake' else shape, 'color': color, 'model': model, **({'scale': PET_SCALE[model]} if model in PET_SCALE else {}), **({'glide': True} if model == 'kizil_koloss' else {})}, 'bonus': bonus,

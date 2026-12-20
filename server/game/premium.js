@@ -12,7 +12,7 @@ const MALL = [
   ['oto_hp_24s', 30, 'Güçlendirme'], ['oto_hp_48s', 55, 'Güçlendirme'], ['oto_hp_30g', 400, 'Güçlendirme'],
   ['oto_mp_24s', 30, 'Güçlendirme'], ['oto_mp_48s', 55, 'Güçlendirme'], ['oto_mp_30g', 400, 'Güçlendirme'],
   ['pet_yumurta', 40, 'Evcil hayvan'], ['pet_kurt', 100, 'Evcil hayvan'], ['pet_tilki', 100, 'Evcil hayvan'], 
-  ['pet_fantazi_tilki', 180, 'Evcil hayvan'], ['pet_ejder', 400, 'Evcil hayvan'], ['pet_koloss', 420, 'Evcil hayvan'], ['pet_leopar', 400, 'Evcil hayvan'], ['pet_fennec', 200, 'Evcil hayvan'], ['pet_lunagaron', 420, 'Evcil hayvan'], ['pet_limon_civciv', 120, 'Evcil hayvan'], ['pet_emberkit', 250, 'Evcil hayvan'], ['pet_mavi_ejder', 320, 'Evcil hayvan'], ['pet_efsane_ejder', 380, 'Evcil hayvan'], ['pet_yumurta_ejder', 260, 'Evcil hayvan'], ['pet_kristal_ejder', 420, 'Evcil hayvan'], ['pet_sandik', 40, 'Evcil hayvan'],
+  ['pet_fantazi_tilki', 180, 'Evcil hayvan'], ['pet_ejder', 400, 'Evcil hayvan'], ['pet_koloss', 420, 'Evcil hayvan'], ['pet_leopar', 400, 'Evcil hayvan'], ['pet_fennec', 200, 'Evcil hayvan'], ['pet_lunagaron', 420, 'Evcil hayvan'], ['pet_saman', 400, 'Evcil hayvan'], ['pet_limon_civciv', 120, 'Evcil hayvan'], ['pet_emberkit', 250, 'Evcil hayvan'], ['pet_mavi_ejder', 320, 'Evcil hayvan'], ['pet_efsane_ejder', 380, 'Evcil hayvan'], ['pet_yumurta_ejder', 260, 'Evcil hayvan'], ['pet_kristal_ejder', 420, 'Evcil hayvan'], ['pet_sandik', 40, 'Evcil hayvan'],
   
   
   ['kanat_peri', 100, 'Kanat'], ['kanat_kugu', 100, 'Kanat'], ['kanat_yarasa', 100, 'Kanat'], ['kanat_isik', 100, 'Kanat'],

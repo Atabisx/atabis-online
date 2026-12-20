@@ -2350,3 +2350,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.316 Sihirli Küre (ışınlanma alanı)
 - Işınlayıcı NPC'sinin olduğu alanın (NPC + ışınlanma taşı + mor kapı) tam ortasında, yerden ~2 m yukarıda süzülen sihirli küre (`props/sihirli_kure.glb`, 160 KB, modelin kendi animasyonu oynar). Her haritada her "teleport" NPC'si için konur.
 - Işık eklenmedi (mobilde gölgelendirici yeniden derlemesin diye). Oyunda denenmedi.
+
+### 9.317 Orman Şamanı (pet)
+- Kullanıcının "Ti-Pche" şaman modeli pet oldu: `pet_saman` (Orman Şamanı, atk +40, mana +300, kritik +%4; beceri "Orman Bereketi" mana), premium 400, pet kutusu şansı 2. Model `client/models/mobs/orman_samani.glb` (1.8 MB, 3 animasyon: Idle, Walk, Attack).
+- Çeviri: `tools/fbxskin.py ... --meshworld` (yoksa model baş aşağı çıkıyor) + `tools/fbxanim.py` ile `Ti-Pche_Rig|Animacion/Walk_Cycle/Attack` yığınları.
+- Oyunda gerçek telefonda denenmedi; yalnızca model ve sözdizimi kontrol edildi.
