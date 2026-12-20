@@ -2290,3 +2290,7 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.302 Ejder binek: tüm animasyonlar
 - Yürürken Walk, koşarken Run (baş/boyun/gövde izleri hâlâ atılı); ejder saldırı (vurma) klibi oynatmaz; beceri kullanınca Fire veya Roar, boşta dururken ara sıra Roar.
+
+### 9.303 Kapı görseli kaldırıldı, ejder yatay uçuş
+- Geçit kapılarının (taş çerçeve + mavi alan) görseli her haritada gizlendi; geçit hâlâ konum ve yazıyla çalışır.
+- Ejder binek: model öne 34° yatırıldı (`spec.pitch`), daha yüksekte (4.2 m) uçar; biniciyi sırtın ortasına oturtacak şekilde riderY/riderZ ayarlandı (test sahnesinde ölçüldü).

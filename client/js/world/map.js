@@ -1831,6 +1831,7 @@ function portalMesh(X, Z, color) {
   const field = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 4.6), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false }));
   field.rotation.y = Math.PI / 2; field.position.y = 2.4;
   g.add(l, r, top, field);
+  g.visible = false;   // kapı görseli kaldırıldı; geçit yalnız konum + yazıyla çalışır
   g.position.set(X, 0, Z);
   group.add(g);
   return { group: g, field };
