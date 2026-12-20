@@ -2375,3 +2375,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.322 Ateş Metini: lav aurası GIF'i
 - Kırmızı parçacık efekti (9.321) kaldırıldı. Yerine kullanıcının "lava-aura.gif" dosyası geldi: 60 kareden 30'u seçilip tek sprite sayfasına (`client/img/lava_aura.png`, 768x600, 340 KB, saydam) dizildi. Her Ateş Metini'nin üzerinde, kameraya dönük bir düzlemde ~16 kare/sn oynar (toplamsal karışım; taşlar farklı karede başlar). 90 m'den uzakta gizlenir.
 - GIF'in ortasındaki alev figürü de görünür (taş modelinin üstüne biner). Oyunda denenmedi.
+
+### 9.323 Ateş Metini: aura taşın arkasına
+- Lav aurası düzlemi taşın tam ortasında durup Firestone gövdesini (ve animasyonunu) örtüyordu. Artık kameradan 1.5 m uzağa, taşın arkasına konuyor; model derinlik testiyle önde çiziliyor. Oyunda denenmedi.

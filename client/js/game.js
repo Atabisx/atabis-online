@@ -522,7 +522,9 @@ function updateStones(dt, t) {
       const me = players[myId], d = me ? Math.hypot(me.group.position.x - s.x, me.group.position.z - s.z) : 0;
       s.aura.visible = d < 90;
       if (s.aura.visible) {
-        s.aura.rotation.y = Math.atan2(camera.position.x - s.x, camera.position.z - s.z);
+        const cx = camera.position.x - s.x, cz = camera.position.z - s.z, cl = Math.hypot(cx, cz) || 1;
+        s.aura.rotation.y = Math.atan2(cx, cz);
+        s.aura.position.x = -cx / cl * 1.5; s.aura.position.z = -cz / cl * 1.5;   // aura taşın ARKASINDA durur: Firestone gövdesi ve animasyonu önde görünür
         const f = Math.floor(t * 16 + s.phase * 5) % 30;
         s.aura.material.map.offset.set((f % 6) / 6, 1 - (Math.floor(f / 6) + 1) / 5);
       }
