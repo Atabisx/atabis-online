@@ -498,6 +498,23 @@ function updateStoneHead(s, dt) {
     if (h.burst === 1) sfx.dragonRoar(s);
   }
 }
+// Ateş Metini'ne vurunca kullanıcının patlama modeli (sütun şeklinde ateş patlaması) bir kez oynar
+const blasts = []; let blastK = 0;
+function spawnBlast(x, z, h) {
+  if (blasts.length >= 3 || fx.fxQuality() < 0.45) return;
+  loadModel('models/mobs/ates_patlama.glb').then((src) => {
+    if (!src.animations || !src.animations.length) return;
+    const m = src.clone(true), w = new THREE.Group(), mx = new THREE.AnimationMixer(m), clip = src.animations[0], act = mx.clipAction(clip);
+    act.setLoop(THREE.LoopOnce, 1); act.clampWhenFinished = true; act.play();
+    if (!blastK) { mx.setTime(clip.duration * 0.5); w.add(m); w.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(w), hh = bb.max.y - bb.min.y; blastK = hh > 1e-3 ? 1 / hh : 1; w.remove(m); mx.setTime(0); }
+    w.add(m); w.scale.setScalar(blastK * h); w.position.set(x, hasGround() ? groundH(x, z) : 0, z);
+    m.traverse((o) => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = false; } });
+    mx.timeScale = 2.6; scene.add(w); blasts.push({ w, mx, life: clip.duration / 2.6 + 0.2 });
+  }).catch(() => {});
+}
+function updateBlasts(dt) {
+  for (let i = blasts.length - 1; i >= 0; i--) { const b = blasts[i]; b.mx.update(dt); b.life -= dt; if (b.life <= 0) { scene.remove(b.w); blasts.splice(i, 1); } }
+}
 // her karede: rün nabzı, vurulunca parlama, dönen kırıklar, ışık zerreleri
 const FIRE = ['#ff4a10', '#ff9a20', '#ffd860'];
 const XMAS_SPARK = ['#ffd36b', '#ff4a4a', '#6bff8a', '#ffffff'];
@@ -4439,6 +4456,7 @@ export function startGame(sock, opts = {}) {
       s.hp = hp; s.label.hp.style.width = (100 * hp / s.max) + '%'; s.shake = 0.2; s.flash = crit ? 1 : 0.6;
       sfx.hit('stone', crit, s);
       fx.hitSpark({ x: s.x, y: 0.6, z: s.z }, crit, 'stone');
+      if (s.kind === 'ates') { const nT = performance.now(); if (!s.blastT || nT - s.blastT > 3500) { s.blastT = nT; spawnBlast(s.x, s.z, s.big ? 7.5 : 6); } }
       const nowT = performance.now();
       floatText((crit ? 'KRİTİK ' : '') + '-' + fmtK(dmg), s.x, s.kind === 'tas' ? 2.0 : 4.4, s.z, crit);
     }
@@ -5449,6 +5467,7 @@ function loop() {
   updateMobs(dt);
   updateCorpses(dt);
   updateStones(dt, clock.elapsedTime);
+  updateBlasts(dt);
   for (let i = stoneDeaths.length - 1; i >= 0; i--) if (!stoneDeaths[i].update(dt)) stoneDeaths.splice(i, 1);
   updateFishing(dt, clock.elapsedTime);
   for (const s of Object.values(stones)) { if (s.dying) { s.label.el.style.display = 'none'; continue; } placeLabel(s.label, s.x, (s.kind === 'tas' ? 2.2 : 4.6) + s.group.position.y, s.z); }

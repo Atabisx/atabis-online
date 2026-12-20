@@ -2385,3 +2385,7 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.325 Ateş Metini: hafif kırmızı yanma
 - Lav aurası (9.322) çok parlak ve büyüktü: boyutu 4.6×4.3 → 3.0×2.8 m, rengi koyu kırmızı (#b81e08), saydamlığı %55; taşa daha yakın duruyor. Oyunda denenmedi.
+
+### 9.326 Ateş Metini'ne vurunca ateş sütunu patlaması
+- Kullanıcının "Megumin Explosion VFX" modeli (`client/models/mobs/ates_patlama.glb`, 142 üçgen, dokular 512'ye küçültüldü, 1.2 MB; modelin 8.3 sn'lik kendi animasyonu) Ateş Metini'ne vurulunca taşın yerinde bir kez oynar (2.6x hızlı ≈ 3.2 sn, 6 m boyunda; büyük metinde 7.5 m). Aynı taşta 3.5 sn'de bir, ekranda en çok 3 patlama; düşük efekt kalitesinde (<0.45) oynamaz. Yalnız Ateş Metini; diğer metinlere de istenirse aynı fonksiyon (`spawnBlast`) bağlanır.
+- Oyunda denenmedi; modelin kare görüntüleri tek başına kontrol edildi (turuncu sütun şeklinde patlama + halkalar).
