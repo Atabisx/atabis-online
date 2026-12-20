@@ -2317,3 +2317,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.309 Mavi iksir modeli
 - Kullanıcının `alchemical_potion.glb` (156 MB, 16 adet 4K doku) şişesi `glbslim --tex 512` + `glbstatic --cell 0.015` ile 2,8 MB'a indirildi (~58 bin üçgen). Sıvı, kristal ve madalyon parıltısı yeşilden maviye çevrildi. `client/models/items/iksir_mavi.glb` yerine kondu (tüm Mavi İksirler: p_mp1–p_mp4); eski dosya git geçmişinde.
+
+### 9.310 Beyaz Melek Kanadı
+- `client/models/wings/kanat_beyaz_melek.glb` (2,4 MB): kullanıcının `angel_wings.glb` (28 bin üçgen, tüylü) modeli, `glbslim --tex 512`; `sol`/`sag` düğümlerine bölündü, pivot omuz hizası. Eşya `kanat_beyaz_melek` (Sv. 75, ölçek 1.3, Kostümcü + boss kanat düşmesi %4 ağırlık).
