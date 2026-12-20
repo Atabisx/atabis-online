@@ -2394,3 +2394,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - Firestone modelinin göğsündeki magma çekirdeği artık organik bir nabızla atıyor: ~1.1–2 sn içinde yavaş yükselen (hafif titreyen) parlama → ani aşırı parlak patlama (~0.1 sn) → sert sönme (~0.16 sn) → kısa karanlık → tekrar. Her döngünün süresi rastgele değişir, taşlar farklı fazda başlar; vurulunca döngü biraz hızlanır.
 - Parlama malzemenin emissive haritası üzerinden yürür: yalnız lav damarları/çekirdek parlar, sönünce damarlar kararır (zırh/gövde sabit kalır). Göğüs kemiğinde (`Bip01_Spine2`) kameraya dönük toplamsal bir kırmızı-turuncu parıltı küresi büyüyüp söner; patlama anında 9 ateş kıvılcımı çıkar.
 - Gerçek ışık (PointLight) ve bloom kullanılmadı (mobilde gölgelendirici yeniden derlemesi/ağır son-işlem olmasın diye); bloom benzeri etki parıltı küresiyle yapıldı. 60 m'den uzakta nabız durur. Oyunda denenmedi.
+
+### 9.328 Orman Şamanı büyütüldü
+- Pet çok küçük kaldığı için boyu 1.2 → 2.0 m yapıldı (`models.js`). Oyunda denenmedi.
