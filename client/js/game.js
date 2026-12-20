@@ -269,6 +269,7 @@ function stoneGeometry(shape, rr) {
   geo.translate(0, hh, 0);
   return geo;
 }
+let auraTex = null;
 const ELEMENTS = [{ f: 'toprak', c: ['#c9a060', '#8a6a3a'] }, { f: 'ates', c: ['#ff7a2a', '#ffd060'] }, { f: 'hava', c: ['#e8f4ff', '#a8d8ff'] }, { f: 'su', c: ['#4a8aff', '#9ad0ff'] }];
 function createStone(s) {
   if (stones[s.id]) return;
@@ -317,6 +318,10 @@ function createStone(s) {
   }
   if (s.kind === 'ates') {   // Ateş Metini: taş yerine Firestone modeli (ateş kristali), kırmızı-turuncu parıltı
     inner.remove(body); const ry = rr() * Math.PI * 2;
+    if (!auraTex) { auraTex = new THREE.TextureLoader().load('img/lava_aura.png'); auraTex.colorSpace = THREE.SRGBColorSpace; auraTex.repeat.set(1 / 6, 1 / 5); }
+    const at = auraTex.clone(); at.needsUpdate = true; at.repeat.set(1 / 6, 1 / 5);
+    const ak = s.big ? 1.25 : 1, aura = new THREE.Mesh(new THREE.PlaneGeometry(4.6 * ak, 4.3 * ak), new THREE.MeshBasicMaterial({ map: at, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, fog: false }));
+    aura.position.y = 2.15 * ak + 0.05; aura.frustumCulled = false; g.add(aura); setTimeout(() => { const st0 = stones[s.id]; if (st0) st0.aura = aura; }, 0);
     loadModel('models/mobs/ates_tasi.glb').then((src) => {
       const m = SkeletonUtils.clone(src); m.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(m), k = (s.big ? 3.4 : 2.7) / Math.max(1e-3, bb.max.y - bb.min.y);
       m.scale.setScalar(k); m.position.set(-(bb.min.x + bb.max.x) / 2 * k, -bb.min.y * k + 0.1, -(bb.min.z + bb.max.z) / 2 * k);
@@ -367,7 +372,6 @@ function createStone(s) {
   const glow = new THREE.Mesh(new THREE.RingGeometry(1.3, 2.6, 40), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.12, depthWrite: false, blending: THREE.AdditiveBlending }));
   glow.rotation.x = -Math.PI / 2; glow.position.y = 0.06;
   if (plain) { glow.material.color.set(ELEMENTS[(s.shape || 0) % 4].c[0]); glow.material.opacity = 0.2; }
-  if (s.kind === 'ates') { glow.material.color.set('#ff2a0a'); glow.material.opacity = 0.4; glow.scale.setScalar(1.3); }   // Ateş Metini: yerde kırmızı ateş halkası
   g.add(inner, shards, glow);
   g.position.set(s.x, 0, s.z);
   scene.add(g);
@@ -502,7 +506,7 @@ function updateStones(dt, t) {
     if (hasGround()) s.group.position.y = groundH(s.x, s.z);
     if (s.shake > 0) { s.shake -= dt; s.rock.position.x = (Math.random() - 0.5) * 0.25; } else s.rock.position.x = 0;
     if (s.mixer) { s.mixer.update(dt); for (const b of s.arms) b.scale.setScalar(0.0001); }
-    if (s.kind === 'kabak' || s.kind === 'ates') {      // Kabak / Ateş Metini: gövdeden ve tepeden alev yükselir ve tepesinden alev yükselir
+    if (s.kind === 'kabak') {      // Kabak Metini: gövdeden ve tepeden alev yükselir
       const me = players[myId];
       if (!me || Math.hypot(me.group.position.x - s.x, me.group.position.z - s.z) < 70) {
         s.fl = (s.fl || 0) + dt;
@@ -514,17 +518,13 @@ function updateStones(dt, t) {
         }
       }
     }
-    if (s.kind === 'ates') {      // Ateş Metini: kırmızı alev taşın başından ve etrafından yükselir, zemin halkası nabız atar
-      if (s.glow) s.glow.material.opacity = 0.32 + Math.sin(t * 5 + s.phase) * 0.1;
-      const me = players[myId];
-      if (!me || Math.hypot(me.group.position.x - s.x, me.group.position.z - s.z) < 70) {
-        s.fr = (s.fr || 0) + dt;
-        while (s.fr > 0.025) {
-          s.fr -= 0.025;
-          const k = s.big ? 1.25 : 1, a = Math.random() * 6.283, r = Math.random() * 0.45 * k;
-          fx.emit(s.x + Math.cos(a) * r, 2.0 * k + Math.random() * 0.5, s.z + Math.sin(a) * r, { vx: (Math.random() - 0.5) * 0.6, vy: 2.8 + Math.random() * 2, vz: (Math.random() - 0.5) * 0.6, color: Math.random() < 0.6 ? '#ff2a0a' : '#ff5a14', size: (1.1 + Math.random() * 0.8) * k, life: 0.8 + Math.random() * 0.6, drag: 0.7, alpha: 0.95 });
-          if (Math.random() < 0.5) { const a2 = Math.random() * 6.283, r2 = (0.7 + Math.random() * 0.8) * k; fx.emit(s.x + Math.cos(a2) * r2, 0.2 + Math.random() * 0.4, s.z + Math.sin(a2) * r2, { vy: 1.4 + Math.random() * 1.4, color: '#ff3a10', size: (0.6 + Math.random() * 0.5) * k, life: 0.7, drag: 0.6, alpha: 0.85 }); }   // zeminde alev eteği
-        }
+    if (s.kind === 'ates' && s.aura) {   // Ateş Metini: kullanıcının lav aurası GIF'i (sprite sayfası) kameraya dönük oynar
+      const me = players[myId], d = me ? Math.hypot(me.group.position.x - s.x, me.group.position.z - s.z) : 0;
+      s.aura.visible = d < 90;
+      if (s.aura.visible) {
+        s.aura.rotation.y = Math.atan2(camera.position.x - s.x, camera.position.z - s.z);
+        const f = Math.floor(t * 16 + s.phase * 5) % 30;
+        s.aura.material.map.offset.set((f % 6) / 6, 1 - (Math.floor(f / 6) + 1) / 5);
       }
     }
     if (s.kind === 'yilbasi') {    // Yılbaşı Metini: ağaçtan altın, kırmızı ve yeşil ışıltılar yağar, yıldız döner

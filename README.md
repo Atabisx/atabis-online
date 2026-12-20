@@ -2371,3 +2371,7 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.321 Ateş Metini: kırmızı ateş efekti
 - Ateş Metini'nin tepesinden yoğun kırmızı alevler yükseliyor, zeminde alev eteği çıkıyor ve yerdeki halka kırmızı olup nabız atıyor (eski turuncu alev efektinin üstüne). Oyunda denenmedi.
+
+### 9.322 Ateş Metini: lav aurası GIF'i
+- Kırmızı parçacık efekti (9.321) kaldırıldı. Yerine kullanıcının "lava-aura.gif" dosyası geldi: 60 kareden 30'u seçilip tek sprite sayfasına (`client/img/lava_aura.png`, 768x600, 340 KB, saydam) dizildi. Her Ateş Metini'nin üzerinde, kameraya dönük bir düzlemde ~16 kare/sn oynar (toplamsal karışım; taşlar farklı karede başlar). 90 m'den uzakta gizlenir.
+- GIF'in ortasındaki alev figürü de görünür (taş modelinin üstüne biner). Oyunda denenmedi.
