@@ -320,8 +320,8 @@ function createStone(s) {
     inner.remove(body); const ry = rr() * Math.PI * 2;
     if (!auraTex) { auraTex = new THREE.TextureLoader().load('img/lava_aura.png'); auraTex.colorSpace = THREE.SRGBColorSpace; auraTex.repeat.set(1 / 6, 1 / 5); }
     const at = auraTex.clone(); at.needsUpdate = true; at.repeat.set(1 / 6, 1 / 5);
-    const ak = s.big ? 1.25 : 1, aura = new THREE.Mesh(new THREE.PlaneGeometry(4.6 * ak, 4.3 * ak), new THREE.MeshBasicMaterial({ map: at, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, fog: false }));
-    aura.position.y = 2.15 * ak + 0.05; aura.frustumCulled = false; g.add(aura); setTimeout(() => { const st0 = stones[s.id]; if (st0) st0.aura = aura; }, 0);
+    const ak = s.big ? 1.25 : 1, aura = new THREE.Mesh(new THREE.PlaneGeometry(3.0 * ak, 2.8 * ak), new THREE.MeshBasicMaterial({ map: at, color: '#b81e08', opacity: 0.55, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, fog: false }));
+    aura.position.y = 1.4 * ak + 0.05; aura.frustumCulled = false; g.add(aura); setTimeout(() => { const st0 = stones[s.id]; if (st0) st0.aura = aura; }, 0);
     loadModel('models/mobs/ates_tasi.glb').then((src) => {
       const m = SkeletonUtils.clone(src); m.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(m), k = (s.big ? 3.4 : 2.7) / Math.max(1e-3, bb.max.y - bb.min.y);
       m.scale.setScalar(k); m.position.set(-(bb.min.x + bb.max.x) / 2 * k, -bb.min.y * k + 0.1, -(bb.min.z + bb.max.z) / 2 * k);
@@ -524,7 +524,7 @@ function updateStones(dt, t) {
       if (s.aura.visible) {
         const cx = camera.position.x - s.x, cz = camera.position.z - s.z, cl = Math.hypot(cx, cz) || 1;
         s.aura.rotation.y = Math.atan2(cx, cz);
-        s.aura.position.x = -cx / cl * 1.5; s.aura.position.z = -cz / cl * 1.5;   // aura taşın ARKASINDA durur: Firestone gövdesi ve animasyonu önde görünür
+        s.aura.position.x = -cx / cl * 1.0; s.aura.position.z = -cz / cl * 1.0;   // aura taşın ARKASINDA durur: Firestone gövdesi ve animasyonu önde görünür
         const f = Math.floor(t * 16 + s.phase * 5) % 30;
         s.aura.material.map.offset.set((f % 6) / 6, 1 - (Math.floor(f / 6) + 1) / 5);
       }

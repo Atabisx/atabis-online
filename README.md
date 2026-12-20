@@ -2382,3 +2382,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.324 Boss ölüm patlaması
 - Kullanıcının 3 efekt modeli (patlama / zemin çatlağı / ateş) analiz edildi; kare kare resme (sprite) çevirme denemesi yapıldı (`/tmp` aracı, repoya konmadı). Patlama modeli seyrek sarı çizgiler + gri toplar, ateş modeli neredeyse hareketsiz tek renkli blok, zemin çatlağı büyük bir plaka (altı boş) çıktı; oyuna konacak kalitede değil, bu yüzden eklenmedi.
 - Onun yerine oyunun mevcut CobaltVFX `explosionsim` sprite sayfasıyla boss ölümüne patlama eklendi: iki kademeli patlama + şok dalgası + duman (`mobDie` olayında, yalnız boss). Oyunda denenmedi.
+
+### 9.325 Ateş Metini: hafif kırmızı yanma
+- Lav aurası (9.322) çok parlak ve büyüktü: boyutu 4.6×4.3 → 3.0×2.8 m, rengi koyu kırmızı (#b81e08), saydamlığı %55; taşa daha yakın duruyor. Oyunda denenmedi.
