@@ -310,6 +310,10 @@ function createStone(s) {
       m.scale.setScalar(k); m.position.set(-(bb.min.x + bb.max.x) / 2 * k, -bb.min.y * k + 0.1, -(bb.min.z + bb.max.z) / 2 * k);
       const h = new THREE.Group(); h.add(m); h.rotation.y = ry;
       h.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; o.material = o.material.clone(); o.material.emissive = new THREE.Color('#ff5a10'); o.material.emissiveIntensity = 0.35; } });
+      const st = stones[s.id];   // kollar küçültülür (taş gibi dursun); gövde animasyonu oynar
+      const arms = []; m.traverse((o) => { if (o.isBone && /(L|R)_(Clavicle|UpperArm)$/.test(o.name)) arms.push(o); });
+      if (st) { st.arms = arms; if (src.animations && src.animations.length) { st.mixer = new THREE.AnimationMixer(m); st.mixer.clipAction(src.animations[0]).play(); } }
+      arms.forEach((b) => b.scale.setScalar(0.0001));
       inner.add(h);
     }).catch(() => {});
   }
@@ -484,7 +488,8 @@ function updateStones(dt, t) {
   for (const s of Object.values(stones)) {
     if (hasGround()) s.group.position.y = groundH(s.x, s.z);
     if (s.shake > 0) { s.shake -= dt; s.rock.position.x = (Math.random() - 0.5) * 0.25; } else s.rock.position.x = 0;
-    if (s.kind === 'kabak') {      // Kabak Metini: kabağın içinden ve tepesinden alev yükselir
+    if (s.mixer) { s.mixer.update(dt); for (const b of s.arms) b.scale.setScalar(0.0001); }
+    if (s.kind === 'kabak' || s.kind === 'ates') {      // Kabak / Ateş Metini: gövdeden ve tepeden alev yükselir ve tepesinden alev yükselir
       const me = players[myId];
       if (!me || Math.hypot(me.group.position.x - s.x, me.group.position.z - s.z) < 70) {
         s.fl = (s.fl || 0) + dt;

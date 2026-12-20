@@ -2326,3 +2326,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - **Seething Wind** → **Kızgın Rüzgâr Mührü** (`seething_muhru`, binek `seething`, uçan): `seething.glb` 2,2 MB (animasyonlar seyreltildi); klipler: uçuş (boşta/yürü/koş), Atk1 (ateş), Atk2 (kükreme), Dive (hasar). Mantis ve Bahamut'tan %3 düşer; GM kitinde.
 - **Gölge Alev Mantisi** (Sv. 114) ve **Bahamut** (FFX kırmızı, Sv. 118, menzilli): Valak Vadisi'nde (harita 31) Valak'ın yanında. Mantis klipleri adsız olduğu için tahmini eşlendi (C8 boşta, C6 yürü, C3/C4 saldırı, C7 hasar, C0 kükreme).
 - **Ateş Metini**: Volkan Metin Ovası'ndaki taşların %40'ı, Firestone ateş golemi modeliyle (`ates_tasi.glb`) çıkar; ganimet normal taşla aynı (`kind: 'ates'`).
+
+### 9.311c Ateş Metini: kolsuz + efektli
+- Kemikli Firestone modelinde omuz/üst kol kemikleri küçültüldü (kolsuz gövde), animasyon klibi oynar; Kabak Metini gibi gövdeden/tepeden alev ve kıvılcım yükselir (`kind: 'ates'`).
