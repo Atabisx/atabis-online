@@ -4881,7 +4881,7 @@ function snapFace(o) {
   o.group.traverse((x) => { if (x.isSprite) { saved.push([x, x.visible]); x.visible = false; } });
   const box = new THREE.Box3().setFromObject(o.group), top = box.max.y, gp = o.group.position, ry = o.group.rotation.y;
   const cam = new THREE.PerspectiveCamera(24, 1, 0.05, 30), hy = top - 0.2;
-  cam.position.set(gp.x + Math.sin(ry) * 1.35, hy + 0.05, gp.z + Math.cos(ry) * 1.35); cam.lookAt(gp.x, hy, gp.z);
+  cam.position.set(gp.x - Math.sin(ry) * 1.35, hy + 0.05, gp.z - Math.cos(ry) * 1.35); cam.lookAt(gp.x, hy, gp.z);
   const bg = scene.background, fog = scene.fog, hi = hemi.intensity, si = sun.intensity, cc = new THREE.Color(), ca = renderer.getClearAlpha(); renderer.getClearColor(cc);
   scene.background = null; scene.fog = null; hemi.intensity = 1.3; sun.intensity = 2.4;
   const sp = sun.position.clone(); sun.position.set(gp.x + 4, hy + 6, gp.z + 8);
