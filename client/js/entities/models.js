@@ -680,6 +680,7 @@ export const ITEM_MODELS = {
   ayaz_kilic: { grip: 0.1, len: 1.15, center: true }, magma_kilic: { grip: 0.1, len: 1.15, center: true },
   ayaz_buyukkilic: { grip: 0.1, len: 1.4, center: true }, magma_buyukkilic: { grip: 0.1, len: 1.4, center: true },
   ayaz_balta: { grip: 0.18, len: 1.2, center: true }, magma_balta: { grip: 0.18, len: 1.2, center: true },
+  kemik_balta: { grip: 0.3, len: 1.35, center: true },   // Kemik Savaş Baltası (balta zincirinin sonu)
   ayaz_gurz: { grip: 0.12, len: 1.05, center: true }, magma_gurz: { grip: 0.12, len: 1.05, center: true },
   buz_katana: { grip: 0.14, len: 1.25, center: true }, kan_kilic: { grip: 0.1, len: 1.4, center: true }, fantezi_hancer: { grip: 0.46, len: 0.8, center: true },
   stilize_mizrak: { grip: 0.3, len: 1.9, center: true }, celik_kilic: { grip: 0.1, len: 1.15, center: true },   // kullanıcının yeni silahları (zincir sonları)
