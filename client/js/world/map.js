@@ -46,8 +46,8 @@ const THEMES = {
   volcanic: { ground: '#3a2a24', ground2: '#362620', path: '#4a3a30', sky: '#5a3a30', fog: [25, 75], props: { rockcl: 10, lava: 14, lavarock: 35, dead: 10, m_kokler: 5, m_s_taht: 3, m_c_kor: 4, m_s_nobetci: 2 } },
   castle_town: { ground: '#6a8a50', ground2: '#66864c', path: '#9a978e', sky: '#a8b8c8', fog: [40, 95], village: { wall: '#b8b4aa', roofs: ['#2f4766', '#4a5060'] }, props: { m_kaya_tas: 3, m_kafes_cit: 3, m_orman_hani: 1, flowers: 8, rockcl: 4, stump: 3, tree: 10, tower: 6, pine: 8 } },
   ruins: { ground: '#6a6a5a', ground2: '#666656', path: '#8a8a7a', sky: '#8a8a9a', fog: [25, 75], props: { m_kaya_tas: 5, m_kafes_cit: 4, m_buyucu_kulesi: 2, rockcl: 8, glowshroom: 4, pillar: 30, dead: 20, rock: 15, m_harabe_kapi: 5, m_ejder_heykeli: 3, m_diken: 6, m_kokler: 5, m_s_kafatasi: 4, m_c_catlak: 3, m_c_nekro: 4 } },
-  demon: { ground: '#3a1a1a', ground2: '#361818', path: '#4a2a2a', sky: '#2a0a0a', fog: [20, 65], props: { m_buyucu_kulesi: 2, rockcl: 8, spike: 35, lavarock: 15, m_diken: 10, m_harabe_kapi: 3, m_kokler: 6, m_s_nobetci: 5, m_s_taht: 3, m_c_kizil: 5, m_c_kor: 3 } },
-  dragon_valley: { ground: '#7a8a5a', ground2: '#768656', path: '#9a8a6a', sky: '#c8b8a8', fog: [35, 95], props: { m_kaya_tas: 4, rockcl: 10, glowshroom: 3, boulder: 30, bones: 15, tree: 10, m_ejder_heykeli: 6, m_boynuz: 8, m_totem: 3, m_s_taht: 4, m_s_isik: 3, m_c_kor: 3 } },
+  demon: { ground: '#3a1a1a', ground2: '#361818', path: '#4a2a2a', sky: '#2a0a0a', fog: [20, 65], props: { m_parlak_mantar: 16, m_buyucu_kulesi: 2, rockcl: 8, spike: 35, lavarock: 15, m_diken: 10, m_harabe_kapi: 3, m_kokler: 6, m_s_nobetci: 5, m_s_taht: 3, m_c_kizil: 5, m_c_kor: 3 } },
+  dragon_valley: { ground: '#7a8a5a', ground2: '#768656', path: '#9a8a6a', sky: '#c8b8a8', fog: [35, 95], props: { m_parlak_mantar: 16, m_kaya_tas: 4, rockcl: 10, glowshroom: 3, boulder: 30, bones: 15, tree: 10, m_ejder_heykeli: 6, m_boynuz: 8, m_totem: 3, m_s_taht: 4, m_s_isik: 3, m_c_kor: 3 } },
   lake: { ground: '#6c9b4b', ground2: '#689748', path: '#b8996a', sky: '#a8d0e8', fog: [45, 110], props: { m_kaya_tas: 4, m_kafes_cit: 2, flowers: 14, rockcl: 5, fern: 8, stump: 3, tree: 16, pine: 12, reed: 25, rock: 8, m_s_isik: 2 } },
   slavica: { ground: '#6f9a4a', ground2: '#6a9546', path: '#a08a62', sky: '#a9c9e0', fog: [45, 120], props: {} },
   kabak: { ground: '#1c0f0d', ground2: '#190d0b', path: '#2e1812', sky: '#1a0604', fog: [18, 62], props: { rockcl: 8, lava: 22, lavarock: 28, spike: 16, dead: 12, m_diken: 8, m_kokler: 7, m_s_nobetci: 3, m_c_kizil: 5, m_c_kor: 4 } },
@@ -1219,6 +1219,7 @@ const MODEL_PROPS = {
   xmas_tree: { h: 5.4, r: 0.09, v: 0 }, kar_kizi: { h: 2.1, r: 0.25, v: 0 },
   xmas_tree_dec: { h: 6.2, r: 0.07, v: 0 }, xmas_tree_small: { h: 3.0, r: 0.1, v: 0 }, kizak: { h: 1.7, r: 0.35, v: 0 },   // yılbaşı süsleri: süslü ağaç, küçük ağaç, hediyeli kızak   // yılbaşı ağacı (hediye kutuları dahil), köy meydanında
   diken: { h: 1.3, r: 0.35, v: 0.3 }, balcik: { h: 1.0, r: 0, v: 0.3 }, harabe_kapi: { h: 4.6, r: 0.4, v: 0.15 },
+  parlak_mantar: { h: 1.8, r: 0.12, v: 0.7 },   // parlayan mantar (Boss Vadileri)
   ejder_heykeli: { h: 3.8, r: 0.35, v: 0.15 }, kokler: { h: 1.6, r: 0, v: 0.3 }, tezgah: { h: 1.2, r: 0.45, v: 0.1 },
   totem: { h: 2.6, r: 0.15, v: 0.15 }, pano: { h: 1.9, r: 0.3, v: 0.1 }, boynuz: { h: 1.0, r: 0, v: 0.3 },
   // çağırıcı (summoner) yapıları: dokusuz, yükseklik/yer boyutuna göre boyanır. tint: [taş, parıltı]

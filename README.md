@@ -2311,3 +2311,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.307 Leviathan (binek)
 - **Leviathan** (FF7 Remake su ejderi, 99 MB GLB → 8,6 MB): `tools/glbslim.py` + yeni `tools/glbanimslim.py` (her 8. anahtar kare kalır, sabit izler atılır). Model dikey durduğu için `pitch 1.4` ile yatırıldı; uçan binek (`fly 3.0`). Klipler: boşta/yürü/koş = Idle, `fire` = Su Topu, `roar` = Enerji Toplama, `hit` = Kuyruk Savurma.
 - **Leviathan Mührü** (`leviathan_muhru`): Valak'tan %3 düşer; GM kitine de eklendi. Mühür önceliği: Leviathan > Anka > Ejder > …
+
+### 9.308 Parlayan Mantar (Boss Vadisi süsü)
+- `client/models/props/parlak_mantar.glb` (0,75 MB, 17 MB'tan; parlama için emissive 7,3×). `MODEL_PROPS.parlak_mantar` (1,8 m, boyu rastgele ±%35); Boss Vadisi (`demon`) ve Kadim Boss Vadisi (`dragon_valley`) temalarına 16'şar adet.
