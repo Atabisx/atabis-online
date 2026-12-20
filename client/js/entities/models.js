@@ -65,6 +65,9 @@ export const MOB_MODELS = {
   kuzgun:      { kind: 'skel', size: 1.1, clips: {}, flap: /^(shoulder|Wing)/, flapAxis: [0, 0, 1], hover: 0.9 },
   sekreter:    { flutter: true, kind: 'bird', size: 2.0, legTop: 0.42, armX: 0.12, armMin: 0.45, shoulder: 0.7, headY: 0.82, tail: 0.2, freq: 12, amp: 0.5, graze: 0.6, grazeRate: 1.2 },
   valak: { kind: 'skel', size: 5.0, clips: { idle: 'Attack', walk: 'Attack', run: 'Attack', atk: 'Attack' }, freezeIdle: true, walkRate: 0.6 },   // Valak (boss; tek klip: saldırı, boşta ilk karede durur)
+  lunagaron: { kind: 'skel', size: 1.3, clips: { idle: 'Pose', walk: 'Pose' }, freezeIdle: true, walkRate: 1.0 },   // Lunagaron (Monster Hunter; evcil)
+  mantis: { kind: 'skel', size: 6.0, clips: { idle: 'C8', walk: 'C6', run: 'C6', atk: ['C3', 'C4'], hit: 'C7', roar: 'C0' }, walkRate: 1.0 },   // Gölge Alev Mantisi (boss)
+  bahamut: { kind: 'skel', size: 7.0, clips: { idle: 'idle', walk: 'Fly', run: 'Fly', atk: 'attack' }, walkRate: 1.0 },   // Bahamut (FFX, kırmızı; boss)
   fennec_tilki: { kind: 'skel', size: 1.0, clips: { idle: 'CINEMA_4D_Principal', walk: 'CINEMA_4D_Principal' }, freezeIdle: true, walkRate: 1.4 },   // Fennek Tilkisi (evcil; kullanıcı modeli)
   masal_tilki: { kind: 'humanoid', size: 1.1, legTop: 0.12, armX: 0.2, armMin: 0.3, shoulder: 0.5, headY: 0.6, tail: 0.3, freq: 9, amp: 0.4 },
   // kullanıcının getirdiği yeni canavarlar
@@ -566,6 +569,7 @@ export const MOUNTS = {
   anka: { file: 'anka', spec: { kind: 'anka', size: 4.6 }, riderY: 0.69, riderZ: 0, spread: 0.5, fly: 3.4 },   // Anka Kuşu: statik model, kanatlar/kuyruk kodla çırpılır
   ejder: { file: 'sakura_ejder', spec: { kind: 'skel', size: 3.6, clips: { idle: 'Idle', walk: 'Walk', run: 'Run', fire: 'Fire', roar: 'Roar', hit: 'Beaten' }, stripTracks: /(Hips|Spine|Neck|neck_|Head|jaw|tongue|eye_)/, walkRate: 1.0, pitch: 0.6, pitchY: 1.3 }, riderY: 1.75, riderZ: -0.3, spread: 0.6, offX: 0.45, fly: 4.2 },   // Sakura Ejderi: uçan binek (boss'tan düşer)
   leviathan: { file: 'leviathan', spec: { kind: 'skel', size: 7, clips: { idle: 'B_Idle01_1', walk: 'B_Idle01_1', run: 'B_Idle01_1', fire: 'B_AtkWaterBall01', roar: 'B_AtkEnergyCharge01_1', hit: 'B_AtkTailWhip01' }, walkRate: 1.0, pitch: 1.4, pitchY: 3.0 }, riderY: 3.4, riderZ: 0.3, spread: 0.5, fly: 3.0 },   // Leviathan (FF7 Remake): su ejderi, uçan binek
+  seething: { file: 'seething', spec: { kind: 'skel', size: 3.6, clips: { idle: 'Fly', walk: 'Fly', run: 'Fly', fire: 'Atk1', roar: 'Atk2', hit: 'Dive' }, walkRate: 1.0 }, riderY: 1.5, riderZ: 0, spread: 0.5, fly: 3.6 },   // Seething Wind (Last Remnant): kuş-ejder, uçan binek
   mamut: { file: 'yunlu_mamut', spec: MOB_MODELS.yunlu_mamut, riderY: 2.85, riderZ: -0.6, spread: 0.35 },   // dev mastodont: sırtı yerden ~2,4 m
 };
 export const MOUNT = MOUNTS.at;

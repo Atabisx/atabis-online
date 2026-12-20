@@ -265,6 +265,7 @@ def build_items():
     items['raptor_muhru'] = {'name': 'Avcı Raptor Mührü', 'slot': 'use', 'desc': 'Kullanınca çevik Avcı Raptora biner ya da iner. Üstünde saldırabilir ve beceri kullanabilirsin; at kadar hızlıdır. Kadim Boss Vadisi bosslarından düşer.', 'lv': 40, 'price': 0, 'rarity': 4, 'color': '#e0802f'}
     items['ejder_muhru'] = {'name': 'Sakura Ejderi Mührü', 'slot': 'use', 'desc': 'Kullanınca Sakura Ejderine biner ya da iner; havada süzülürsün. Üstünde saldırabilir ve beceri kullanabilirsin. Boss Vadisi\'ndeki Sakura Ejderi\'nden düşer.', 'lv': 60, 'price': 0, 'rarity': 5, 'color': '#ff8ac8'}
     items['leviathan_muhru'] = {'name': 'Leviathan Mührü', 'slot': 'use', 'desc': 'Kullanınca dev su ejderi Leviathan\'a biner ya da iner; havada süzülürsün. Üstünde saldırabilir ve beceri kullanabilirsin. Valak\'tan nadiren düşer.', 'lv': 60, 'price': 0, 'rarity': 6, 'color': '#3a7fd8'}
+    items['seething_muhru'] = {'name': 'Kızgın Rüzgâr Mührü', 'slot': 'use', 'desc': 'Kullanınca Kızgın Rüzgâr kartalına biner ya da iner; havada süzülürsün. Üstünde saldırabilir ve beceri kullanabilirsin. Valak Vadisi bosslarından nadiren düşer.', 'lv': 60, 'price': 0, 'rarity': 5, 'color': '#8a2a3a'}
     items['anka_muhru'] = {'name': 'Anka Kuşu Mührü', 'slot': 'use', 'desc': 'Kullanınca Anka Kuşuna biner ya da iner; havada süzülürsün. Üstünde saldırabilir ve beceri kullanabilirsin. Boss Vadisi bosslarından nadiren düşer.', 'lv': 60, 'price': 0, 'rarity': 5, 'color': '#4fbf8a'}
     items['savasati_muhru'] = {'name': 'Kızıl Savaş Atı Mührü', 'slot': 'use', 'desc': 'Kullanınca Kızıl Savaş Atına biner ya da iner. Üstünde saldırabilir ve beceri kullanabilirsin; at kadar hızlısın. Boss Vadisi 2\'deki Kızıl Savaş Atı boss\'undan düşer.', 'lv': 40, 'price': 0, 'rarity': 4, 'color': '#c0461a'}
     items['bulut_muhru'] = {'name': 'Bulut Mührü', 'slot': 'use', 'desc': 'Kullanınca ayağının altında bir bulut belirir; bulutun üstünde süzülürsün. Bulutun üstünde saldırabilir ve beceri kullanabilirsin; at kadar hızlısın.',
@@ -394,8 +395,9 @@ def build_items():
             ('pet_kristal_ejder', 'Kristal Ejder', 'dog', '#7a5cff', {'atk': 40, 'def': 15, 'hp': 400, 'crit': 4}, 'Saldırı +40, savunma +15, can +400, kritik +%4', 'kristal_ejder'),
             ('pet_koloss', 'Kızıl Karanlık Koloss', 'dog', '#5a0e0e', {'atk': 45, 'def': 15, 'hp': 450, 'crit': 4}, 'Saldırı +45, savunma +15, can +450, kritik +%4', 'kizil_koloss'),
             ('pet_leopar', 'Kar Leoparı Yavrusu', 'dog', '#cfd8e6', {'atk': 38, 'crit': 4, 'dodge': 4, 'hp': 300}, 'Saldırı +38, kritik +%4, kaçınma +%4, can +300', 'kar_leopari'),
-            ('pet_fennec', 'Fennek Tilkisi', 'dog', '#e8b87a', {'crit': 5, 'dodge': 5, 'atk': 25}, 'Saldırı +25, kritik +%5, kaçınma +%5', 'fennec_tilki')]
-    PET_SCALE = {'fennec_tilki': 0.8, 'kar_leopari': 0.5, 'kizil_koloss': 0.4, 'horoz': 2.4, 'tavuk': 2.6, 'masal_tilki': 0.9, 'kabak': 2.4}   # küçük modeller pet olunca büyütülür
+            ('pet_fennec', 'Fennek Tilkisi', 'dog', '#e8b87a', {'crit': 5, 'dodge': 5, 'atk': 25}, 'Saldırı +25, kritik +%5, kaçınma +%5', 'fennec_tilki'),
+            ('pet_lunagaron', 'Lunagaron', 'dog', '#4a5a8a', {'atk': 55, 'crit': 6}, 'Saldırı +55, kritik +%6', 'lunagaron')]
+    PET_SCALE = {'lunagaron': 1.0, 'fennec_tilki': 0.8, 'kar_leopari': 0.5, 'kizil_koloss': 0.4, 'horoz': 2.4, 'tavuk': 2.6, 'masal_tilki': 0.9, 'kabak': 2.4}   # küçük modeller pet olunca büyütülür
     for key, name, shape, color, bonus, text, model in PETS:
         items[key] = {'name': name, 'slot': 'pet', 'lv': 1, 'price': 5000000, 'rarity': 2 if key in ('pet_ejder', 'pet_efsane_ejder', 'pet_mavi_ejder', 'pet_kristal_ejder', 'pet_koloss', 'pet_leopar') else 1, 'color': color,
                       'pet': {'shape': 'worm' if shape == 'snake' else shape, 'color': color, 'model': model, **({'scale': PET_SCALE[model]} if model in PET_SCALE else {}), **({'glide': True} if model == 'kizil_koloss' else {})}, 'bonus': bonus,
@@ -632,7 +634,7 @@ LEVEL_MAPS = {
         ('lb_sirtlan', 'Sırtlan Reisi Kahkaha', 87, 'wolf', '#c9a36a', 2.6, {'model': 'sirtlan', 'aura': '#ffb347', 'hitR': 2.6, 'n': 3}),
         ('lb_uzayli', 'Uzaylı Avcı', 88, 'humanoid', '#7fd1a8', 2.4, {'model': 'uzayli', 'aura': '#7fffd4', 'hitR': 3.0, 'n': 3})]),
 }
-ALLOWED_BOSSES = {'valak', 'b2at', 'b1ates', 'b2alev', 'b2iblis', 'daelithra', 'dragona', 'sakura_ejder', 'galiark', 'gulyabani', 'kobra', 'hiclik', 'ejdermuhafiz', 'noel_boss', 'lb_uzayli', 'lb_sirtlan', 'lb_ates', 'zej_golge', 'zkralice', 'dunyaboss', 'b2golem', 'b2treant', 'b2magma', 'b2cerberus', 'b2kurbaga', 'b2mantar', 'b2orumcek'}   # oyunda kalan tüm boss'lar
+ALLOWED_BOSSES = {'mantis', 'bahamut', 'valak', 'b2at', 'b1ates', 'b2alev', 'b2iblis', 'daelithra', 'dragona', 'sakura_ejder', 'galiark', 'gulyabani', 'kobra', 'hiclik', 'ejdermuhafiz', 'noel_boss', 'lb_uzayli', 'lb_sirtlan', 'lb_ates', 'zej_golge', 'zkralice', 'dunyaboss', 'b2golem', 'b2treant', 'b2magma', 'b2cerberus', 'b2kurbaga', 'b2mantar', 'b2orumcek'}   # oyunda kalan tüm boss'lar
 KEEP_BOSSES = {'zkralice', 'dunyaboss'}   # olay sistemleri buna bağlı: zindan ve dünya boss'u
 # metin haritalarının dev boss'ları: para ve level kasılır (her harita farklı, 3'er tane, çok büyük)
 GIANT_BOSSES = {
@@ -760,6 +762,7 @@ def build(items):
             entry.update({'hidden': True, 'retired': True, 'spawns': [], 'bosses': [], 'stones': 0})
         if m.get('stoneLv'):
             entry['stoneLv'] = m['stoneLv']
+            if m.get('theme') == 'volcanic': entry['ates'] = 0.4   # Volkan Metin Ovası: taşların %40'ı Ateş Metini (Firestone modeli)
             entry['metin'] = True
         if m.get('levelMap'):
             entry['levelMap'] = True
@@ -998,7 +1001,7 @@ def build(items):
                  'model': {'file': 'tapinak', 'scale': 3, 'x': 25, 'z': 25, 'noSkirt': True}})
     # Valak Vadisi: kullanıcının getirdiği kayalık vadi haritası; ortasında boss Valak. Girişte Işınlayıcı (çıkış için).
     maps.append({'id': len(maps), 'name': 'Valak Vadisi', 'minLevel': 100, 'theme': 'ruins', 'village': False, 'tpOk': True, 'tier': 13, 'seed': 3344, 'bounds': [-70, 120],
-                 'spawns': [], 'bosses': ['valak'], 'bossSpots': [[25, 25]], 'stoneDrops': [], 'stones': 0, 'spawn': [25, 85], 'portals': [],
+                 'spawns': [], 'bosses': ['valak', 'mantis', 'bahamut'], 'bossSpots': [[25, 25], [-15, -15], [25, 65]], 'stoneDrops': [], 'stones': 0, 'spawn': [25, 85], 'portals': [],
                  'npcList': [{'kind': 'teleport', 'name': 'Işınlayıcı', 'x': 25, 'z': 80}],
                  'model': {'file': 'valak_vadisi', 'scale': 2.5, 'x': 25, 'z': 25, 'noSkirt': True}})
     # Treant'ta eklenen telegraflı boss savaşı (yerde uyarı, alev/ışık efektli yetenekler, öfke modu) tüm boss'lara da verilir.
@@ -1137,6 +1140,8 @@ if __name__ == '__main__':
             mobs[key] = b
         _boss('sakura_ejder', 'Sakura Ejderi', 108, 2.2, 1.35, 1.0, 9.0, '#ffb3d0', {'model': 'sakura_ejder', 'breath': '#ff8ac8'})
         mobs['sakura_ejder'].setdefault('drops', []).append(['ejder_muhru', 0.05])
+        _boss('mantis', 'Gölge Alev Mantisi', 114, 2.6, 1.6, 1.0, 5.0, '#c0561a', {'model': 'mantis', 'aura': '#ff7a1c'})
+        _boss('bahamut', 'Bahamut', 118, 3.0, 1.7, 1.0, 12.0, '#7a1a2a', {'model': 'bahamut', 'breath': '#5fffb0'})
         _boss('valak', 'Valak', 112, 2.4, 1.5, 1.0, 5.0, '#8a2a2a', {'model': 'valak', 'aura': '#ff3a3a'})
         _boss('galiark', 'Galiark Kraliçesi', 107, 1.9, 1.3, 1.0, 3.6, '#7a1a2a', {'model': 'galiark'})
         _boss('daelithra', 'Daelithra', 110, 2.1, 1.6, 1.0, 3.4, '#3a1a3a', {'model': 'daelithra', 'sword': '#ff2a4a', 'swordModel': 'daelithra_kilic', 'swordPos': [-0.8, 1.25, 0.3], 'swordScale': 1.3, 'heavy': True})
@@ -1158,6 +1163,8 @@ if __name__ == '__main__':
             d.setdefault('bossCfg', {})['moves'] = True
     for k in ('valak', 'galiark', 'b1ates', 'lb_sirtlan', 'lb_uzayli', 'b2mantar', 'sakura_ejder'):   # Anka Kuşu Mührü: Boss Vadisi / Kadim Boss Vadisi bosslarından nadiren
         if k in mobs and not any(d[0] == 'anka_muhru' for d in mobs[k].get('drops', [])): mobs[k].setdefault('drops', []).append(['anka_muhru', 0.04 if k in ('sakura_ejder', 'valak') else 0.02])
+    for k in ('mantis', 'bahamut'):
+        if k in mobs: mobs[k].setdefault('drops', []).extend([['seething_muhru', 0.03], ['anka_muhru', 0.03]])
     if 'valak' in mobs and not any(d[0] == 'leviathan_muhru' for d in mobs['valak'].get('drops', [])): mobs['valak'].setdefault('drops', []).append(['leviathan_muhru', 0.03])
     for name, data in (('items.json', items), ('mobs.json', mobs), ('maps.json', maps), ('skills.json', SKILLS)):
         with open(os.path.join(ROOT, name), 'w', encoding='utf8') as f:

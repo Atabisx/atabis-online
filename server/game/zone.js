@@ -204,6 +204,7 @@ class Zone {
       return { id: this.nextId++, spot: -1, x, z, lv, hp: hpk, max: hpk, name: (big ? 'Büyük ' : '') + 'Kabak Metini', color: big ? 'purple' : 'red', rune: '#ff8a1a', rock: t.rock, shape: 0, big, kind: 'kabak' };
     }
     const hp = Math.round((100 + lv * lv * 2.5 + lv * 20) * (big ? 22 : 17));      // metin taşı canı x1,4
+    if (this.def.ates && Math.random() < this.def.ates) return { id: this.nextId++, spot: -1, x, z, lv, hp, max: hp, name: (big ? 'Büyük ' : '') + 'Ateş Metini', color: big ? 'purple' : 'red', rune: '#ff6a1a', rock: t.rock, shape: t.shape, big, kind: 'ates' };
     return { id: this.nextId++, spot: -1, x, z, lv, hp, max: hp, name: (big ? 'Büyük ' : '') + t.name, color: big ? 'purple' : 'red',
              rune: t.rune, rock: t.rock, shape: t.shape, big };
   }

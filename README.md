@@ -2320,3 +2320,9 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.310 Beyaz Melek Kanadı
 - `client/models/wings/kanat_beyaz_melek.glb` (2,4 MB): kullanıcının `angel_wings.glb` (28 bin üçgen, tüylü) modeli, `glbslim --tex 512`; `sol`/`sag` düğümlerine bölündü, pivot omuz hizası. Eşya `kanat_beyaz_melek` (Sv. 75, ölçek 1.3, Kostümcü + boss kanat düşmesi %4 ağırlık).
+
+### 9.311 Lunagaron (pet), Kızgın Rüzgâr (binek), Mantis + Bahamut (boss), Ateş Metini
+- **Lunagaron** (`pet_lunagaron`, Sv. –, saldırı +55, kritik +%6, Ay Pençesi becerisi, Pet Yumurtası kutusunda ve premium 420): `lunagaron.glb` 2,1 MB, tek klip (duruşta ilk karede durur, yürürken oynar).
+- **Seething Wind** → **Kızgın Rüzgâr Mührü** (`seething_muhru`, binek `seething`, uçan): `seething.glb` 2,2 MB (animasyonlar seyreltildi); klipler: uçuş (boşta/yürü/koş), Atk1 (ateş), Atk2 (kükreme), Dive (hasar). Mantis ve Bahamut'tan %3 düşer; GM kitinde.
+- **Gölge Alev Mantisi** (Sv. 114) ve **Bahamut** (FFX kırmızı, Sv. 118, menzilli): Valak Vadisi'nde (harita 31) Valak'ın yanında. Mantis klipleri adsız olduğu için tahmini eşlendi (C8 boşta, C6 yürü, C3/C4 saldırı, C7 hasar, C0 kükreme).
+- **Ateş Metini**: Volkan Metin Ovası'ndaki taşların %40'ı, Firestone ateş golemi modeliyle (`ates_tasi.glb`) çıkar; ganimet normal taşla aynı (`kind: 'ates'`).
