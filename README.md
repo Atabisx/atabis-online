@@ -2389,3 +2389,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.326 Ateş Metini'ne vurunca ateş sütunu patlaması
 - Kullanıcının "Megumin Explosion VFX" modeli (`client/models/mobs/ates_patlama.glb`, 142 üçgen, dokular 512'ye küçültüldü, 1.2 MB; modelin 8.3 sn'lik kendi animasyonu) Ateş Metini'ne vurulunca taşın yerinde bir kez oynar (2.6x hızlı ≈ 3.2 sn, 6 m boyunda; büyük metinde 7.5 m). Aynı taşta 3.5 sn'de bir, ekranda en çok 3 patlama; düşük efekt kalitesinde (<0.45) oynamaz. Yalnız Ateş Metini; diğer metinlere de istenirse aynı fonksiyon (`spawnBlast`) bağlanır.
 - Oyunda denenmedi; modelin kare görüntüleri tek başına kontrol edildi (turuncu sütun şeklinde patlama + halkalar).
+
+### 9.327 Ateş Metini: göğüs çekirdeği enerji nabzı
+- Firestone modelinin göğsündeki magma çekirdeği artık organik bir nabızla atıyor: ~1.1–2 sn içinde yavaş yükselen (hafif titreyen) parlama → ani aşırı parlak patlama (~0.1 sn) → sert sönme (~0.16 sn) → kısa karanlık → tekrar. Her döngünün süresi rastgele değişir, taşlar farklı fazda başlar; vurulunca döngü biraz hızlanır.
+- Parlama malzemenin emissive haritası üzerinden yürür: yalnız lav damarları/çekirdek parlar, sönünce damarlar kararır (zırh/gövde sabit kalır). Göğüs kemiğinde (`Bip01_Spine2`) kameraya dönük toplamsal bir kırmızı-turuncu parıltı küresi büyüyüp söner; patlama anında 9 ateş kıvılcımı çıkar.
+- Gerçek ışık (PointLight) ve bloom kullanılmadı (mobilde gölgelendirici yeniden derlemesi/ağır son-işlem olmasın diye); bloom benzeri etki parıltı küresiyle yapıldı. 60 m'den uzakta nabız durur. Oyunda denenmedi.

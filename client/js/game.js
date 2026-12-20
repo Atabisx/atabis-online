@@ -269,7 +269,7 @@ function stoneGeometry(shape, rr) {
   geo.translate(0, hh, 0);
   return geo;
 }
-let auraTex = null;
+let auraTex = null, coreTex = null; const coreV = new THREE.Vector3();
 const ELEMENTS = [{ f: 'toprak', c: ['#c9a060', '#8a6a3a'] }, { f: 'ates', c: ['#ff7a2a', '#ffd060'] }, { f: 'hava', c: ['#e8f4ff', '#a8d8ff'] }, { f: 'su', c: ['#4a8aff', '#9ad0ff'] }];
 function createStone(s) {
   if (stones[s.id]) return;
@@ -328,6 +328,15 @@ function createStone(s) {
       const h = new THREE.Group(); h.add(m); h.rotation.y = ry;
       h.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; o.material = o.material.clone(); o.material.emissive = new THREE.Color('#ff5a10'); o.material.emissiveIntensity = 0.35; } });
       const st = stones[s.id];   // kollar küçültülür (taş gibi dursun); gövde animasyonu oynar
+      if (st) {   // göğüs çekirdeği: nabız atan enerji (malzeme emissive + toplamsal parıltı küresi + kıvılcım)
+        st.mats = []; m.traverse((o) => { if (o.isMesh) st.mats.push(o.material); });
+        m.traverse((o) => { if (o.isBone && /Bip01_Spine2$/.test(o.name)) st.chest = o; });
+        if (!coreTex) { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+          gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.25, 'rgba(255,170,80,0.85)'); gr.addColorStop(0.6, 'rgba(255,60,10,0.3)'); gr.addColorStop(1, 'rgba(255,30,0,0)');
+          x.fillStyle = gr; x.fillRect(0, 0, 64, 64); coreTex = new THREE.CanvasTexture(c); coreTex.colorSpace = THREE.SRGBColorSpace; }
+        const core = new THREE.Sprite(new THREE.SpriteMaterial({ map: coreTex, color: '#ff5a1a', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, fog: false, opacity: 0 }));
+        core.frustumCulled = false; g.add(core); st.core = core; st.pt = Math.random() * 2; st.pd = 2.6; st.pk = 1.6; st.pf = false; st.pI = 0;
+      }
       const arms = []; m.traverse((o) => { if (o.isBone && /(L|R)_(Clavicle|UpperArm)$|Bip01_Head$/.test(o.name)) arms.push(o); });
       if (st) { st.arms = arms; if (src.animations && src.animations.length) { st.mixer = new THREE.AnimationMixer(m); st.mixer.clipAction(src.animations[0]).play(); } }
       arms.forEach((b) => b.scale.setScalar(0.0001));
@@ -544,6 +553,25 @@ function updateStones(dt, t) {
         s.aura.position.x = -cx / cl * 1.0; s.aura.position.z = -cz / cl * 1.0;   // aura taşın ARKASINDA durur: Firestone gövdesi ve animasyonu önde görünür
         const f = Math.floor(t * 16 + s.phase * 5) % 30;
         s.aura.material.map.offset.set((f % 6) / 6, 1 - (Math.floor(f / 6) + 1) / 5);
+      }
+    }
+    if (s.kind === 'ates' && s.core && s.mats) {   // göğüs çekirdeği nabzı: yavaş yükselen parlama → aşırı patlama → sert sönme → karanlık bekleme → tekrar
+      const me2 = players[myId];
+      if (!me2 || Math.hypot(me2.group.position.x - s.x, me2.group.position.z - s.z) < 60) {
+        s.pt += dt + s.flash * dt * 0.5;
+        const T = s.pd, u = s.pt / T;
+        const tC = s.pk;                       // yükselme süresi
+        let I;
+        if (s.pt < tC) { const q = s.pt / tC; I = 0.12 + 0.75 * q * q * q + Math.sin(s.pt * 23 + s.phase) * 0.05 * q; }                 // gittikçe parlar, hafif titrer
+        else if (s.pt < tC + 0.1) I = 0.9 + 3.1 * ((s.pt - tC) / 0.1);                                                             // ani patlama
+        else if (s.pt < tC + 0.26) I = 4.0 * (1 - (s.pt - tC - 0.1) / 0.16) ** 2 + 0.03;                                             // sert sönme
+        else I = 0.02;                                                                                                              // karanlık
+        if (!s.pf && s.pt >= tC) { s.pf = true; const cp = s.core.position; for (let i = 0; i < 9; i++) fx.emit(s.x + cp.x, cp.y + (s.gy || 0), s.z + cp.z, { vx: (Math.random() - 0.5) * 3.2, vy: 0.8 + Math.random() * 2.4, vz: (Math.random() - 0.5) * 3.2, color: Math.random() < 0.5 ? '#ff5a14' : '#ffb040', size: 0.16 + Math.random() * 0.14, life: 0.7 + Math.random() * 0.5, drag: 0.5, alpha: 0.95 }); }
+        if (s.pt >= T) { s.pt = 0; s.pf = false; s.pd = 2.1 + Math.random() * 1.3; s.pk = 1.1 + Math.random() * 0.9; }   // her döngü biraz farklı: organik
+        s.pI = I; const w = Math.min(1, I / 4);
+        for (const mt of s.mats) { mt.emissiveIntensity = 0.04 + I * 0.9; mt.emissive.setRGB(1, 0.2 + 0.5 * w, 0.03 + 0.4 * w * w); }
+        if (s.chest) { s.chest.getWorldPosition(coreV); s.core.position.copy(coreV); const cx = camera.position.x - s.x, cz = camera.position.z - s.z, cl = Math.hypot(cx, cz) || 1; s.core.position.x += cx / cl * 0.35 - s.x; s.core.position.z += cz / cl * 0.35 - s.z; s.core.position.y -= s.gy || 0; }
+        s.core.material.opacity = Math.min(1, I * 0.7); s.core.scale.setScalar((0.5 + I * 0.55) * (s.big ? 1.25 : 1));
       }
     }
     if (s.kind === 'yilbasi') {    // Yılbaşı Metini: ağaçtan altın, kırmızı ve yeşil ışıltılar yağar, yıldız döner
