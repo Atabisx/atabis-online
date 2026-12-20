@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { mat, glowMat, seededRandom } from '../util.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { loadModel } from '../entities/models.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { MapStreamer, loadManifest } from './mapstream.js';
 import { groundMaterial, bakeAO, farGround, buildHorizon, softRoad, buildScatter, zoneDecal, moodFor as envMood } from './env.js';
 import { groundTex, cobbleTex, plasterTex, woodTex, roofTex, stoneTex, boxGeo, planeGeo, texMat } from './textures.js';
@@ -388,6 +389,8 @@ function turkFlagTex() {
 }
 // dalgalanan bayraklar: harita her karede updateMap ile çağırır
 const wavers = [];
+const plantMixers = [];   // animasyonlu Dokunaçlı Bitkiler {mx}
+let plantT = 0;
 const sways = [];    // rüzgârda sallanan ağaç tepeleri/çiçekler {m, ph, a, rz0}
 const pulses = [];   // parlayan kristal, lav, mantar: {m, base, amp, sp, ph}
 function pulse(m, base, amp, sp) { if (m.userData.pulsing) return; m.userData.pulsing = true; pulses.push({ m, base, amp, sp, ph: pulses.length * 1.7, emi: true }); }
@@ -402,6 +405,7 @@ function wavingFlag(X, Y, Z, W, ry = 0) {
   return m;
 }
 export function updateMap(t) {
+  { const dt = Math.min(0.1, Math.max(0, t - plantT)); plantT = t; for (const pm of plantMixers) pm.update(dt); }
   if (XMAS.mats.length) updateXmas(t);
   if (flames.length) updateWar(t);
   for (const w of waters) { w.t.offset.x = t * w.flow[0]; w.t.offset.y = t * w.flow[1]; }
@@ -2260,6 +2264,27 @@ export function loadMap(scene, def) {
       build(x, z, th, rnd);
       placed++;
     }
+  }
+  // Dokunaçlı Bitki (animasyonlu): köyler, şehirler ve arenalar dışındaki tüm haritalara serpilir
+  plantMixers.length = 0;
+  if (!def.village && !th.village && !def.safe && def.theme !== 'arena' && def.theme !== 'crimson_arena') {
+    const cnt = Math.round(7 * density);
+    loadModel('models/props/dokuncali_bitki.glb').then((src) => {
+      let placed = 0, tries = 0;
+      while (placed < cnt && tries < cnt * 25) {
+        tries++;
+        const x = bmin - 10 + rnd() * (span + 20), z = bmin - 10 + rnd() * (span + 20);
+        if (blocked(x, z)) continue;
+        placed++;
+        const m = SkeletonUtils.clone(src), bb = new THREE.Box3().setFromObject(m), k = (2.6 + rnd() * 1.2) / Math.max(1e-3, bb.max.x - bb.min.x, bb.max.z - bb.min.z);
+        m.scale.setScalar(k); m.position.set(-(bb.min.x + bb.max.x) / 2 * k, -bb.min.y * k, -(bb.min.z + bb.max.z) / 2 * k);
+        const w = new THREE.Group(); w.add(m); w.rotation.y = rnd() * 6.283; w.position.set(x, (HM && def.model) ? groundH(x, z) : (HM ? groundH(x, z) - 0.15 : 0), z);
+        m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
+        if (src.animations && src.animations.length) { const mx = new THREE.AnimationMixer(m); const ac = mx.clipAction(src.animations[0]); ac.time = rnd() * 2; ac.play(); plantMixers.push(mx); }
+        group.add(w);
+        if (def.id !== undefined) circles.push({ x, z, r: 0.45 });
+      }
+    }).catch((e) => console.warn('Dokunaçlı bitki yüklenemedi', e));
   }
   // tepeli haritada süsler bulundukları yerin yüksekliğine oturur (biraz gömülü: yamaçta havada kalmasın)
   if (HM && !def.model) for (let i = propStart; i < group.children.length; i++) {

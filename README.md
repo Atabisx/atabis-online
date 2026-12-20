@@ -2337,3 +2337,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.313 Humanity (boss) ve mavi Taş Ocağı kayası
 - **Humanity** (Mir4 Kara Ejder, Sv. 122, menzilli): `humanity.glb` 3,4 MB, 30 klip (sinematikler hariç) — Std/Walk/Run, 4 Atk + 8 Skl (hepsi saldırı olarak rastgele oynar), Hit, Die, Int (kükreme). Zamanlar sıfırdan başlatıldı (`tools/glbanimslim.py --norm --drop`). Valak Vadisi'nde.
 - **Mavi kaya**: Taş Ocağı'nda kazmayla vurulan taşlar (`kind: 'tas'`) artık mavi kristalli mağara kayası (`mavi_kaya.glb`, 14 bin → 1,9 bin üçgen, yeni `tools/glbcluster.py`); mavi parıltı, yerde mavi halka, çevresinde mavi kıvılcımlar.
+
+### 9.314 Dokunaçlı Bitki (animasyonlu süs)
+- `client/models/props/dokuncali_bitki.glb` (0,8 MB): kemikli, 2 sn'lik dokunaç sallanma klibi (her bitki farklı fazda). Köyler, güvenli şehirler (Tapınak) ve arenalar (Savaş Meydanı, Crimson Arena) dışındaki tüm haritalara harita boyutuna göre ~7 adet serpilir; boyu 2,6–3,8 m genişlik; küçük çarpışma dairesi vardır (`map.js` buildMap, `plantMixers`).
