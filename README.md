@@ -2359,3 +2359,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.318 Kemik Savaş Baltası (balta zincirinin sonu)
 - Kullanıcının `warrior_axe.glb` modeli (kafatası başlı çift balta; 53 MB → 1.1 MB, 70k → 26k üçgen) balta dönüşüm zincirinin sonuna eklendi: Ayaz Baltası → Kor Pala → Ejderarması Savaş Çekici → Magma Baltası → Kan Büyük Kılıcı → Obsidyen Diş Kılıcı → **Kemik Savaş Baltası** (Sv. 100, atk 530; Savaşçı/Sura/Elf). Obsidyen Diş Kılıcı +9'da buna dönüşür.
 - Model `client/models/items/kemik_balta.glb`; sap ucu orijinde, uzunluk 1 olacak şekilde çevrildi (Y-yukarı). Elde duruşu (grip 0.3, len 1.35) ayarlandı ama oyunda denenmedi.
+
+### 9.319 Chaos (boss)
+- Kullanıcının FFXII "Chaos" modeli (`client/models/mobs/chaos.glb`, orijinal 10 MB, küçültülmeden/değiştirilmeden) boss olarak eklendi: Lv124, menzil 9, mavi aura. Valak Vadisi'nde [60,70] noktasında doğar (yürünebilir olduğu ızgaradan kontrol edildi).
+- Modelin 4 klibi de kullanılıyor: `Idle` (bekleme/yürüme/koşma yerine) ve `Attack 1`, `Attack 2`, `Attack 3` (saldırılar rastgele). Yürüme/ölme/darbe klibi yok; boss süzülerek hareket eder.
+- Oyunda denenmedi; yalnızca model ve sözdizimi kontrol edildi.
