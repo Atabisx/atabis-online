@@ -306,10 +306,10 @@ function createStone(s) {
   if (s.kind === 'ates') {   // Ateş Metini: taş yerine Firestone modeli (ateş kristali), kırmızı-turuncu parıltı
     inner.remove(body); const ry = rr() * Math.PI * 2;
     loadModel('models/mobs/ates_tasi.glb').then((src) => {
-      const m = src.clone(true), bb = new THREE.Box3().setFromObject(m), k = (s.big ? 3.4 : 2.7) / Math.max(1e-3, bb.max.y - bb.min.y);
+      const m = SkeletonUtils.clone(src); m.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(m), k = (s.big ? 3.4 : 2.7) / Math.max(1e-3, bb.max.y - bb.min.y);
       m.scale.setScalar(k); m.position.set(-(bb.min.x + bb.max.x) / 2 * k, -bb.min.y * k + 0.1, -(bb.min.z + bb.max.z) / 2 * k);
       const h = new THREE.Group(); h.add(m); h.rotation.y = ry;
-      h.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.material = o.material.clone(); o.material.emissive = new THREE.Color('#ff5a10'); o.material.emissiveIntensity = 0.35; } });
+      h.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; o.material = o.material.clone(); o.material.emissive = new THREE.Color('#ff5a10'); o.material.emissiveIntensity = 0.35; } });
       inner.add(h);
     }).catch(() => {});
   }
