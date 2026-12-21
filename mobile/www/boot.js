@@ -97,10 +97,30 @@
     throw last || new Error('manifest');
   }
 
+  // Oyunu yerel dosyadan aç. Açılmazsa sebebi ekranda göster ve "siteden aç" yedeği sun.
   async function launch() {
     say('Oyun açılıyor…'); bar(1, 1);
-    var u = await FS.getUri({ path: DIR + '/index.html', directory: 'DATA' });
-    location.replace(window.Capacitor.convertFileSrc(u.uri) + (location.search || ''));
+    var url = '', info = '';
+    try {
+      var u = await FS.getUri({ path: DIR + '/index.html', directory: 'DATA' });
+      url = window.Capacitor.convertFileSrc(u.uri); info = url;
+      var r = await fetch(url, { cache: 'no-store' });
+      if (!r.ok) throw new Error('yerel sayfa HTTP ' + r.status);
+      var txt = await r.text();
+      if (txt.indexOf('js/main.js') < 0) throw new Error('index.html bozuk (' + txt.length + ' bayt)');
+    } catch (e) {
+      return fail('Oyun dosyası açılamadı: ' + String(e && e.message || e), info);
+    }
+    var t = setTimeout(function () { fail('Oyun sayfası 12 sn içinde açılmadı', info); }, 12000);
+    window.addEventListener('pagehide', function () { clearTimeout(t); });
+    location.replace(url + (location.search || ''));
+  }
+  async function fail(msg, info) {
+    var c = await ask('<b>' + msg + '</b><br><small>' + String(info || '').slice(0, 140) + '</small>', [['DOSYALARI DOĞRULA', 1], ['SİTEDEN AÇ', 2, 1], ['TEKRAR DENE', 3, 1]]);
+    if (c === 2) { location.href = API + '/oyun?app=1'; return; }
+    if (c === 3) return launch();
+    try { await FS.deleteFile({ path: DIR + '/installed.json', directory: 'DATA' }); } catch (e) { /* yok */ }
+    location.replace(location.pathname + '?verify=1');
   }
 
   async function run() {

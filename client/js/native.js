@@ -7,6 +7,17 @@
   var native = !!(C && C.isNativePlatform && C.isNativePlatform()) || /AtabisApp/.test(navigator.userAgent);
   if (!native) return;
   window.ORZA_NATIVE = true;
+  // Hata ekranı: oyun açılırken bir dosya/modül yüklenemezse sebebi ekranda göster (yalnızca uygulamada)
+  (function () {
+    var box, n = 0;
+    function show(m) {
+      if (n++ > 6) return;
+      if (!box) { box = document.createElement('div'); box.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483647;background:rgba(40,0,0,.92);color:#ffd;font:12px/1.4 monospace;padding:8px;border:1px solid #f66;border-radius:6px;max-height:40vh;overflow:auto;white-space:pre-wrap'; (document.body || document.documentElement).appendChild(box); box.onclick = function () { box.remove(); box = null; n = 99; }; }
+      box.textContent += m + '\n';
+    }
+    window.addEventListener('error', function (e) { var t = e.target; if (t && (t.src || t.href)) show('YÜKLENEMEDİ: ' + (t.src || t.href).replace(/^.*_capacitor_file_/, '')); else show('HATA: ' + (e.message || '') + ' ' + (e.filename || '').replace(/^.*\//, '') + ':' + (e.lineno || '')); }, true);
+    window.addEventListener('unhandledrejection', function (e) { show('SÖZ HATASI: ' + String(e.reason && (e.reason.message || e.reason)).slice(0, 200)); });
+  })();
   var API = '';
   try { API = localStorage.getItem('orza_api') || ''; } catch (e) { /* yok */ }
   window.ORZA_API = API = (API || 'https://orza2.com').replace(/\/+$/, '');

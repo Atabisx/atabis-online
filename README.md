@@ -2418,3 +2418,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - 9.331 güncelleme: ekran tam ekran oldu — arka planda lobi manzarası (yavaş yakınlaşır), üstte şeffaf ORZA II logosu, ortada yüzde/MB bilgisi ve ilerleme çubuğu, altta dönen ipucu kartı. Headless Chrome'da ekran görüntüsü alındı, telefonda denenmedi.
 - Tam ekran tanıtım afişleri: `mobile/www/slides/` içine afiş (16:9 webp) koy, `boot.js` içindeki `POSTERS` dizisine ekle; her 3 ipucundan sonra 7 sn gösterilir, ilerleme çubuğu altta ince şeritte kalır. İlk afiş: Kanat Evrimi.
 - 9.331 afişler: Boss Vadisi, Metin/Pet, Eşya +15, Arena/Lonca, Karakter Geliştirme (oyundaki 3D modellerden alınan görüntülerle, `design/posters/`); her 2 ipucundan sonra 7 sn tam ekran dönerler. Afişlerdeki bilgiler oyun kurallarından alındı; yeni afiş: `slides/`a koy + `POSTERS`a ekle.
+
+### 9.332 Android: oyun açılmama tanısı
+- "Oyun açılıyor…"da takılma bildirildi. Önyükleyici artık yerel `index.html`'i önce `fetch` ile sınar (HTTP durumu/boyut), açmayı dener, 12 sn içinde açılmazsa sebebi ekranda gösterir ve "Dosyaları doğrula / Siteden aç / Tekrar dene" sunar. Oyun sayfasında (`native.js`) yüklenemeyen dosya/modül ve JS hataları alttaki kırmızı kutuda görünür (dokununca kapanır). Gerçek sebep telefonda görülecek; bu sürümde henüz çözüm değil, tanı.
