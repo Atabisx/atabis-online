@@ -1,0 +1,32 @@
+from playwright.sync_api import sync_playwright
+H=lambda body:'<meta charset=utf-8><link rel=stylesheet href=p.css><div class=bg></div><div class=sh></div><img class=logo src=logo.webp>'+body
+P={}
+P['boss']=H('''<h1>Boss Vadisi</h1><h2>10+10 devasa boss. <em>Grubunu topla, ödülleri kap!</em></h2>
+<div class=row><div class=card><img class=m src=cerberus.png><div class=lab>Cerberus</div></div>
+<div class=card><img class=m src=bahamut.png><div class=lab>Bahamut</div></div>
+<div class=card><img class=m src=koloss.png><div class=lab>Kızıl Koloss</div></div></div>''')
+P['metin']=H('''<h1>Metin Taşları &amp; Petler</h1><h2>50 taş kır, <em>Pet Geliştirme Perşömeni</em> kazan. Her pet seviyesi <em>+%4 güç</em>!</h2>
+<div class=row><div class="card st" style="max-width:260px"><img class=m src=e_ates.png><div class=lab style="font-size:24px;padding:6px 14px">Ateş</div></div>
+<div class="card st" style="max-width:260px"><img class=m src=e_su.png><div class=lab style="font-size:24px;padding:6px 14px">Su</div></div>
+<div class="card st" style="max-width:260px"><img class=m src=e_hava.png><div class=lab style="font-size:24px;padding:6px 14px">Hava</div></div>
+<div class="card st" style="max-width:260px"><img class=m src=e_toprak.png><div class=lab style="font-size:24px;padding:6px 14px">Toprak</div></div>
+<div class=plus>+</div>
+<div class=card style="max-width:330px"><img class=m src=saman.png><div class=lab>Orman Şamanı</div><div class=sub>Petin yanında savaşır</div></div></div>''')
+P['esya']=H('''<h1>Eşya Yükseltme +15</h1><h2>Demirciyle eşyanı <em>+15</em>'e taşı. <em>+9</em> sonrası şans düşer, aura büyür!</h2>
+<div class=row style="align-items:center;gap:18px;zoom:1.35">'''+''.join(f'<div class=card style="max-width:190px;height:auto"><div class=big style="font-size:{54+i*6}px">+{n}</div><div class=lab style="border-color:{c};color:{c};margin-top:8px;font-size:22px;padding:8px 14px">{t}</div></div>' for i,(n,c,t) in enumerate([(5,'#7fd0ff','Aura başlar'),(7,'#9d6bff','Güçlenen aura'),(9,'#ffd24a','+9 parlaması'),(12,'#ff8a4a','Yüksek aura'),(15,'#ff7ee8','Gökkuşağı aura')]))+'''</div>
+<div style="position:absolute;left:0;right:0;bottom:36px;text-align:center;font:700 30px sans-serif;color:#fff1c0;text-shadow:0 2px 8px #000">Aynı kademeden 2-4-6-8 parça: <span style="color:#ffcf3a">can • saldırı • savunma • tecrübe bonusu</span></div>''')
+P['arena']=H('''<h1>Arena &amp; Lonca Savaşı</h1><h2>Crimson Dragon Arenası'nda yarış, loncanla <em>500.000 Yang</em> kazan!</h2>
+<div class=row style="align-items:center;gap:30px;zoom:1.2">
+<div class=card style="height:auto;max-width:440px"><div class=big>PvP</div><div class=lab>Herkese karşı</div><div class=sub>Sv.20+ • seri öldürme duyuruları<br>skor tablosu</div></div>
+<div class=plus>⚔</div>
+<div class=card style="height:auto;max-width:440px"><div class=big>15 dk</div><div class=lab>Lonca savaşı</div><div class=sub>Takım olarak savaş, her öldürme 1 puan</div></div>
+<div class=plus>→</div>
+<div class=card style="height:auto;max-width:440px"><div class=big>500.000</div><div class=lab>Yang + 1 galibiyet</div><div class=sub>Kazanan loncanın kasasına</div></div></div>''')
+P['puan']=H('''<h1>Karakterini Geliştir</h1><h2>Her seviyede <em>3 puan</em>. Ana özelliğine yatır, güçlen!</h2>
+<div class=row style="align-items:center;gap:22px;zoom:1.25">'''+''.join(f'<div class=card style="max-width:350px;height:auto"><div class=big style="font-size:62px">{a}</div><div class=lab>{b}</div><div class=sub>{c}</div></div>' for a,b,c in [('GÜÇ','Alp • Yalaz','Savaşçı ve Sura ana saldırı'),('ÇEVİKLİK','Akıncı • Avcı','Ninja ve Okçu ana saldırı'),('ZEKA','Kam','Şaman ana saldırı'),('CANLILIK','Herkes','Can ve dayanıklılık')])+'''</div>
+<div style="position:absolute;left:0;right:0;bottom:36px;text-align:center;font:700 30px sans-serif;color:#fff1c0;text-shadow:0 2px 8px #000"><span style="color:#ffcf3a">K</span> tuşu ile puanlarını harca • bir özellik en fazla <span style="color:#ffcf3a">90</span></div>''')
+with sync_playwright() as p:
+    b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+    for n,h in P.items():
+        open(f'{n}.html','w',encoding='utf8').write(h); pg=b.new_page(viewport={'width':1672,'height':941}); pg.goto(f'http://localhost:8811/{n}.html'); pg.wait_for_timeout(700); pg.screenshot(path=f'poster_{n}.png'); pg.close()
+    b.close()

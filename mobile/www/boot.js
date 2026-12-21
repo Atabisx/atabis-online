@@ -37,13 +37,13 @@
     ["Başarımlar", "Av, boss, metin ve balık başarımlarını aç: yang, eşya ve unvan kazan.", "slides/s2.webp"],
     ["Arena ve lonca", "Sv.20+ Crimson Arena da yarış, loncanla savaşıp kasaya 500.000 yang kazan.", "slides/s2.webp"]
   ];
-  var POSTERS = ['slides/p_kanat.webp'];   // tam ekran tanıtım afişleri (yeni afiş: dosyayı slides/ içine koy, buraya ekle)
+  var POSTERS = ['slides/p_kanat.webp', 'slides/p_boss.webp', 'slides/p_metin.webp', 'slides/p_esya.webp', 'slides/p_arena.webp', 'slides/p_puan.webp'];   // tam ekran tanıtım afişleri (yeni afiş: dosyayı slides/ içine koy, buraya ekle)
   (function () {
     var bg = $('bg'), tip = $('tip'), IM = ['slides/s2.webp'], items = [], i;
     var bgs = IM.concat(POSTERS).map(function (u) { var d = document.createElement('div'); d.className = 'sl'; d.style.backgroundImage = 'url(' + u + ')'; bg.appendChild(d); return d; });
     bgs.slice(IM.length).forEach(function (d) { d.classList.add('poster'); });
     var tps = TIPS.map(function (t) { var d = document.createElement('div'); d.className = 'tp'; d.innerHTML = '<b></b><span></span>'; d.firstChild.textContent = t[0]; d.lastChild.textContent = t[1]; tip.appendChild(d); return d; });
-    for (i = 0; i < tps.length; i++) { items.push({ tip: i, bg: 0 }); if (POSTERS.length && i % 3 === 2) items.push({ poster: (i / 3 | 0) % POSTERS.length }); }
+    for (i = 0; i < tps.length; i++) { items.push({ tip: i, bg: 0 }); if (POSTERS.length && i % 2 === 1) items.push({ poster: (i / 2 | 0) % POSTERS.length }); }
     var k = 0;
     function tick() {
       var it = items[k]; k = (k + 1) % items.length;
