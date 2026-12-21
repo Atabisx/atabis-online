@@ -2422,3 +2422,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 ### 9.332 Android: oyun açılmama tanısı
 - "Oyun açılıyor…"da takılma bildirildi. Önyükleyici artık yerel `index.html`'i önce `fetch` ile sınar (HTTP durumu/boyut), açmayı dener, 12 sn içinde açılmazsa sebebi ekranda gösterir ve "Dosyaları doğrula / Siteden aç / Tekrar dene" sunar. Oyun sayfasında (`native.js`) yüklenemeyen dosya/modül ve JS hataları alttaki kırmızı kutuda görünür (dokununca kapanır). Gerçek sebep telefonda görülecek; bu sürümde henüz çözüm değil, tanı.
 - Afişler şimdilik kapalı (kullanıcı isteği): indirme ekranında arka plan sabit, yalnızca ipucu yazıları değişir. `POSTERS` dizisine eklenirse geri açılır.
+
+### 9.333 Android: güncelleme oyun dosyalarını silmesin
+- Sorun: debug APK her derlemede farklı rastgele anahtarla imzalanıyordu; Android bu yüzden yeni APK'nın eskisinin üstüne kurulmasına izin vermiyor, eskiyi silmek gerekiyor ve indirilen oyun dosyaları gidiyordu ("baştan indiriyor"). Artık `android.yml` APK'yı sabit `KEYSTORE_BASE64` anahtarıyla (`apksigner`) imzalıyor; anahtar yoksa uyarı verir. **Bir kereye mahsus** eski APK silinmeli, sonrakiler üstüne kurulur ve dosyalar korunur.

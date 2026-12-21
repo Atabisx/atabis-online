@@ -97,12 +97,25 @@ jobs:
             convert ../client/icons/icon-512.png -resize ${s}x${s} $RES/mipmap-$n/ic_launcher_foreground.png
           done
 
-      - name: APK derle
+      - name: APK derle ve sabit anahtarla imzala
+        env:
+          KS_B64: ${{ secrets.KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.KEY_ALIAS }}
         working-directory: mobile/android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
-          cp app/build/outputs/apk/debug/app-debug.apk ../Orza2.apk
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          if [ -n "$KS_B64" ]; then
+            printf '%s' "$KS_B64" | tr -d ' \r\n\t' | sed -E 's/(=+).*/\1/' | base64 -d > ../release.keystore
+            AS=$(ls -d $ANDROID_HOME/build-tools/*/ | sort -V | tail -1)apksigner
+            $AS sign --ks ../release.keystore --ks-key-alias "$KS_ALIAS" --ks-pass env:KS_PASS --key-pass env:KS_PASS "$APK"
+            $AS verify --print-certs "$APK" | head -3
+          else
+            echo "::warning::KEYSTORE_BASE64 yok: APK her derlemede farklı debug anahtarıyla imzalanır; yeni APK'yı kurmadan önce eskisini silmen gerekir (oyun dosyaları yeniden iner)."
+          fi
+          cp "$APK" ../Orza2.apk
 
       - uses: actions/upload-artifact@v4
         with:
