@@ -24,11 +24,18 @@
 
   // indirme sırasında dönen tanıtım kartları (APK içinde; internet gerekmez)
   var TIPS = [
-    ['Metin taşlarını kır', 'Taş Ocağı\'ndaki elemental taşlara (toprak, ateş, hava, su) kazmayla vur; düşenlerle ilerle.', 'slides/s1.webp'],
-    ['Güçlü bosslar', 'Valak Vadisi\'nde Chaos gibi devasa bossları dene. Yanına grup al, ödüller büyük.', 'slides/s2.webp'],
-    ['Petini yanına al', 'Orman Şamanı gibi petler seninle gelir ve savaşta yardım eder.', 'slides/s1.webp'],
-    ['Silahını geliştir', 'Balta ve kılıç zincirleri Lv100 Kemik Savaş Baltası\'na kadar uzanır.', 'slides/s2.webp'],
-    ['Işınlanma küresi', 'Ortadaki sihirli küre ile haritalar arasında hızla dolaş.', 'slides/s1.webp']
+    ["Durum puanlarını harca", "K tuşundan her seviyede gelen 3 puanı ana özelliğine ver: Alp ve Yalaz GÜÇ, Akıncı ve Avcı ÇEVİKLİK, Kam ZEKA.", "slides/s1.webp"],
+    ["Beceri puanını boşa bırakma", "Beceri düğmesi parlıyorsa harcanmamış puanın var. Sınıfının becerilerini yükselt.", "slides/s2.webp"],
+    ["Ana görevleri bitir", "İlk Adımlar, Beceri Çırağı, Vahşi Avcı, İlk Metin ve Boss Avı sana ödül ve hızlı seviye verir.", "slides/s1.webp"],
+    ["Metin Avcısı", "Sv.10 sonrası 50 metin taşı kır, Pet Geliştirme Perşömeni kazan.", "slides/s2.webp"],
+    ["Petini geliştir", "Perşömen kuşandığın petin seviyesini artırır. Her seviye pet gücüne +%4 verir.", "slides/s1.webp"],
+    ["Eşyalarını yükselt", "Demirciden eşyanı +15 e kadar çıkar. +9 sonrası şans düşer.", "slides/s2.webp"],
+    ["Takım bonusu", "Aynı kademeden 2, 4, 6 ve 8 parça giyince can, saldırı, savunma ve tecrübe bonusu gelir.", "slides/s1.webp"],
+    ["Kanat evrimi", "Boss ve metin taşından düşen Kanat Tüyü ile kanadını Ölümsüz kademeye taşı (x2,2 güç).", "slides/s2.webp"],
+    ["Dönüşüm", "Sv.30+: canavar keserek Öfke doldur, dolunca 20 saniye boyunca çok daha güçlü ol.", "slides/s1.webp"],
+    ["Haftalık görevler", "Her pazartesi yenilenir. Tecrübe, yang, pet yumurtası ve kutsama kazandırır.", "slides/s2.webp"],
+    ["Başarımlar", "Av, boss, metin ve balık başarımlarını aç: yang, eşya ve unvan kazan.", "slides/s1.webp"],
+    ["Arena ve lonca", "Sv.20+ Crimson Arena da yarış, loncanla savaşıp kasaya 500.000 yang kazan.", "slides/s2.webp"]
   ];
   (function () {
     var host = $('slides'), els = TIPS.map(function (t, i) { var d = document.createElement('div'); d.className = 'sl'; d.style.backgroundImage = 'url(' + t[2] + ')'; d.innerHTML = '<b></b><span></span>'; d.firstChild.textContent = t[0]; d.lastChild.textContent = t[1]; host.appendChild(d); return d; }), k = 0;
