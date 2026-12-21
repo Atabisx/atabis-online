@@ -19,11 +19,14 @@
 <style>#hud { display: none; } body.ingame #hud { display: block; }</style>
 <script src="js/native.js"></script>
 <!-- three.js sunucudan (vendor/, npm paketinden) gelir; yoksa sunucu CDN'e yönlendirir. Uygulamada telefonda yerel dosyadan yüklenir. -->
-<script type="importmap">
-{ "imports": {
-  "three": "vendor/three/three.module.js",
-  "three/addons/": "vendor/three/addons/"
-} }
+<script>
+// three.js / socket.io: önce kendi sunucumuzdan (vendor/), yoksa (sunucu henüz güncellenmediyse) CDN'den. Böylece site hiçbir durumda boş ekranda kalmaz.
+window.__has = function (u) { try { var x = new XMLHttpRequest(); x.open('HEAD', u, false); x.send(); return x.status === 200; } catch (e) { return false; } };
+(function () {
+  var cdn = 'https://cdn.jsdelivr.net/npm/three@0.170.0/', ok = window.__has('vendor/three/three.module.js');
+  var m = ok ? { 'three': 'vendor/three/three.module.js', 'three/addons/': 'vendor/three/addons/' } : { 'three': cdn + 'build/three.module.js', 'three/addons/': cdn + 'examples/jsm/' };
+  document.write('<script type="importmap">' + JSON.stringify({ imports: m }) + '<\/script>');
+})();
 </script>
 </head>
 <body>
@@ -598,7 +601,7 @@
 
 <div id="rotate">Oynamak için telefonunu yan çevir</div>
 
-<script src="vendor/socket.io.min.js"></script>
+<script>document.write('<script src="' + (window.__has('vendor/socket.io.min.js') ? 'vendor/socket.io.min.js' : (window.ORZA_API || '') + '/socket.io/socket.io.js') + '"><\/script>');</script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>
