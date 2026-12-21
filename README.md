@@ -2414,4 +2414,4 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - **Test durumu:** indirici mantığı sahte dosya sistemiyle headless Chrome'da denendi (indir → doğrula → yerel sayfaya geç); manifest gerçek dosyalarla üretildi (694 dosya). **Gerçek telefonda, Capacitor'da `_capacitor_file_` altında modül/ses/GLB yüklemesi, APK derlemesi ve sunucu rotaları denenmedi.** Yazı tipleri çevrimdışı ancak `@fontsource` kuruluysa yerel gelir.
 
 ### 9.331 Android indirme ekranında tanıtım kartları
-- İlk kurulum/güncelleme sırasında önyükleyici ekranının altında 5 sn'de bir dönen bilgi kartları (metin taşları, bosslar, pet, silah zinciri, ışınlanma küresi). Görseller APK içinde (`mobile/www/slides/`, ~340 KB), internet gerekmez. Metinler `boot.js` içindeki `TIPS` dizisinden değişir. Gerçek telefonda denenmedi.
+- İlk kurulum/güncelleme sırasında önyükleyici ekranının altında 5 sn'de bir dönen 12 ipucu kartı (durum puanı, görevler, pet, eşya yükseltme, kanat, dönüşüm, arena vb.). Görseller APK içinde (`mobile/www/slides/`, ~340 KB), internet gerekmez. Metinler `boot.js` içindeki `TIPS` dizisinden değişir. Gerçek telefonda denenmedi.
