@@ -24,7 +24,7 @@
 window.__has = function (u) { try { var x = new XMLHttpRequest(); x.open('HEAD', u, false); x.send(); return x.status === 200; } catch (e) { return false; } };
 (function () {
   var cdn = 'https://cdn.jsdelivr.net/npm/three@0.170.0/', ok = window.__has('vendor/three/three.module.js');
-  var m = ok ? { 'three': 'vendor/three/three.module.js', 'three/addons/': 'vendor/three/addons/' } : { 'three': cdn + 'build/three.module.js', 'three/addons/': cdn + 'examples/jsm/' };
+  var m = ok ? { 'three': './vendor/three/three.module.js', 'three/addons/': './vendor/three/addons/' } : { 'three': cdn + 'build/three.module.js', 'three/addons/': cdn + 'examples/jsm/' };
   document.write('<script type="importmap">' + JSON.stringify({ imports: m }) + '<\/script>');
 })();
 </script>
