@@ -2425,3 +2425,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.333 Android: güncelleme oyun dosyalarını silmesin
 - Sorun: debug APK her derlemede farklı rastgele anahtarla imzalanıyordu; Android bu yüzden yeni APK'nın eskisinin üstüne kurulmasına izin vermiyor, eskiyi silmek gerekiyor ve indirilen oyun dosyaları gidiyordu ("baştan indiriyor"). Artık `android.yml` APK'yı sabit `KEYSTORE_BASE64` anahtarıyla (`apksigner`) imzalıyor; anahtar yoksa uyarı verir. **Bir kereye mahsus** eski APK silinmeli, sonrakiler üstüne kurulur ve dosyalar korunur.
+
+### 9.334 Android: oyunu açma yolu düzeltildi
+- Telefon testi: indirme ve dosya okuma tamam (`index.html` yerelden okundu) ama `_capacitor_file_` adresine `location.replace` ile gitmek WebView'da gezinmedi (12 sn zaman aşımı). Artık Capacitor'ın resmî `WebView.setServerBasePath` yolu kullanılıyor: sunucu kökü `files/orza2/` klasörüne çevrilir, oyun `https://localhost/` adresinden yerel dosyalarla açılır (köprü/eklentiler çalışır). Ayarlardaki "dosyaları doğrula" düğmesi `setServerAssetPath('public')` ile önyükleyiciye döner ve `orza_verify` bayrağıyla doğrulama yapar. Telefonda henüz denenmedi.

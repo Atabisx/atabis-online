@@ -56,7 +56,12 @@
   };
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* yok */ }
   // oyun içinden dosya doğrulama / güncelleme: önyükleyiciye dön
-  window.orzaVerifyFiles = function () { location.href = ORIGIN + '/?verify=1'; };
+  window.orzaVerifyFiles = function () {       // önyükleyiciye (APK içi sayfa) dön; bir sonraki açılışta da doğrulama yapılır
+    try { localStorage.setItem('orza_verify', '1'); } catch (e) { /* yok */ }
+    var W = C && C.Plugins && C.Plugins.WebView;
+    if (W && W.setServerAssetPath) W.setServerAssetPath({ path: 'public' });
+    else alert('Dosyalar bir sonraki açılışta doğrulanacak: uygulamayı tamamen kapatıp yeniden aç.');
+  };
   document.addEventListener('DOMContentLoaded', function () {   // ayarlardaki "Android uygulaması" bağlantısı → dosya doğrulama düğmesi
     var a = document.getElementById('setApk'); if (!a) return;
     a.textContent = '🔄 Oyun dosyalarını doğrula / güncelle'; a.removeAttribute('target'); a.href = '#';

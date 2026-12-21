@@ -7,6 +7,7 @@
   try { var o = localStorage.getItem('orza_api'); if (o) API = o.replace(/\/+$/, ''); } catch (e) { /* yok */ }
   var APK = Number(window.ORZA_APK) || 1, DIR = 'orza2', PAR = 3, CHUNK = 3 * 1024 * 512;   // ~1,5 MB
   var q = new URLSearchParams(location.search), VERIFY = q.has('verify');
+  try { if (localStorage.getItem('orza_verify')) { VERIFY = true; localStorage.removeItem('orza_verify'); } } catch (e) { /* yok */ }
   var state = { installed: {}, man: null };
 
   function say(t, sub) { $('msg').textContent = t; $('sub').textContent = sub || ''; }
@@ -100,10 +101,10 @@
   // Oyunu yerel dosyadan aç. Açılmazsa sebebi ekranda göster ve "siteden aç" yedeği sun.
   async function launch() {
     say('Oyun açılıyor…'); bar(1, 1);
-    var url = '', info = '';
+    var url = '', info = '', info0 = '';
     try {
       var u = await FS.getUri({ path: DIR + '/index.html', directory: 'DATA' });
-      url = window.Capacitor.convertFileSrc(u.uri); info = url;
+      url = window.Capacitor.convertFileSrc(u.uri); info = url; info0 = u.uri;
       var r = await fetch(url, { cache: 'no-store' });
       if (!r.ok) throw new Error('yerel sayfa HTTP ' + r.status);
       var txt = await r.text();
@@ -113,6 +114,16 @@
     }
     var t = setTimeout(function () { fail('Oyun sayfası 12 sn içinde açılmadı', info); }, 12000);
     window.addEventListener('pagehide', function () { clearTimeout(t); });
+    // Resmî yol: Capacitor'ın sunucu kök klasörünü oyun klasörüne çevir (https://localhost/ artık orza2/ içinden gelir, köprü ve eklentiler çalışır).
+    // _capacitor_file_ adresine doğrudan gitmek bu WebView'da gezinmiyordu.
+    try {
+      var W = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.WebView;
+      if (W && W.setServerBasePath) {
+        var dir = decodeURIComponent(info0.replace(/^file:\/\//, '').replace(/\/index\.html$/, ''));
+        await W.setServerBasePath({ path: dir });
+        return;
+      }
+    } catch (e) { return fail('Sunucu klasörü ayarlanamadı: ' + String(e && e.message || e), info0); }
     location.replace(url + (location.search || ''));
   }
   async function fail(msg, info) {
