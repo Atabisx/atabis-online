@@ -3,3 +3,4 @@ node_modules/
 client/models/*.glb
 *.log
 __pycache__/
+.native-hash-cache.json

@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       server_url:
-        description: "Oyun sunucusunun adresi (ör. http://1.2.3.4:3100)"
+        description: "Oyun sunucusunun https adresi (ör. https://orza2.com)"
         required: true
-        default: "https://orza2.com/oyun?app=1"
+        default: "https://orza2.com"
 
 permissions:
   contents: write
@@ -32,17 +32,53 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Sunucu adresini yaz
+      - name: Sunucu adresi, sürüm ve logo (oyun dosyaları APK'ya değil, ilk açılışta telefona iner)
         env:
           SERVER_URL: ${{ inputs.server_url }}
+          RUN_NO: ${{ github.run_number }}
         run: |
-          node -e "const f='capacitor.config.json';const c=require('./'+f);c.server.url=process.env.SERVER_URL.trim().replace(/\/+$/,'');require('fs').writeFileSync(f,JSON.stringify(c,null,2));console.log(c.server.url)"
+          API=$(node -e "const u=new URL(process.env.SERVER_URL.trim());console.log(u.origin)")
+          printf "window.ORZA_API_DEFAULT = '%s';\nwindow.ORZA_APK = 2;\n" "$API" > www/config.js
+          cp ../client/icons/icon-512.png www/logo.png
+          cat www/config.js
 
       - name: Capacitor kur
         run: |
           npm install --no-audit --no-fund
           npx cap add android
           npx cap sync android
+
+      - name: Tam ekran + ekranı açık tut (MainActivity)
+        run: |
+          F=$(find android/app/src/main/java -name MainActivity.java | head -1)
+          PKG=$(grep -m1 '^package' $F)
+          cat > $F <<JAVA
+          $PKG
+
+          import android.os.Bundle;
+          import android.view.View;
+          import android.view.WindowManager;
+          import androidx.core.view.WindowCompat;
+          import androidx.core.view.WindowInsetsCompat;
+          import androidx.core.view.WindowInsetsControllerCompat;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+            @Override public void onCreate(Bundle b) {
+              super.onCreate(b);
+              getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+              hide();
+            }
+            @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) hide(); }
+            private void hide() {
+              WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+              WindowInsetsControllerCompat c = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+              c.hide(WindowInsetsCompat.Type.systemBars());
+              c.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            }
+          }
+          JAVA
+          cat $F | head -12
 
       - name: Yatay ekran, http izni, simge
         run: |

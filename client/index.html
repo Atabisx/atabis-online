@@ -14,12 +14,15 @@
 <meta name="apple-mobile-web-app-title" content="Orza 2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700;800&family=Cinzel+Decorative:wght@700;900&display=swap">
+<link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/style.css">
 <style>#hud { display: none; } body.ingame #hud { display: block; }</style>
+<script src="js/native.js"></script>
+<!-- three.js sunucudan (vendor/, npm paketinden) gelir; yoksa sunucu CDN'e yönlendirir. Uygulamada telefonda yerel dosyadan yüklenir. -->
 <script type="importmap">
 { "imports": {
-  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  "three": "vendor/three/three.module.js",
+  "three/addons/": "vendor/three/addons/"
 } }
 </script>
 </head>
@@ -595,7 +598,7 @@
 
 <div id="rotate">Oynamak için telefonunu yan çevir</div>
 
-<script src="/socket.io/socket.io.js"></script>
+<script src="vendor/socket.io.min.js"></script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

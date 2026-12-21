@@ -4,7 +4,7 @@
 const isStandalone = () => window.matchMedia('(display-mode: fullscreen)').matches || window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 if (isStandalone()) document.body.classList.add('standalone');
 
-if ('serviceWorker' in navigator && window.isSecureContext) {
+if ('serviceWorker' in navigator && window.isSecureContext && !window.ORZA_NATIVE) {
   navigator.serviceWorker.register('/sw.js').catch((e) => console.warn('Servis çalışanı kaydedilemedi', e));
 }
 

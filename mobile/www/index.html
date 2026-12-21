@@ -2,14 +2,31 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ORZA II</title>
 <style>
-  html,body{margin:0;height:100%;background:#120c08;color:#f3e2b8;font-family:sans-serif;display:flex;align-items:center;justify-content:center;text-align:center}
-  b{color:#ffcf5a;font-size:22px}
+  html,body{margin:0;height:100%;background:#120c08;color:#f3e2b8;font-family:sans-serif;overflow:hidden}
+  body{display:flex;align-items:center;justify-content:center;text-align:center}
+  .w{width:min(86vw,460px)}
+  img{width:96px;height:96px;border-radius:20px}
+  h1{margin:8px 0 18px;color:#ffcf5a;font-size:24px;letter-spacing:2px}
+  #msg{font-size:17px;min-height:24px}#sub{font-size:13px;opacity:.7;min-height:18px;margin-top:4px}
+  .b{height:10px;background:#2b1d12;border-radius:6px;margin:14px 0;overflow:hidden;display:none}
+  #fill{height:100%;width:0;background:linear-gradient(90deg,#c9821f,#ffcf5a);transition:width .2s}
+  #ask{display:none;margin-top:14px;font-size:15px;line-height:1.5}
+  #btns button{margin:12px 6px 0;padding:12px 24px;font:700 15px sans-serif;color:#1c1206;background:#ffcf5a;border:0;border-radius:6px}
+  #btns button.alt{background:#3a2a1a;color:#f3e2b8}
 </style>
 </head>
 <body>
-<div><b>ORZA II</b><p>Sunucuya bağlanılamadı.<br>İnternetini kontrol et; bir süre sonra tekrar dene.</p><button onclick="location.reload()" style="margin-top:14px;padding:12px 28px;font:700 16px sans-serif;color:#1c1206;background:#ffcf5a;border:0;border-radius:6px">TEKRAR DENE</button></div>
+<div class="w">
+  <img src="logo.png" alt="" onerror="this.style.display='none'">
+  <h1>ORZA II</h1>
+  <div id="msg">Başlatılıyor…</div><div id="sub"></div>
+  <div class="b"><div id="fill"></div></div>
+  <div id="ask"></div><div id="btns"></div>
+</div>
+<script src="config.js"></script>
+<script src="boot.js"></script>
 </body>
 </html>

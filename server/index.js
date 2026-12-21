@@ -25,6 +25,7 @@ async function main() {
 
   const app = express();
   app.set('trust proxy', true);
+  app.use(require('./native').cors);   // Android uygulaması (https://localhost) için CORS
   app.use('/api/account/avatar', account.avatarParser);
   app.use(express.json({ limit: '20kb' }));
   // tanıtım sitesi ana sayfada, oyun /oyun adresinde
@@ -43,6 +44,7 @@ async function main() {
       res.end(sharedCache[n].body);
     });
   }
+  require('./native').routes(app);   // /native-manifest.json: Android uygulamasının indireceği dosya listesi (SHA-256)
   require('./assets').routes(app);   // /assets.json: ilk açılışta indirilecek dosya listesi
   // modeller, kod ve veriler sıkıştırılmış gönderilir (yaklaşık yarı boyut)
   app.use(gzipStatic(path.join(__dirname, '..', 'client')));
@@ -60,7 +62,7 @@ async function main() {
   app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, '..', 'client', 'admin.html')));
 
   const server = http.createServer(app);
-  const io = new Server(server);
+  const io = new Server(server, { cors: { origin: require('./native').ORIGINS } });
   const world = createWorld(io);
   admin.routes(app, world);
 

@@ -85,6 +85,7 @@ async function run(info) {
 
 // manual: ayarlardaki düğme (bekleme süresine ve "tamam" bayrağına bakmaz)
 export async function openPredl(manual) {
+  if (window.ORZA_NATIVE) { if (manual && window.orzaVerifyFiles) window.orzaVerifyFiles(); return; }   // uygulamada dosyaları önyükleyici yönetir
   if (running) { build().classList.add('open'); return; }
   if (!('serviceWorker' in navigator) || !window.isSecureContext || !window.caches) { if (manual) alert('Bu adreste dosya indirme desteklenmiyor (https gerekir).'); return; }
   try {

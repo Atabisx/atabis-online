@@ -244,7 +244,7 @@ async function enterGame() {
   loadingShow();
   await ready;
   if (!modelLoaded()) console.warn('Karakter modeli yüklenemedi; basit karakter kullanılacak.');
-  const socket = io({ auth: { token, characterId: selectedChar }, reconnection: true });
+  const socket = io(window.ORZA_API || undefined, { auth: { token, characterId: selectedChar }, reconnection: true });   // uygulamada: gerçek sunucu adresi
   socket.on('connect_error', (err) => {
     $('charMsg').textContent = err.message === 'auth' ? 'Oturum süresi doldu, tekrar giriş yap.' : 'Sunucuya bağlanılamadı.';
     $('playBtn').disabled = false;

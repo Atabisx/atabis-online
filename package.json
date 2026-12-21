@@ -7,10 +7,15 @@
   "scripts": {
     "start": "node server/index.js"
   },
-  "engines": { "node": ">=18" },
+  "engines": {
+    "node": ">=18"
+  },
   "dependencies": {
     "express": "^4.21.0",
     "pg": "^8.13.0",
-    "socket.io": "^4.8.0"
+    "socket.io": "^4.8.0",
+    "three": "0.170.0",
+    "@fontsource/rubik": "^5.1.0",
+    "@fontsource/cinzel-decorative": "^5.1.0"
   }
 }
