@@ -24,25 +24,26 @@
 
   // indirme sırasında dönen tanıtım kartları (APK içinde; internet gerekmez)
   var TIPS = [
-    ["Durum puanlarını harca", "K tuşundan her seviyede gelen 3 puanı ana özelliğine ver: Alp ve Yalaz GÜÇ, Akıncı ve Avcı ÇEVİKLİK, Kam ZEKA.", "slides/s1.webp"],
+    ["Durum puanlarını harca", "K tuşundan her seviyede gelen 3 puanı ana özelliğine ver: Alp ve Yalaz GÜÇ, Akıncı ve Avcı ÇEVİKLİK, Kam ZEKA.", "slides/s2.webp"],
     ["Beceri puanını boşa bırakma", "Beceri düğmesi parlıyorsa harcanmamış puanın var. Sınıfının becerilerini yükselt.", "slides/s2.webp"],
-    ["Ana görevleri bitir", "İlk Adımlar, Beceri Çırağı, Vahşi Avcı, İlk Metin ve Boss Avı sana ödül ve hızlı seviye verir.", "slides/s1.webp"],
+    ["Ana görevleri bitir", "İlk Adımlar, Beceri Çırağı, Vahşi Avcı, İlk Metin ve Boss Avı sana ödül ve hızlı seviye verir.", "slides/s2.webp"],
     ["Metin Avcısı", "Sv.10 sonrası 50 metin taşı kır, Pet Geliştirme Perşömeni kazan.", "slides/s2.webp"],
-    ["Petini geliştir", "Perşömen kuşandığın petin seviyesini artırır. Her seviye pet gücüne +%4 verir.", "slides/s1.webp"],
+    ["Petini geliştir", "Perşömen kuşandığın petin seviyesini artırır. Her seviye pet gücüne +%4 verir.", "slides/s2.webp"],
     ["Eşyalarını yükselt", "Demirciden eşyanı +15 e kadar çıkar. +9 sonrası şans düşer.", "slides/s2.webp"],
-    ["Takım bonusu", "Aynı kademeden 2, 4, 6 ve 8 parça giyince can, saldırı, savunma ve tecrübe bonusu gelir.", "slides/s1.webp"],
+    ["Takım bonusu", "Aynı kademeden 2, 4, 6 ve 8 parça giyince can, saldırı, savunma ve tecrübe bonusu gelir.", "slides/s2.webp"],
     ["Kanat evrimi", "Boss ve metin taşından düşen Kanat Tüyü ile kanadını Ölümsüz kademeye taşı (x2,2 güç).", "slides/s2.webp"],
-    ["Dönüşüm", "Sv.30+: canavar keserek Öfke doldur, dolunca 20 saniye boyunca çok daha güçlü ol.", "slides/s1.webp"],
+    ["Dönüşüm", "Sv.30+: canavar keserek Öfke doldur, dolunca 20 saniye boyunca çok daha güçlü ol.", "slides/s2.webp"],
     ["Haftalık görevler", "Her pazartesi yenilenir. Tecrübe, yang, pet yumurtası ve kutsama kazandırır.", "slides/s2.webp"],
-    ["Başarımlar", "Av, boss, metin ve balık başarımlarını aç: yang, eşya ve unvan kazan.", "slides/s1.webp"],
+    ["Başarımlar", "Av, boss, metin ve balık başarımlarını aç: yang, eşya ve unvan kazan.", "slides/s2.webp"],
     ["Arena ve lonca", "Sv.20+ Crimson Arena da yarış, loncanla savaşıp kasaya 500.000 yang kazan.", "slides/s2.webp"]
   ];
   (function () {
-    var host = $('slides'), els = TIPS.map(function (t, i) { var d = document.createElement('div'); d.className = 'sl'; d.style.backgroundImage = 'url(' + t[2] + ')'; d.innerHTML = '<b></b><span></span>'; d.firstChild.textContent = t[0]; d.lastChild.textContent = t[1]; host.appendChild(d); return d; }), k = 0;
-    function tick() { els.forEach(function (e, i) { e.classList.toggle('on', i === k); }); k = (k + 1) % els.length; }
+    var bg = $('bg'), tip = $('tip'), IM = ['slides/s2.webp'];
+    var bgs = IM.map(function (u) { var d = document.createElement('div'); d.className = 'sl'; d.style.backgroundImage = 'url(' + u + ')'; bg.appendChild(d); return d; });
+    var tps = TIPS.map(function (t) { var d = document.createElement('div'); d.className = 'tp'; d.innerHTML = '<b></b><span></span>'; d.firstChild.textContent = t[0]; d.lastChild.textContent = t[1]; tip.appendChild(d); return d; }), k = 0;
+    function tick() { tps.forEach(function (e, i) { e.classList.toggle('on', i === k); }); bgs.forEach(function (e, i) { e.classList.toggle('on', i === k % bgs.length); }); k = (k + 1) % tps.length; }
     tick(); setInterval(tick, 5000);
   })();
-
   async function readInstalled() {
     try { var r = await FS.readFile({ path: DIR + '/installed.json', directory: 'DATA', encoding: 'utf8' }); return JSON.parse(r.data); } catch (e) { return { v: 0, files: {} }; }
   }

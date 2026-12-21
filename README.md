@@ -2415,3 +2415,4 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.331 Android indirme ekranında tanıtım kartları
 - İlk kurulum/güncelleme sırasında önyükleyici ekranının altında 5 sn'de bir dönen 12 ipucu kartı (durum puanı, görevler, pet, eşya yükseltme, kanat, dönüşüm, arena vb.). Görseller APK içinde (`mobile/www/slides/`, ~340 KB), internet gerekmez. Metinler `boot.js` içindeki `TIPS` dizisinden değişir. Gerçek telefonda denenmedi.
+- 9.331 güncelleme: ekran tam ekran oldu — arka planda lobi manzarası (yavaş yakınlaşır), üstte şeffaf ORZA II logosu, ortada yüzde/MB bilgisi ve ilerleme çubuğu, altta dönen ipucu kartı. Headless Chrome'da ekran görüntüsü alındı, telefonda denenmedi.
