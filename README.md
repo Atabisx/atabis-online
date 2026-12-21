@@ -2412,3 +2412,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - **APK iş akışı** (`android.yml`/`play.yml`): `server.url` kaldırıldı, `androidScheme: https`; MainActivity tam ekran (sistem çubukları gizli) + ekran açık kalır; yatay ekran; `@capacitor/filesystem` eklendi. Girdi `server_url` artık yalnızca API adresi (https).
 - **Kurulum:** sunucuda `bash scripts/update.sh` (npm paketleri iner), sonra GitHub → Actions → "Android APK" → Run. Eski web oyunu aynen çalışır.
 - **Test durumu:** indirici mantığı sahte dosya sistemiyle headless Chrome'da denendi (indir → doğrula → yerel sayfaya geç); manifest gerçek dosyalarla üretildi (694 dosya). **Gerçek telefonda, Capacitor'da `_capacitor_file_` altında modül/ses/GLB yüklemesi, APK derlemesi ve sunucu rotaları denenmedi.** Yazı tipleri çevrimdışı ancak `@fontsource` kuruluysa yerel gelir.
+
+### 9.331 Android indirme ekranında tanıtım kartları
+- İlk kurulum/güncelleme sırasında önyükleyici ekranının altında 5 sn'de bir dönen bilgi kartları (metin taşları, bosslar, pet, silah zinciri, ışınlanma küresi). Görseller APK içinde (`mobile/www/slides/`, ~340 KB), internet gerekmez. Metinler `boot.js` içindeki `TIPS` dizisinden değişir. Gerçek telefonda denenmedi.

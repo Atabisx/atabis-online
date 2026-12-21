@@ -22,6 +22,20 @@
   function hex(buf) { return Array.prototype.map.call(new Uint8Array(buf), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }
   function enc(p) { return p.split('/').map(encodeURIComponent).join('/'); }
 
+  // indirme sırasında dönen tanıtım kartları (APK içinde; internet gerekmez)
+  var TIPS = [
+    ['Metin taşlarını kır', 'Taş Ocağı\'ndaki elemental taşlara (toprak, ateş, hava, su) kazmayla vur; düşenlerle ilerle.', 'slides/s1.webp'],
+    ['Güçlü bosslar', 'Valak Vadisi\'nde Chaos gibi devasa bossları dene. Yanına grup al, ödüller büyük.', 'slides/s2.webp'],
+    ['Petini yanına al', 'Orman Şamanı gibi petler seninle gelir ve savaşta yardım eder.', 'slides/s1.webp'],
+    ['Silahını geliştir', 'Balta ve kılıç zincirleri Lv100 Kemik Savaş Baltası\'na kadar uzanır.', 'slides/s2.webp'],
+    ['Işınlanma küresi', 'Ortadaki sihirli küre ile haritalar arasında hızla dolaş.', 'slides/s1.webp']
+  ];
+  (function () {
+    var host = $('slides'), els = TIPS.map(function (t, i) { var d = document.createElement('div'); d.className = 'sl'; d.style.backgroundImage = 'url(' + t[2] + ')'; d.innerHTML = '<b></b><span></span>'; d.firstChild.textContent = t[0]; d.lastChild.textContent = t[1]; host.appendChild(d); return d; }), k = 0;
+    function tick() { els.forEach(function (e, i) { e.classList.toggle('on', i === k); }); k = (k + 1) % els.length; }
+    tick(); setInterval(tick, 5000);
+  })();
+
   async function readInstalled() {
     try { var r = await FS.readFile({ path: DIR + '/installed.json', directory: 'DATA', encoding: 'utf8' }); return JSON.parse(r.data); } catch (e) { return { v: 0, files: {} }; }
   }
