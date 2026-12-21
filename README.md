@@ -2431,3 +2431,4 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.335 Site boş ekran düzeltmesi
 - Sunucu `update.sh` ile güncellenmeden istemci güncellenirse `/vendor/three/…` 404 verip site boş kalıyordu. `index.html` artık `vendor/` dosyasını denetler; yoksa three.js'i CDN'den, socket.io'yu `/socket.io/socket.io.js`'ten yükler (headless Chrome'da denendi).
+- Hata kutusu (kırmızı, altta) artık sitede de çıkar: yüklenemeyen dosya/modül ve JS hataları görünür (siyah ekran teşhisi için). sw v231.
