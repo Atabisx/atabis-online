@@ -37,7 +37,7 @@
     ["Başarımlar", "Av, boss, metin ve balık başarımlarını aç: yang, eşya ve unvan kazan.", "slides/s2.webp"],
     ["Arena ve lonca", "Sv.20+ Crimson Arena da yarış, loncanla savaşıp kasaya 500.000 yang kazan.", "slides/s2.webp"]
   ];
-  var POSTERS = ['slides/p_kanat.webp', 'slides/p_boss.webp', 'slides/p_metin.webp', 'slides/p_esya.webp', 'slides/p_arena.webp', 'slides/p_puan.webp'];   // tam ekran tanıtım afişleri (yeni afiş: dosyayı slides/ içine koy, buraya ekle)
+  var POSTERS = [];   // Afişler kapalı: arka plan sabit, yalnızca ipucu yazıları döner. Afiş açmak için dosyaları ekle: ['slides/p_kanat.webp', 'slides/p_boss.webp', 'slides/p_metin.webp', 'slides/p_esya.webp', 'slides/p_arena.webp', 'slides/p_puan.webp']   // tam ekran tanıtım afişleri (yeni afiş: dosyayı slides/ içine koy, buraya ekle)
   (function () {
     var bg = $('bg'), tip = $('tip'), IM = ['slides/s2.webp'], items = [], i;
     var bgs = IM.concat(POSTERS).map(function (u) { var d = document.createElement('div'); d.className = 'sl'; d.style.backgroundImage = 'url(' + u + ')'; bg.appendChild(d); return d; });
