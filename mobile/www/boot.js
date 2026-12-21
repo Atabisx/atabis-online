@@ -37,14 +37,24 @@
     ["Başarımlar", "Av, boss, metin ve balık başarımlarını aç: yang, eşya ve unvan kazan.", "slides/s2.webp"],
     ["Arena ve lonca", "Sv.20+ Crimson Arena da yarış, loncanla savaşıp kasaya 500.000 yang kazan.", "slides/s2.webp"]
   ];
+  var POSTERS = ['slides/p_kanat.webp'];   // tam ekran tanıtım afişleri (yeni afiş: dosyayı slides/ içine koy, buraya ekle)
   (function () {
-    var bg = $('bg'), tip = $('tip'), IM = ['slides/s2.webp'];
-    var bgs = IM.map(function (u) { var d = document.createElement('div'); d.className = 'sl'; d.style.backgroundImage = 'url(' + u + ')'; bg.appendChild(d); return d; });
-    var tps = TIPS.map(function (t) { var d = document.createElement('div'); d.className = 'tp'; d.innerHTML = '<b></b><span></span>'; d.firstChild.textContent = t[0]; d.lastChild.textContent = t[1]; tip.appendChild(d); return d; }), k = 0;
-    function tick() { tps.forEach(function (e, i) { e.classList.toggle('on', i === k); }); bgs.forEach(function (e, i) { e.classList.toggle('on', i === k % bgs.length); }); k = (k + 1) % tps.length; }
-    tick(); setInterval(tick, 5000);
+    var bg = $('bg'), tip = $('tip'), IM = ['slides/s2.webp'], items = [], i;
+    var bgs = IM.concat(POSTERS).map(function (u) { var d = document.createElement('div'); d.className = 'sl'; d.style.backgroundImage = 'url(' + u + ')'; bg.appendChild(d); return d; });
+    bgs.slice(IM.length).forEach(function (d) { d.classList.add('poster'); });
+    var tps = TIPS.map(function (t) { var d = document.createElement('div'); d.className = 'tp'; d.innerHTML = '<b></b><span></span>'; d.firstChild.textContent = t[0]; d.lastChild.textContent = t[1]; tip.appendChild(d); return d; });
+    for (i = 0; i < tps.length; i++) { items.push({ tip: i, bg: 0 }); if (POSTERS.length && i % 3 === 2) items.push({ poster: (i / 3 | 0) % POSTERS.length }); }
+    var k = 0;
+    function tick() {
+      var it = items[k]; k = (k + 1) % items.length;
+      document.body.classList.toggle('poster', it.poster != null);
+      tps.forEach(function (e, n) { e.classList.toggle('on', n === it.tip); });
+      bgs.forEach(function (e, n) { e.classList.toggle('on', n === (it.poster != null ? IM.length + it.poster : 0)); });
+      clearTimeout(tick.t); tick.t = setTimeout(tick, it.poster != null ? 7000 : 5000);
+    }
+    tick();
   })();
-  async function readInstalled() {
+ async function readInstalled() {
     try { var r = await FS.readFile({ path: DIR + '/installed.json', directory: 'DATA', encoding: 'utf8' }); return JSON.parse(r.data); } catch (e) { return { v: 0, files: {} }; }
   }
   async function saveInstalled(inst) { await FS.writeFile({ path: DIR + '/installed.json', directory: 'DATA', encoding: 'utf8', data: JSON.stringify(inst), recursive: true }); }
