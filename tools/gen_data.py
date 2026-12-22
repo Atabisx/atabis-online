@@ -283,9 +283,7 @@ def build_items():
     # görünüş eşyaları: kanat (az stat), kostüm (sadece görünüş, rengi boyar), evcil hayvan (tecrübe bonusu, peşinden gelir)
     # kanatlar: yalnız kullanıcının getirdiği modeller (client/models/wings/*.glb)
     WINGS = [
-             ('kanat_peri', 'Peri Kanadı', 'model', '#b9a2e8', '#ffd6f0', 35, 700000, 1, {'hp': 250, 'mp': 200, 'def': 6}),
              ('kanat_kugu', 'Kuğu Kanadı', 'model', '#f4f1ea', '#fff8e0', 30, 600000, 1, {'hp': 220, 'def': 7}),
-             ('kanat_yarasa', 'Yarasa Kanadı', 'model', '#5a1420', '#ff3b2f', 45, 1300000, 1, {'atk': 16, 'hp': 150}),
              ('kanat_isik', 'Işık Kanadı', 'model', '#fff6d8', '#ffd27a', 55, 0, 2, {'atk': 22, 'hp': 300, 'mp': 200}),
              ('kanat_ibris', 'Yanardöner Kanat', 'model', '#e8f4ff', '#b8e6ff', 65, 0, 2, {'atk': 28, 'hp': 340, 'mp': 250, 'def': 10}),
              ('kanat_karanlik', 'Düşmüş Melek Kanadı', 'model', '#2a2a30', '#c0183e', 80, 0, 2, {'atk': 38, 'hp': 420, 'def': 16}),
@@ -383,26 +381,20 @@ def build_items():
                                'desc': 'Kapüşonlu, kırmızı kuşaklı suikastçı takımı. Kostümcüden alınır.'}
     # evcil hayvanlar metin taşlarından düşer; her biri farklı bir güç verir
     # sadece kullanıcının getirdiği modellerle evcil hayvanlar (anahtarlar eski kayıtlar bozulmasın diye korunur)
-    PETS = [('pet_kurt', 'Kurt Yavrusu', 'wolf', '#8a8f99', {'crit': 5}, 'Kritik vuruş +%5', 'kurt'),
-            ('pet_tilki', 'Tilki Yavrusu', 'dog', '#d9762b', {'pierce': 5}, 'Delici vuruş +%5', 'kopek'),
-            ('pet_ejder', 'Ejder Yavrusu', 'dragon', '#5a1a14', {'atk': 40, 'crit': 4, 'hp': 400}, 'Saldırı +40, kritik +%4, can +400', 'ejder_yavru'),
-            ('pet_fantazi_tilki', 'Masal Tilkisi', 'dog', '#e07a2a', {'crit': 4, 'dodge': 4, 'mp': 200}, 'Kritik +%4, kaçınma +%4, mana +200', 'masal_tilki'),
+    PETS = [            ('pet_fantazi_tilki', 'Masal Tilkisi', 'dog', '#e07a2a', {'crit': 4, 'dodge': 4, 'mp': 200}, 'Kritik +%4, kaçınma +%4, mana +200', 'masal_tilki'),
             ('pet_limon_civciv', 'Limon Tacı Civcivi', 'frog', '#f2e04a', {'hp': 450, 'mp': 200, 'def': 8}, 'Can +450, mana +200, savunma +8', 'limon_civciv'),
-            ('pet_emberkit', 'Altın Boynuzlu Emberkit', 'dog', '#cfe0f5', {'crit': 5, 'dodge': 5, 'mp': 250}, 'Kritik +%5, kaçınma +%5, mana +250', 'emberkit'),
             ('pet_mavi_ejder', 'Mavi Ejder Yavrusu', 'dog', '#7fc4e8', {'def': 20, 'hp': 500, 'dodge': 3}, 'Savunma +20, can +500, kaçınma +%3', 'mavi_ejder'),
-            ('pet_efsane_ejder', 'Efsanevi Ejder Yavrusu', 'dragon', '#f4f1ff', {'atk': 45, 'crit': 5, 'hp': 450}, 'Saldırı +45, kritik +%5, can +450', 'efsane_ejder'),
             ('pet_yumurta_ejder', 'Yumurtadan Çıkan Ejder', 'dog', '#f0a060', {'hp': 500, 'mp': 250, 'crit': 3}, 'Can +500, mana +250, kritik +%3', 'yumurta_ejder'),
             ('pet_kristal_ejder', 'Kristal Ejder', 'dog', '#7a5cff', {'atk': 40, 'def': 15, 'hp': 400, 'crit': 4}, 'Saldırı +40, savunma +15, can +400, kritik +%4', 'kristal_ejder'),
             ('pet_koloss', 'Kızıl Karanlık Koloss', 'dog', '#5a0e0e', {'atk': 45, 'def': 15, 'hp': 450, 'crit': 4}, 'Saldırı +45, savunma +15, can +450, kritik +%4', 'kizil_koloss'),
             ('pet_leopar', 'Kar Leoparı Yavrusu', 'dog', '#cfd8e6', {'atk': 38, 'crit': 4, 'dodge': 4, 'hp': 300}, 'Saldırı +38, kritik +%4, kaçınma +%4, can +300', 'kar_leopari'),
-            ('pet_fennec', 'Fennek Tilkisi', 'dog', '#e8b87a', {'crit': 5, 'dodge': 5, 'atk': 25}, 'Saldırı +25, kritik +%5, kaçınma +%5', 'fennec_tilki'),
             ('pet_lunagaron', 'Lunagaron', 'dog', '#4a5a8a', {'atk': 55, 'crit': 6}, 'Saldırı +55, kritik +%6', 'lunagaron'),
             ('pet_saman', 'Orman Şamanı', 'dog', '#7ab030', {'atk': 40, 'mp': 300, 'crit': 4}, 'Saldırı +40, mana +300, kritik +%4', 'orman_samani')]
     PET_SCALE = {'lunagaron': 1.0, 'orman_samani': 1.0, 'fennec_tilki': 0.8, 'kar_leopari': 0.5, 'kizil_koloss': 0.4, 'horoz': 2.4, 'tavuk': 2.6, 'masal_tilki': 0.9, 'kabak': 2.4}   # küçük modeller pet olunca büyütülür
     for key, name, shape, color, bonus, text, model in PETS:
-        items[key] = {'name': name, 'slot': 'pet', 'lv': 1, 'price': 5000000, 'rarity': 2 if key in ('pet_ejder', 'pet_efsane_ejder', 'pet_mavi_ejder', 'pet_kristal_ejder', 'pet_koloss', 'pet_leopar') else 1, 'color': color,
+        items[key] = {'name': name, 'slot': 'pet', 'lv': 1, 'price': 5000000, 'rarity': 2 if key in ('pet_mavi_ejder', 'pet_kristal_ejder', 'pet_koloss', 'pet_leopar') else 1, 'color': color,
                       'pet': {'shape': 'worm' if shape == 'snake' else shape, 'color': color, 'model': model, **({'scale': PET_SCALE[model]} if model in PET_SCALE else {}), **({'glide': True} if model == 'kizil_koloss' else {})}, 'bonus': bonus,
-                      'desc': f'Peşinden gelen evcil hayvan. {text}. Metin taşlarından düşer' + (' (çok nadir).' if key in ('pet_ejder', 'pet_efsane_ejder', 'pet_mavi_ejder', 'pet_kristal_ejder', 'pet_koloss', 'pet_leopar') else '.')}
+                      'desc': f'Peşinden gelen evcil hayvan. {text}. Metin taşlarından düşer' + (' (çok nadir).' if key in ('pet_mavi_ejder', 'pet_kristal_ejder', 'pet_koloss', 'pet_leopar') else '.')}
     for key, name, color in [('yaprak_mor', 'Mor Yaprak', '#9b59d0'), ('yaprak_mavi', 'Yeşil Yaprak', '#4fbf5a'), ('yaprak_kirmizi', 'Kırmızı Yaprak', '#e0453a')]:
         items[key] = {'name': name, 'slot': 'material', 'desc': "Demircide eşyaları +6'dan sonra yükseltmek ve +9'dan sonra evrimleştirmek için gerekir. Metin taşlarından düşer.",
                       'lv': 1, 'price': 400, 'rarity': 1, 'color': color, 'stack': 200}
@@ -726,7 +718,7 @@ def build(items):
             d.update({'name': name, 'shape': shape, 'color': color, 'scale': scale, 'aggro': 0,
                       'speed': 5.2, 'range': min(3.6, 2.4 * scale), 'cd': 2000, 'boss': True, 'respawn': 120,
                       'drops': [[k, 0.28] for k in own] + [[k, 0.12] for k in nxt] + [[k, 0.035] for k in leg]
-                               + [['kanat_isik', 0.003], ['kanat_ibris', 0.002], ['kanat_karanlik', 0.0015], ['kanat_yarasa', 0.005], ['kanat_kugu', 0.01], ['kanat_peri', 0.006], ['pet_ejder', 0.005], ['pet_kurt', 0.01],
+                               + [['kanat_isik', 0.003], ['kanat_ibris', 0.002], ['kanat_karanlik', 0.0015], ['kanat_kugu', 0.01], ['pet_kristal_ejder', 0.005], 
                                   ['tac_gumus', 0.006], ['tac_kutsal', 0.003], ['maske_hayalet', 0.004], ['maske_kral', 0.003], ['maske_kemik', 0.002], ['maske_golge', 0.0015]],
                       'potions': [[('p_hp2' if lv < 40 else 'p_hp3' if lv < 75 else 'p_hp4'), 1.0],
                                   [('p_mp2' if lv < 40 else 'p_mp3' if lv < 75 else 'p_mp4'), 1.0],
@@ -914,7 +906,7 @@ def build(items):
                'boss': True, 'respawn': 900, 'hitR': 4.2, 'worldBoss': False,
                'hp': int(zd['hp'] * 9), 'atk': int(zd['atk'] * 1.35), 'def': int(zd['def'] * 1.4), 'exp': int(zd['exp'] * 4),
                'yang': [3_000_000, 5_000_000],
-               'drops': [['kutsama', 0.8], ['efsun', 0.7], ['kanat_isik', 0.01], ['pet_ejder', 0.02]],
+               'drops': [['kutsama', 0.8], ['efsun', 0.7], ['kanat_isik', 0.01], ['pet_kristal_ejder', 0.02]],
                'potions': [['p_hp4', 1.0], ['p_mp4', 1.0], ['p_green', 1.0], ['p_speed', 1.0], ['el_guc', 0.5], ['el_savun', 0.5], ['el_can', 0.5], ['el_hiz', 0.5],
                            ['yaprak_kirmizi', 0.85], ['yaprak_mavi', 0.85], ['yaprak_mor', 0.85], ['efsun_degis', 0.6]],
                'style': {'model': 'golge_ejder', 'aura': '#6a3aff', 'breath': '#8a5aff'}})
@@ -937,7 +929,7 @@ def build(items):
                  'tier': 0, 'seed': 5757, 'bounds': [-15, 65], 'spawns': [], 'bosses': [], 'stoneDrops': [], 'stones': 22,
                  'spawn': [25, 25], 'portals': [], 'npcList': [{'kind': 'teleport', 'name': 'Işınlayıcı', 'x': 29, 'z': 21}]})
     # Ejder Çukuru: kullanıcının getirdiği iki ejderha (Cehennem Ejderi ve dik duran Karanlık Kraliçe Ejderi) tek haritada boss; Lanetli Metin Harabesi'nden geçit
-    boss_drops = [['kutsama', 0.8], ['efsun', 0.7], ['kanat_isik', 0.01], ['pet_ejder', 0.02]]
+    boss_drops = [['kutsama', 0.8], ['efsun', 0.7], ['kanat_isik', 0.01], ['pet_kristal_ejder', 0.02]]
     boss_pots = [['p_hp4', 1.0], ['p_mp4', 1.0], ['p_green', 1.0], ['p_speed', 1.0], ['el_guc', 0.5], ['el_savun', 0.5], ['el_can', 0.5], ['el_hiz', 0.5],
                  ['yaprak_kirmizi', 0.85], ['yaprak_mavi', 0.85], ['yaprak_mor', 0.85], ['efsun_degis', 0.6]]
     for key, name, lv, color, mult, rng, hit, yang, style in (
@@ -1176,6 +1168,14 @@ if __name__ == '__main__':
     for k in ('mantis', 'bahamut'):
         if k in mobs: mobs[k].setdefault('drops', []).extend([['seething_muhru', 0.03], ['anka_muhru', 0.03]])
     if 'valak' in mobs and not any(d[0] == 'leviathan_muhru' for d in mobs['valak'].get('drops', [])): mobs['valak'].setdefault('drops', []).append(['leviathan_muhru', 0.03])
+    # Sv. 70-99 sunucusu: karakterler 70'te başlar; 70'in altında seviye isteyen donanım, yaratık ve harita kalmaz
+    LV0 = 70
+    for it in items.values():
+        if it.get('slot') in ('weapon', 'armor', 'helmet', 'shield', 'necklace', 'earring', 'bracelet', 'wings', 'mask', 'costume') and (it.get('lv') or 1) < LV0: it['lv'] = LV0
+    for d in mobs.values():
+        if (d.get('lv') or 1) < LV0: d['lv'] = LV0
+    for mp in maps:
+        if not mp.get('village') and (mp.get('minLevel') or 1) < LV0: mp['minLevel'] = LV0
     for name, data in (('items.json', items), ('mobs.json', mobs), ('maps.json', maps), ('skills.json', SKILLS)):
         with open(os.path.join(ROOT, name), 'w', encoding='utf8') as f:
             json.dump(data, f, ensure_ascii=False, separators=(',', ':'))

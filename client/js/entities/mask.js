@@ -35,7 +35,7 @@ function sampleHead(model, head, A) {
 }
 
 // sınıfa özel ince ayar (ölçü çarpanı k, dikey kayma dy: yüz yüksekliğine oranla, + yukarı)
-export const MASK_FIT = { savasci: { k: 1.15, dy: -0.04 }, elf: { k: 1.4, dy: -0.38 } };
+export const MASK_FIT = {};   // varsayılan ölçü tüm sınıflarda yüzü kaş-çene arası tam kaplar (headless testle doğrulandı)
 
 // maskScene: models/masks/*.glb sahnesi (genişlik 1, yüz +z, orta orijinde); dims=[1, yükseklik, derinlik]
 // Ölçüm bağlama (rest) duruşunda yapılır: animasyonun anlık duruşu maskenin eğimini bozmasın. Sonra kemikler eski hâline döner.
@@ -65,12 +65,12 @@ function fitMaskRest(model, head, maskScene, dims, opt) {
   const ok = fx.length > 20;
   const W = ok ? pc(fx, 0.97) - pc(fx, 0.03) : pc(sx, 0.97) - pc(sx, 0.03), xc = ok ? (pc(fx, 0.97) + pc(fx, 0.03)) / 2 : (pc(sx, 0.97) + pc(sx, 0.03)) / 2;
   const Hf = ok ? pc(fy, 0.97) - pc(fy, 0.03) : S.h, yc = ok ? (pc(fy, 0.97) + pc(fy, 0.03)) / 2 : S.hp.y + S.h * 0.5;
-  const s = Math.min(W * (opt.w != null ? opt.w : 0.95), Hf * (opt.h != null ? opt.h : 0.95) / dims[1]) * (opt.k || 1.02);
+  const s = Math.min(W * (opt.w != null ? opt.w : 1.05), Hf * (opt.h != null ? opt.h : 1.35) / dims[1]) * (opt.k || 1.02);
   const mask = maskScene.clone(true);
   const holder = new THREE.Group(); holder.name = 'maskHolder'; holder.userData.maskPart = true;
   mask.traverse((o) => { if (o.isMesh) { o.userData.maskPart = true; o.castShadow = false; o.frustumCulled = false; } });
   holder.add(mask); holder.scale.setScalar(s);
-  holder.position.set(xc, yc - dims[1] * s * (opt.down != null ? opt.down : 0.14) + (opt.dy || 0) * Hf, z1 - dims[2] * s * (0.5 - (opt.fwd != null ? opt.fwd : 0.46)));
+  holder.position.set(xc, yc - dims[1] * s * (opt.down != null ? opt.down : 0.3) + (opt.dy || 0) * Hf, z1 - dims[2] * s * (0.5 - (opt.fwd != null ? opt.fwd : 0.46)));
   A.add(holder);
   return { holder, frame: A, info: { n, W, Hf, xc, yc, z1, s, h: S.h } };
 }

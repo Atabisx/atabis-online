@@ -2444,3 +2444,8 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.339 Sınıf–silah zinciri erişimi
 - Zincir 2 (Magma Hançeri → … → Mor Orkide Hançeri): Suikastçı + **Uçurum İmparatoriçesi**. Zincir 4 (Kızıl Kılıç → Orman Kılıcı → Mavi Kristal Kılıç): mevcut sınıflar + **Daelithra**. Zincir 6 (Kök Ruh Kılıcı …): Şövalye zaten kullanıyor. Yalnızca erişim eklendi, kimseden alınmadı (`gen_data.py` `EVO_WEAPON_CHAINS`). Hançerler çift elde taşınır; İmparatoriçe/Daelithra modelinde görünüm denenmedi.
+
+### 9.340 Pet/kanat silme, maske oturumu, Sv.70 başlangıç düzeni
+- **Silinenler:** Pet: Efsanevi Ejder Yavrusu, Ejder Yavrusu, Altın Boynuzlu Emberkit, Kurt Yavrusu, Tilki Yavrusu, Fennek Tilkisi. Kanat: Peri Kanadı, Yarasa Kanadı. Düşme/sandık/dükkân listelerinden çıkarıldı. Elinde olanlar `OLD_KEYS` ile otomatik çevrilir (Kurt/Tilki/Emberkit/Fennek → Masal Tilkisi, Ejder yavruları → Kristal Ejder, Peri Kanadı → Kuğu, Yarasa Kanadı → Işık Kanadı).
+- **Maske:** `client/js/entities/mask.js` varsayılan ölçü büyütüldü ve aşağı alındı (kaş–çene arası tam kaplar); sınıfa özel ayarlar kaldırıldı. Savaşçı, Suikastçı, Elf, Daelithra, Paladin ve 4 maske modeliyle headless Chrome'da görülerek doğrulandı.
+- **Başlangıç Sv.70:** `tools/gen_data.py` çıkışında 70 altı seviye isteyen donanım/kanat/maske/kostüm, yaratık ve (köy dışı) harita seviyesi 70'e yükseltilir. İksir/malzeme seviyeleri değişmedi. Silah statları aynı kaldı.

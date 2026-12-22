@@ -26,7 +26,7 @@ const HORSE_QUEST = { level: 25, mob: 'vkurt', count: 20 };
 // balık tutarken takılanlar: balıklar, istiridye, yapraklar, efsun nesneleri ve nadiren pet sandığı
 const FISH_TABLE = [['b_hamsi', 34], ['b_sazan', 22], ['b_alabalik', 13], ['b_levrek', 8], ['b_yayin', 3], ['istiridye', 4], ['b_cizme', 5],
   ['yaprak_mor', 4], ['yaprak_mavi', 3], ['yaprak_kirmizi', 2], ['efsun', 2.5], ['efsun_degis', 2], ['pet_yumurta', 2.5]];
-const PET_BOX = [['pet_kurt', 20], ['pet_tilki', 20], ['pet_fantazi_tilki', 8], ['pet_limon_civciv', 8], ['pet_emberkit', 6], ['pet_mavi_ejder', 3], ['pet_efsane_ejder', 2], ['pet_ejder', 3], ['pet_yumurta_ejder', 5], ['pet_kristal_ejder', 2], ['pet_koloss', 2], ['pet_leopar', 3], ['pet_fennec', 6], ['pet_lunagaron', 2], ['pet_saman', 2]];
+const PET_BOX = [['pet_fantazi_tilki', 8], ['pet_limon_civciv', 8], ['pet_mavi_ejder', 3], ['pet_yumurta_ejder', 5], ['pet_kristal_ejder', 2], ['pet_koloss', 2], ['pet_leopar', 3], ['pet_lunagaron', 2], ['pet_saman', 2]];
 
 const HERBS = ['ot_zumrut', 'ot_altin', 'ot_alev', 'ot_kaya', 'ot_kan', 'ot_bulut'];
 const PEARLS = [['inci_beyaz', 70], ['inci_mavi', 25], ['inci_kirmizi', 5]];
@@ -874,7 +874,7 @@ function createWorld(io) {
         return;
       }
       if (it.key === 'sandik_kanat') {
-        const wing = roll([['kanat_peri', 22], ['kanat_kugu', 22], ['kanat_yarasa', 22], ['kanat_isik', 16], ['kanat_ibris', 8], ['kanat_karanlik', 6], ['kanat_melek', 4], ['kanat_mavi_ejder', 4], ['kanat_altin_anka', 4], ['kanat_beyaz_melek', 4]].filter(([k]) => R.ITEMS[k]));
+        const wing = roll([['kanat_kugu', 22], ['kanat_isik', 16], ['kanat_ibris', 8], ['kanat_karanlik', 6], ['kanat_melek', 4], ['kanat_mavi_ejder', 4], ['kanat_altin_anka', 4], ['kanat_beyaz_melek', 4]].filter(([k]) => R.ITEMS[k]));
         consume(it);
         if (!addItem(p, wing, 1)) { addItem(p, 'sandik_kanat', 1); notice(p, 'Envanterin dolu!'); sendInv(p); return; }
         notice(p, `Kanat Sandığından ${R.ITEMS[wing].name} çıktı!`);
