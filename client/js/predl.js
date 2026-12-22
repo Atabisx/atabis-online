@@ -2,6 +2,7 @@
 // Bir kez inince oyun hızlı açılır ve internet harcamaz. Dosya listesi: /assets.json (server/assets.js).
 // Yarıda kesilirse inenler kalır, kalan dosyalardan devam eder. Harita parçaları kendi akışıyla (mapdl.js) iner.
 import { netInfo } from './world/mapstream.js';
+import { hold } from './audio.js';
 
 const OKK = 'orza_predl_ok', SKIPK = 'orza_predl_skip', SKIP_MS = 3 * 24 * 3600 * 1000, MIN_SHOW = 8 * 1048576, PAR = 4;
 const mb = (b) => (b / 1048576).toFixed(b < 10485760 ? 1 : 0);
@@ -17,6 +18,7 @@ function wantFile(u) {
   return true;
 }
 function build() {
+  hold(true);   // indirme ekranı açıkken arkadaki karakter sesleri susar (ekran kapanınca hide() açar)
   if (el) return el;
   el = document.createElement('div'); el.id = 'preDl';
   el.innerHTML = `<div class="dl-wrap">
@@ -32,7 +34,7 @@ function build() {
   return el;
 }
 const $ = (id) => document.getElementById(id);
-const hide = () => { if (el) el.classList.remove('open'); };
+const hide = () => { if (el) el.classList.remove('open'); hold(false); };
 
 async function cached(u) { try { return !!(await caches.match(new URL(u, location.origin + '/'))); } catch (e) { return false; } }
 async function listMissing() {

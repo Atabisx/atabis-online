@@ -12,7 +12,7 @@ function init() {
   if (!AC) return null;
   ctx = new AC();
   master = ctx.createGain();
-  master.gain.value = muted ? 0 : SFX_VOL;
+  master.gain.value = (muted || held) ? 0 : SFX_VOL;
   // ani tepe noktalarını yumuşatır, telefonda cızırtı olmaz
   const comp = ctx.createDynamicsCompressor();
   comp.threshold.value = -14; comp.ratio.value = 4;
@@ -89,7 +89,7 @@ export function volumes() { return { s: SFX_VOL, m: MUSIC_VOL }; }
 export function setVolumes(s, m) {
   SFX_VOL = s; MUSIC_VOL = m;
   try { localStorage.setItem('atabis_vol', JSON.stringify({ s, m })); } catch (e) { /* yok say */ }
-  if (master && !muted) master.gain.setTargetAtTime(SFX_VOL, ctx.currentTime, 0.05);
+  if (master && !muted && !held) master.gain.setTargetAtTime(SFX_VOL, ctx.currentTime, 0.05);
   refreshMusic();
 }
 export function setMusicOn(on) {
@@ -114,10 +114,13 @@ export function unlock() {
   if (curEl && curEl.paused && musicTarget() > 0) curEl.play().then(() => fadeTo(curEl, musicTarget(), 1500)).catch(() => {});
 }
 export function isMuted() { return muted; }
+// geçici susturma (kayda geçmez): dosya indirme ekranı açıkken karakter/efekt sesleri çalmaz
+let held = false;
+export function hold(on) { held = !!on; if (master) master.gain.setTargetAtTime((held || muted) ? 0 : SFX_VOL, ctx.currentTime, 0.02); }
 export function setMuted(m) {
   muted = m;
   try { localStorage.setItem('atabis_mute', m ? '1' : '0'); } catch (e) { /* yok say */ }
-  if (master) master.gain.setTargetAtTime(m ? 0 : SFX_VOL, ctx.currentTime, 0.02);
+  if (master) master.gain.setTargetAtTime((m || held) ? 0 : SFX_VOL, ctx.currentTime, 0.02);
   refreshMusic();
 }
 

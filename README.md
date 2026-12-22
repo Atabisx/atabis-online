@@ -2460,3 +2460,6 @@ Otomatik Kırmızı/Mavi İksir (24 saat, 48 saat, 1 ay) artık envanterde ve ye
 
 ### 9.343 Otomatik iksir şişesi
 Otomatik Mavi İksir büyük şişe modelini (`iksir_oto_mavi`), Otomatik Kırmızı İksir aynı şişenin kırmızıya boyanmış hâlini (`iksir_oto_kirmizi`: sıvı, cam ve ışıklar kırmızı) kullanır. Normal iksirlerin görünüşü değişmedi.
+
+### 9.344 İndirme ekranında ses susar
+Oyun dosyaları indirilirken (`predl.js`) arkadaki karakter/efekt sesleri çalmaz. `audio.js`'e kayda geçmeyen geçici `hold(on)` eklendi; ekran açılınca susturur, kapanınca (`hide`) açar. Kullanıcının ses ayarına dokunmaz.
