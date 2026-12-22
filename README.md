@@ -2457,3 +2457,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.342 Otomatik iksirlere simge
 Otomatik Kırmızı/Mavi İksir (24 saat, 48 saat, 1 ay) artık envanterde ve yerde kırmızı/mavi iksir modeliyle görünür (`iksir_kirmizi`, `iksir_mavi`).
+
+### 9.343 Otomatik iksir şişesi
+Otomatik Mavi İksir büyük şişe modelini (`iksir_oto_mavi`), Otomatik Kırmızı İksir aynı şişenin kırmızıya boyanmış hâlini (`iksir_oto_kirmizi`: sıvı, cam ve ışıklar kırmızı) kullanır. Normal iksirlerin görünüşü değişmedi.
