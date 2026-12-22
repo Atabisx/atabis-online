@@ -2441,3 +2441,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.338 Silah zinciri 6 düzenlemesi
 - Zincir 6 (Kök Ruh Kılıcı → Mavi Kristal → …): **3. basamak** Zümrüt Dalga Kılıcı yerine **Zümrüt Küre Asası** (zincir 3'ün 4. silahı; asa modeli ve asa animasyonu, Sv.60 / saldırı 230 basamak değerleri korundu) ve zincirin **sonuna Kanatlı Kılıç** (zincir 5'in 4. silahı; Sv.95 / saldırı 385) eklendi. Zincir numaraları `shared/items.json` sırasındadır (1 Ayaz Baltası, 2 Magma Hançeri, 3 Kök Asa, 4 Kızıl Kılıç, 5 Gümüş Kılıç, 6 Kök Ruh Kılıcı, 7 Kor Pala). Eski Zümrüt Dalga Kılıcı çantada olanlar için korunur (+9'da Mor Gül Kılıcı olur). Yeni anahtarlar: `zumrut_asa_b`, `kanatli_kilic_b`. Yönetim panelinde bu silahlar için elle evrim ayarı yapıldıysa panelde yeniden kontrol edilmeli.
+
+### 9.339 Sınıf–silah zinciri erişimi
+- Zincir 2 (Magma Hançeri → … → Mor Orkide Hançeri): Suikastçı + **Uçurum İmparatoriçesi**. Zincir 4 (Kızıl Kılıç → Orman Kılıcı → Mavi Kristal Kılıç): mevcut sınıflar + **Daelithra**. Zincir 6 (Kök Ruh Kılıcı …): Şövalye zaten kullanıyor. Yalnızca erişim eklendi, kimseden alınmadı (`gen_data.py` `EVO_WEAPON_CHAINS`). Hançerler çift elde taşınır; İmparatoriçe/Daelithra modelinde görünüm denenmedi.
