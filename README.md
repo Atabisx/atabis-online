@@ -2463,3 +2463,6 @@ Otomatik Mavi İksir büyük şişe modelini (`iksir_oto_mavi`), Otomatik Kırm�
 
 ### 9.344 İndirme ekranında ses susar
 Oyun dosyaları indirilirken (`predl.js`) arkadaki karakter/efekt sesleri çalmaz. `audio.js`'e kayda geçmeyen geçici `hold(on)` eklendi; ekran açılınca susturur, kapanınca (`hide`) açar. Kullanıcının ses ayarına dokunmaz.
+
+### 9.345 Hata düzeltme: `key is not defined` (game.js:5491)
+Yerdeki eşya simgesi satırında `key` yerine `d.key` yazılmalıydı (mühür kontrolleri). Hata her yerdeki eşya çiziminde kırmızı kutuya düşüyordu; düzeltildi.

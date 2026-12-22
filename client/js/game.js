@@ -5488,7 +5488,7 @@ function loop() {
     d.t += dt;
     if (d.iconSpr && !d.iconSpr.userData.done) {
       const df = ITEMS[d.key], bl = df && iconBuilder(d.key, df);
-      const url = bl && icons.iconURL(d.key, bl, d.key === 'at_muhru' || d.key === 'savas_muhru' || d.key === 'mamut_muhru' || d.key === 'raptor_muhru' || key === 'savasati_muhru' || key === 'ejder_muhru' || key === 'anka_muhru' || key === 'leviathan_muhru' || key === 'seething_muhru' ? MOUNT_ICON_POSE : ICON_POSE[df.slot]);
+      const url = bl && icons.iconURL(d.key, bl, d.key === 'at_muhru' || d.key === 'savas_muhru' || d.key === 'mamut_muhru' || d.key === 'raptor_muhru' || d.key === 'savasati_muhru' || d.key === 'ejder_muhru' || d.key === 'anka_muhru' || d.key === 'leviathan_muhru' || d.key === 'seething_muhru' ? MOUNT_ICON_POSE : ICON_POSE[df.slot]);
       if (url) {
         d.iconSpr.userData.done = true;
         new THREE.TextureLoader().load(url, (tex) => {
