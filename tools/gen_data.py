@@ -419,16 +419,17 @@ def build_items():
         ('staff', ['saman'], '#5fd35a', [('kok_asa', 'Kök Asa', 35, 135), ('buz_mizrak', 'Ayaz Üçlü Mızrak Asası', 50, 185), ('ejderbuz_asa', 'Ejder Buz Asası', 65, 245), ('zumrut_asa', 'Zümrüt Küre Asası', 80, 310), ('magma_asa', 'Magma Asası', 95, 380), ('buzlu_asa', 'Buzlu Kristal Asa', 100, 440), ('mistik_asa', 'Mistik Kristal Asa', 100, 480)]),
         ('sword', ['savasci', 'sura', 'elf'], '#e8b54a', [('ayaz_balta', 'Ayaz Baltası', 50, 195), ('kor_pala_agir', 'Kor Pala', 88, 350), ('ejder_cekic', 'Ejderarması Savaş Çekici', 95, 385), ('magma_balta', 'Magma Baltası', 100, 420), ('kan_kilic', 'Kan Büyük Kılıcı', 100, 470), ('obsidyen_kilic', 'Obsidyen Diş Kılıcı', 100, 500), ('kemik_balta', 'Kemik Savaş Baltası', 100, 530)]),
         ('sword', SW5, '#ff8fc0', [('kizil_kilic', 'Kızıl Kılıç', 75, 290), ('orman_kilic_b', 'Orman Kılıcı', 100, 440), ('mavi_kristal_b', 'Mavi Kristal Kılıç', 100, 465)]),
-        ('sword', SW5, '#7fd6a8', [('kok_ruh_kilic', 'Kök Ruh Kılıcı', 30, 130), ('mavi_kristal_kilic', 'Mavi Kristal Kılıç', 45, 175), ('zumrut_dalga_kilic', 'Zümrüt Dalga Kılıcı', 60, 230), ('mor_gul_kilic', 'Mor Gül Kılıcı', 75, 290), ('yosun_kadim_kilic', 'Yosunlu Kadim Kılıç', 90, 360)]),
+        ('sword', SW5, '#7fd6a8', [('kok_ruh_kilic', 'Kök Ruh Kılıcı', 30, 130), ('mavi_kristal_kilic', 'Mavi Kristal Kılıç', 45, 175), ('zumrut_asa_b', 'Zümrüt Küre Asası', 60, 230), ('mor_gul_kilic', 'Mor Gül Kılıcı', 75, 290), ('yosun_kadim_kilic', 'Yosunlu Kadim Kılıç', 90, 360), ('kanatli_kilic_b', 'Kanatlı Kılıç', 95, 385)]),
         ('sword', SW5, '#b48aff', [('kor_pala', 'Kor Pala', 32, 135), ('orman_hanceri', 'Orman Kılıcı', 47, 180), ('gece_tasi_kilic', 'Gece Taşı Kılıcı', 62, 235), ('altin_sarmasik_kilic', 'Altın Sarmaşık Kılıcı', 77, 295), ('ametist_kilic', 'Ametist Kılıç', 92, 365), ('stilize_mizrak', 'Kanatlı Mızrak', 97, 415)]),
     ]
     for wtype, classes, color, steps in EVO_WEAPON_CHAINS:
         for n, (key, name, lv, atk) in enumerate(steps):
+            wt = 'staff' if key == 'zumrut_asa_b' else wtype   # asa basamağı: asa animasyonu ve boyu
             it = items.get(key)
             if it is None:
-                it = items[key] = {'name': name, 'slot': 'weapon', 'type': wtype, 'rarity': 2, 'color': color, 'glow': True, 'model': {'kor_pala_agir': 'kor_pala', 'orman_kilic_b': 'orman_hanceri', 'mavi_kristal_b': 'mavi_kristal_kilic', 'zumrut_dalga_b': 'zumrut_dalga_kilic', 'gece_tasi_b': 'gece_tasi_kilic'}.get(key, key),
-                                   'len': 1.55 if wtype == 'staff' else (1.8 if key == 'stilize_mizrak' else 0.95), 'leaves': 5}
-            it.update({'name': name, 'classes': classes, 'lv': lv, 'atk': atk, 'price': lv * 25000, 'type': wtype})
+                it = items[key] = {'name': name, 'slot': 'weapon', 'type': wt, 'rarity': 2, 'color': color, 'glow': True, 'model': {'kor_pala_agir': 'kor_pala', 'orman_kilic_b': 'orman_hanceri', 'mavi_kristal_b': 'mavi_kristal_kilic', 'zumrut_dalga_b': 'zumrut_dalga_kilic', 'gece_tasi_b': 'gece_tasi_kilic', 'zumrut_asa_b': 'zumrut_asa', 'kanatli_kilic_b': 'kanatli_kilic'}.get(key, key),
+                                   'len': 1.55 if wt == 'staff' else (1.8 if key == 'stilize_mizrak' else 0.95), 'leaves': 5}
+            it.update({'name': name, 'classes': classes, 'lv': lv, 'atk': atk, 'price': lv * 25000, 'type': wt})
             first = n == 0
             if first: it['stoneDrop'] = [lv, lv + 14]
             else: it.pop('stoneDrop', None)
@@ -439,6 +440,11 @@ def build_items():
             where = 'Metin taşlarından nadiren düşer.' if first else 'Sadece evrimle elde edilir.'
             nxt = f" +9'da {steps[n + 1][1]} olur." if n + 1 < len(steps) else ' Zincirin son silahı.'
             it['desc'] = f"{', '.join(CLS_TR[c] for c in classes)} kullanır. {where}{nxt} Her yükseltme 5'er Mor, Yeşil ve Kırmızı Yaprak ister."
+    # eski zincir silahı: oyuncuların çantasında kalmış olabilir, kaybolmasın; zincirden çıktı ama +9'da Mor Gül Kılıcı'na dönüşmeye devam eder
+    if 'zumrut_dalga_kilic' not in items:
+        lg = dict(items['zumrut_dalga_b']); lg.update({'name': 'Zümrüt Dalga Kılıcı', 'lv': 60, 'atk': 230, 'price': 60 * 25000, 'evolve': 'mor_gul_kilic', 'evolved': True, 'model': 'zumrut_dalga_kilic',
+            'desc': "Eski zincir silahı (zincirde artık yok). +9'da Mor Gül Kılıcı olur."})
+        lg.pop('stoneDrop', None); items['zumrut_dalga_kilic'] = lg
     for k in ('kristal_kilic', 'ayaz_buyukkilic'):   # zincirden çıkarıldı: metinden düşmez, evrilmez (kristal_kilic yalnız Savaşçı başlangıç silahı)
         if k in items:
             items[k].pop('stoneDrop', None); items[k].pop('evolve', None)
