@@ -1675,7 +1675,7 @@ function applyCosmetics(p) {
     if (realWing || haloOn) {
       const w = realWing ? buildWings(realWing) : new THREE.Group();
       if (!realWing) w.userData.flap = () => {};
-      if (haloOn) { const hh = buildWings({ kind: 'halo', color: '#bfe3ff', glow: '#8fd0ff' }), f0 = w.userData.flap; w.add(hh); w.userData.flap = (tt, mv) => { f0 && f0(tt, mv); hh.userData.flap(tt, mv); }; }
+      if (haloOn) { const hh = buildWings({ kind: 'halo', color: '#bfe3ff', glow: '#8fd0ff', glowOnly: true }), f0 = w.userData.flap; w.add(hh); w.userData.flap = (tt, mv) => { f0 && f0(tt, mv); hh.userData.flap(tt, mv); }; }
       // kanat sırtta: karakterin baktığı yönün tersine, omuz hizasında
       const holder = new THREE.Group();
       holder.rotation.y = -FACE_OFFSET;

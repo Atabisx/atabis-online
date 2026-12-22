@@ -2470,3 +2470,6 @@ Yerdeki eşya simgesi satırında `key` yerine `d.key` yazılmalıydı (mühür 
 ### 9.346 Boss kendiliğinden saldırmaz, iksir efekti iksirin renginde
 - **Boss'lar:** `server/game/zone.js` — boş duran boss artık yakındaki oyuncuyu fark edip kovalamaz; sadece kendisine vurulunca saldırır. Normal yaratıkların davranışı aynı. (Dünya boss'u kendi yapay zekâsında, değişmedi.)
 - **İksir efekti:** içilen iksire göre renkli ışık: kırmızı iksir kırmızı, mavi iksir mavi, yeşil iksir yeşil (envanterden, hızlı can/mana düğmelerinden ve otomatik içişte). `client/js/game.js` `potionVfx(renk)`.
+
+### 9.347 +9 zırh: kanat yok, sadece parıltı
++9 zırhtaki ışık efektinden yarım kanatlar kaldırıldı; yalnız etrafta dönen parlak kıvılcımlar kalır (`glowOnly`, `cosmetics.js` + `game.js`).

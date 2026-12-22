@@ -50,7 +50,7 @@ function haloWings(w) {
       const f = new THREE.Mesh(g, add(i % 2 ? col : pale, 0.7)); f.rotation.z = sgn < 0 ? Math.PI - (0.15 + i * 0.2) : 0.15 + i * 0.2; grp.add(f);
     }
   }
-  wingsL.position.set(-0.3, 0.05, 0); wingsR.position.set(0.3, 0.05, 0); body.add(wingsL, wingsR);
+  wingsL.position.set(-0.3, 0.05, 0); wingsR.position.set(0.3, 0.05, 0); if (!w.glowOnly) body.add(wingsL, wingsR);   // glowOnly: kanat çizilmez, yalnız parıltı/kıvılcım
   // kıvılcımlar: halka çevresinde yavaşça dönen parlak noktalar
   const N = 36, pos = new Float32Array(N * 3), ph = [];
   for (let i = 0; i < N; i++) ph.push(Math.random() * 6.283);
