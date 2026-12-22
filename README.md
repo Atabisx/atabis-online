@@ -2454,3 +2454,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 - **Kutsama Kağıdı** (artı kağıdı) yeni modeli `kutsama_kagit.glb` (Switchback Ribbon Scroll). **Efsun Değiştirme Nesnesi** yeni modeli `efsun_degis_kagit.glb` (Ancient Bound Scroll, 34 MB → 5 MB). Biri öbürüyle değiştirilmek istenirse `tools/gen_data.py` içindeki `model` alanı yeterli.
 - **Işık Kanadı (kanat_hale)** eşyası, başlangıç seti ve "herkese hediye" kaldırıldı.
 - **+9 zırh efekti:** zırh +9 olunca omuzlardan açılan ışıklı yarım kanatlar ve dönen kıvılcımlar (eski Işık Kanadı görüntüsü) karakterde görünür; kanat takılıysa onunla birlikte çizilir. (`client/js/game.js`, kanat bloğu)
+
+### 9.342 Otomatik iksirlere simge
+Otomatik Kırmızı/Mavi İksir (24 saat, 48 saat, 1 ay) artık envanterde ve yerde kırmızı/mavi iksir modeliyle görünür (`iksir_kirmizi`, `iksir_mavi`).
