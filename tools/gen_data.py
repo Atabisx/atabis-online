@@ -183,7 +183,7 @@ def build_items():
     # efsun değiştirme: sadece boss'lardan düşer
     items['efsun_degis'] = {'name': 'Efsun Değiştirme Nesnesi', 'slot': 'use',
                             'desc': 'Efsunlu bir ekipmanın tüm efsunlarını yeniden belirler (efsun sayısı aynı kalır).',
-                            'lv': 1, 'price': 0, 'rarity': 2, 'color': '#4fd1c5', 'stack': 200, 'model': 'efsun_degistirme'}
+                            'lv': 1, 'price': 0, 'rarity': 2, 'color': '#4fd1c5', 'stack': 200, 'model': 'efsun_degis_kagit'}
     # balıkçılık
     # kazma: herkes girişte alır; Taş Ocağı'nda elde görünür, saldırı düğmesiyle taşlara vurulur
     items['kazma'] = {'name': 'Kazma', 'slot': 'use', 'type': 'pickaxe', 'desc': "Taş Ocağı'nda taş kırmak için. Her girişte yoksa yeniden verilir; Taş Ocağı'nda saldırı düğmesiyle taşlara vurursun.", 'lv': 1, 'price': 0, 'rarity': 1, 'color': '#9aa0a6', 'len': 0.9}
@@ -291,8 +291,6 @@ def build_items():
              ('kanat_mavi_ejder', 'Mavi Ejder Kanadı', 'model', '#2a9ad8', '#3fb8ff', 70, 0, 2, {'atk': 32, 'hp': 380, 'mp': 200, 'def': 14}),
              ('kanat_altin_anka', 'Altın Anka Kanadı', 'model', '#e8b54a', '#7fd8ff', 1, 0, 2, {'atk': 34, 'hp': 400, 'mp': 260, 'def': 12}),
              ('kanat_beyaz_melek', 'Beyaz Melek Kanadı', 'model', '#f4f1ea', '#fff4d8', 75, 0, 2, {'atk': 36, 'hp': 400, 'mp': 240, 'def': 14})]
-    items['kanat_hale'] = {'name': 'Işık Kanadı', 'slot': 'wings', 'lv': 1, 'price': 0, 'rarity': 3, 'color': '#bfe3ff', 'hp': 120, 'mp': 80, 'def': 4,
-                            'wing': {'kind': 'halo', 'color': '#bfe3ff', 'glow': '#8fd0ff'}, 'desc': 'Omuzlarından açılan ışıklı yarım kanatlar ve çevrende dönen kıvılcımlar. Herkese hediye; Parlak, Kadim ve Ölümsüz kademelerine evrimleşir.'}
     for key, name, kind, color, glow, lv, pr, rar, st in WINGS:
         items[key] = {'name': name, 'slot': 'wings', 'lv': lv, 'price': pr or 5000000, 'rarity': rar, 'color': color,
                       'wing': {'kind': kind, 'color': color, 'glow': glow, **({'model': key, 'scale': {'kanat_mavi_ejder': 0.85, 'kanat_altin_anka': 1.4, 'kanat_beyaz_melek': 1.3}.get(key, 1.15), **({'flap': 'up'} if key in ('kanat_melek', 'kanat_altin_anka') else {})} if kind == 'model' else {})}, 'desc': 'Sırtına takılan kanat. ' + ('Sadece boss\'lardan düşer.' if not pr else 'Kostümcüden alınır, boss\'lardan da düşebilir.'), **st}
@@ -400,7 +398,7 @@ def build_items():
                       'lv': 1, 'price': 400, 'rarity': 1, 'color': color, 'stack': 200}
     # Kutsama Kağıdı: demircide yükseltme başarısız olursa eşya seviyesi düşmez
     items['kutsama'] = {'name': 'Kutsama Kağıdı', 'slot': 'use', 'desc': 'Demircide yükseltme başarısız olursa eşyanın artısı düşmez (kağıt harcanır).',
-                        'lv': 1, 'price': 75000, 'rarity': 2, 'color': '#f2e2a0', 'stack': 200}
+                        'lv': 1, 'price': 75000, 'rarity': 2, 'color': '#f2e2a0', 'stack': 200, 'model': 'kutsama_kagit'}
 
     # ---- silah dönüşüm zincirleri (kullanıcı belirledi): +9'da demircide sıradaki silaha dönüşür ----
     # (anahtar, ad, sv, saldırı); ilk basamak metin taşından düşer, diğerleri sadece evrimle elde edilir

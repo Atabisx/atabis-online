@@ -1665,13 +1665,17 @@ function wingAnchor(p) {
 function applyCosmetics(p) {
   const tf = !!p.look.tf;
   if (!!p.tfOn !== tf) { p.tfOn = tf; p.group.scale.setScalar(tf ? 1.3 : 1); }
-  const wk = p.look.wings ? p.look.wings + ':' + (p.look.wingEvo || 0) : null, wk0 = p.look.wings, wevo = p.look.wingEvo || 0, pk0 = p.look.pet, pevo = p.look.petEvo || 0, pk = pk0 ? pk0 + ':' + pevo : null;
+  const haloOn = ((p.look.up && p.look.up.armor) || 0) >= 9;   // +9 zırh: omuzlardan açılan ışık kanatları ve dönen kıvılcımlar
+  const wk = (p.look.wings ? p.look.wings + ':' + (p.look.wingEvo || 0) : null) || haloOn ? (p.look.wings ? p.look.wings + ':' + (p.look.wingEvo || 0) : '') + (haloOn ? '|h' : '') : null, wk0 = p.look.wings, wevo = p.look.wingEvo || 0, pk0 = p.look.pet, pevo = p.look.petEvo || 0, pk = pk0 ? pk0 + ':' + pevo : null;
   if (p.wingKey !== wk) {
     if (p.wings) p.group.remove(p.wings);
     p.wings = null; p.wingKey = wk;
     const d = ITEMS[wk0];
-    if (d && d.wing && d.wing.kind !== 'halo') {   // 'halo' (herkese hediye Işık Kanadı) küçük kanatları artık çizilmez; eşya ve statları durur
-      const w = buildWings(d.wing);
+    const realWing = d && d.wing && d.wing.kind !== 'halo' ? d.wing : null;
+    if (realWing || haloOn) {
+      const w = realWing ? buildWings(realWing) : new THREE.Group();
+      if (!realWing) w.userData.flap = () => {};
+      if (haloOn) { const hh = buildWings({ kind: 'halo', color: '#bfe3ff', glow: '#8fd0ff' }), f0 = w.userData.flap; w.add(hh); w.userData.flap = (tt, mv) => { f0 && f0(tt, mv); hh.userData.flap(tt, mv); }; }
       // kanat sırtta: karakterin baktığı yönün tersine, omuz hizasında
       const holder = new THREE.Group();
       holder.rotation.y = -FACE_OFFSET;

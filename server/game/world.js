@@ -216,10 +216,6 @@ function createWorld(io) {
   function giveSkyGifts(p) {
     p.quests = p.quests || {};
     if (p.quests.sky1) return;
-    if (R.ITEMS.kanat_hale) {
-      if (!p.equip.wings) p.equip.wings = { uid: p.nextUid++, key: 'kanat_hale' };
-      else if (p.equip.wings.key !== 'kanat_hale' && !p.inventory.some((i) => i.key === 'kanat_hale') && p.inventory.length < R.invSize(p)) p.inventory.push({ uid: p.nextUid++, key: 'kanat_hale', n: 1 });
-    }
     if (R.ITEMS.bulut_muhru && !p.inventory.some((i) => i.key === 'bulut_muhru') && p.inventory.length < R.invSize(p)) p.inventory.push({ uid: p.nextUid++, key: 'bulut_muhru', n: 1 });
     p.quests.sky1 = 1;
   }

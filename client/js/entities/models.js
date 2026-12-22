@@ -670,6 +670,7 @@ export const ITEM_MODELS = {
   gumus_tac: { armor: true, fit: 0.5, y: 0 }, kutsal_tac: { armor: true, fit: 0.5, y: 0 },
   // efsun nesneleri ve ruh taşları (kullanıcının modelleri)
   yumurta_pet: { armor: true, fit: 0.5, y: 0 },
+  kutsama_kagit: { armor: true, fit: 0.5, y: 0 }, efsun_degis_kagit: { armor: true, fit: 0.55, y: 0 },
   efsun_nesnesi: { armor: true, fit: 0.55, y: 0 }, efsun_degistirme: { armor: true, fit: 0.55, y: 0 },
   tas_kritik: { armor: true, fit: 0.5, y: 0 }, tas_deli: { armor: true, fit: 0.5, y: 0 }, tas_hiz: { armor: true, fit: 0.5, y: 0 },
   // özel zırhlar ve Uşak Ceketi (kullanıcının modelleri; simge, yerde ve panelde görünür)

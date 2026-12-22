@@ -396,7 +396,7 @@ function startKit(cls) {
   const w = (ITEMS[START_WEAPON[cls]] && START_WEAPON[cls]) || (cls === 'saman' ? 'staff9' : 'sword9');
   return {
     // +9 zırh, kolye, küpe, ayakkabı ve silah (görünüşleri uyumlu: Kristal takım); miğfer ve kalkan +0
-    equip: { wings: ['kanat_hale', 0], weapon: [w, 9], armor: ['armor9', 9], necklace: ['necklace9', 9], earring: ['earring9', 9], helmet: ['helmet9', 0], shield: ['shield9', 0] },
+    equip: { weapon: [w, 9], armor: ['armor9', 9], necklace: ['necklace9', 9], earring: ['earring9', 9], helmet: ['helmet9', 0], shield: ['shield9', 0] },
     inv: [['at_muhru', 1], ['bulut_muhru', 1], ['isin_yuzugu', 1], ['p_hp3', 100], ['p_mp3', 100], ['p_green', 5]],
   };
 }
