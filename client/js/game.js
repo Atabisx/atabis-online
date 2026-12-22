@@ -4404,8 +4404,9 @@ export function startGame(sock, opts = {}) {
   socket.on('playerJoin', (p) => { const o = createPlayer(p); if (p.mounted) setMount(o, p.mounted); log(`<b>${esc(p.name)}</b> haritaya geldi.`); });
   socket.on('playerLeave', ({ id }) => removePlayer(id));
   socket.on('playerLevel', ({ id, level }) => { const p = players[id]; if (p) { p.level = level; updateLabelText(p); levelUpFx(p); } });
-  socket.on('playerDied', ({ id }) => { const p = players[id]; if (p) p.dead = true; });
+  socket.on('playerDied', ({ id }) => { const p = players[id]; if (p) { if (!p.dead && id !== myId) sfx.playerDeath(p.cls, p.group.position); p.dead = true; } });
   socket.on('died', ({ village }) => {
+    if (!amDead) sfx.playerDeath(players[myId] && players[myId].cls);   // kendi ölüm sesin
     amDead = true;
     if (auto.on) setAuto(false);   // ölünce otomatik av durur
     document.getElementById('deadText').textContent = `Köyde başlarsan ${village} içinde tam canla, burada başlarsan yarım canla doğarsın.`;

@@ -25,7 +25,7 @@ function init() {
 }
 
 // ---------- örnek sesler ----------
-const SAMPLE_NAMES = ['swing_sword0', 'swing_sword1', 'swing_sword2', 'swing_heavy0', 'swing_heavy1', 'swing_dagger0', 'swing_dagger1', 'swing_staff',
+const SAMPLE_NAMES = ['death_male', 'death_female', 'swing_sword0', 'swing_sword1', 'swing_sword2', 'swing_heavy0', 'swing_heavy1', 'swing_dagger0', 'swing_dagger1', 'swing_staff',
   'bow_shot', 'qi0', 'qi1', 'qi2', 'hit_flesh0', 'hit_flesh1', 'hit_flesh2', 'hit_crit', 'hit_stone', 'hit_armor', 'hit_arrow',
   ...['hya0', 'hya2', 'hya3', 'hya4', 'hya5', 'hya7', 'sharp1', 'myst0'].map((n) => 'voice_' + n),   // kadın sesleri
   ...['ha0', 'ha1', 'ha2', 'ha3', 'ha4', 'ha6', 'ha7', 'ha8', 'hya1', 'hya6', 'sharp0', 'myst1'].map((n) => 'voice_' + n),
@@ -292,6 +292,13 @@ export function die(boss, pos) {
     noise({ dur: 1.2, vol: 0.35, type: 'lowpass', f0: 600, f1: 80, a: 0.02 });
     [0, 4, 7, 12].forEach((n, i) => tone({ type: 'triangle', f0: NOTE(67 + n), t: 0.5 + i * 0.09, dur: 0.4, vol: 0.12 }));
   }
+}
+// oyuncu ölüm çığlığı (gerçek kayıt): erkek sınıflar (Şövalye, Lanetli, Paladin, İblis) erkek sesi, diğerleri kadın sesi. pos yoksa kendi ölümün (tam ses)
+const MALE_CLS = ['savasci', 'sura', 'paladin', 'iblis'];
+export function playerDeath(cls, pos = null) {
+  if (!ready()) return;
+  const v = near(pos, 28); if (v <= 0) return;
+  play(MALE_CLS.includes(cls) ? 'death_male' : 'death_female', 0.9 * v, 0, 1);
 }
 // metin taşı kırıldı
 export function stoneBreak(pos) {

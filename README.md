@@ -2435,3 +2435,6 @@ Atabis Köyü'nde (harita 0): akçaağaçlar, market havuzu (çeşme) ve köy d�
 
 ### 9.336 Siyah ekran kök sebebi
 - Telefon hata kutusu: `Failed to resolve module specifier "three" ... blocked by a null value`. Import map adresleri `vendor/…` biçiminde (başında `./` yok) olduğu için tarayıcı bunları geçersiz sayıp `null` yapıyordu. Adresler `./vendor/three/…` yapıldı (headless Chrome'da `import 'three'` çözümlemesi doğrulandı). Aynı hata APK'da da oyunu açıyordu. sw v232.
+
+### 9.337 Oyuncu ölüm sesleri
+- `audio/sfx/death_male.wav` (erkek) ve `death_female.wav` (kadın): karakter ölünce çalar (kendi ölümün tam ses, başkasının ölümü yakınlığa göre). Erkek: Şövalye, Lanetli, Paladin, İblis; diğer sınıflar kadın sesi. `audio.js` `playerDeath(cls, pos)`. sw v233.
