@@ -3781,17 +3781,7 @@ function autoStep(me, now, dt) {
   }
   auto.best = d; auto.stuckT = 0;
   if (me.swingT <= 0) attack();
-  // hazır becerileri sırayla kullan (iyileştirme sadece can azken)
-  if (now - auto.skill > 700) {
-    auto.skill = now;
-    for (const sk of mySkills()) {
-      const lv = skillState.levels[sk.key] || 0; if (!lv) continue;
-      const c = skillCdUntil[sk.key]; if (c && c.until > now) continue;
-      if (myMp < (sk.mp || 0) + (sk.mpLv || 0) * (lv - 1)) continue;
-      if (sk.target === 'heal' && myHpFrac > 0.6) continue;
-      useSkill(sk.key); break;
-    }
-  }
+  // oto avda beceri kullanılmaz: sadece normal vuruş (kullanıcı isteği)
   return null;
 }
 

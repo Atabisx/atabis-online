@@ -2473,3 +2473,6 @@ Yerdeki eşya simgesi satırında `key` yerine `d.key` yazılmalıydı (mühür 
 
 ### 9.347 +9 zırh: kanat yok, sadece parıltı
 +9 zırhtaki ışık efektinden yarım kanatlar kaldırıldı; yalnız etrafta dönen parlak kıvılcımlar kalır (`glowOnly`, `cosmetics.js` + `game.js`).
+
+### 9.348 Oto av sadece vurur
+Oto av (OTO AV) artık beceri kullanmaz (iyileştirme dahil); yalnız normal saldırı yapar. Elle becerilere basmak eskisi gibi çalışır.
