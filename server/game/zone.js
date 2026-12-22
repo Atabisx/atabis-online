@@ -594,7 +594,7 @@ class Zone {
       }
       if (d.worldBoss) continue;   // dünya boss'unun yapay zekâsı worldboss.js'te
       // saldırgan yaratık yakındaki oyuncuyu fark eder
-      if (m.state === 'idle' && d.aggro > 0) {
+      if (m.state === 'idle' && d.aggro > 0 && !d.boss) {   // boss'lar kendiliğinden saldırmaz; yalnız kendilerine vurulunca kovalar
         let best = null, bd = d.aggro;
         for (const p of alivePlayers) { const dd = dist(m, p); if (dd < bd) { best = p; bd = dd; } }
         if (best) { m.state = 'chase'; m.target = best; }

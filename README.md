@@ -2466,3 +2466,7 @@ Oyun dosyaları indirilirken (`predl.js`) arkadaki karakter/efekt sesleri çalma
 
 ### 9.345 Hata düzeltme: `key is not defined` (game.js:5491)
 Yerdeki eşya simgesi satırında `key` yerine `d.key` yazılmalıydı (mühür kontrolleri). Hata her yerdeki eşya çiziminde kırmızı kutuya düşüyordu; düzeltildi.
+
+### 9.346 Boss kendiliğinden saldırmaz, iksir efekti iksirin renginde
+- **Boss'lar:** `server/game/zone.js` — boş duran boss artık yakındaki oyuncuyu fark edip kovalamaz; sadece kendisine vurulunca saldırır. Normal yaratıkların davranışı aynı. (Dünya boss'u kendi yapay zekâsında, değişmedi.)
+- **İksir efekti:** içilen iksire göre renkli ışık: kırmızı iksir kırmızı, mavi iksir mavi, yeşil iksir yeşil (envanterden, hızlı can/mana düğmelerinden ve otomatik içişte). `client/js/game.js` `potionVfx(renk)`.

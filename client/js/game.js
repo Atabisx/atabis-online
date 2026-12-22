@@ -1244,7 +1244,7 @@ function updateHolo(p, t) {
   }
   holoU.uT.value = t;
 }
-function potionVfx() { const me = players[myId]; if (me) fx.vtPotion(me.group.position); }
+function potionVfx(col) { const me = players[myId]; if (me) fx.vtPotion(me.group.position, col || undefined); }   // col: içilen iksirin rengi (kırmızı/mavi/yeşil)
 function updateAuras(p, dt, t) {
   if (!p.weaponAura && !p.armorAura) return;
   const me = players[myId];
@@ -3190,7 +3190,7 @@ detailEl.addEventListener('click', (e) => {
   if (b.dataset.act === 'unequip') socket.emit('unequip', selected.slot);
   if (b.dataset.act === 'drop') socket.emit('dropItem', selected.uid);
   if (b.dataset.act === 'openall' && it) { socket.emit('openAll', it.uid); sfx.click(); return; }
-  if (b.dataset.act === 'use' && it) { socket.emit('useItem', it.uid); if (ITEMS[it.key] && ITEMS[it.key].slot === 'potion') sfx.potion(); potionVfx(); return; }
+  if (b.dataset.act === 'use' && it) { socket.emit('useItem', it.uid); if (ITEMS[it.key] && ITEMS[it.key].slot === 'potion') sfx.potion(); potionVfx(ITEMS[it.key] && (ITEMS[it.key].slot === 'potion' || ITEMS[it.key].timed) ? ITEMS[it.key].color : null); return; }
   if (b.dataset.act === 'pearl' && it) { socket.emit('pearl', it.uid); return; }
   if (b.dataset.act === 'enchant') { socket.emit('enchant', selected.slot ? { slot: selected.slot } : { uid: selected.uid }); return; }
   if (b.dataset.act === 'reroll') { socket.emit('reroll', selected.slot ? { slot: selected.slot } : { uid: selected.uid }); return; }
@@ -3385,9 +3385,9 @@ function updatePotionButton() {
   document.getElementById('mpBtn').classList.toggle('empty', m === 0);
   if (typeof updateToolButtons === 'function') updateToolButtons();
 }
-potBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); if (socket) { socket.emit('usePotion', 'hp'); if (!potBtn.classList.contains('empty')) { sfx.potion(); potionVfx(); } } });
+potBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); if (socket) { socket.emit('usePotion', 'hp'); if (!potBtn.classList.contains('empty')) { sfx.potion(); potionVfx('#ff3b30'); } } });
 const mpBtn = document.getElementById('mpBtn');
-mpBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); if (socket) { socket.emit('usePotion', 'mp'); if (!mpBtn.classList.contains('empty')) { sfx.potion(); potionVfx(); } } });
+mpBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); if (socket) { socket.emit('usePotion', 'mp'); if (!mpBtn.classList.contains('empty')) { sfx.potion(); potionVfx('#3d8fe0'); } } });
 const mpBarEl = document.getElementById('mpbar'), mpTextEl = document.getElementById('mptext');
 function setMp(mp, max) {
   mpBarEl.style.width = Math.max(0, Math.min(100, 100 * mp / max)) + '%';
@@ -3759,7 +3759,7 @@ function autoStep(me, now, dt) {
   if (!auto.on || amDead || !me) return null;
   const pos = me.group.position;
   // iksirler
-  if (myHpFrac < 0.4 && now - auto.pot > 1500 && !potBtn.classList.contains('empty')) { auto.pot = now; socket.emit('usePotion', 'hp'); sfx.potion(); potionVfx(); }
+  if (myHpFrac < 0.4 && now - auto.pot > 1500 && !potBtn.classList.contains('empty')) { auto.pot = now; socket.emit('usePotion', 'hp'); sfx.potion(); potionVfx('#ff3b30'); }
   if (myMp / myMpMax < 0.15 && now - auto.mpPot > 2500 && !mpBtn.classList.contains('empty')) { auto.mpPot = now; socket.emit('usePotion', 'mp'); }
   let tp = auto.target && autoTargetPos(auto.target);
   if (!tp || now - auto.pick > 2500) {
