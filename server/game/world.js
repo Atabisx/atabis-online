@@ -880,6 +880,12 @@ function createWorld(io) {
         sendInv(p);
         return;
       }
+      if (it.key === 'sandik_yaprak') {   // Yaprak Sandığı: 1-3 yaprak (tek renk)
+        const k = R.LEAVES[Math.floor(Math.random() * R.LEAVES.length)], n = 1 + Math.floor(Math.random() * 3);
+        if (!freeSlotsFor(p, k, n)) { notice(p, 'Envanterin dolu!'); return; }
+        consume(it); addItem(p, k, n);
+        notice(p, `Yaprak Sandığından ${R.ITEMS[k].name} x${n} çıktı.`); sendInv(p); return;
+      }
       if (it.key === 'sandik_kis') {   // Kış Etkinliği Sandığı (kardan.js)
         const out = events.kardan.chestRollFor();
         if (p.inventory.length - 1 + out.length > R.invSize(p)) { notice(p, 'Envanterin dolu! (en az ' + out.length + ' boş yer gerekli)'); return; }

@@ -269,6 +269,7 @@ def build_items():
     items['anka_muhru'] = {'name': 'Anka Kuşu Mührü', 'slot': 'use', 'desc': 'Kullanınca Anka Kuşuna biner ya da iner; havada süzülürsün. Üstünde saldırabilir ve beceri kullanabilirsin. Boss Vadisi bosslarından nadiren düşer.', 'lv': 60, 'price': 0, 'rarity': 5, 'color': '#4fbf8a'}
     items['savasati_muhru'] = {'name': 'Kızıl Savaş Atı Mührü', 'slot': 'use', 'desc': 'Kullanınca Kızıl Savaş Atına biner ya da iner. Üstünde saldırabilir ve beceri kullanabilirsin; at kadar hızlısın. Boss Vadisi 2\'deki Kızıl Savaş Atı boss\'undan düşer.', 'lv': 40, 'price': 0, 'rarity': 4, 'color': '#c0461a'}
     # ---- Kış Etkinliği (Kardan Adam Avı) ödülleri: Kar Kristali ile satın alınır (server/game/kardan.js) ----
+    items['sandik_yaprak'] = {'name': 'Yaprak Sandığı', 'slot': 'use', 'chestKind': 'yaprak', 'desc': 'Aç: 1-3 adet yaprak (mor, mavi ya da kırmızı) çıkar. Balıklardan düşer.', 'lv': 1, 'price': 2000, 'rarity': 2, 'color': '#5fcf6a', 'stack': 50}
     items['sandik_kis'] = {'name': 'Kış Etkinliği Sandığı', 'slot': 'use', 'chestKind': 'kis', 'desc': 'Aç: iksirler, yaprak, kanat tüyü, Kutsama, Efsun Değiştirme ve nadiren inci çıkar. Kardan Adam Avı etkinliğinden.', 'lv': 1, 'price': 0, 'rarity': 3, 'color': '#9fe0ff', 'stack': 50}
     items['kostum_noel'] = {'name': 'Noel Kostümü', 'slot': 'costume', 'lv': 1, 'price': 0, 'rarity': 3, 'color': '#c4161c', 'tint': '#c4161c', 'atk': 20, 'hp': 300,
                             'desc': 'Kırmızı Noel kıyafeti (sınıf kıyafeti kırmızıya boyanır). Kardan Adam Avı ödülü.'}

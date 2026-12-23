@@ -2518,3 +2518,6 @@ Metin2 tarzı, sunucuda doğrulanan yeni etkinlik. Her gün 17:00'de (İstanbul)
 
 ### 9.354 Cevherler yalnız metin taşından
 Yakut, Safir, Zümrüt ve Ametist artık balıkçılıktan düşmez; her metin taşı kırıldığında %5 ihtimalle bunlardan biri düşer (Kabak/Yılbaşı etkinlik metinlerinde düşmez). Sunucuda `node --check` yapıldı, oyunda denenmedi.
+
+### 9.355 Balık içi sadeleştirildi + Yaprak Sandığı
+Balık açınca: çoğu boş; %50 Küçük Kırmızı İksir (1-2), %5 inci (beyaz/mavi/kırmızı), %5 **Yaprak Sandığı** (yeni eşya `sandik_yaprak`: açınca tek renk 1-3 yaprak). Yang, efsun, pet yumurtası, otomatik iksir vb. kaldırıldı. `node --check` yapıldı, oyunda denenmedi.

@@ -52,28 +52,22 @@ function createPremium(W) {
     sendInv(p); sendTimed(p); save(p);
   }
 
-  // balık aç: her içerik ayrı şansla (efsun %15, değiştirme %25, yaprak %15, inci %5, pet sandığı %5, iksir çoğu zaman, az yang)
+  // balık aç: çoğu boş; %50 Küçük Kırmızı İksir, %5 inci, %5 Yaprak Sandığı
   function openFish(p, it, def, count) {
     const n = Math.max(1, Math.min(count || 1, it.n || 1, 50));
     const got = new Map(); let yang = 0, opened = 0, full = false;
     const give = (key, q = 1) => { if (!R.ITEMS[key]) return true; if (!freeSlotsFor(p, key, q)) return false; addItem(p, key, q); got.set(key, (got.get(key) || 0) + q); return true; };
     for (let i = 0; i < n; i++) {
       const roll = [];
-      if (Math.random() < 0.15) roll.push(['efsun', 1]);
-      if (Math.random() < 0.25) roll.push(['efsun_degis', 1]);
-      if (Math.random() < 0.15) roll.push([R.LEAVES[Math.floor(Math.random() * R.LEAVES.length)], rnd(1, 2)]);
-      if (Math.random() < 0.05) roll.push(['pet_yumurta', 1]);
-      // inci: her balıkta %5 (beyaz çoğu zaman, mavi ara sıra, kırmızı nadir); demircide evrim ve inci dönüştürmede kullanılır
+      // Balığın içi: çoğu boş. %50 Küçük Kırmızı İksir, %5 inci, %5 Yaprak Sandığı
+      if (Math.random() < 0.5) roll.push(['p_hp1', rnd(1, 2)]);
       if (Math.random() < 0.05) { const r = Math.random(); roll.push([r < 0.72 ? 'inci_beyaz' : r < 0.95 ? 'inci_mavi' : 'inci_kirmizi', 1]); }
-      // cevherler (Yakut/Safir/Zümrüt/Ametist) artık yalnız metin taşlarından düşer (zone.js)
-      if (Math.random() < 0.75) roll.push([potFor(p.level, Math.random() < 0.4), rnd(1, 3)]);
-      const ap = autoPotionRoll(); if (ap) roll.push([ap, 1]);
+      if (Math.random() < 0.05) roll.push(['sandik_yaprak', 1]);
       // eşyalar sığmıyorsa bu balık açılmaz
       const sim = { inventory: p.inventory.map((x) => ({ ...x })), nextUid: p.nextUid, quests: p.quests };
       if (!roll.every(([k, q]) => !R.ITEMS[k] || addItem(sim, k, q))) { full = true; break; }
       it.n = (it.n || 1) - 1; if (it.n <= 0) p.inventory.splice(p.inventory.indexOf(it), 1);
       for (const [k, q] of roll) give(k, q);
-      if (Math.random() < 0.45) yang += rnd(10, 40) * (def.open || 1);     // biraz para (çok değil)
       opened++;
       if (it.n <= 0) break;
     }
