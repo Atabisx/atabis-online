@@ -177,8 +177,10 @@ const logEl = document.getElementById('log');
 function log(html) {
   const d = document.createElement('div'); d.innerHTML = html;
   logEl.appendChild(d);
-  while (logEl.children.length > 5) logEl.firstChild.remove();
+  while (logEl.children.length > 60) logEl.firstChild.remove();   // geçmiş: kutuya basınca açılır; kapalıyken son 2 satır görünür
+  if (logEl.classList.contains('open')) logEl.scrollTop = logEl.scrollHeight;
 }
+logEl.addEventListener('click', () => { logEl.classList.toggle('open'); logEl.scrollTop = logEl.scrollHeight; });
 
 
 // ---------- metin taşları ----------
@@ -2913,6 +2915,7 @@ function itemIcon(key, def, size = 26, slot) {
 // site resimleri için: tarayıcıda window.__itemIcon('anahtar') çağrılırsa eşyanın 3D simgesi (dataURL) döner, çizilene kadar null
 window.__itemIcon = (key) => { const def = ITEMS[key]; if (!def) return null; const b = iconBuilder(key, def); return b ? icons.iconURL(key, b, ICON_POSE[def.slot]) : null; };
 icons.onIconsReady(() => {
+  setPotIcons();
   if (inv && inv.inventory && !mountBtn.querySelector('img')) updateToolButtons();
   if (invEl.classList.contains('open')) renderInv();
   if (document.getElementById('shop').classList.contains('open')) renderShop();
@@ -3376,7 +3379,16 @@ function setHp(hp, max) {
   hpText.textContent = `${hp} / ${max}`;
 }
 const potBtn = document.getElementById('potBtn');
+function setPotIcons() {   // hızlı iksir düğmeleri: envanterdeki gibi 3D iksir şişesi
+  for (const [id, key] of [['potBtn', 'p_hp3'], ['mpBtn', 'p_mp3']]) {
+    const btn = document.getElementById(id); if (!btn || !ITEMS[key]) continue;
+    const html = itemIcon(key, ITEMS[key], 40); if (!html.startsWith('<img')) continue;
+    let h = btn.querySelector('.pico'); if (!h) { const sv = btn.querySelector('svg'); if (sv) sv.remove(); h = document.createElement('span'); h.className = 'pico'; btn.prepend(h); }
+    if (h.dataset.k !== key) { h.innerHTML = html; h.dataset.k = key; }
+  }
+}
 function updatePotionButton() {
+  setPotIcons();
   const n = inv.inventory.filter((i) => i.key && i.key.startsWith('p_hp')).reduce((a, i) => a + (i.n || 1), 0);
   document.getElementById('potCount').textContent = n;
   potBtn.classList.toggle('empty', n === 0);
@@ -4958,13 +4970,21 @@ function snapFace(o) {
   const rt = new THREE.WebGLRenderTarget(W, H, { samples: 4 });
   const saved = [], keepOn = new Set(); o.group.traverse((x) => keepOn.add(x)); let up = o.group.parent; while (up) { keepOn.add(up); up = up.parent; }
   scene.traverse((x) => { if (x.isLight || keepOn.has(x) || x === scene) return; saved.push([x, x.visible]); x.visible = false; });
-  o.group.traverse((x) => { if (x.isSprite) { saved.push([x, x.visible]); x.visible = false; } });
-  const box = new THREE.Box3().setFromObject(o.group), top = box.max.y, gp = o.group.position, ry = o.group.rotation.y;
-  const cam = new THREE.PerspectiveCamera(24, 1, 0.05, 30), hy = top - 0.2;
-  cam.position.set(gp.x - Math.sin(ry) * 1.35, hy + 0.05, gp.z - Math.cos(ry) * 1.35); cam.lookAt(gp.x, hy, gp.z);
+  o.group.traverse((x) => { if (x.isSprite || x.isPoints || (x.isMesh && x.material && x.material.blending === THREE.AdditiveBlending)) { saved.push([x, x.visible]); x.visible = false; } });
+  // yüz: kafa kemiğinden hizala (efekt/kanat/kıvılcımlar sınır kutusunu şişirip kamerayı boşluğa kaydırmasın)
+  const gp = o.group.position, ry = o.group.rotation.y;
+  let head = null; o.group.traverse((x) => { if (!head && x.isBone && /(^|[^a-z])head$/i.test(x.name.replace(/^mixamorig:?/i, ''))) head = x; });
+  o.group.updateMatrixWorld(true);
+  const hv = new THREE.Vector3(); if (head) head.getWorldPosition(hv); else hv.set(gp.x, gp.y + 1.55, gp.z);
+  let htop = null; o.group.traverse((x) => { if (!htop && x.isBone && /headtop/i.test(x.name)) htop = x; });
+  const hh = head && htop ? Math.max(0.05, htop.getWorldPosition(new THREE.Vector3()).distanceTo(hv)) : 0.2;
+  const fy = hv.y + hh * 0.5, h0 = ry - FACE_OFFSET, d = hh * 4.2;
+  const cam = new THREE.PerspectiveCamera(28, 1, 0.02, 30);
+  cam.position.set(hv.x + Math.sin(h0) * d, fy + 0.02, hv.z + Math.cos(h0) * d); cam.lookAt(hv.x, fy, hv.z);
+  const hy = fy;
   const bg = scene.background, fog = scene.fog, hi = hemi.intensity, si = sun.intensity, cc = new THREE.Color(), ca = renderer.getClearAlpha(); renderer.getClearColor(cc);
   scene.background = null; scene.fog = null; hemi.intensity = 1.3; sun.intensity = 2.4;
-  const sp = sun.position.clone(); sun.position.set(gp.x + 4, hy + 6, gp.z + 8);
+  const sp = sun.position.clone(); sun.position.set(hv.x + 4, hy + 6, hv.z + 8);
   renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, cam); renderer.setRenderTarget(null);
   const buf = new Uint8Array(W * H * 4); renderer.readRenderTargetPixels(rt, 0, 0, W, H, buf); rt.dispose();
   scene.background = bg; scene.fog = fog; hemi.intensity = hi; sun.intensity = si; sun.position.copy(sp); renderer.setClearColor(cc, ca);

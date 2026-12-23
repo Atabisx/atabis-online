@@ -216,7 +216,7 @@ function createWorld(io) {
   function giveSkyGifts(p) {
     p.quests = p.quests || {};
     if (p.quests.sky1) return;
-    if (R.ITEMS.bulut_muhru && !p.inventory.some((i) => i.key === 'bulut_muhru') && p.inventory.length < R.invSize(p)) p.inventory.push({ uid: p.nextUid++, key: 'bulut_muhru', n: 1 });
+    // Bulut Mührü artık hediye edilmez (yalnız oyundan kazanılır)
     p.quests.sky1 = 1;
   }
   function setupGm(p) {

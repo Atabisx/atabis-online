@@ -1,3 +1,4 @@
+import { hold } from './audio.js';
 // Metin2 tarzı yükleme ekranı: dönen resim + ipucu + ilerleme çubuğu
 const TIPS = [
   ['Metin Taşları', 'Metin taşlarını kır: ruh ve mücevher taşları düşer; ilk dönüşüm silahları sadece metinlerden çıkar.', 'mucevher_yakut'],
@@ -24,6 +25,7 @@ function tip() {
 export function loadingShow() {
   clearInterval(timer); clearInterval(pt);
   idx = Math.floor(Math.random() * TIPS.length); prog = 0; startAt = Date.now();
+  hold(true, 'load');   // yükleme ekranı açıkken arkadaki karakter seçme sesleri çalmaz
   const el = $('loadScr'); el.classList.remove('out'); el.classList.add('show');
   tip(); timer = setInterval(tip, 4500);
   setBar(0);
@@ -35,6 +37,6 @@ export function loadingHide() {
   const wait = Math.max(0, 2200 - (Date.now() - startAt));   // en az ~2 sn görünsün ki ipucu okunabilsin
   setTimeout(() => {
     const el = $('loadScr'); el.classList.add('out');
-    setTimeout(() => { el.classList.remove('show'); clearInterval(timer); }, 520);
+    setTimeout(() => { el.classList.remove('show'); clearInterval(timer); hold(false, 'load'); }, 520);
   }, wait);
 }

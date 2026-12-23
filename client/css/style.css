@@ -1214,3 +1214,15 @@ body.desk #mineBtn { bottom: 100px; }
 #expAmt { position: fixed; right: 70px; top: 22px; padding: 4px 12px; font-size: 12px; font-weight: 800; color: #9fe0ff; }
 #potBtn svg, #mpBtn svg { width: 40px; height: 40px; }
 #iconBar { max-width: 190px; min-width: 0; width: 170px; justify-content: center; }
+
+/* sohbet/sistem kutusu: kapalıyken 2 satır, basınca geçmiş açılır */
+#log { pointer-events: auto; cursor: pointer; }
+#log:empty { display: none; }
+#log:not(.open) div:nth-last-child(n+3) { display: none; }
+#log.open { max-height: 44vh; overflow-y: auto; background: rgba(14,16,13,0.85); -webkit-overflow-scrolling: touch; }
+#potBtn .pico, #mpBtn .pico { display: flex; align-items: center; justify-content: center; pointer-events: none; }
+#potBtn .pico img { width: 52px; height: 52px; } #mpBtn .pico img { width: 46px; height: 46px; }
+/* oto av düğmesi menü düğmeleriyle çakışmasın: sol üstte menü satırının hemen altına */
+#autoBtn { left: 12px; top: 190px; bottom: auto; width: 46px; height: 46px; }
+#autoBtn b { font-size: 12px; } #autoBtn small { font-size: 8px; margin-top: 1px; }
+#partyFrames { top: 246px; }

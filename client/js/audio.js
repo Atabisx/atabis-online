@@ -115,8 +115,8 @@ export function unlock() {
 }
 export function isMuted() { return muted; }
 // geçici susturma (kayda geçmez): dosya indirme ekranı açıkken karakter/efekt sesleri çalmaz
-let held = false;
-export function hold(on) { held = !!on; if (master) master.gain.setTargetAtTime((held || muted) ? 0 : SFX_VOL, ctx.currentTime, 0.02); }
+const holds = new Set(); let held = false;
+export function hold(on, who = 'predl') { if (on) holds.add(who); else holds.delete(who); held = holds.size > 0; if (master) master.gain.setTargetAtTime((held || muted) ? 0 : SFX_VOL, ctx.currentTime, 0.02); }
 export function setMuted(m) {
   muted = m;
   try { localStorage.setItem('atabis_mute', m ? '1' : '0'); } catch (e) { /* yok say */ }

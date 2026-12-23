@@ -2476,3 +2476,12 @@ Yerdeki eşya simgesi satırında `key` yerine `d.key` yazılmalıydı (mühür 
 
 ### 9.348 Oto av sadece vurur
 Oto av (OTO AV) artık beceri kullanmaz (iyileştirme dahil); yalnız normal saldırı yapar. Elle becerilere basmak eskisi gibi çalışır.
+
+### 9.349 Yükleme sesi, sohbet kutusu, yüz portresi, iksir simgeleri, beceri kısayolu, oto av yeri
+- **Yükleme ekranı sesi:** `loading.js` yükleme ekranı açıkken `audio.hold(true,'load')` ile efekt/karakter seçme sesleri susar (indirme ekranıyla ayrı sayaçlar).
+- **Sohbet/sistem kutusu:** kapalıyken yalnız son 2 satır; kutuya dokununca son 60 satırlık geçmiş açılır (kaydırılır), tekrar dokununca kapanır.
+- **Yüz portresi:** karakterin yüzü artık kafa kemiğinden hizalanıp çekilir (efekt, kıvılcım ve kanatlar çerçeveyi bozmaz; ışıltı katmanları çekim sırasında gizlenir). Önceden +9 kıvılcımları yüzünden boş/noktalı görünüyordu. 5 sınıfla headless test edildi.
+- **Hızlı iksir düğmeleri:** kırmızı/mavi için envanterdeki gerçek 3D şişe simgesi (`setPotIcons`).
+- **Alt kısayol çubuğu:** Karakter, **Beceriler**, Görevler, Etkinlikler.
+- **Oto av düğmesi:** menü düğmeleriyle çakışmasın diye sol üstte menü satırının altına taşındı; parti çerçevesi biraz aşağı indi.
+- **Başlangıç seti:** Bulut Mührü artık verilmez (kit ve herkese hediye kaldırıldı). Başlangıç setinde pet yumurtası zaten yoktu.
