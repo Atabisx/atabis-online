@@ -17,6 +17,7 @@ import { retargetClips, correctFrame } from './entities/retarget.js';
 import * as sfx from './audio.js';
 import * as fx from './fx.js';
 import { initKardan } from './kardan.js';
+import { initMeteor } from './meteor.js';
 import { startStoneDeath } from './stonedeath.js';
 import * as icons from './icons.js';
 import { buildStage, updateStage, setPlaza, floorTexture } from './lobby.js';
@@ -4578,6 +4579,8 @@ export function startGame(sock, opts = {}) {
   socket.on('wbCast', (c) => wbCastFx(c));
   if (!kardan) kardan = initKardan({ socket, fx, scene, mobs, effects, teleDisc, spikeFx, floatText, toast, setWeather, players: () => players, getMyId: () => myId,
     getMapName: () => (currentMap ? currentMap.name : ''), mapWeather: () => mapWeatherKind });
+  if (!meteor) meteor = initMeteor({ socket, fx, scene, camera, renderer, mobs, teleDisc, spikeFx, toast, sfx, hemi, sun, groundH, isTouch: matchMedia('(pointer: coarse)').matches,
+    getMapName: () => (currentMap ? currentMap.name : ''), getYaw: () => camYaw });
   socket.on('trCast', (c) => treantCastFx(c));
   socket.on('trEnrage', ({ id }) => { const m = mobs[id]; if (!m) return; m.rage = true; m.tr = { kind: 'enrage', t0: performance.now(), D: 1400 }; const p = m.v.root.position; sfx.dragonRoar(p); fx.shockwave(p.x, p.z, 10, '#ff3a2a', 0.9); fx.flash(p.x, 3, p.z, '#ff3a2a', 160, 0.5); log('<b>Sistem:</b> Treant öfkelendi! Gözleri kızardı.'); });
   socket.on('rooted', ({ sec, ice }) => { rootedUntil = performance.now() + sec * 1000; const me = players[myId];
@@ -4720,6 +4723,7 @@ function findNearAction(pos) {
 const SNOW_N = 1400, SNOW_W = 70, SNOW_H = 26;
 let snow = null, mapWeatherKind = null;
 let kardan = null;   // Kardan Adam Avı (kardan.js)
+let meteor = null;   // Gökyüzünden Gelen Felaket (meteor.js)
 function makeSnow() {
   const pos = new Float32Array(SNOW_N * 3), speed = new Float32Array(SNOW_N);
   for (let i = 0; i < SNOW_N; i++) {
@@ -5557,6 +5561,7 @@ function loop() {
   }
   updateArrows(dt);
   updateEffects(dt);
+  if (meteor) { try { meteor.update(dt); } catch (e) { if (!meteor.err) { meteor.err = 1; console.warn('meteor', e); } } }
   icons.pumpIcons();
   fx.updateFx(dt, (o) => players[o.id] === o);
   updateWeather(dt);

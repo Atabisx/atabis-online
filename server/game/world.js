@@ -338,7 +338,7 @@ function createWorld(io) {
       return;
     }
     if (cmd === 'iyiles') { p.hp = p.maxHp; p.mp = p.maxMp; sendHp(p); sendMp(p); return; }
-    notice(p, 'GM komutları: /git <harita>, /seviye <n>, /yang <n>, /esya <anahtar> [adet], /silahlar [kilic|asa|hepsi], /petler, /ep <isim> <miktar>, /iyiles, /savas [bitir], /dunyaboss [bitir], /etkinlik <metin|exp|boss|drop> [dk]');
+    notice(p, 'GM komutları: /git <harita>, /seviye <n>, /yang <n>, /esya <anahtar> [adet], /silahlar [kilic|asa|hepsi], /petler, /ep <isim> <miktar>, /iyiles, /savas [bitir], /dunyaboss [bitir], /etkinlik <metin|exp|boss|drop|kardan|meteor> [dk] · /etkinlik meteor <hizli|dus|boss|iptal|sifirla>');
   }
 
   // zindan ve savaş meydanı kaydedilmez: oyuncu tekrar girince köyde başlar
@@ -505,6 +505,7 @@ function createWorld(io) {
   const dungeons = createDungeons({ io, players, notice, moveToZone, hooks, villageFor });
   const events = createEvents({ io, zones, notice, moveToZone, villageFor, addItem, sendInv, freeSlotsFor, save });
   hooks.kardan = events.kardan;
+  hooks.meteor = events.meteor;
   const mainq = createMainQuests({ notice, sendInv, addItem, save });
   const depot = createDepot({ db, notice, sendInv, addItem, freeSlotsFor, save });
   const ranking = createRanking({ db });
@@ -892,6 +893,15 @@ function createWorld(io) {
         consume(it);
         for (const [k, n] of out) addItem(p, k, n);
         notice(p, 'Kış Sandığından çıktı: ' + out.map(([k, n]) => `${R.ITEMS[k].name} x${n}`).join(', '));
+        sendInv(p);
+        return;
+      }
+      if (it.key === 'sandik_meteor') {   // Meteor Sandığı (meteor.js)
+        const out = events.meteor.chestRollFor();
+        if (p.inventory.length - 1 + out.length > R.invSize(p)) { notice(p, 'Envanterin dolu! (en az ' + out.length + ' boş yer gerekli)'); return; }
+        consume(it);
+        for (const [k, n] of out) addItem(p, k, n);
+        notice(p, 'Meteor Sandığından çıktı: ' + out.map(([k, n]) => `${R.ITEMS[k].name} x${n}`).join(', '));
         sendInv(p);
         return;
       }

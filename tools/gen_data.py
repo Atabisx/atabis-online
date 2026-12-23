@@ -275,6 +275,13 @@ def build_items():
                             'desc': 'Kırmızı Noel kıyafeti (sınıf kıyafeti kırmızıya boyanır). Kardan Adam Avı ödülü.'}
     items['wskin_buz'] = {'name': 'Buz Silah Görünümü', 'slot': 'use', 'lv': 1, 'price': 0, 'rarity': 3, 'color': '#7fd8ff',
                           'desc': 'Kullan: silahın buz kristali gibi parlar ve kar tanesi saçar. Tekrar kullan: kapanır. Kardan Adam Avı ödülü.'}
+    # ---- Gökyüzünden Gelen Felaket ödülleri (server/game/meteor.js) ----
+    items['sandik_meteor'] = {'name': 'Meteor Sandığı', 'slot': 'use', 'chestKind': 'meteor', 'desc': 'Aç: Kızıl Meteor Taşı, Kanat Tüyü, Efsun Değiştirme, Kutsama Kağıdı ve nadiren Meteor kostümü çıkar. Gökyüzünden Gelen Felaket etkinliğinden.', 'lv': 1, 'price': 0, 'rarity': 4, 'color': '#ff5a1f', 'stack': 50}
+    items['meteor_tasi'] = {'name': 'Kızıl Meteor Taşı', 'slot': 'material', 'desc': 'İçinde lav gibi parlayan göktaşı parçası. Meteor yaratıklarından ve Meteor Lord\'dan düşer.', 'lv': 1, 'price': 0, 'rarity': 4, 'color': '#ff4a1a', 'stack': 200}
+    items['kostum_meteor'] = {'name': 'Meteor Zırhı Kostümü', 'slot': 'costume', 'lv': 1, 'price': 0, 'rarity': 5, 'color': '#d83a12', 'tint': '#d83a12', 'atk': 40, 'hp': 600,
+                              'desc': 'Kızıl lav çatlaklı siyah taş görünümü (sınıf kıyafeti koyu kızıla boyanır). Meteor Lord\'dan nadiren düşer.'}
+    items['kostum_magma'] = {'name': 'Magma Kostümü', 'slot': 'costume', 'lv': 1, 'price': 0, 'rarity': 5, 'color': '#ff8a1f', 'tint': '#ff8a1f', 'atk': 30, 'hp': 700,
+                             'desc': 'Turuncu magma parıltılı kıyafet. Meteor Sandığından çok nadir çıkar.'}
     items['kar_muhru'] = {'name': 'Kar Bulutu Mührü', 'slot': 'use', 'lv': 1, 'price': 0, 'rarity': 3, 'color': '#d8f1ff',
                           'desc': 'Kullanınca altında kar yağdıran bir bulut belirir; üstünde süzülür, saldırabilirsin. Kardan Adam Avı ödülü.'}
     items['kanat_buz'] = {'name': 'Buz Kanadı', 'slot': 'wings', 'lv': 70, 'price': 5000000, 'rarity': 3, 'color': '#cfeeff',
@@ -1203,6 +1210,18 @@ if __name__ == '__main__':
     # kanatlar Sv.99'dan sonra giyilir
     for ik, iv in items.items():
         if iv.get('slot') == 'wings': iv['lv'] = 99
+    # ---- Gökyüzünden Gelen Felaket (meteor etkinliği; server/game/meteor.js) ----
+    def _met(key, name, lv, boss, hpm, atkm, spd, rng, cd, scl, aggro, extra=None):
+        b = mob_stats(lv, boss); b['hp'] = int(b['hp'] * hpm); b['atk'] = int(b['atk'] * atkm)
+        b.update({'name': name, 'shape': 'golem', 'color': '#2a2024', 'scale': scl, 'aggro': aggro, 'speed': spd, 'range': rng, 'cd': cd, 'boss': boss,
+                  'meteor': True, 'style': {'model': key}, 'respawn': 0, 'potions': [], 'drops': [['meteor_tasi', 0.06]], 'hitR': 1.6})
+        if boss: b['drops'] = []
+        if extra: b.update(extra)
+        mobs[key] = b
+    _met('meteor_muhafiz', 'Meteor Muhafızı', 78, False, 3.2, 1.6, 2.9, 3.3, 2300, 1.0, 22, {'hitR': 2.0})
+    _met('meteor_savasci', 'Kızıl Meteor Savaşçısı', 76, False, 1.4, 1.1, 6.6, 2.6, 1100, 1.0, 26)
+    _met('meteor_parazit', 'Meteor Paraziti', 74, False, 0.35, 0.55, 7.4, 1.5, 900, 1.0, 24, {'hitR': 0.8})
+    _met('meteor_lord', 'Meteor Lord – Kızıl Felaket', 85, True, 1.6, 1.0, 3.4, 6.5, 3000, 1.0, 40, {'meteorBoss': True, 'hitR': 5.0})
     # Sv. 70-99 sunucusu: karakterler 70'te başlar; 70'in altında seviye isteyen donanım, yaratık ve harita kalmaz
     LV0 = 70
     for it in items.values():

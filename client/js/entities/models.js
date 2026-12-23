@@ -50,6 +50,11 @@ export const MOB_MODELS = {
   kardan_adam: { kind: 'skel', size: 2.3, clips: { idle: 'Idle', walk: 'Walk', run: 'Walk', atk: 'Atk', hit: 'Hit', die: 'Death' }, walkRate: 1.0 },   // Kardan Adam Avı (tools/snowmangen.py)
   buz_kardan:  { kind: 'skel', size: 2.6, clips: { idle: 'Idle', walk: 'Walk', run: 'Walk', atk: 'Atk', hit: 'Hit', die: 'Death' }, walkRate: 1.0 },
   dev_kardan:  { kind: 'skel', size: 7.2, clips: { idle: 'Idle', walk: 'Walk', run: 'Walk', atk: 'Atk', hit: 'Hit', die: 'Death' }, walkRate: 0.7 },
+  // Gökyüzünden Gelen Felaket (tools/meteormobgen.py): siyah taş zırh + lav çatlakları
+  meteor_muhafiz: { kind: 'skel', size: 3.5, clips: { idle: 'Idle', walk: 'Walk', run: 'Run', atk: 'Atk', hit: 'Hit', die: 'Death', roar: 'Roar' }, walkRate: 0.8 },
+  meteor_savasci: { kind: 'skel', size: 2.7, clips: { idle: 'Idle', walk: 'Walk', run: 'Run', atk: 'Atk', hit: 'Hit', die: 'Death', roar: 'Roar' }, walkRate: 1.1 },
+  meteor_parazit: { kind: 'skel', size: 0.8, clips: { idle: 'Idle', walk: 'Walk', run: 'Run', atk: 'Atk', hit: 'Hit', die: 'Death' }, walkRate: 1.3 },
+  meteor_lord:    { kind: 'skel', size: 9.0, clips: { idle: 'Idle', walk: 'Walk', run: 'Run', atk: 'Atk', hit: 'Hit', die: 'Death', roar: 'Roar' }, walkRate: 0.6 },
   sirtlan:     { kind: 'skel', size: 1.0, clips: { idle: ['Idle', 'Idle2'], walk: 'Walk', run: 'Run', atk: ['Atk', 'Atk2'], die: 'Die', roar: ['Roar', 'Bark'] }, walkRate: 1.4 },
   ates_tukurgec: { kind: 'skel', size: 1.5, clips: { idle: 'Idle', walk: 'Walk', run: 'Run', atk: ['Atk', 'Atk2', 'Bite', 'Spit'], die: 'Die' }, walkRate: 1.2 },
   iblis:       { kind: 'skel', size: 2.3, clips: { idle: 'Idle', walk: 'Walk', run: 'Run', atk: 'Atk', die: 'Death' } },

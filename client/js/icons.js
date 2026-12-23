@@ -471,7 +471,7 @@ export function herbMesh(kind, color = '#6fe06f') {
 // ---------- üç sandık ----------
 export function treasureChestMesh(kind) {
   const g = new THREE.Group();
-  const cfg = { orman: ['#6b4423', '#4d6a3a', '#9aa0a8'], ay: ['#cfd8e6', '#7fa8e8', '#e8eefc'], ejder: ['#241214', '#b0281f', '#ffcc4a'], kanat: ['#f4efe2', '#ffd36b', '#ffcf5a'], kis: ['#dcecf8', '#5fc4ff', '#bfeaff'], yaprak: ['#8a5a2b', '#5fcf6a', '#c9ffcf'] }[kind];
+  const cfg = { orman: ['#6b4423', '#4d6a3a', '#9aa0a8'], ay: ['#cfd8e6', '#7fa8e8', '#e8eefc'], ejder: ['#241214', '#b0281f', '#ffcc4a'], kanat: ['#f4efe2', '#ffd36b', '#ffcf5a'], kis: ['#dcecf8', '#5fc4ff', '#bfeaff'], yaprak: ['#8a5a2b', '#5fcf6a', '#c9ffcf'], meteor: ['#2a1814', '#ff4a1a', '#ffd08a'] }[kind];
   const body = std(cfg[0], kind === 'ay' ? 0.6 : 0.05, kind === 'ay' ? 0.3 : 0.6), accent = std(cfg[1], 0.3, 0.5, { emissive: cfg[1], emissiveIntensity: kind === 'orman' ? 0 : 0.3 }), metal = std(cfg[2], 0.9, 0.3);
   const b = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.46, 0.56), body); b.position.y = -0.12;
   const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.9, 20, 1, false, 0, Math.PI), body); lid.rotation.z = Math.PI / 2; lid.position.y = 0.11;

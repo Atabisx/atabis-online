@@ -431,7 +431,7 @@ class Zone {
     let ownerId = null, top = -1;
     for (const [id, v] of m.dmgBy) if (v > top && this.players.has(id)) { top = v; ownerId = id; }
     const owner = ownerId ? this.players.get(ownerId) : null;
-    if (m.event && m.d.boss && !m.kardan) this.eventChest(m.x, m.z, ownerId);
+    if (m.event && m.d.boss && !m.kardan && !m.meteor) this.eventChest(m.x, m.z, ownerId);
     this.emit('mobDie', { id: m.id, by: ownerId, name: owner ? owner.name : '', mobName: m.d.name, boss: m.d.boss });
     if (owner) { this.hooks.giveExp(owner, R.expGain(m.d.lv, owner.level, m.d.exp)); this.hooks.onMobKilled(owner, m); }
     const lt = owner ? R.totals(owner) : null;
@@ -439,6 +439,7 @@ class Zone {
     const delay = (m.d.respawn || 12) * 1000, gen = this.gen || 0;
     if (!this.noRespawn && !m.event) setTimeout(() => { if (this.alive && gen === (this.gen || 0)) this.spawnMob(m.key, m.spot, m.zone); }, delay);
     if (m.kardan && this.hooks.kardan) this.hooks.kardan.onKill(this, m, ownerId);
+    if (m.meteor && this.hooks.meteor) this.hooks.meteor.onKill(this, m, ownerId);
     if (this.onKill) this.onKill(m, owner);
     if (m.d.boss && !this.noRespawn && !m.event) this.hooks.announce(`${m.d.name} ${owner ? owner.name + ' tarafından ' : ''}yenildi! ${m.d.respawn || 120} saniye sonra geri dönecek.`, this);
   }
@@ -586,7 +587,7 @@ class Zone {
       }
       if (d.worldBoss) continue;   // dünya boss'unun yapay zekâsı worldboss.js'te
       // saldırgan yaratık yakındaki oyuncuyu fark eder
-      if (m.state === 'idle' && d.aggro > 0 && !d.boss) {   // boss'lar kendiliğinden saldırmaz; yalnız kendilerine vurulunca kovalar
+      if (m.state === 'idle' && d.aggro > 0 && (!d.boss || d.meteorBoss)) {   // boss'lar kendiliğinden saldırmaz; yalnız kendilerine vurulunca kovalar
         let best = null, bd = d.aggro;
         for (const p of alivePlayers) { const dd = dist(m, p); if (dd < bd) { best = p; bd = dd; } }
         if (best) { m.state = 'chase'; m.target = best; }
@@ -594,10 +595,14 @@ class Zone {
       if (m.state === 'chase') {
         const t = m.target;
         const home = Math.hypot(m.x - m.homeX, m.z - m.homeZ);
-        if (!t || t.dead || t.zone !== this || home > LEASH) { m.state = 'return'; m.target = null; }
+        if (!t || t.dead || t.zone !== this || home > (d.meteorBoss ? 90 : LEASH)) { m.state = 'return'; m.target = null; }
         else {
           const dd = dist(m, t);
-          if (d.snowman && this.hooks.kardan) {   // Kardan Adam Avı: telegraflı kar/buz saldırıları (kardan.js)
+          if (d.meteorBoss && this.hooks.meteor) {   // Meteor Lord: telegraflı Meteor Yumruğu / Kızıl Patlama / Göktaşı Yağmuru (meteor.js)
+            const busy = this.hooks.meteor.tick(this, m, t, dd, now, alivePlayers);
+            if (!busy) { if (dd > d.range * 0.85) { tx = t.x; tz = t.z; } else m.ry = Math.atan2(t.x - m.x, t.z - m.z); }
+          }
+          else if (d.snowman && this.hooks.kardan) {   // Kardan Adam Avı: telegraflı kar/buz saldırıları (kardan.js)
             const busy = this.hooks.kardan.tick(this, m, t, dd, now, alivePlayers);
             if (!busy) { if (dd > d.range * 0.85) { tx = t.x; tz = t.z; } else m.ry = Math.atan2(t.x - m.x, t.z - m.z); }
           }
@@ -626,8 +631,8 @@ class Zone {
       if (m.state === 'return') {
         tx = m.homeX; tz = m.homeZ; speed = d.speed * 1.5;
         if (Math.hypot(m.x - m.homeX, m.z - m.homeZ) < 1) {
-          m.state = 'idle'; m.hp = m.max; m.dmgBy.clear();
-          this.emit('mobHeal', { id: m.id, hp: m.hp });
+          m.state = 'idle';
+          if (!m.meteor) { m.hp = m.max; m.dmgBy.clear(); this.emit('mobHeal', { id: m.id, hp: m.hp }); }   // meteor yaratıkları sıfırlanmaz: katkı ve can korunur
         }
       }
       if (m.state === 'idle') {
