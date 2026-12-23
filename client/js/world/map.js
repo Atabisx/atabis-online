@@ -2312,7 +2312,7 @@ export function loadMap(scene, def) {
   if (def.dungeon) buildDungeon(th, rnd, def);
   if (def.desert) buildDesertRealm(def, rnd);
   if (def.npcList) for (const n of def.npcList) npcs.push({ ...n });
-  if (def.slavica) buildSlavica(rnd);
+  if (def.slavica && !def.model) buildSlavica(rnd);
   if (def.decor && !def.model) for (const [n, x, z, rot] of def.decor) { modelProp(n, x, z, rnd, rot); group.children[group.children.length - 1].position.y = groundH(x, z); }   // modelsiz haritalarda özel süsler
 
   // doğa: köy merkezinden, yoldan ve geçitlerden uzak
