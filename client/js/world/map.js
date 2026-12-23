@@ -51,7 +51,7 @@ const THEMES = {
   dragon_valley: { ground: '#7a8a5a', ground2: '#768656', path: '#9a8a6a', sky: '#c8b8a8', fog: [35, 95], props: { m_parlak_mantar: 16, m_kaya_tas: 4, rockcl: 10, glowshroom: 3, boulder: 30, bones: 15, tree: 10, m_ejder_heykeli: 6, m_boynuz: 8, m_totem: 3, m_s_taht: 4, m_s_isik: 3, m_c_kor: 3 } },
   lake: { ground: '#6c9b4b', ground2: '#689748', path: '#b8996a', sky: '#a8d0e8', fog: [45, 110], props: { m_kaya_tas: 4, m_kafes_cit: 2, flowers: 14, rockcl: 5, fern: 8, stump: 3, tree: 16, pine: 12, reed: 25, rock: 8, m_s_isik: 2 } },
   slavica: { ground: '#6f9a4a', ground2: '#6a9546', path: '#a08a62', sky: '#a9c9e0', fog: [45, 120], props: {} },
-  kabak: { ground: '#1c0f0d', ground2: '#190d0b', path: '#2e1812', sky: '#1a0604', fog: [18, 62], props: { rockcl: 8, lava: 22, lavarock: 28, spike: 16, dead: 12, m_diken: 8, m_kokler: 7, m_s_nobetci: 3, m_c_kizil: 5, m_c_kor: 4 } },
+  kabak: { ground: '#1c0f0d', ground2: '#190d0b', path: '#2e1812', sky: '#1a0604', fog: [18, 62], props: { rockcl: 8, lava: 22, lavarock: 28, spike: 16, dead: 12, m_diken: 8, m_kokler: 7, m_s_nobetci: 3, m_c_kizil: 5, m_c_kor: 4, m_hw_balkabagi1: 14, m_hw_balkabagi2: 14, m_hw_balkabagi3: 14, m_hw_mumlu_kabak1: 10, m_hw_mumlu_kabak2: 10, m_hw_mum1: 9, m_hw_mum2: 9 } },
   dark_throne: { ground: '#15141a', ground2: '#131218', path: '#24222c', sky: '#08060e', fog: [16, 60], props: { m_buyucu_kulesi: 3, glowshroom: 10, rockcl: 5, pillar: 25, darkcrystal: 30, spike: 10, m_harabe_kapi: 4, m_diken: 8, m_kokler: 6, m_s_kafatasi: 5, m_s_nobetci: 4, m_c_nekro: 6 } },
 };
 
@@ -1285,6 +1285,10 @@ const MODEL_PROPS = {
   slv_barrel: { h: 1.0, r: 0.4, v: 0 }, slv_crate1: { h: 0.8, r: 0.5, v: 0.1 }, slv_crate2: { h: 1.1, r: 0.5, v: 0.1 }, slv_basket: { h: 0.8, r: 0.4, v: 0.1 }, slv_bale: { h: 0.7, r: 0.5, v: 0.1 },
   slv_imparatorice: { h: 2.1, r: 0.15, v: 0 }, slv_iblis: { h: 2.6, r: 0.25, v: 0 },   // kullanıcının iki yeni karakteri (duruş pozunda, hareketsiz)
   slv_chest: { h: 0.9, r: 0.8, v: 0 }, slv_table: { h: 1.1, r: 0.9, v: 0 }, slv_bench: { h: 0.8, r: 0.9, v: 0 }, slv_wheel: { h: 4.2, r: 0.5, v: 0 }, slv_sign: { h: 3.2, r: 0.2, v: 0 }, slv_platform: { h: 0.5, r: 0, v: 0 }, slv_vfence: { h: 1.6, r: 0, v: 0 }, slv_forester: { h: 0.9, r: 0.6, v: 0 },
+  // Halloween paketi (EmaceArt; palet dokulu, düşük poligon): Kabak Diyarı süsleri
+  hw_balkabagi1: { h: 1.5, r: 0.35, v: 0.5 }, hw_balkabagi2: { h: 1.4, r: 0.35, v: 0.5 }, hw_balkabagi3: { h: 1.6, r: 0.35, v: 0.5 },
+  hw_mumlu_kabak1: { h: 1.4, r: 0.35, v: 0.4 }, hw_mumlu_kabak2: { h: 1.2, r: 0.35, v: 0.4 }, hw_mum1: { h: 1.0, r: 0.15, v: 0.4 }, hw_mum2: { h: 1.0, r: 0.15, v: 0.4 },
+  japon_kale: { h: 22, r: 0.36, v: 0 },   // Japon kalesi (kullanıcının modeli): köyün kuzeybatı köşesinde simge yapı
   j_fence_1: { h: 1.2, r: 0, v: 0 }, j_fence_1_column: { h: 1.4, r: 0.2, v: 0 },
   c_kizil: { f: 's_crimson-runed-circle', w: 7, r: 0, v: 0.2, tint: ['#352a2c', '#ff3a3a'] },
 };
@@ -1387,6 +1391,7 @@ function buildJapanese(rnd, def = {}) {
   for (const [bx, bz] of [[20.0, 5.5], [30.0, 5.5], [20.0, 44.5], [30.0, 44.5]]) banner(bx, bz, rnd);   // kuzey/güney giriş yollarının iki yanında bayraklar
    // Simyacı açık alanda (güney yol kenarı), arkasında iksir dağıtıcı
   chinaHall(46, 13.3, 0, rnd); chinaHall(46, 36.7, Math.PI, rnd);   // doğuda iki Çin salonu (Zırhçı | Depo, Demirci, Seyis)   // iki büyük ahşap han karşılıklı; avluları doğu yoluna bakar, satıcılar avlularda
+  P('japon_kale', -2, -3, 0.77);   // Japon kalesi: kuzeybatı köşede, köy meydanına bakar
   P('j_shed', 52, -22, -0.4); P('j_straw_1_basket', 44, -14, 0);
   // her yana akçaağaç ve çiçek: yol, meydan, NPC ve kapı çevresi boş bırakılır
   const VR = 58, free = (x, z, m) => {

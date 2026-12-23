@@ -2508,3 +2508,10 @@ Metin2 tarzı, sunucuda doğrulanan yeni etkinlik. Her gün 17:00'de (İstanbul)
 - **Efektler:** doğarken kar patlaması, vurunca kar parçaları, ölünce büyük kar patlaması, boss ölünce buz halkaları/sütunları, buz dikenleri, boss doğarken sarsıntı.
 - Yeni: `kar_muhru` → binek `karbulut` (altından kar yağan bulut), `wskin_buz` (kullan: silah buz gibi parlar, kar tanesi saçar; tekrar kullan: kapanır), `kanat_buz`, `kostum_noel` (sınıf kıyafeti kırmızıya boyanır; Noel Baba modeli YOK), `sandik_kis`.
 - **Test durumu:** sunucu mantığı sahte-oyuncu testiyle denendi (doğuş, kristal, görev, satın alma, çift ödül engeli, saldırı hasarı). Modeller ve arayüz headless Chrome'da çizildi. Gerçek telefonda/sunucuda oynanmadı.
+
+### 9.353 Ejder yumurtası, Japon kalesi, Halloween süsleri
+- **Pet Yumurtası** modeli yenilendi: yeşil pullu ejder yumurtası (`client/models/items/yumurta_pet.glb`, dokular 512 px'e indirildi, 0,9 MB; eskisi 1,4 MB'tı). Envanter simgesi ve yerdeki eşya aynı modeli kullanır.
+- **Japon kalesi** (`client/models/props/japon_kale.glb`, 1,5 MB): Drakoria köyünün kuzeybatı köşesinde (−2, −3), meydana dönük, çarpışmalı simge yapı.
+- **Halloween paketi** (EmaceArt, `tools/fbx2glb.py` ile palet dokulu GLB'ye çevrildi, hepsi <150 KB): 3 oyma balkabağı, 2 mumlu kabak, 2 mum. **Kabak Diyarı** haritasına dağıtıldı (`hw_*` süsleri). Zincir/tokmak gibi kapı süsleri alınmadı.
+- Blender dosyası (`CemeteryVT_Pumpkins..blend`) okunamadığı için FBX sürümü kullanıldı; gözlerin parlaması yok (modelde emissive harita yok).
+- Test: modeller headless Chrome'da çizildi; oyunda köyü/Kabak Diyarı'nı gerçek cihazda görmedim.
