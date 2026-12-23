@@ -2485,3 +2485,6 @@ Oto av (OTO AV) artık beceri kullanmaz (iyileştirme dahil); yalnız normal sal
 - **Alt kısayol çubuğu:** Karakter, **Beceriler**, Görevler, Etkinlikler.
 - **Oto av düğmesi:** menü düğmeleriyle çakışmasın diye sol üstte menü satırının altına taşındı; parti çerçevesi biraz aşağı indi.
 - **Başlangıç seti:** Bulut Mührü artık verilmez (kit ve herkese hediye kaldırıldı). Başlangıç setinde pet yumurtası zaten yoktu.
+
+### 9.350 Yeni Savunma Taşı
+Savunma Taşı kale görünümü yerine dikenli yuvarlak kalkan (çelik mavisi, `tools/stonegen.py` `shape_savunma`). Model (`ruh_savunma(.glb/_lod.glb)`) ve 2D simge (`img/items/ruh_savunma.png`) yenilendi.

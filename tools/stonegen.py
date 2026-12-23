@@ -179,12 +179,18 @@ def shape_hayat(q):     # kan damlası
     prof = [(0, 0), (0.18, 0.1), (0.36, 0.28), (0.42, 0.5), (0.34, 0.72), (0.18, 0.95), (0.06, 1.2), (0, 1.35)]
     return lathe(prof, S(q, 8, 6))
 
-def shape_savunma(q):   # kademeli kale / ziggurat: üç kat blok + sivri tepe, köşe kulecikleri
-    blocks = [box(1.0, 0.24, 1.0, 0.0, 0.0), box(0.74, 0.26, 0.74, 0.24, 0.35), box(0.48, 0.26, 0.48, 0.5, 0.7)]
-    cap = lathe([(0, 0.76), (0.3, 0.76), (0, 1.12)], 4, twist=0.7 + math.pi / 4 * 0)
-    towers = [box(0.18, 0.46, 0.18, 0.0, 0.0) for _ in range(1)]
-    corners = [move(box(0.16, 0.44, 0.16, 0.0), x=sx * 0.5, z=sz * 0.5) for sx in (-1, 1) for sz in (-1, 1)]
-    return merge(*blocks, cap, *corners)
+def shape_savunma(q):   # aegis: dik duran yuvarlak kalkan: kalın çember + iç çember + kabarık göbek + 8 çıkıntı
+    R = 0.5
+    rim = move(torus(R, 0.1, S(q, 32, 14), S(q, 10, 6)), rx=math.pi / 2)
+    inner = move(torus(0.3, 0.05, S(q, 24, 12), S(q, 8, 5)), rx=math.pi / 2, z=0.02)
+    dome = move(lathe([(0, 0.0), (0.3, 0.02), (0.36, 0.1), (0.24, 0.26), (0.1, 0.36), (0, 0.4)], S(q, 16, 8)), rx=math.pi / 2, z=0.0)
+    plate = move(lathe([(0, 0.0), (R, 0.0)], S(q, 24, 12)), rx=math.pi / 2)   # arka plaka (ince)
+    studs = []
+    for k in range(8):
+        a = k * math.pi / 4
+        c = lathe([(0, 0.0), (0.075, 0.0), (0, 0.24)], 6)
+        studs.append(move(c, x=(R + 0.04) * math.cos(a), y=(R + 0.04) * math.sin(a), rz=a - math.pi / 2))
+    return merge(rim, inner, dome, *studs)
 
 def shape_hiz(q):       # kanatlı rüzgâr kristali: burulmuş elmas çekirdek + iki süpürme kanat + hareket halkası
     core = lathe([(0, 0), (0.16, 0.2), (0.25, 0.55), (0.15, 1.0), (0, 1.35)], 6, twist=S(q, 0.9, 0.5))
@@ -232,7 +238,7 @@ STONES = {
     'ruh_saman':     (shape_saman,     '#2e9a55', '#7dffa8', 'crystal', 0.26),
     'ruh_okcu':      (shape_okcu,      '#b8860b', '#ffd96a', 'metal',   0.26),
     'ruh_hayat':     (shape_hayat,     '#c4283a', '#ff6b7e', 'crystal', 0.26),
-    'ruh_savunma':   (shape_savunma,   '#7b8591', '#bcd6ff', 'rock',    0.24),
+    'ruh_savunma':   (shape_savunma,   '#5d86b4', '#9fe6ff', 'metal',   0.26),
     'ruh_hiz':       (shape_hiz,       '#1f78e8', '#7fe8ff', 'crystal', 0.28),
     'ruh_kacinma':   (shape_kacinma,   '#17a89a', '#6bfff0', 'crystal', 0.26),
     'ruh_buyu':      (shape_buyu,      '#2f6fd0', '#79b6ff', 'crystal', 0.26),
