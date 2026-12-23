@@ -384,6 +384,8 @@ class Zone {
       const n = best.color === 'purple' ? 2 : 1;
       for (let i = 0; i < n; i++) if (Math.random() < 0.6) this.makeDrop(best.x, best.z, p.id, { key: own[Math.floor(Math.random() * own.length)] });
       // Metin2 gibi taş ganimeti: efsun nesnesi, efsun değiştirme, yeşil (saldırı gücü), kırmızı ve mavi iksir
+      // cevher: yalnız metin taşından, %5 (Yakut/Safir/Zümrüt/Ametist'ten biri)
+      if (Math.random() < 0.05) this.makeDrop(best.x + 0.4, best.z + 0.4, p.id, { key: ['tas_yakut', 'tas_safir', 'tas_zumrut', 'tas_ametist'][Math.floor(Math.random() * 4)], n: 1 });
       if (Math.random() < 0.14) this.makeDrop(best.x, best.z, p.id, { key: 'efsun', n: 1 });
       if (Math.random() < 0.06) this.makeDrop(best.x, best.z, p.id, { key: 'efsun_degis', n: 1 });
       if (Math.random() < 0.20) this.makeDrop(best.x, best.z, p.id, { key: 'p_green', n: 1 + Math.floor(Math.random() * 2) });

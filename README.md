@@ -2515,3 +2515,6 @@ Metin2 tarzı, sunucuda doğrulanan yeni etkinlik. Her gün 17:00'de (İstanbul)
 - **Halloween paketi** (EmaceArt, `tools/fbx2glb.py` ile palet dokulu GLB'ye çevrildi, hepsi <150 KB): 3 oyma balkabağı, 2 mumlu kabak, 2 mum. **Kabak Diyarı** haritasına dağıtıldı (`hw_*` süsleri). Zincir/tokmak gibi kapı süsleri alınmadı.
 - Blender dosyası (`CemeteryVT_Pumpkins..blend`) okunamadığı için FBX sürümü kullanıldı; gözlerin parlaması yok (modelde emissive harita yok).
 - Test: modeller headless Chrome'da çizildi; oyunda köyü/Kabak Diyarı'nı gerçek cihazda görmedim.
+
+### 9.354 Cevherler yalnız metin taşından
+Yakut, Safir, Zümrüt ve Ametist artık balıkçılıktan düşmez; her metin taşı kırıldığında %5 ihtimalle bunlardan biri düşer (Kabak/Yılbaşı etkinlik metinlerinde düşmez). Sunucuda `node --check` yapıldı, oyunda denenmedi.

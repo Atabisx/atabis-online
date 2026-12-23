@@ -65,7 +65,7 @@ function createPremium(W) {
       if (Math.random() < 0.05) roll.push(['pet_yumurta', 1]);
       // inci: her balıkta %5 (beyaz çoğu zaman, mavi ara sıra, kırmızı nadir); demircide evrim ve inci dönüştürmede kullanılır
       if (Math.random() < 0.05) { const r = Math.random(); roll.push([r < 0.72 ? 'inci_beyaz' : r < 0.95 ? 'inci_mavi' : 'inci_kirmizi', 1]); }
-      if (Math.random() < 0.05) roll.push([['tas_yakut', 'tas_safir', 'tas_zumrut', 'tas_ametist'][Math.floor(Math.random() * 4)], 1]);
+      // cevherler (Yakut/Safir/Zümrüt/Ametist) artık yalnız metin taşlarından düşer (zone.js)
       if (Math.random() < 0.75) roll.push([potFor(p.level, Math.random() < 0.4), rnd(1, 3)]);
       const ap = autoPotionRoll(); if (ap) roll.push([ap, 1]);
       // eşyalar sığmıyorsa bu balık açılmaz
