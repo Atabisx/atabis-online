@@ -69,18 +69,28 @@ function haloWings(w) {
 }
 
 // Bulut bineği: üstünde ayakta süzülülür; pofuduk beyaz-mavi kümeler ve hareket ederken arkada iz
-export function buildCloudMount() {
+export function buildCloudMount(snowy = false) {
   const root = new THREE.Group();
-  const mat = new THREE.MeshStandardMaterial({ color: '#f4f9ff', emissive: '#9ec8ff', emissiveIntensity: 0.35, roughness: 1, transparent: true, opacity: 0.96 });
+  const mat = new THREE.MeshStandardMaterial({ color: snowy ? '#ffffff' : '#f4f9ff', emissive: snowy ? '#bfe8ff' : '#9ec8ff', emissiveIntensity: snowy ? 0.5 : 0.35, roughness: 1, transparent: true, opacity: 0.96 });
   const puffs = [[0, 0.2, 0, 0.55], [0.45, 0.14, 0.1, 0.4], [-0.45, 0.14, 0.05, 0.42], [0.15, 0.12, 0.45, 0.38], [-0.2, 0.12, -0.45, 0.4], [0.35, 0.1, -0.35, 0.34], [-0.4, 0.1, 0.4, 0.33], [0.7, 0.08, -0.05, 0.26], [-0.72, 0.08, 0, 0.27]];
   const g = new THREE.Group(); g.scale.setScalar(0.78); root.add(g);
   for (const [x, y, z, r] of puffs) { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), mat); m.position.set(x, y, z); m.scale.y = 0.62; g.add(m); }
   const glow = new THREE.Mesh(new THREE.CircleGeometry(0.8, 32), new THREE.MeshBasicMaterial({ color: '#a8d4ff', transparent: true, opacity: 0.25, blending: THREE.AdditiveBlending, depthWrite: false }));
   glow.rotation.x = -Math.PI / 2; glow.position.y = 0.02; root.add(glow);
   root.userData.keep = false;
+  // Kar Bulutu: altından kar taneleri düşer (yeniden tepeye döner)
+  let flakes = null, fpos = null, fph = null;
+  if (snowy) {
+    const N = 26; fpos = new Float32Array(N * 3); fph = new Float32Array(N);
+    for (let i = 0; i < N; i++) { fph[i] = Math.random(); fpos[i * 3] = (Math.random() - 0.5) * 1.3; fpos[i * 3 + 2] = (Math.random() - 0.5) * 1.3; }
+    const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.BufferAttribute(fpos, 3));
+    flakes = new THREE.Points(fg, new THREE.PointsMaterial({ color: '#ffffff', size: 0.09, transparent: true, opacity: 0.95, depthWrite: false }));
+    flakes.frustumCulled = false; root.add(flakes);
+  }
   return {
-    root, mountKind: 'bulut', riderY: 0.34, modelLoaded: true,
+    root, mountKind: snowy ? 'karbulut' : 'bulut', riderY: 0.34, modelLoaded: true,
     update(t, moving) {
+      if (flakes) { for (let i = 0; i < fph.length; i++) { const u = (t * 0.45 + fph[i]) % 1; fpos[i * 3 + 1] = 0.2 - u * 1.25; } flakes.geometry.attributes.position.needsUpdate = true; }
       g.position.y = 0.12 + Math.sin(t * 1.7) * 0.05; g.rotation.y = Math.sin(t * 0.6) * 0.08;
       g.children.forEach((m, i) => { const k = 1 + Math.sin(t * 1.4 + i * 1.3) * 0.05; m.scale.set(k, 0.62 * k, k); });
       glow.material.opacity = 0.2 + Math.sin(t * 2) * 0.05;

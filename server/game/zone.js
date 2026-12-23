@@ -440,13 +440,14 @@ class Zone {
     let ownerId = null, top = -1;
     for (const [id, v] of m.dmgBy) if (v > top && this.players.has(id)) { top = v; ownerId = id; }
     const owner = ownerId ? this.players.get(ownerId) : null;
-    if (m.event && m.d.boss) this.eventChest(m.x, m.z, ownerId);
+    if (m.event && m.d.boss && !m.kardan) this.eventChest(m.x, m.z, ownerId);
     this.emit('mobDie', { id: m.id, by: ownerId, name: owner ? owner.name : '', mobName: m.d.name, boss: m.d.boss });
     if (owner) { this.hooks.giveExp(owner, R.expGain(m.d.lv, owner.level, m.d.exp)); this.hooks.onMobKilled(owner, m); }
     const lt = owner ? R.totals(owner) : null;
     this.rollLoot(m.x, m.z, ownerId, m.d.drops, m.d.potions, m.d.yang, (lt ? 1 + lt.drop / 100 : 1) * (this.hooks.dropBonus ? this.hooks.dropBonus(this.players.get(ownerId)) : 1), lt ? 1 + lt.yang / 100 : 1);
     const delay = (m.d.respawn || 12) * 1000, gen = this.gen || 0;
     if (!this.noRespawn && !m.event) setTimeout(() => { if (this.alive && gen === (this.gen || 0)) this.spawnMob(m.key, m.spot, m.zone); }, delay);
+    if (m.kardan && this.hooks.kardan) this.hooks.kardan.onKill(this, m, ownerId);
     if (this.onKill) this.onKill(m, owner);
     if (m.d.boss && !this.noRespawn && !m.event) this.hooks.announce(`${m.d.name} ${owner ? owner.name + ' tarafından ' : ''}yenildi! ${m.d.respawn || 120} saniye sonra geri dönecek.`, this);
   }
@@ -605,7 +606,11 @@ class Zone {
         if (!t || t.dead || t.zone !== this || home > LEASH) { m.state = 'return'; m.target = null; }
         else {
           const dd = dist(m, t);
-          if (d.treant) {   // Treant: normal vuruş yok, telegraflı yetenekler (treant.js)
+          if (d.snowman && this.hooks.kardan) {   // Kardan Adam Avı: telegraflı kar/buz saldırıları (kardan.js)
+            const busy = this.hooks.kardan.tick(this, m, t, dd, now, alivePlayers);
+            if (!busy) { if (dd > d.range * 0.85) { tx = t.x; tz = t.z; } else m.ry = Math.atan2(t.x - m.x, t.z - m.z); }
+          }
+          else if (d.treant) {   // Treant: normal vuruş yok, telegraflı yetenekler (treant.js)
             const busy = TREANT.tick(this, m, t, dd, now, alivePlayers);
             if (!busy) { if (dd > d.range * 0.85) { tx = t.x; tz = t.z; } else m.ry = Math.atan2(t.x - m.x, t.z - m.z); }
           }

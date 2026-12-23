@@ -16,6 +16,7 @@ import { createTrail } from './weapon-trail.js';
 import { retargetClips, correctFrame } from './entities/retarget.js';
 import * as sfx from './audio.js';
 import * as fx from './fx.js';
+import { initKardan } from './kardan.js';
 import { startStoneDeath } from './stonedeath.js';
 import * as icons from './icons.js';
 import { buildStage, updateStage, setPlaza, floorTexture } from './lobby.js';
@@ -753,7 +754,8 @@ const NPC_MODELS = {
   weapons: { url: 'models/npc/viking.glb', height: 1.85, still: true },   // Silahçı: Viking
   armor: { url: 'models/npc/barbarian.glb', height: 1.88, still: true },   // Zırhçı: Barbar
   cosmetics: { url: 'models/mobs/solgun_elf.glb', height: 1.95, still: true },
-  guide: { url: 'models/npc/gezgin.glb', height: 1.85, still: true },   // Rehber: oyun hakkında bilgi verir
+  guide: { url: 'models/npc/gezgin.glb', height: 1.85, still: true },
+  kis: { url: 'models/mobs/kardan_adam.glb', height: 2.3, anim: 'Idle', still: true, ring: '#7fd8ff' },   // Kış Etkinliği Görevlisi: dost Kardan Adam   // Rehber: oyun hakkında bilgi verir
 };
 const npcModel = {};          // kind -> yüklenen sahne
 const npcWaiting = {};        // kind -> modeli bekleyen NPC'ler
@@ -1835,13 +1837,14 @@ function setTitleTag(obj, title) {
   t.textContent = `«${title}»`;
 }
 // at: binince karakterin altına at modeli gelir
+const isCloud = (k) => k === 'bulut' || k === 'karbulut';   // bulut bineği türleri (üstünde ayakta durulur)
 // on: false ya da binek türü ('at', 'kaplan'); eski sunucudan true gelirse at
 function setMount(p, on) {
   const kind = on === true ? 'at' : on || null;
   p.mounted = kind;
   if (kind && p.horse && p.horse.mountKind !== kind) { p.group.remove(p.horse.root); p.horse = null; }
-  if (kind === 'bulut' && !p.horse) {
-    p.horse = buildCloudMount();
+  if ((kind === 'bulut' || kind === 'karbulut') && !p.horse) {
+    p.horse = buildCloudMount(kind === 'karbulut');
     p.group.add(p.horse.root);
   } else if (kind && !p.horse) {
     // önce kodla çizilmiş at görünür, binek modeli yüklenince onunla değişir
@@ -1865,7 +1868,7 @@ function hipHeight(p) {
 }
 function riderBaseY(p) {
   let lift = p.mounted ? (p.horse && p.horse.modelLoaded ? (p.horse.riderY || MOUNT.riderY) + (p.horse.seatY || 0) : 1.0) : 0;
-  if (p.mounted && p.mounted !== 'bulut') { const h = hipHeight(p); if (h) lift += HIP_REF - h; }
+  if (p.mounted && !isCloud(p.mounted)) { const h = hipHeight(p); if (h) lift += HIP_REF - h; }
   const calib = p.calib || calibBase();
   return (calib ? -calib.minY / calib.k : 0) + lift;
 }
@@ -2376,7 +2379,7 @@ function applyBreath(p, t) {
 // ata binince otur: uyluklar öne ve yana açılır (atın gövdesini sarar), baldırlar aşağı sarkar,
 // kollar dizgin tutar gibi öne uzanır; gövde dik
 function applyRide(p) {
-  if (!p.bones || !p.mounted || p.mounted === 'bulut' || !p.bones.upL) return;     // bulutun üstünde ayakta durulur
+  if (!p.bones || !p.mounted || isCloud(p.mounted) || !p.bones.upL) return;     // bulutun üstünde ayakta durulur
   const a = p.group.rotation.y - FACE_OFFSET;
   _f.set(Math.sin(a), 0, Math.cos(a));
   _r.crossVectors(_f, _u);
@@ -2401,7 +2404,7 @@ function applyRide(p) {
 // bekleme duruşu: göğüs dik, çene yukarıda, bacaklar hafif açık, silah kolu rahat; nefes ve hafif bakınma
 function applyIdlePose(p, dt, t) {
   if (!p.bones || !p.model || p.dead || (p.id === myId && amDead)) return;
-  const busy = p.moving || p.swingT > 0 || p.atkT > 0 || p.castT > 0 || p.move || (p.mounted && p.mounted !== 'bulut');
+  const busy = p.moving || p.swingT > 0 || p.atkT > 0 || p.castT > 0 || p.move || (p.mounted && !isCloud(p.mounted));
   p.idleK = (p.idleK || 0) + ((busy ? 0 : 1) - (p.idleK || 0)) * Math.min(1, dt * 5);
   const k = p.idleK; if (k < 0.02) return;
   const ph = (p.id ? String(p.id).charCodeAt(0) : 0) * 0.37;
@@ -2891,6 +2894,8 @@ function iconBuilder(key, def) {
   if (def.timed) return () => potionModelOf({ ...def, color: def.color || '#e0453a' });
   if (key === 'at_muhru' || key === 'savas_muhru' || key === 'mamut_muhru' || key === 'raptor_muhru' || key === 'savasati_muhru' || key === 'ejder_muhru' || key === 'anka_muhru' || key === 'leviathan_muhru' || key === 'seething_muhru') return () => mountIcon(key === 'ejder_muhru' ? 'ejder_yavru' : key === 'anka_muhru' || key === 'leviathan_muhru' || key === 'seething_muhru' ? 'ejder_yavru' : key === 'savasati_muhru' ? 'tekboynuz' : key === 'at_muhru' ? 'at' : key === 'mamut_muhru' ? 'yunlu_mamut' : key === 'raptor_muhru' ? 'raptor_binek' : 'kaplan_binek');
   if (key === 'bulut_muhru') return () => buildCloudMount().root;
+  if (key === 'wskin_buz') return () => icons.crystalMesh('#7fd8ff', true);
+  if (key === 'kar_muhru') return () => buildCloudMount(true).root;
   if (key === 'isin_yuzugu') return () => icons.ringMesh();
   return null;
 }
@@ -4232,7 +4237,9 @@ function enterMap(data) {
   nightSaved = null; applyNight();
   // açık renkli gökyüzü (kar, çöl): efektler normal karışımla çizilsin ki renkleri seçilsin
   { const c = scene.background; fx.setBright(c && (0.299 * c.r + 0.587 * c.g + 0.114 * c.b) > 0.62); }
+  mapWeatherKind = mapInfo.weather || null;
   setWeather(mapInfo.weather);
+  if (kardan) kardan.applyWeather();
   sfx.music(sfx.musicForMap(currentMap.theme, currentMap.id));
   for (const p of mapInfo.portals) {
     const target = MAPS[p.to];
@@ -4486,6 +4493,7 @@ export function startGame(sock, opts = {}) {
       sfx.hit('mob', crit, m.v.root.position);
       fx.hitSpark(m.v.root.position, crit, 'mob', { cls: players[by] && players[by].cls });
       if (m.v.hit && hp > 0) m.v.hit();
+      if (m.def.snowman && kardan) kardan.hitChips(m);
     } else {
       const s = stones[id]; if (!s) return;
       s.hp = hp; s.label.hp.style.width = (100 * hp / s.max) + '%'; s.shake = 0.2; s.flash = crit ? 1 : 0.6;
@@ -4500,7 +4508,8 @@ export function startGame(sock, opts = {}) {
   socket.on('mobDie', ({ id, by, name, mobName, boss }) => {
     const dm = mobs[id];
     sfx.die(boss, dm ? dm.v.root.position : null);
-    if (dm && boss) {   // boss ölümü: kare kare patlama sayfası + şok dalgası + duman
+    if (dm && dm.def.snowman && kardan) { const P0 = dm.v.root.position; kardan.deathFx({ x: P0.x, z: P0.z, boss }); }
+    else if (dm && boss) {   // boss ölümü: kare kare patlama sayfası + şok dalgası + duman
       const P = dm.v.root.position, sc = Math.max(5, Math.min(14, (dm.v.size || 6) * 1.4));
       fx.sheetFx('explosionsim', P.x, P.y + sc * 0.35, P.z, '#ff7a1a', sc, 1.7, { anim: true, grow: 0.25 });
       setTimeout(() => fx.sheetFx('explosionsim', P.x + 0.6, P.y + sc * 0.3, P.z - 0.4, '#ffb040', sc * 0.7, 1.4, { anim: true, grow: 0.25 }), 280);
@@ -4567,9 +4576,13 @@ export function startGame(sock, opts = {}) {
   };
   socket.on('mobHeal', ({ id, hp, max }) => { const m = mobs[id]; if (m) { m.hp = hp; if (max) m.max = max; m.label.hp.style.width = (100 * hp / (m.max || hp)) + '%'; } });
   socket.on('wbCast', (c) => wbCastFx(c));
+  if (!kardan) kardan = initKardan({ socket, fx, scene, mobs, effects, teleDisc, spikeFx, floatText, toast, setWeather, players: () => players, getMyId: () => myId,
+    getMapName: () => (currentMap ? currentMap.name : ''), mapWeather: () => mapWeatherKind });
   socket.on('trCast', (c) => treantCastFx(c));
   socket.on('trEnrage', ({ id }) => { const m = mobs[id]; if (!m) return; m.rage = true; m.tr = { kind: 'enrage', t0: performance.now(), D: 1400 }; const p = m.v.root.position; sfx.dragonRoar(p); fx.shockwave(p.x, p.z, 10, '#ff3a2a', 0.9); fx.flash(p.x, 3, p.z, '#ff3a2a', 160, 0.5); log('<b>Sistem:</b> Treant öfkelendi! Gözleri kızardı.'); });
-  socket.on('rooted', ({ sec }) => { rootedUntil = performance.now() + sec * 1000; log('<b>Sistem:</b> Sarmaşıklar seni yakaladı, kısa süre hareket edemezsin!'); const me = players[myId]; if (me) treantVines(me.group.position.x, me.group.position.z, 1.6, sec * 1000); });
+  socket.on('rooted', ({ sec, ice }) => { rootedUntil = performance.now() + sec * 1000; const me = players[myId];
+    if (ice) { log('<b>Sistem:</b> Buza yakalandın, kısa süre hareket edemezsin!'); if (me) { const P = me.group.position; fx.shockwave(P.x, P.z, 2.2, '#9fe6ff', 0.6); for (let i = 0; i < 6; i++) spikeFx(P.x + Math.cos(i * 1.047) * 0.9, P.z + Math.sin(i * 1.047) * 0.9, 1.3, 0.2, '#bfeaff', sec * 1000, 0, 0, 0); } return; }
+    log('<b>Sistem:</b> Sarmaşıklar seni yakaladı, kısa süre hareket edemezsin!'); if (me) treantVines(me.group.position.x, me.group.position.z, 1.6, sec * 1000); });
   socket.on('stoneSpawn', (s) => createStone(s));
   socket.on('stoneGone', ({ id }) => removeStone(id));
   socket.on('mobGone', ({ id }) => removeMob(id));
@@ -4690,6 +4703,7 @@ function findNearAction(pos) {
     if (p.npcKind === 'alchemist') return { label: 'Simyacı', run: () => { profTab = 'alch'; profWin.classList.add('open'); renderProf(); if (socket) socket.emit('profGet'); } };
     if (p.npcKind === 'santa') return { label: 'Noel Baba', run: () => toast('Noel Baba: Ho ho ho! Yakında burada hediyeler dağıtacağım, meydandan ayrılma!') };
     if (p.npcKind === 'guide') return { label: 'Rehber', run: () => openGuide(0) };
+    if (p.npcKind === 'kis') return { label: 'Kış Etkinliği Görevlisi', run: () => { if (kardan) kardan.open(0); } };
     if (p.npcKind === 'oracle') return { label: 'Kâhin', run: () => toast(FORTUNES[(Math.random() * FORTUNES.length) | 0]) };
     return { label: p.name, run: () => openShop(p.npcKind, p.name.toLocaleUpperCase('tr-TR')) };
   }
@@ -4704,7 +4718,8 @@ function findNearAction(pos) {
 // ---------- hava: kar yağışı ----------
 // Kameranın çevresinde dönen bir kar tanesi bulutu; tanecikler düşer, dibe varınca tepeye döner.
 const SNOW_N = 1400, SNOW_W = 70, SNOW_H = 26;
-let snow = null;
+let snow = null, mapWeatherKind = null;
+let kardan = null;   // Kardan Adam Avı (kardan.js)
 function makeSnow() {
   const pos = new Float32Array(SNOW_N * 3), speed = new Float32Array(SNOW_N);
   for (let i = 0; i < SNOW_N; i++) {
@@ -5427,7 +5442,7 @@ function loop() {
     } else if (!updateAtkAnim(p, dt)) setAnim(p, p.moving && p.swingT <= 0 && !p.mounted ? 'Run' : idleName);
     if (p.mixer) p.mixer.update(dt);
     if (p.mounted && p.horse) p.horse.update(clock.elapsedTime, p.moving, 0, dt);
-    if (p.mounted && p.mounted !== 'bulut' && p.horse && p.horse.holder && p.horse.modelLoaded && p.model) {   // binek yürürken/koşarken sekince biniciyi sırtında taşır
+    if (p.mounted && !isCloud(p.mounted) && p.horse && p.horse.holder && p.horse.modelLoaded && p.model) {   // binek yürürken/koşarken sekince biniciyi sırtında taşır
       p.horse.seatY = p.horse.holder.position.y;
       if (!p.move && !deadNow && !(p.flyH > 0.02)) p.model.parent.position.y = riderBaseY(p);
     } else if (p.horse) p.horse.seatY = 0;
@@ -5438,7 +5453,7 @@ function loop() {
     { const ft = p.mounted && p.horse && p.horse.modelLoaded && MOUNTS[p.mounted] && MOUNTS[p.mounted].fly || 0; p.flyH = (p.flyH || 0) + (ft - (p.flyH || 0)) * Math.min(1, dt * 2.5);   // Sakura Ejderi: yerden yükselip havada süzülür
       if (p.flyH > 0.02 && p.horse && p.model) { const bob = Math.sin(clock.elapsedTime * 1.9) * 0.12 * (p.flyH / Math.max(0.1, ft || p.flyH)); p.horse.root.position.y = p.flyH + bob; p.model.parent.position.y = riderBaseY(p) + p.flyH + bob; if (p.moving && Math.random() < dt * 8) { const gp = p.group.position; fx.emit(gp.x + (Math.random() - 0.5) * 1.6, gp.y + p.flyH - 0.4, gp.z + (Math.random() - 0.5) * 1.6, { vy: -0.3, color: '#ffc4e0', life: 0.9, size: 0.3 }); } }
       else if (p.horse && p.horse.root.position.y) p.horse.root.position.y = 0; }
-    if (p.mounted === 'bulut' && p.horse && p.model) {       // bulutla birlikte hafifçe süzülür; giderken arkada bulut izi
+    if (isCloud(p.mounted) && p.horse && p.model) {       // bulutla birlikte hafifçe süzülür; giderken arkada bulut izi
       p.model.parent.position.y = riderBaseY(p) + Math.sin(clock.elapsedTime * 1.7) * 0.05;
       if (p.moving && Math.random() < dt * 14) { const gp = p.group.position; fx.emit(gp.x + (Math.random() - 0.5) * 0.8, gp.y + 0.15, gp.z + (Math.random() - 0.5) * 0.8, { vy: 0.2, color: '#e8f4ff', life: 0.9, size: 0.45 }); }
     }
@@ -5452,6 +5467,7 @@ function loop() {
     applyIdlePose(p, dt, clock.elapsedTime);
     updateCapes(p, clock.elapsedTime);
     updateAuras(p, dt, clock.elapsedTime);
+    if (kardan && p.look && p.look.iceW) kardan.iceWeapon(p, dt, clock.elapsedTime);
     updateHolo(p, clock.elapsedTime);
     updateP9Fx(p, clock.elapsedTime, dt);
     if (p.staffSpec && p.wMesh && !p.dead && nearMe(p, 45)) fx.staffMagic(p.wMesh, p.staffSpec, clock.elapsedTime, dt);

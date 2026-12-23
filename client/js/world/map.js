@@ -533,6 +533,7 @@ export const NPC_SPOTS = {
   oracle: { x: 15, z: 33.2, name: 'Kâhin', kind: 'oracle' },
   alchemist: { x: 34.5, z: 33.3, name: 'Simyacı', kind: 'alchemist' },
   guide: { x: 25, z: 25, name: 'Rehber', kind: 'guide' },
+  kis: { x: 19.5, z: 25.5, name: 'Kış Etkinliği Görevlisi', kind: 'kis' },
 };
 const LAKE_NPCS = [
   { x: 31, z: 21, name: 'Işınlayıcı', kind: 'teleport' },

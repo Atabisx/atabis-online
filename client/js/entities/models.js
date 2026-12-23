@@ -47,6 +47,9 @@ export const MOB_MODELS = {
   kurbaga:     { kind: 'skel', size: 1.05, clips: { idle: ['Idle', 'Idle2'], walk: 'Walk', run: 'Run', atk: ['Atk', 'Atk2'], hit: 'Beaten', die: 'Death', roar: 'Roar' }, walkRate: 1.3 },
   boynuzlu_seytan: { kind: 'skel', size: 2.3, clips: { idle: 'Idle', walk: 'Walk', run: 'Run', atk: 'Atk', die: 'Die', roar: 'Roar' }, walkRate: 1.1 },
   kurt_adam:   { kind: 'skel', size: 2.4, clips: { idle: 'Idle', walk: 'Idle', run: 'Idle', atk: 'Idle' }, walkRate: 1.0 },
+  kardan_adam: { kind: 'skel', size: 2.3, clips: { idle: 'Idle', walk: 'Walk', run: 'Walk', atk: 'Atk', hit: 'Hit', die: 'Death' }, walkRate: 1.0 },   // Kardan Adam Avı (tools/snowmangen.py)
+  buz_kardan:  { kind: 'skel', size: 2.6, clips: { idle: 'Idle', walk: 'Walk', run: 'Walk', atk: 'Atk', hit: 'Hit', die: 'Death' }, walkRate: 1.0 },
+  dev_kardan:  { kind: 'skel', size: 7.2, clips: { idle: 'Idle', walk: 'Walk', run: 'Walk', atk: 'Atk', hit: 'Hit', die: 'Death' }, walkRate: 0.7 },
   sirtlan:     { kind: 'skel', size: 1.0, clips: { idle: ['Idle', 'Idle2'], walk: 'Walk', run: 'Run', atk: ['Atk', 'Atk2'], die: 'Die', roar: ['Roar', 'Bark'] }, walkRate: 1.4 },
   ates_tukurgec: { kind: 'skel', size: 1.5, clips: { idle: 'Idle', walk: 'Walk', run: 'Run', atk: ['Atk', 'Atk2', 'Bite', 'Spit'], die: 'Die' }, walkRate: 1.2 },
   iblis:       { kind: 'skel', size: 2.3, clips: { idle: 'Idle', walk: 'Walk', run: 'Run', atk: 'Atk', die: 'Death' } },

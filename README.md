@@ -2494,3 +2494,17 @@ Savunma Taşı kale görünümü yerine dikenli yuvarlak kalkan (çelik mavisi, 
 - Oltan varsa göl haritasında olta elinde durur, saldırı düğmesi olta resmi olur ve basınca olta atar; "Olta at" yazısı kalktı. Balık gelince ÇEK! yine çıkar (düğme ya da olta düğmesi).
 - Tüm ışınlanma kapılarının (taş kapı) içinde Metin2 tarzı mavi ışık sütunu, zeminde dönen halkalar ve yükselen kıvılcımlar.
 - Metin taşlarının kaya renkleri açıldı (Sv.70+ taşlar siyaha kaçıyordu), rün renkleri aynı.
+
+### 9.352 Kardan Adam Avı (kış etkinliği)
+Metin2 tarzı, sunucuda doğrulanan yeni etkinlik. Her gün 17:00'de (İstanbul) otomatik başlar, 60 dk sürer; GM `/etkinlik kardan [dakika]` ile elle başlatır, `/etkinlik bitir kardan` ile bitirir. Başlangıç duyurusu: "Kış etkinliği başladı! Kardan Adamları avla ve özel ödüller kazan!" (5 dk önce uyarı da gider).
+- **Modeller (animasyonlu, GLB):** `tools/snowmangen.py` üretir → `client/models/mobs/kardan_adam.glb`, `buz_kardan.glb`, `dev_kardan.glb`. Üç kar küresi, siyah şapka, kırmızı atkı, havuç burun, kömür göz, kalın kar kolları, buz kristalleri. Klipler: Idle, Walk, Atk (kollar kalkıp vurur), Hit, Death (kar ve buz parçalarına ayrılıp dağılır). Dev Kardan'ın şapkasında buz dikenleri vardır. Modeller iskeletsiz düğüm animasyonudur (mobil için ~400 KB).
+- **Yaratıklar** (`tools/gen_data.py`): Kardan Adam (Sv.70), Buz Kardan Adamı (Sv.72, ~2,3× can), Dev Kardan Adam Bossu (3× boy, 371k can, enrage <%25). Yalnız etkinlikte Kış Ovası, Volkan Metin Ovası, Kale Metin Meydanı'nda doğarlar (Kış Ovası'nda 14+6, diğerlerinde 8+3); ölünce 22 sn / 40 sn sonra yeniden doğar; etkinlik bitince hepsi silinir. Boss etkinliğin %10 ve %55'inde Kış Ovası'nda çıkar, tüm oyunculara duyuru + kamera sarsıntısı.
+- **Saldırılar** (`server/game/kardan.js`, hepsi önce yerde mavi uyarı alanı çizer, hasar gecikmeden sonra alanda duranlara SUNUCUDA hesaplanır, kaçılabilir): Kar Yumruğu (yere vuruş alanı), Buz Darbesi (çevresine buz dalgası + 1,3 sn donma), Kar Fırtınası (boss, koni şeklinde 3 dalga kar).
+- **Kar Kristali:** `p.quests.kar` içinde saklanır (kayıtlı); normal 1-3, buz 3-6, boss 20-50. Boss'ta %2'den fazla hasar vuran herkes alır, diğerlerinde en çok hasar veren.
+- **Ödül mağazası:** Etkinlik Sandığı 20, Noel Kostümü 100, Buz Silah Görünümü 150, Buz Kanadı 200, Kar Bulutu Mührü 250, Kutsama/Efsun/Efsun Değiştirme/Yapraklar. Satın alma sunucuda atomik: yer yoksa kristal düşmez; tek seferlik eşyalar ikinci kez alınamaz.
+- **Görevler (günlük sıfırlanır):** 10 Kardan Adam, 5 Buz Kardan, 1 Boss, 50 Kar Kristali. Ödül tek sefer alınır.
+- **NPC:** köyde (19.5, 25.5) "Kış Etkinliği Görevlisi" (dost kardan adam); pencere: Bilgi / Kar Kristalleri / Ödül Mağazası / Görevler.
+- **Arayüz:** sağ üstte panel (kalan süre, öldürülen, kristal, görev ilerlemesi; dokununca pencere açar), boss için üstte özel can barı, etkinlik haritalarında kar yağışı.
+- **Efektler:** doğarken kar patlaması, vurunca kar parçaları, ölünce büyük kar patlaması, boss ölünce buz halkaları/sütunları, buz dikenleri, boss doğarken sarsıntı.
+- Yeni: `kar_muhru` → binek `karbulut` (altından kar yağan bulut), `wskin_buz` (kullan: silah buz gibi parlar, kar tanesi saçar; tekrar kullan: kapanır), `kanat_buz`, `kostum_noel` (sınıf kıyafeti kırmızıya boyanır; Noel Baba modeli YOK), `sandik_kis`.
+- **Test durumu:** sunucu mantığı sahte-oyuncu testiyle denendi (doğuş, kristal, görev, satın alma, çift ödül engeli, saldırı hasarı). Modeller ve arayüz headless Chrome'da çizildi. Gerçek telefonda/sunucuda oynanmadı.

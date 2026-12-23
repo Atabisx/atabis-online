@@ -268,6 +268,17 @@ def build_items():
     items['seething_muhru'] = {'name': 'Kızgın Rüzgâr Mührü', 'slot': 'use', 'desc': 'Kullanınca Kızgın Rüzgâr kartalına biner ya da iner; havada süzülürsün. Üstünde saldırabilir ve beceri kullanabilirsin. Valak Vadisi bosslarından nadiren düşer.', 'lv': 60, 'price': 0, 'rarity': 5, 'color': '#8a2a3a'}
     items['anka_muhru'] = {'name': 'Anka Kuşu Mührü', 'slot': 'use', 'desc': 'Kullanınca Anka Kuşuna biner ya da iner; havada süzülürsün. Üstünde saldırabilir ve beceri kullanabilirsin. Boss Vadisi bosslarından nadiren düşer.', 'lv': 60, 'price': 0, 'rarity': 5, 'color': '#4fbf8a'}
     items['savasati_muhru'] = {'name': 'Kızıl Savaş Atı Mührü', 'slot': 'use', 'desc': 'Kullanınca Kızıl Savaş Atına biner ya da iner. Üstünde saldırabilir ve beceri kullanabilirsin; at kadar hızlısın. Boss Vadisi 2\'deki Kızıl Savaş Atı boss\'undan düşer.', 'lv': 40, 'price': 0, 'rarity': 4, 'color': '#c0461a'}
+    # ---- Kış Etkinliği (Kardan Adam Avı) ödülleri: Kar Kristali ile satın alınır (server/game/kardan.js) ----
+    items['sandik_kis'] = {'name': 'Kış Etkinliği Sandığı', 'slot': 'use', 'chestKind': 'kis', 'desc': 'Aç: iksirler, yaprak, kanat tüyü, Kutsama, Efsun Değiştirme ve nadiren inci çıkar. Kardan Adam Avı etkinliğinden.', 'lv': 1, 'price': 0, 'rarity': 3, 'color': '#9fe0ff', 'stack': 50}
+    items['kostum_noel'] = {'name': 'Noel Kostümü', 'slot': 'costume', 'lv': 1, 'price': 0, 'rarity': 3, 'color': '#c4161c', 'tint': '#c4161c', 'atk': 20, 'hp': 300,
+                            'desc': 'Kırmızı Noel kıyafeti (sınıf kıyafeti kırmızıya boyanır). Kardan Adam Avı ödülü.'}
+    items['wskin_buz'] = {'name': 'Buz Silah Görünümü', 'slot': 'use', 'lv': 1, 'price': 0, 'rarity': 3, 'color': '#7fd8ff',
+                          'desc': 'Kullan: silahın buz kristali gibi parlar ve kar tanesi saçar. Tekrar kullan: kapanır. Kardan Adam Avı ödülü.'}
+    items['kar_muhru'] = {'name': 'Kar Bulutu Mührü', 'slot': 'use', 'lv': 1, 'price': 0, 'rarity': 3, 'color': '#d8f1ff',
+                          'desc': 'Kullanınca altında kar yağdıran bir bulut belirir; üstünde süzülür, saldırabilirsin. Kardan Adam Avı ödülü.'}
+    items['kanat_buz'] = {'name': 'Buz Kanadı', 'slot': 'wings', 'lv': 70, 'price': 5000000, 'rarity': 3, 'color': '#cfeeff',
+                          'wing': {'kind': 'model', 'color': '#cfeeff', 'glow': '#7fd8ff', 'model': 'kanat_beyaz_melek', 'scale': 1.3},
+                          'atk': 30, 'hp': 380, 'mp': 220, 'def': 12, 'desc': 'Buz gibi parlayan kanat. Kardan Adam Avı ödülü.'}
     items['bulut_muhru'] = {'name': 'Bulut Mührü', 'slot': 'use', 'desc': 'Kullanınca ayağının altında bir bulut belirir; bulutun üstünde süzülürsün. Bulutun üstünde saldırabilir ve beceri kullanabilirsin; at kadar hızlısın.',
                             'lv': 1, 'price': 0, 'rarity': 3, 'color': '#cfe6ff'}
     items['savas_muhru'] = {'name': 'Savaş Kaplanı Mührü', 'slot': 'use', 'desc': 'Kullanınca zırhlı savaş kaplanına biner ya da iner. Kaplanın üstünde saldırabilirsin; kaplan %76 daha hızlıdır.', 'lv': 50, 'price': 0, 'rarity': 2, 'color': '#e8b54a'}
@@ -1166,6 +1177,17 @@ if __name__ == '__main__':
     for k in ('mantis', 'bahamut'):
         if k in mobs: mobs[k].setdefault('drops', []).extend([['seething_muhru', 0.03], ['anka_muhru', 0.03]])
     if 'valak' in mobs and not any(d[0] == 'leviathan_muhru' for d in mobs['valak'].get('drops', [])): mobs['valak'].setdefault('drops', []).append(['leviathan_muhru', 0.03])
+    # ---- Kardan Adam Avı yaratıkları (yalnız etkinlikte doğar; server/game/kardan.js) ----
+    def _snow(key, name, lv, boss, hpm, atkm, spd, rng, cd, scl, model, extra=None):
+        b = mob_stats(lv, boss); b['hp'] = int(b['hp'] * hpm); b['atk'] = int(b['atk'] * atkm)
+        b.update({'name': name, 'shape': 'golem', 'color': '#eef6ff', 'scale': scl, 'aggro': 14 if boss else 9, 'speed': spd, 'range': rng, 'cd': cd, 'boss': boss,
+                  'snowman': True, 'style': {'model': model}, 'respawn': 20, 'potions': [['p_hp3', 0.25], ['p_mp3', 0.2]], 'drops': [], 'hitR': 1.4 if not boss else 4.2})
+        if extra: b.update(extra)
+        mobs[key] = b
+    _snow('kardan_adam', 'Kardan Adam', 70, False, 1.0, 1.0, 3.3, 2.4, 2600, 1.0, 'kardan_adam', {'snowKind': 'normal', 'drops': [['kutsama', 0.01]]})
+    _snow('buz_kardan', 'Buz Kardan Adamı', 72, False, 2.2, 1.25, 3.8, 2.6, 2400, 1.0, 'buz_kardan', {'snowKind': 'buz', 'drops': [['kutsama', 0.03], ['efsun_degis', 0.01]]})
+    _snow('dev_kardan', 'Dev Kardan Adam', 70, True, 1.0, 1.0, 3.0, 5.6, 3000, 1.0, 'dev_kardan', {'snowKind': 'boss', 'hitR': 4.6,
+          'drops': [['kutsama', 0.8], ['efsun_degis', 0.6], ['kanat_tuyu', 0.9], ['sandik_kis', 0.5]]})
     # Sv. 70-99 sunucusu: karakterler 70'te başlar; 70'in altında seviye isteyen donanım, yaratık ve harita kalmaz
     LV0 = 70
     for it in items.values():

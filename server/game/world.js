@@ -52,6 +52,7 @@ function createWorld(io) {
     l.wingEvo = p.equip.wings ? R.wingEvo(p.equip.wings) : 0;
     l.tf = R.tfOn(p) ? 1 : 0;
     l.skin = p.skin || null;
+    l.iceW = p.quests && p.quests.kar && p.quests.kar.ice ? 1 : 0;   // Buz Silah Görünümü (kış etkinliği ödülü)
     // +9 parlaması için silah ve zırhın artısı
     l.petEvo = p.equip.pet ? R.petEvo(p.equip.pet) : 0;
     l.up = { weapon: (p.equip.weapon && p.equip.weapon.up) || 0, armor: (p.equip.armor && p.equip.armor.up) || 0 };
@@ -502,7 +503,8 @@ function createWorld(io) {
   const realm = createRealm({ db, io, players, notice, moveToZone, sendInv, addItem, save, villageFor });
   const market = createMarket({ db, players, notice, sendInv, addItem, save, zones });
   const dungeons = createDungeons({ io, players, notice, moveToZone, hooks, villageFor });
-  const events = createEvents({ io, zones, notice, moveToZone, villageFor });
+  const events = createEvents({ io, zones, notice, moveToZone, villageFor, addItem, sendInv, freeSlotsFor, save });
+  hooks.kardan = events.kardan;
   const mainq = createMainQuests({ notice, sendInv, addItem, save });
   const depot = createDepot({ db, notice, sendInv, addItem, freeSlotsFor, save });
   const ranking = createRanking({ db });
@@ -755,7 +757,7 @@ function createWorld(io) {
       const cd = R.attackCooldown(p);
       if (now - p.lastAttack < cd) return;
       if (p.zone.def.safe) return;
-      if (p.quests.warhorse !== 'done' && p.mounted !== 'mamut' && p.mounted !== 'raptor' && p.mounted !== 'bulut' && p.mounted !== 'savasati' && p.mounted !== 'ejder' && p.mounted !== 'anka' && p.mounted !== 'leviathan' && p.mounted !== 'seething') setMounted(p, false);   // savaş atıyla atın üstünde vurulabilir
+      if (p.quests.warhorse !== 'done' && p.mounted !== 'mamut' && p.mounted !== 'raptor' && p.mounted !== 'bulut' && p.mounted !== 'karbulut' && p.mounted !== 'savasati' && p.mounted !== 'ejder' && p.mounted !== 'anka' && p.mounted !== 'leviathan' && p.mounted !== 'seething') setMounted(p, false);   // savaş atıyla atın üstünde vurulabilir
       p.combo = now - p.lastAttack < 1200 ? (p.combo + 1) % 3 : 0;
       p.lastAttack = now;
       p.zone.attack(p, p.combo);
@@ -878,6 +880,16 @@ function createWorld(io) {
         sendInv(p);
         return;
       }
+      if (it.key === 'sandik_kis') {   // Kış Etkinliği Sandığı (kardan.js)
+        const out = events.kardan.chestRollFor();
+        if (p.inventory.length - 1 + out.length > R.invSize(p)) { notice(p, 'Envanterin dolu! (en az ' + out.length + ' boş yer gerekli)'); return; }
+        consume(it);
+        for (const [k, n] of out) addItem(p, k, n);
+        notice(p, 'Kış Sandığından çıktı: ' + out.map(([k, n]) => `${R.ITEMS[k].name} x${n}`).join(', '));
+        sendInv(p);
+        return;
+      }
+      if (it.key === 'wskin_buz') { events.kardan.toggleIce(p); if (p.zone) p.zone.emit('look', { id: p.id, look: looks(p) }); save(p); return; }
       if (R.ITEMS[it.key] && R.ITEMS[it.key].chestKind) {
         // hazine sandığı: kırmızı ve mavi iksir %90; inci, ot, kanat tüyü ve simya otu %20 (sandık büyüdükçe miktar artar)
         const tier = { sandik_orman: 0, sandik_ay: 1, sandik_ejder: 2 }[it.key] || 0, mul = [1, 2, 4][tier];
@@ -916,11 +928,11 @@ function createWorld(io) {
         sendInv(p);
         return;
       }
-      if (it.key === 'at_muhru' || it.key === 'savas_muhru' || it.key === 'mamut_muhru' || it.key === 'raptor_muhru' || it.key === 'bulut_muhru' || it.key === 'savasati_muhru' || it.key === 'ejder_muhru' || it.key === 'anka_muhru' || it.key === 'leviathan_muhru' || it.key === 'seething_muhru') {
+      if (it.key === 'at_muhru' || it.key === 'savas_muhru' || it.key === 'mamut_muhru' || it.key === 'raptor_muhru' || it.key === 'bulut_muhru' || it.key === 'kar_muhru' || it.key === 'savasati_muhru' || it.key === 'ejder_muhru' || it.key === 'anka_muhru' || it.key === 'leviathan_muhru' || it.key === 'seething_muhru') {
         if (p.zone && p.zone.def.safe && !p.mounted) { notice(p, 'Burada ata binemezsin.'); return; }
-        const kind = it.key === 'seething_muhru' ? 'seething' : it.key === 'leviathan_muhru' ? 'leviathan' : it.key === 'anka_muhru' ? 'anka' : it.key === 'ejder_muhru' ? 'ejder' : it.key === 'savasati_muhru' ? 'savasati' : it.key === 'raptor_muhru' ? 'raptor' : it.key === 'savas_muhru' ? 'kaplan' : it.key === 'mamut_muhru' ? 'mamut' : it.key === 'bulut_muhru' ? 'bulut' : 'at';
+        const kind = it.key === 'kar_muhru' ? 'karbulut' : it.key === 'seething_muhru' ? 'seething' : it.key === 'leviathan_muhru' ? 'leviathan' : it.key === 'anka_muhru' ? 'anka' : it.key === 'ejder_muhru' ? 'ejder' : it.key === 'savasati_muhru' ? 'savasati' : it.key === 'raptor_muhru' ? 'raptor' : it.key === 'savas_muhru' ? 'kaplan' : it.key === 'mamut_muhru' ? 'mamut' : it.key === 'bulut_muhru' ? 'bulut' : 'at';
         setMounted(p, p.mounted ? false : kind);
-        notice(p, p.mounted ? (kind === 'bulut' ? 'Bulutun üstünde süzülüyorsun. Üstünde saldırabilirsin.' : kind === 'kaplan' ? 'Savaş kaplanına bindin.' : kind === 'mamut' ? 'Yünlü Mamuta bindin. Üstünde saldırabilirsin.' : kind === 'raptor' ? 'Avcı Raptora bindin. Üstünde saldırabilirsin.' : kind === 'savasati' ? 'Kızıl Savaş Atına bindin. Üstünde saldırabilirsin.' : kind === 'seething' ? 'Kızgın Rüzgâra bindin; havada süzülüyorsun. Üstünde saldırabilirsin.' : kind === 'leviathan' ? 'Leviathan\'a bindin; havada süzülüyorsun. Üstünde saldırabilirsin.' : kind === 'anka' ? 'Anka Kuşuna bindin; havada süzülüyorsun. Üstünde saldırabilirsin.' : kind === 'ejder' ? 'Sakura Ejderine bindin; havada süzülüyorsun. Üstünde saldırabilirsin.' : 'Atına bindin.') : 'Bineğinden indin.');
+        notice(p, p.mounted ? (kind === 'karbulut' ? 'Kar Bulutunun üstünde süzülüyorsun. Üstünde saldırabilirsin.' : kind === 'bulut' ? 'Bulutun üstünde süzülüyorsun. Üstünde saldırabilirsin.' : kind === 'kaplan' ? 'Savaş kaplanına bindin.' : kind === 'mamut' ? 'Yünlü Mamuta bindin. Üstünde saldırabilirsin.' : kind === 'raptor' ? 'Avcı Raptora bindin. Üstünde saldırabilirsin.' : kind === 'savasati' ? 'Kızıl Savaş Atına bindin. Üstünde saldırabilirsin.' : kind === 'seething' ? 'Kızgın Rüzgâra bindin; havada süzülüyorsun. Üstünde saldırabilirsin.' : kind === 'leviathan' ? 'Leviathan\'a bindin; havada süzülüyorsun. Üstünde saldırabilirsin.' : kind === 'anka' ? 'Anka Kuşuna bindin; havada süzülüyorsun. Üstünde saldırabilirsin.' : kind === 'ejder' ? 'Sakura Ejderine bindin; havada süzülüyorsun. Üstünde saldırabilirsin.' : 'Atına bindin.') : 'Bineğinden indin.');
         return;
       }
       if (it.key === 'olta' || it.key === 'yem') { notice(p, 'Balık tutmak için Gümüş Göl kıyısına git.'); return; }
