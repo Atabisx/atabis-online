@@ -2521,3 +2521,10 @@ Yakut, Safir, Zümrüt ve Ametist artık balıkçılıktan düşmez; her metin t
 
 ### 9.355 Balık içi sadeleştirildi + Yaprak Sandığı
 Balık açınca: çoğu boş; %50 Küçük Kırmızı İksir (1-2), %5 inci (beyaz/mavi/kırmızı), %5 **Yaprak Sandığı** (yeni eşya `sandik_yaprak`: açınca tek renk 1-3 yaprak). Yang, efsun, pet yumurtası, otomatik iksir vb. kaldırıldı. `node --check` yapıldı, oyunda denenmedi.
+
+### 9.356 Ganimet düzeni
+- İksirler (kırmızı/mavi/yeşil/hız/otomatik/el iksirleri) hiçbir yaratıktan, taştan, etkinlikten düşmez; yalnız simya ve mağaza. İstisna: **bosslar** her ölümde %100 Kırmızı + Mavi iksir (Sv.75+ için büyük, altı için orta) bırakır.
+- Bosslar: Kutsama %4, Efsun %4, Efsun Değiştirme %3, Kanat Tüyü %5 (tüm bosslar aynı).
+- Metin taşı: Efsun %4, Efsun Değiştirme %3, Simya otu %25 (büyük taşta da aynı). Otomatik iksir bonusu kapatıldı.
+- Cevher (Yakut/Safir/Zümrüt/Ametist): metin taşından değil, **kazmayla kırılan taştan** %5.
+- Tüm kanatlar Sv.99 ister (`gen_data.py`).

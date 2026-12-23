@@ -403,7 +403,7 @@ function createWorld(io) {
     giveExp(p, amount) { social.shareExp(p, amount, expRaw); },
     onStoneBroken(p) { social.progress(p, 'stone'); mainq.onStoneBroken(p); },
     // metin taşından ek ganimet: otomatik iksirler
-    stoneBonus() { const k = premium.autoPotionRoll(0.6); return k ? [k] : []; },
+    stoneBonus() { return []; },   // otomatik iksir artık hiçbir yerden düşmez (yalnız simya/mağaza)
     damagePlayer(p, dmg) {
       if (p.dead) return;
       p.hp = Math.max(0, p.hp - dmg);

@@ -1189,6 +1189,20 @@ if __name__ == '__main__':
     _snow('buz_kardan', 'Buz Kardan Adamı', 72, False, 2.2, 1.25, 3.8, 2.6, 2400, 1.0, 'buz_kardan', {'snowKind': 'buz', 'drops': [['kutsama', 0.03], ['efsun_degis', 0.01]]})
     _snow('dev_kardan', 'Dev Kardan Adam', 70, True, 1.0, 1.0, 3.0, 5.6, 3000, 1.0, 'dev_kardan', {'snowKind': 'boss', 'hitR': 4.6,
           'drops': [['kutsama', 0.8], ['efsun_degis', 0.6], ['kanat_tuyu', 0.9], ['sandik_kis', 0.5]]})
+    # ---- Ganimet düzeni (9.356): iksirler hiçbir yaratıktan düşmez (yalnız simya); bosslar %100 kırmızı+mavi iksir, Kutsama %4, Efsun %4, Efsun Değiştirme %3, Kanat Tüyü %5 verir ----
+    POTION_PREFIX = ('p_', 'oto_', 'el_')
+    BOSS_KEYS = ('kutsama', 'efsun', 'efsun_degis', 'kanat_tuyu')
+    for mk, md in mobs.items():
+        md['potions'] = [x for x in md.get('potions', []) if not x[0].startswith(POTION_PREFIX)]
+        md['drops'] = [x for x in md.get('drops', []) if not x[0].startswith(POTION_PREFIX)]
+        if md.get('boss'):
+            lvb = md['lv']; t = '4' if lvb >= 75 else '3'
+            md['potions'] = [x for x in md['potions'] if x[0] not in BOSS_KEYS]
+            md['drops'] = [x for x in md['drops'] if x[0] not in BOSS_KEYS]
+            md['potions'] = [['p_hp' + t, 1.0], ['p_mp' + t, 1.0], ['kutsama', 0.04], ['efsun', 0.04], ['efsun_degis', 0.03], ['kanat_tuyu', 0.05]]
+    # kanatlar Sv.99'dan sonra giyilir
+    for ik, iv in items.items():
+        if iv.get('slot') == 'wings': iv['lv'] = 99
     # Sv. 70-99 sunucusu: karakterler 70'te başlar; 70'in altında seviye isteyen donanım, yaratık ve harita kalmaz
     LV0 = 70
     for it in items.values():
