@@ -56,10 +56,10 @@ const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
 // Metin2'deki taş adları (seviyeye göre), rün rengi, kaya rengi ve biçim
 const STONE_TYPES_BY_LV = [
-  [10, 'Keder Metini', '#7fd0ff', '#5a5e66', 0], [30, 'Savaş Metini', '#ff8a3d', '#5c5650', 1], [50, 'Açgözlülük Metini', '#ffd23f', '#5a5448', 2],
-  [70, 'Gölge Metini', '#b07bff', '#3e3a48', 3], [75, 'Sertlik Metini', '#5fe0a0', '#4a4f4c', 0], [80, 'Şeytan Metini', '#ff3b2f', '#3a2c2c', 1],
-  [85, 'Düşüş Metini', '#7fb3ff', '#3c4250', 2], [90, 'Ölüm Metini', '#d0d0ff', '#2c2c34', 3], [95, 'Katliam Metini', '#ff4a8a', '#3a2a34', 0],
-  [999, 'Pung-Ma Metini', '#ffb347', '#2a2622', 1]];
+  [10, 'Keder Metini', '#7fd0ff', '#8a909a', 0], [30, 'Savaş Metini', '#ff8a3d', '#8c8478', 1], [50, 'Açgözlülük Metini', '#ffd23f', '#8a8068', 2],
+  [70, 'Gölge Metini', '#b07bff', '#7a7396', 3], [75, 'Sertlik Metini', '#5fe0a0', '#6e8a7c', 0], [80, 'Şeytan Metini', '#ff3b2f', '#9a6e66', 1],
+  [85, 'Düşüş Metini', '#7fb3ff', '#6f7fa0', 2], [90, 'Ölüm Metini', '#d0d0ff', '#8080a0', 3], [95, 'Katliam Metini', '#ff4a8a', '#9a6a84', 0],
+  [999, 'Pung-Ma Metini', '#ffb347', '#8a7658', 1]];
 function stoneType(lv) {
   const t = STONE_TYPES_BY_LV.find((r) => lv < r[0]);
   return { name: t[1], rune: t[2], rock: t[3], shape: t[4] };

@@ -1070,7 +1070,7 @@ function createWorld(io) {
       if (!p.inventory.some((i) => i.key === 'olta')) { notice(p, 'Oltan yok. 30. seviyede oltanı alırsın.'); return; }
       const lake = z.def.lake;
       const d = Math.hypot(p.x - lake.x, p.z - lake.z);
-      if (d > lake.r + 4 || d < lake.r - 2.5) { notice(p, 'Gölün kıyısına git.'); return; }
+      if (d > lake.r + 5 || d < lake.r - 4.5) { notice(p, 'Gölün kıyısına git.'); return; }
       const yem = p.inventory.find((i) => i.key === 'yem');
       if (!yem) { notice(p, 'Yemin bitti. Balıkçıdan yem alabilirsin.'); return; }
       if (p.fish) return;

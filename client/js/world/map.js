@@ -408,6 +408,8 @@ export function updateMap(t) {
   { const dt = Math.min(0.1, Math.max(0, t - plantT)); plantT = t; for (const pm of plantMixers) pm.update(dt); }
   if (XMAS.mats.length) updateXmas(t);
   if (flames.length) updateWar(t);
+  waveU.value = t;
+  if (portalFx.length) updatePortalFx(t);
   for (const w of waters) { w.t.offset.x = t * w.flow[0]; w.t.offset.y = t * w.flow[1]; }
   for (const w of sways) { const k = Math.sin(t * w.sp + w.ph); w.m.rotation.z = w.rz0 + k * w.a; w.m.rotation.x = w.rx0 + Math.cos(t * w.sp * 0.8 + w.ph) * w.a * 0.7; }
   for (const p of pulses) { const v = p.base + Math.sin(t * p.sp + p.ph) * p.amp + Math.sin(t * p.sp * 2.7 + p.ph * 1.7) * p.amp * 0.35; if (p.m.emissiveIntensity !== undefined && p.emi) p.m.emissiveIntensity = v; else p.m.opacity = Math.min(1, v); }
@@ -1035,12 +1037,40 @@ function waterMat(color, rep, flow = [0.02, 0.012]) {
   waters.push({ t, flow });
   return m;
 }
-function lilies(X, Z, r, n, rnd) {
+// dalgalı göl: kıyısı girintili çıkıntılı kutupsal ızgara; su yüzeyi köşe gölgelendiricisinde dalgalanır
+const waveU = { value: 0 };
+const shoreF = (a) => 1 + 0.045 * Math.sin(3 * a + 1.3) + 0.03 * Math.sin(5 * a + 0.4) + 0.02 * Math.sin(9 * a + 2.2);
+function blobGeo(R, rings, segs, grow = 1) {
+  const pos = [], uv = [], edge = [], idx = [];
+  pos.push(0, 0, 0); uv.push(0.5, 0.5); edge.push(0);
+  for (let r = 1; r <= rings; r++) for (let i = 0; i <= segs; i++) {
+    const a = i / segs * Math.PI * 2, k = r / rings, rr = R * k * (1 + (shoreF(a) - 1) * k) * grow;
+    pos.push(Math.cos(a) * rr, 0, Math.sin(a) * rr); uv.push(0.5 + Math.cos(a) * k * 0.5, 0.5 + Math.sin(a) * k * 0.5); edge.push(k);
+  }
+  const at = (r, i) => 1 + (r - 1) * (segs + 1) + i;
+  for (let i = 0; i < segs; i++) idx.push(0, at(1, i + 1), at(1, i));
+  for (let r = 1; r < rings; r++) for (let i = 0; i < segs; i++) { const a = at(r, i), b = at(r, i + 1), c = at(r + 1, i), d = at(r + 1, i + 1); idx.push(a, b, c, b, d, c); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('edge', new THREE.Float32BufferAttribute(edge, 1));
+  g.setIndex(idx); g.computeVertexNormals(); return g;
+}
+function waveMat(color, rep) {
+  const m = waterMat(color, rep, [0.03, 0.02]); m.bumpScale = 1.4; m.opacity = 0.92;
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uWave = waveU;
+    sh.vertexShader = 'uniform float uWave;\nattribute float edge;\n' + sh.vertexShader.replace('#include <begin_vertex>',
+      `vec3 transformed = vec3(position);
+       float amp = 1.0 - smoothstep(0.78, 1.0, edge);
+       transformed.y += amp * (sin(position.x * 0.45 + uWave * 1.5) * 0.055 + sin(position.z * 0.62 - uWave * 1.2) * 0.05 + sin((position.x + position.z) * 0.9 + uWave * 2.3) * 0.022);`);
+  };
+  return m;
+}
+function lilies(X, Z, r, n, rnd, Y = 0.1) {
   for (let i = 0; i < n; i++) {
     const a = rnd() * 6.283, d = r * (0.3 + rnd() * 0.6), s = 0.25 + rnd() * 0.3;
     const pad = new THREE.Mesh(new THREE.CircleGeometry(s, 8, 0.4, 5.6), mat('#2f6b34')); pad.rotation.x = -Math.PI / 2;
-    add(pad, X + Math.cos(a) * d, 0.1, Z + Math.sin(a) * d, false);
-    if (rnd() > 0.7) { const f = new THREE.Mesh(new THREE.SphereGeometry(0.1, 6, 4), mat('#f6c6d8')); add(f, X + Math.cos(a) * d, 0.16, Z + Math.sin(a) * d, false); }
+    add(pad, X + Math.cos(a) * d, Y, Z + Math.sin(a) * d, false);
+    if (rnd() > 0.7) { const f = new THREE.Mesh(new THREE.SphereGeometry(0.1, 6, 4), mat('#f6c6d8')); add(f, X + Math.cos(a) * d, Y + 0.06, Z + Math.sin(a) * d, false); }
   }
 }
 function pool(X, Z, r, color, glow) {
@@ -1827,6 +1857,50 @@ function desertBlocked(D, x, z) {
   return false;
 }
 
+// ışınlanma kapısı parıltısı (Metin2 geçidi gibi): zeminde dönen ışık halkaları, yukarı akan ışık sütunu, yükselen kıvılcımlar
+const portalFx = [];
+let glowTexC = null, beamTexC = null;
+function glowTex() {
+  if (glowTexC) return glowTexC;
+  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, 'rgba(255,255,255,0.95)'); gr.addColorStop(0.35, 'rgba(170,220,255,0.55)'); gr.addColorStop(1, 'rgba(120,190,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  return (glowTexC = new THREE.CanvasTexture(c));
+}
+function beamTex() {
+  if (beamTexC) return beamTexC;
+  const c = document.createElement('canvas'); c.width = 64; c.height = 256; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 256);
+  gr.addColorStop(0, 'rgba(160,215,255,0)'); gr.addColorStop(0.55, 'rgba(160,215,255,0.35)'); gr.addColorStop(1, 'rgba(230,248,255,0.95)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 256);
+  for (let i = 0; i < 9; i++) { g.fillStyle = 'rgba(255,255,255,0.16)'; g.fillRect(i * 8 + 2, 0, 2, 256); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; return (beamTexC = t);
+}
+function portalGlow(X, Z, color = '#8fd0ff') {
+  const g = new THREE.Group(); g.position.set(X, 0, Z);
+  const add0 = { transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false };
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(3.3, 40), new THREE.MeshBasicMaterial({ map: glowTex(), color, opacity: 0.95, ...add0 })); disc.rotation.x = -Math.PI / 2; disc.position.y = 0.1;
+  const r1 = new THREE.Mesh(new THREE.RingGeometry(2.0, 2.25, 48), new THREE.MeshBasicMaterial({ color, opacity: 0.85, ...add0 })); r1.rotation.x = -Math.PI / 2; r1.position.y = 0.12;
+  const r2 = new THREE.Mesh(new THREE.RingGeometry(1.2, 1.32, 6), new THREE.MeshBasicMaterial({ color: '#e8f6ff', opacity: 0.9, ...add0 })); r2.rotation.x = -Math.PI / 2; r2.position.y = 0.14;
+  const bt = beamTex();
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.9, 7, 28, 1, true), new THREE.MeshBasicMaterial({ map: bt, color, opacity: 0.8, ...add0 })); beam.position.y = 3.5;
+  const N = 46, pp = new Float32Array(N * 3), ph = [];
+  for (let i = 0; i < N; i++) ph.push({ a: Math.random() * 6.283, r: 0.4 + Math.random() * 1.7, y: Math.random() * 6, sp: 0.6 + Math.random() * 1.1 });
+  const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pp, 3));
+  const pts = new THREE.Points(pg, new THREE.PointsMaterial({ map: glowTex(), color: '#ffffff', size: 0.5, opacity: 0.95, sizeAttenuation: true, ...add0 }));
+  pts.frustumCulled = false;
+  g.add(disc, r1, r2, beam, pts); group.add(g);
+  portalFx.push({ disc, r1, r2, beam, bt, pts, pp, ph, ph0: Math.random() * 6 });
+}
+function updatePortalFx(t) {
+  for (const f of portalFx) {
+    f.r1.rotation.z = t * 0.7; f.r2.rotation.z = -t * 1.3;
+    const k = 1 + Math.sin(t * 2 + f.ph0) * 0.06; f.r1.scale.setScalar(k); f.disc.material.opacity = 0.75 + Math.sin(t * 2.4 + f.ph0) * 0.2;
+    f.bt.offset.x = t * 0.15; f.beam.material.opacity = 0.65 + Math.sin(t * 3 + f.ph0) * 0.15; f.beam.rotation.y = t * 0.4;
+    for (let i = 0; i < f.ph.length; i++) {
+      const q = f.ph[i], y = (q.y + t * q.sp) % 6.5, a = q.a + t * 0.9;
+      f.pp[i * 3] = Math.cos(a) * q.r * (1 - y / 9); f.pp[i * 3 + 1] = 0.2 + y; f.pp[i * 3 + 2] = Math.sin(a) * q.r * (1 - y / 9);
+    }
+    f.pts.geometry.attributes.position.needsUpdate = true;
+  }
+}
 function portalMesh(X, Z, color) {
   const g = new THREE.Group();
   const stone = mat('#6a6e78');
@@ -1839,6 +1913,7 @@ function portalMesh(X, Z, color) {
   g.visible = false;   // eski kutu çerçeve gizli; yerine kullanıcının taş kapı modeli
   g.position.set(X, 0, Z);
   group.add(g);
+  portalGlow(X, Z);
   loadModel('models/mobs/tas_kapi.glb').then((src) => {
     const m = src.clone(true), box = new THREE.Box3().setFromObject(m), c = box.getCenter(new THREE.Vector3());
     const w = new THREE.Group(); m.position.set(-c.x, -box.min.y, -c.z); w.add(m); w.scale.setScalar(1.15); w.position.set(X, 0, Z);
@@ -2120,7 +2195,7 @@ export function loadMap(scene, def) {
     group.traverse((o) => { if (o.geometry && !o.userData.shared) o.geometry.dispose(); });
   }
   if (streamer) { streamer.dispose(); streamer = null; }
-  colliders.length = 0; circles.length = 0; wavers.length = 0; flames.length = 0; warLights = 0; waters.length = 0; sways.length = 0; pulses.length = 0; rockQ.length = 0; dynamic = []; HM = null; arenaTick = null; envFx = null;
+  colliders.length = 0; circles.length = 0; wavers.length = 0; flames.length = 0; warLights = 0; waters.length = 0; portalFx.length = 0; sways.length = 0; pulses.length = 0; rockQ.length = 0; dynamic = []; HM = null; arenaTick = null; envFx = null;
   group = new THREE.Group();
   const [bmin, bmax] = def.bounds || [-15, 65];
   BOUNDS.min = bmin; BOUNDS.max = bmax;
@@ -2218,13 +2293,11 @@ export function loadMap(scene, def) {
   if (def.river) buildRiver(def.river, th, bmin, bmax);
   if (def.lake) {
     const L = def.lake;
-    const sand = new THREE.Mesh(new THREE.CircleGeometry(L.r + 3, 40), mat('#d9c08a'));
-    sand.rotation.x = -Math.PI / 2; add(sand, L.x, 0.03, L.z, false);
-    const water = new THREE.Mesh(new THREE.CircleGeometry(L.r, 40), waterMat('#1a5577', [L.r / 4, L.r / 4]));
-    water.rotation.x = -Math.PI / 2; add(water, L.x, 0.06, L.z, false);
-    const shore = new THREE.Mesh(new THREE.RingGeometry(L.r - 0.1, L.r + 1.2, 40), mat('#6b5a3c')); shore.rotation.x = -Math.PI / 2; add(shore, L.x, 0.055, L.z, false);
-    lilies(L.x, L.z, L.r, 10, rnd);
-    circles.push({ x: L.x, z: L.z, r: L.r - 1.2 });
+    const sand = new THREE.Mesh(blobGeo(L.r + 3, 4, 72, 1), mat('#d9c08a')); add(sand, L.x, 0.03, L.z, false);
+    const shore = new THREE.Mesh(blobGeo(L.r + 1.2, 4, 72, 1), mat('#6b5a3c')); add(shore, L.x, 0.045, L.z, false);
+    const water = new THREE.Mesh(blobGeo(L.r, 26, 72, 1), waveMat('#1a6a8a', [L.r / 5, L.r / 5])); add(water, L.x, 0.2, L.z, false);
+    lilies(L.x, L.z, L.r * 0.9, Math.round(L.r * 0.9), rnd, 0.33);
+    circles.push({ x: L.x, z: L.z, r: L.r * 0.935 - 0.8 });
     obelisk(LAKE_NPCS[0].x + 2.5, LAKE_NPCS[0].z - 2);
     stall(LAKE_NPCS[1].x - 3.5, LAKE_NPCS[1].z - 4.5, '#3d7fc4', '#f4efe4', ['#7fb3c4', '#7fb3c4', '#c8c0b0']);
     for (const n of LAKE_NPCS) npcs.push({ ...n });
@@ -2325,7 +2398,7 @@ export function loadMap(scene, def) {
     }).catch((e) => console.warn('Işınlanma taşı yüklenemedi', e));
   }
   // Işınlayıcı'nın yanına (taşın karşı yanına) mor ışınlanma kapısı (kullanıcının fantezi portalı) konur
-  for (const n of npcs) if (n.kind === 'teleport') {
+  for (const n of npcs) if (n.kind === 'teleport' && !def.lake) {   // göl haritasında mor kapı yok
     let dx = n.x - 25, dz = n.z - 25; const dl = Math.hypot(dx, dz) || 1; dx /= dl; dz /= dl;
     loadModel('models/props/isinlanma_portali.glb').then((src) => {
       const m = src.clone(true), box = new THREE.Box3().setFromObject(m), sz = box.getSize(new THREE.Vector3()), w = new THREE.Group();

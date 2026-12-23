@@ -2083,7 +2083,7 @@ function castTarget(p) {
   const a = p.group.rotation.y - FACE_OFFSET;
   return new THREE.Vector3(pos.x + Math.sin(a) * 3.5, 0.08, pos.z + Math.cos(a) * 3.5);
 }
-function setRod(p, on) {
+function setRod(p, on, ready = false) {
   if (p.rod) { p.rod.parent && p.rod.parent.remove(p.rod); p.rod = null; }
   if (p.fishing) { p.lastBobber = p.fishing.bobber.position.clone(); scene.remove(p.fishing.bobber, p.fishing.line); p.fishing = null; }
   if (p.wMesh) p.wMesh.visible = !on;
@@ -2094,6 +2094,8 @@ function setRod(p, on) {
   const g = buildRod();
   g.position.copy(calib.sword.p); g.quaternion.copy(calib.sword.q); g.scale.multiply(calib.sword.s);
   bone.add(g); p.rod = g;
+  if (ready) { p.rodReady = true; return; }   // hazır: olta elde, misina/şamandıra yok
+  p.rodReady = false;
   // misina ve şamandıra
   const target = castTarget(p);
   if (p.id === myId) { const pos = p.group.position; p.ry = Math.atan2(target.x - pos.x, target.z - pos.z) + FACE_OFFSET; p.group.rotation.y = p.ry; }
@@ -2107,6 +2109,7 @@ function setRod(p, on) {
 }
 const _tip = new THREE.Vector3(), _bp = new THREE.Vector3();
 function updateFishing(dt, t) {
+  if (typeof updateRodUi === 'function' && myId != null) updateRodUi(dt);
   for (const p of Object.values(players)) {
     const f = p.fishing; if (!f || !p.rod) continue;
     f.t += dt;
@@ -3637,15 +3640,31 @@ mountBtn.addEventListener('click', () => {
   if (it && socket) socket.emit('useItem', it.uid);
 });
 let fishState = 'idle';
-fishBtn.addEventListener('pointerdown', (e) => {
-  e.preventDefault(); if (!socket) return;
+function rodMode() { return !!(currentMap && currentMap.fishing && inv.inventory.some((i) => i.key === 'olta')); }
+function fishAction() {
+  if (!socket) return;
   if (fishState === 'idle') socket.emit('fishCast');
-  else if (fishState === 'bite' || fishState === 'wait') socket.emit('fishPull');
-});
+  else socket.emit('fishPull');
+}
+fishBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); fishAction(); });
 function setFishState(st) {
   fishState = st;
   fishBtn.classList.toggle('bite', st === 'bite');
-  fishBtn.textContent = st === 'idle' ? 'Olta at' : st === 'wait' ? 'Bekle…' : 'ÇEK!';
+  fishBtn.textContent = st === 'wait' ? 'Bekle…' : 'ÇEK!';
+  updateToolButtons();
+}
+// göl haritasında oltan varsa: saldırı düğmesi olta simgesi olur, olta elde durur
+let rodTick = 0;
+function updateRodUi(dt) {
+  const on = rodMode(), me = players[myId];
+  document.body.classList.toggle('rodmode', on);
+  if (on && atkBtn.dataset.rod !== '1') {
+    const html = itemIcon('olta', ITEMS.olta, 54);
+    if (html.startsWith('<img')) { let h = atkBtn.querySelector('.rodico'); if (!h) { h = document.createElement('span'); h.className = 'rodico'; atkBtn.prepend(h); } h.innerHTML = html; atkBtn.dataset.rod = '1'; }
+  } else if (!on && atkBtn.dataset.rod === '1') { const h = atkBtn.querySelector('.rodico'); if (h) h.remove(); atkBtn.dataset.rod = ''; }
+  rodTick -= dt; if (rodTick > 0 || !me) return; rodTick = 0.5;
+  if (on && !me.rod && !me.fishing) setRod(me, true, true);
+  else if (!on && me.rod && me.rodReady) setRod(me, false);
 }
 function updateToolButtons() {
   mountBtn.style.display = inv.inventory.some((i) => i.key === 'at_muhru' || i.key === 'savas_muhru' || i.key === 'mamut_muhru' || i.key === 'raptor_muhru' || i.key === 'savasati_muhru' || i.key === 'ejder_muhru' || i.key === 'anka_muhru' || i.key === 'leviathan_muhru' || i.key === 'seething_muhru') ? 'flex' : 'none';
@@ -3655,7 +3674,7 @@ function updateToolButtons() {
     mountBtn.dataset.k = mk; mountBtn.innerHTML = itemIcon(mk, ITEMS[mk], 34);
   }
   mountBtn.classList.toggle('on', !!inv.mounted);
-  fishBtn.style.display = currentMap && currentMap.fishing && inv.inventory.some((i) => i.key === 'olta') ? 'block' : 'none';
+  fishBtn.style.display = rodMode() && fishState !== 'idle' ? 'block' : 'none';
   // köydeyken pazar tezgâhı düğmesi; at düğmesi görünüyorsa onun yanına kayar
   stallBtn.style.display = currentMap && currentMap.village ? 'flex' : 'none';
   stallBtn.style.left = mountBtn.style.display === 'none' ? '174px' : '226px';
@@ -3729,7 +3748,7 @@ joy.addEventListener('pointerup', joyEnd); joy.addEventListener('pointercancel',
 // basılı tutunca sürekli saldır
 let atkHeld = false;
 const atkBtn = document.getElementById('atk');
-atkBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); atkHeld = true; attack(); });
+atkBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); if (rodMode()) { fishAction(); return; } atkHeld = true; attack(); });
 const atkUp = () => { atkHeld = false; };
 atkBtn.addEventListener('pointerup', atkUp); atkBtn.addEventListener('pointercancel', atkUp); atkBtn.addEventListener('pointerleave', atkUp);
 
@@ -3845,8 +3864,10 @@ let myClass = 'savasci', mySkin = null, amDead = false;
 const CLASS_RANGE = () => (CLASSES[myClass] && CLASSES[myClass].range) || ATTACK_RANGE;
 const CLASS_SPEED = () => inv.speed || (CLASSES[myClass] && CLASSES[myClass].speed) || 1;
 
+let lastRodKey = 0;
 function attack() {
   const me = players[myId]; if (!me || !socket || amDead) return;
+  if (rodMode()) { if (!lastRodKey || performance.now() - lastRodKey > 400) { lastRodKey = performance.now(); fishAction(); } return; }
   const now = performance.now();
   if (now - lastAttackSent < (inv.atkCd || ((myClass === 'ninja' || myClass === 'elf') ? 400 : 480)) + 20) return;
   lastAttackSent = now;
@@ -4370,11 +4391,11 @@ export function startGame(sock, opts = {}) {
   socket.on('stalls', (list) => { for (const id of Object.keys(stallObjs)) removeStall(id); for (const s of list) addStall(s); });
   socket.on('stallAdd', (s) => { if (!s.n) removeStall(s.id); else addStall(s); });
   socket.on('stallRemove', ({ id }) => removeStall(id));
-  socket.on('fishing', ({ id, on }) => { const p = players[id]; if (p) setRod(p, on); });
+  socket.on('fishing', ({ id, on }) => { const p = players[id]; if (p) { setRod(p, on); if (id === myId) rodTick = 0; } });
   socket.on('fishWait', () => setFishState('wait'));
   socket.on('fishBite', () => { setFishState('bite'); const me = players[myId]; if (me && me.fishing) me.fishing.bite = true; sfx.fishBite(); if (navigator.vibrate) navigator.vibrate(150); });
   socket.on('enchanted', () => sfx.enchant());
-  socket.on('fishEnd', ({ ok, msg, key }) => { setFishState('idle'); if (ok && key) showCatch(key); else toast(msg); });
+  socket.on('fishEnd', ({ ok, msg, key }) => { setFishState('idle'); rodTick = 0; if (ok && key) showCatch(key); else toast(msg); });
   socket.on('playerHp', ({ id, hp, max }) => { const p = players[id]; if (p && p.label.hp) p.label.hp.style.width = Math.max(0, 100 * hp / max) + '%'; });
   socket.on('skillFx', ({ id, key, targets, x, z, lv }) => {
     const sk = skillDef(key); if (!sk) return;

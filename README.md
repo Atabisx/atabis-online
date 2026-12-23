@@ -2488,3 +2488,9 @@ Oto av (OTO AV) artık beceri kullanmaz (iyileştirme dahil); yalnız normal sal
 
 ### 9.350 Yeni Savunma Taşı
 Savunma Taşı kale görünümü yerine dikenli yuvarlak kalkan (çelik mavisi, `tools/stonegen.py` `shape_savunma`). Model (`ruh_savunma(.glb/_lod.glb)`) ve 2D simge (`img/items/ruh_savunma.png`) yenilendi.
+
+### 9.351 Gümüş Göl, olta, ışınlanma parıltısı, taş rengi
+- Gümüş Göl büyütüldü (yarıçap 15 → 26, harita sınırı 90), kıyısı girintili çıkıntılı, su yüzeyi dalgalı (köşe gölgelendiricisi). Dev ağaç ve mor ışınlanma kapısı kaldırıldı.
+- Oltan varsa göl haritasında olta elinde durur, saldırı düğmesi olta resmi olur ve basınca olta atar; "Olta at" yazısı kalktı. Balık gelince ÇEK! yine çıkar (düğme ya da olta düğmesi).
+- Tüm ışınlanma kapılarının (taş kapı) içinde Metin2 tarzı mavi ışık sütunu, zeminde dönen halkalar ve yükselen kıvılcımlar.
+- Metin taşlarının kaya renkleri açıldı (Sv.70+ taşlar siyaha kaçıyordu), rün renkleri aynı.

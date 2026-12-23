@@ -1226,3 +1226,8 @@ body.desk #mineBtn { bottom: 100px; }
 #autoBtn { left: 12px; top: 190px; bottom: auto; width: 46px; height: 46px; }
 #autoBtn b { font-size: 12px; } #autoBtn small { font-size: 8px; margin-top: 1px; }
 #partyFrames { top: 246px; }
+
+/* olta modu: saldırı düğmesi olta simgesi */
+body.rodmode #atk > svg { display: none; }
+#atk .rodico { display: flex; align-items: center; justify-content: center; pointer-events: none; }
+#atk .rodico img { width: 56px; height: 56px; object-fit: contain; filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
