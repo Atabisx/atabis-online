@@ -348,7 +348,10 @@ def build_items():
                       ('zirh_agir_plaka', 'Ağır Plaka Zırh', 90, '#c9ccd2'),
                       # yüksek seviye tam takımlar (miğferli): Kara Taht / Ejder Vadisi metinlerinden
                       ('zirh_yildiz', 'Yıldızdökme Muhafız Zırhı', 95, '#8fb8ff'), ('zirh_auric', 'Altın Nöbetçi Zırhı', 100, '#d08a2a'),
-                      ('zirh_altin_paladin', 'Altın Paladin Zırhı', 105, '#e8cf8a'), ('zirh_ejderplaka', 'Ejder Plaka Zırhı', 110, '#6a6f7a')]
+                      ('zirh_altin_paladin', 'Altın Paladin Zırhı', 105, '#e8cf8a'), ('zirh_ejderplaka', 'Ejder Plaka Zırhı', 110, '#6a6f7a'),
+                      # bütün parçaları karaktere oturan takımlar (tools/armorwear.py)
+                      ('zirh_fang', 'Gölge Diş Zırhı', 75, '#8f8fc8'), ('zirh_nobetci', 'Kızıl Nöbetçi Zırhı', 80, '#8a2a34'), ('zirh_simsek', 'Mor Şimşek Zırhı', 85, '#8a4dff'),
+                      ('zirh_azur', 'Mavi Alev Zırhı', 90, '#2f8dff'), ('zirh_lav', 'Lav Lordu Zırhı', 95, '#ff6a1f')]
     for key, name, lv, color in SPECIAL_ARMORS:
         i = (lv - 1) / 7.0   # bu seviyedeki sıradan zırh kademesi
         items[key] = {'name': name, 'slot': 'armor', 'lv': lv, 'rarity': 2, 'color': color, 'price': lv * 20000, 'model': key,   # fiyat sadece NPC'ye satış için (dükkânda yok)

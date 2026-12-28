@@ -39,6 +39,8 @@ function armorSource(model) {
   if (!srcCache[model]) {
     srcCache[model] = loadModel(`models/items/${model}.glb`).then((sc) => {
       sc.updateMatrixWorld(true);
+      let wear = null; sc.traverse((o) => { if (o.isMesh && o.userData && o.userData.wear) wear = { geo: o.geometry, mat: o.material, wear: o.userData.wear }; });
+      if (wear) return wear;   // tools/armorwear.py ile hazırlanmış zırh
       const geos = []; let mat = null;
       sc.traverse((o) => {
         if (!o.isMesh || !o.geometry) return;
@@ -128,6 +130,53 @@ function fitArmor(src, model, C) {
   g.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4)); g.setIndex(index);
   g.computeBoundingSphere(); const res = { geo: g, mat: src.mat }; fitCache.set(key, res); return res;
 }
+// Hazırlanmış zırh (tools/armorwear.py): her köşe ait olduğu vücut parçasının (gövde, üst kol, önkol, uyluk, baldır, ayak, etek) kendi ekseninde
+// karakterin aynı kemiğine taşınır; en ve kalınlık karakterin ölçüsünden biraz büyük tutulur ki kıyafetinin içinde kalmasın.
+function fitWear(src, model, C) {
+  const key = C.body.geometry.uuid + '|' + model; if (fitCache.has(key)) return fitCache.get(key);
+  const W = src.wear, { I, P, U, F, S, u, H, tHW, tFront, tBack, radial, Cm } = C, g0 = src.geo, P0 = g0.attributes.position, N0 = g0.attributes.normal, JI = g0.attributes.skinIndex, JW = g0.attributes.skinWeight, n = P0.count, cl = (x, a, b) => Math.min(b, Math.max(a, x));
+  const v3 = (a) => V(a[0], a[1], a[2]), a0 = v3(W.hips), a1 = v3(W.neck), AH = a0.distanceTo(a1), su = H / AH, Ph = C.Ph, Pn = C.Pn, frames = {};
+  const mk = (a, b, ref) => { const y = b.clone().sub(a).normalize(), z = ref.clone().addScaledVector(y, -ref.dot(y)).normalize(), x = V().crossVectors(y, z); return { o: a, x, y, z }; };
+  const Z = V(0, 0, 1), feet = P(I.L.foot).add(P(I.R.foot)).multiplyScalar(0.5), legLen = Math.max(1e-3, Ph.clone().sub(feet).dot(U));
+  {   // gövde: enine göğüs genişliği, derinlik gövde kalınlığı; öne-arkaya karakterin gövde ortasına oturur
+    const A = mk(a0, a1, Z), B = mk(Ph, Pn, F); B.x = V().crossVectors(B.y, B.z);
+    const sx = cl(tHW * 1.12 / W.half, 0.82 * su, 1.7 * su), sz = cl(((tFront + tBack) / 2) * 1.2 / W.depth, 0.82 * su, 1.7 * su);
+    const mid = Cm.dot(B.z) - Ph.dot(B.z) - B.y.dot(B.z) * 0 + (tFront - tBack) / 2; frames.torso = { A, B, s: [sx, su, sz], dz: mid - W.zc * sz };
+    frames.skirt = { ...frames.torso, s: [sx, W.long ? legLen / Math.max(1e-3, W.hips[1] - 0.06) : su, sz] };
+  }
+  const limb = (nm, ia, ib) => {
+    const q = W.seg[nm]; if (!q) return; const a = v3(q[0]), b = v3(q[1]), A = mk(a, b, Z), B = mk(P(ia), P(ib), F), sl = P(ia).distanceTo(P(ib)) / a.distanceTo(b), si = W.segs.indexOf(nm), rr = [], t = V();
+    for (let i = 0; i < n; i++) { if (JI.getX(i) !== si || JW.getX(i) < 0.8) continue; t.fromBufferAttribute(P0, i).sub(a); const k = t.dot(A.y); if (k < 0 || k > a.distanceTo(b)) continue; rr.push(t.addScaledVector(A.y, -k).length()); }
+    rr.sort((x, y) => x - y); const r0 = rr.length ? rr[Math.floor(rr.length * 0.25)] : 0.05, rc = cl(radial(ia, P(ia), P(ib), 0.8), 0.05 * u, 0.24 * u), sr = cl(rc * 1.12 / r0, 0.8 * su, 1.7 * su);
+    frames[nm] = { A, B, s: [sr, /^arm/.test(nm) ? Math.min(sl, 1.35 * su) : sl, sr], dz: 0 };
+  };
+  for (const [sd, X] of [['L', I.L], ['R', I.R]]) { limb('arm' + sd, X.arm, X.fore); limb('fore' + sd, X.fore, X.hand); limb('up' + sd, X.up, X.leg); limb('leg' + sd, X.leg, X.foot); frames['foot' + sd] = frames['leg' + sd]; }
+  const sp = [I.hips, I.sp, I.sp1, I.sp2, I.neck], spt = sp.map((b) => P(b).sub(Ph).dot(U) / H);
+  const bone = { armL: I.L.arm, foreL: I.L.fore, armR: I.R.arm, foreR: I.R.fore, upL: I.L.up, legL: I.L.leg, footL: I.L.foot, upR: I.R.up, legR: I.R.leg, footR: I.R.foot };
+  const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), si = new Uint16Array(n * 4), sw = new Float32Array(n * 4), drop = new Uint8Array(n), q = V(), r = V(), nn = V(), acc = V(), na = V();
+  for (let i = 0; i < n; i++) {
+    acc.set(0, 0, 0); na.set(0, 0, 0); let tot = 0; const m = new Map(), add = (b, w) => { if (w > 0) m.set(b, (m.get(b) || 0) + w); };
+    for (let k = 0; k < 4; k++) {
+      const w = JW.getComponent(i, k); if (w < 0.004) continue; const nm = W.segs[JI.getComponent(i, k)], f = frames[nm]; if (!f) { if (nm === 'yok' && w > 0.4) drop[i] = 1; continue; }
+      q.fromBufferAttribute(P0, i).sub(f.A.o); const lx = q.dot(f.A.x), ly = q.dot(f.A.y), lz = q.dot(f.A.z);
+      r.copy(f.B.o).addScaledVector(f.B.x, lx * f.s[0]).addScaledVector(f.B.y, ly * f.s[1]).addScaledVector(f.B.z, lz * f.s[2] + f.dz); acc.addScaledVector(r, w);
+      nn.fromBufferAttribute(N0, i); na.addScaledVector(f.B.x, w * nn.dot(f.A.x) / f.s[0]).addScaledVector(f.B.y, w * nn.dot(f.A.y) / f.s[1]).addScaledVector(f.B.z, w * nn.dot(f.A.z) / f.s[2]); tot += w;
+      if (nm === 'torso' || nm === 'skirt') {
+        const h = r.clone().sub(Ph).dot(U) / H;
+        if (h <= 0) {   // etek: aşağı indikçe bacaklarla birlikte sallanır
+          const lat = r.clone().sub(Ph).dot(S) / (0.5 * u), L = cl(0.5 + lat * 1.1, 0, 1), d = nm === 'skirt' ? cl(-h * H / legLen, 0, 1) : 0, wl = 0.75 * cl(d * 2.2, 0, 1), low = 0.5 * cl((d - 0.45) / 0.35, 0, 1);
+          add(I.hips, w * (1 - wl)); add(I.L.up, w * wl * L * (1 - low)); add(I.R.up, w * wl * (1 - L) * (1 - low)); add(I.L.leg, w * wl * L * low); add(I.R.leg, w * wl * (1 - L) * low);
+        } else { let j = 0; while (j < 3 && h > spt[j + 1]) j++; const t = cl((h - spt[j]) / Math.max(1e-3, spt[j + 1] - spt[j]), 0, 1); if (sp[j + 1] === I.neck) { add(sp[j], w * (1 - 0.35 * t)); add(I.neck, w * 0.35 * t); } else { add(sp[j], w * (1 - t)); add(sp[j + 1], w * t); } }
+      } else add(bone[nm], w);
+    }
+    if (!tot) { drop[i] = 1; continue; }
+    acc.multiplyScalar(1 / tot); na.normalize(); pos[i * 3] = acc.x; pos[i * 3 + 1] = acc.y; pos[i * 3 + 2] = acc.z; nor[i * 3] = na.x; nor[i * 3 + 1] = na.y; nor[i * 3 + 2] = na.z;
+    const top = [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4); let ts = 0; for (const e of top) ts += e[1]; for (let k = 0; k < top.length; k++) { si[i * 4 + k] = top[k][0]; sw[i * 4 + k] = top[k][1] / (ts || 1); }
+  }
+  const ix = g0.index, out = []; for (let t = 0; t < ix.count; t += 3) { const a = ix.getX(t), b = ix.getX(t + 1), c = ix.getX(t + 2); if (!drop[a] && !drop[b] && !drop[c]) out.push(a, b, c); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('uv', g0.attributes.uv); g.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4)); g.setIndex(out); g.computeBoundingSphere();
+  const res = { geo: g, mat: src.mat, glow: W.glow }; fitCache.set(key, res); return res;
+}
 const matCache = {};   // zırh modeli -> kendi dokusunu taşıyan malzeme (her zırh kendi desenini/rengini alır)
 function modelMat(model) {
   if (!model) return Promise.resolve(null);
@@ -140,6 +189,13 @@ function modelMat(model) {
     }).catch(() => null);
   }
   return matCache[model];
+}
+function skinArmor(body, fit, glow) {
+  const rm = fit.mat ? fit.mat.clone() : new THREE.MeshStandardMaterial({ color: '#999999' });
+  rm.side = THREE.DoubleSide; if ('metalness' in rm) rm.metalness = Math.min(rm.metalness || 0, 0.3); if (rm.map && rm.emissive) { rm.emissiveMap = rm.map; rm.emissive.set('#ffffff'); rm.emissiveIntensity = glow; }
+  const sm = new THREE.SkinnedMesh(fit.geo, rm);
+  sm.position.copy(body.position); sm.quaternion.copy(body.quaternion); sm.scale.copy(body.scale); sm.bind(body.skeleton, body.bindMatrix);
+  sm.frustumCulled = false; sm.userData.armor = true; sm.userData.shared = true; sm.renderOrder = 1; body.parent.add(sm); return sm;
 }
 export async function buildArmorParts(body, frameQuat, item, key) {
   const sk = body.skeleton; if (!sk || !item) return [];
@@ -177,7 +233,10 @@ export async function buildArmorParts(body, frameQuat, item, key) {
   const cl = (x, a, b) => Math.min(b, Math.max(a, x));
   const tHW = cl(pct(ts, 0.8), 0.24 * u, 0.5 * u), tFront = cl(pct(tf, 0.8), 0.14 * u, 0.34 * u), tBack = cl(pct(tb, 0.8), 0.11 * u, 0.3 * u);
   let real = null;
-  try { const src = await srcP; if (src) real = fitArmor(src, mdl, { body, Ph: P(I.hips), Pn: P(I.neck), U, F, S, u, H, Cm, tFront, feetH: Math.min(P(I.L.foot).dot(U), P(I.R.foot).dot(U)), I, P }); } catch (e) { console.warn('Zırh modeli oturtulamadı', mdl, e); }
+  try {
+    const src = await srcP;
+    if (src && src.wear) { const w = fitWear(src, mdl, { body, Ph, Pn, U, F, S, u, H, Cm, tHW, tFront, tBack, radial, I, P }); return [skinArmor(body, w, w.glow)]; }   // bütün parçaları kendi modelinden: kodla çizilen kemer/kolluk/dizlik eklenmez
+    if (src) real = fitArmor(src, mdl, { body, Ph: P(I.hips), Pn: P(I.neck), U, F, S, u, H, Cm, tFront, feetH: Math.min(P(I.L.foot).dot(U), P(I.R.foot).dot(U)), I, P }); } catch (e) { console.warn('Zırh modeli oturtulamadı', mdl, e); }
   const st = STYLE(key, item), main = (real && avgColor(real.mat)) ? avgColor(real.mat).multiplyScalar(1.5) : new THREE.Color(item.color || '#9aa3ad'), gold = new THREE.Color(st.gold ? '#e6bd5c' : '#cfd3da');
   const trim = st.gold ? gold : main.clone().lerp(new THREE.Color('#ffffff'), 0.55), dark = new THREE.Color('#33261a'), accent = main.clone().multiplyScalar(0.62);
   const per = new Map();   // kemik indeksi -> geometri listesi (mesh uzayı)
@@ -293,11 +352,7 @@ export async function buildArmorParts(body, frameQuat, item, key) {
     for (const x of list) x.dispose();
   }
   if (real && real.geo) {
-    const rm = real.mat ? real.mat.clone() : new THREE.MeshStandardMaterial({ color: '#999999' });
-    rm.side = THREE.DoubleSide; if ('metalness' in rm) rm.metalness = Math.min(rm.metalness || 0, 0.3); if (rm.map && rm.emissive) { rm.emissiveMap = rm.map; rm.emissive.set('#ffffff'); rm.emissiveIntensity = 0.28; }
-    const sm = new THREE.SkinnedMesh(real.geo, rm);
-    sm.position.copy(body.position); sm.quaternion.copy(body.quaternion); sm.scale.copy(body.scale); sm.bind(body.skeleton, body.bindMatrix);
-    sm.frustumCulled = false; sm.userData.armor = true; sm.userData.shared = true; sm.renderOrder = 1; body.parent.add(sm); out.push(sm);
+out.push(skinArmor(body, real, 0.28));
   }
   if (!real) modelMat(item.model).then((m) => { if (m) for (const o of out) if (o.isMesh && !o.isSkinnedMesh) o.material = m; });   // zırhın kendi dokusu yüklenince parçalara uygulanır
   return out;

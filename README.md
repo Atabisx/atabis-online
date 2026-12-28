@@ -2640,3 +2640,7 @@ Sunucu etkinliği: geri sayım → meteor düşüşü → parçalanma → krater
 
 ### 9.379 Silah taşlarının kristal modelleri
 - Silaha takılan on ruh taşı da kullanıcının kristalleriyle görünür (`STONE_MODELS`, gen_data.py). Kendi renginde: **Kırma** pembe elmas `ruh_elmas_pembe`, **Lanetli** `ruh_bosluk` (Violet Void Crystal), **Çeviklik** `ruh_buzul` (Azure Shard). Renk çeşidi (`tools/gemtint.py`, biçim aynı): **Delme** altın elmas, **Şövalye** yakut elmas, **Canavar** kehribar ve **Suikastçı** gece mavisi (Violet Void), **Güç** turuncu (Inferno), **Büyücü** yeşil (Azure Prism), **Fatih** altın (Blue Crystal Prism). Etkiler ve anahtarlar aynı.
+
+### 9.380 Beş yeni zırh, bütün parçaları karaktere oturur
+- Yeni zırhlar (bütün sınıflar, metin taşından düşer): **Gölge Diş** `zirh_fang` (Sv. 75, Shadowfang), **Kızıl Nöbetçi** `zirh_nobetci` (80, Crimson Sentinel), **Mor Şimşek** `zirh_simsek` (85, Lightning Leather), **Mavi Alev** `zirh_azur` (90, Azure Flame), **Lav Lordu** `zirh_lav` (95, Balrog Cinderplate).
+- **Yeni giydirme:** `tools/armorwear.py` her köşeye vücut parçasını (gövde, kol, önkol, uyluk, baldır, ayak, etek) yazar; `fitWear` (armorparts.js) bunları karakterin aynı kemiğine, onun ölçüsünde taşır. Omuzluk, kolluk, pantolon, çizme ve etek de görünür. Kask ve eldiven parmakları giyilmez (yüz ve el karakterin kendisi kalır). Eski zırhlar eski yolla devam eder.

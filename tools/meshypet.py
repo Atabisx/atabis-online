@@ -44,7 +44,9 @@ def tex(ref, size, q):
     g = Image.open(io.BytesIO(b[o + v.get('byteOffset', 0):o + v.get('byteOffset', 0) + v['byteLength']])).convert('RGB')
     if g.size[0] > size: g = g.resize((size, size), Image.LANCZOS)
     s = io.BytesIO(); g.save(s, 'WEBP', quality=q, method=6); images.append({'mimeType': 'image/webp', 'bufferView': view(s.getvalue())}); ref['index'] = len(images) - 1
-pb = m['pbrMetallicRoughness']; tex(pb['baseColorTexture'], a.tex, 90); tex(pb['metallicRoughnessTexture'], a.tex2, 85); tex(m['normalTexture'], a.tex2, 88)
+pb = m['pbrMetallicRoughness']; tex(pb['baseColorTexture'], a.tex, 90); 
+if 'metallicRoughnessTexture' in pb: tex(pb['metallicRoughnessTexture'], a.tex2, 85) 
+if 'normalTexture' in m: tex(m['normalTexture'], a.tex2, 88)
 if 'emissiveTexture' in m: tex(m['emissiveTexture'], a.tex2, 88)
 while len(BIN) % 4: BIN.append(0)
 g = {'asset': {'version': '2.0', 'generator': 'meshypet.py'}, 'scene': 0, 'scenes': [{'nodes': [0]}], 'nodes': [{'mesh': 0}], 'meshes': [{'primitives': [{'attributes': attrs, 'indices': idx, 'material': 0}]}], 'materials': [m],
