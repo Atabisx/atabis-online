@@ -276,9 +276,38 @@ function stoneGeometry(shape, rr) {
 let auraTex = null, coreTex = null; const coreV = new THREE.Vector3();
 // Taş Ocağı madenleri (kullanıcının 6 taşı; tools/bottles.py): dosya, kıvılcım renkleri
 const MINERALS = [{ f: 'yakut', c: ['#ff3040', '#ff9aa0'] }, { f: 'elmas', c: ['#dff2ff', '#ffffff'] }, { f: 'gumus', c: ['#c8d0d8', '#f0f4f8'] }, { f: 'altin', c: ['#ffb020', '#ffe08a'] }, { f: 'zumrut', c: ['#20d070', '#a0ffc8'] }, { f: 'lapis', c: ['#3050ff', '#ffd880'] }];
-// Metin türü -> model, boy (tools/eggstone.py). Listede olmayan ad obsidyen yumurtayı alır
-const METIN_MODEL = (() => { const Z = ['metin_zumrut', 3.8], K = ['metin_kor', 3.5], O = ['metin_yumurta', 3.8], R = ['metin_kizil', 3.1];
-  return { 'Keder': Z, 'Sertlik': Z, 'Savaş': K, 'Açgözlülük': K, 'Pung-Ma': K, 'Gölge': O, 'Düşüş': O, 'Ölüm': Z, 'Şeytan': R, 'Katliam': R }; })();
+// Metin türü -> model, boy, renk (tools/eggstone.py; renk: kasırga, yerdeki halka ve kıvılcımlar taşın kendi renginde). Listede olmayan ad obsidyen yumurtayı alır
+const METIN_MODEL = (() => { const Z = ['metin_zumrut', 3.8, '#4dff2e'], K = ['metin_kor', 3.5, '#ff6a24'], O = ['metin_yumurta', 3.8, '#9a5cff'], R = ['metin_kizil', 3.1, '#ff2418'], V = ['metin_volkan', 3.8, '#ffa21a'];
+  return { 'Keder': Z, 'Sertlik': Z, 'Savaş': K, 'Açgözlülük': V, 'Pung-Ma': K, 'Gölge': O, 'Düşüş': O, 'Ölüm': Z, 'Şeytan': V, 'Katliam': R }; })();
+const metinModel = (s) => METIN_MODEL[(/(\S+) Metini/.exec(s.name || '') || [])[1]] || METIN_MODEL['Gölge'];
+// Enerji kasırgası: kullanıcının Tornado Vortex modeli (props/kasirga.glb, tools/vortex.py); taşı sarıp üstünde yükselir, iki kat farklı hızda döner
+function addVortex(id, color) {
+  loadModel('models/props/kasirga.glb').then((src) => {
+    const st = stones[id]; if (!st || st.vortex) return;
+    let mesh = null; src.traverse((o) => { if (o.isMesh) mesh = o; }); if (!mesh) return;
+    const geo = mesh.geometry;
+    if (!geo.attributes.color) {   // etek ve tepe yumuşakça söner
+      const P = geo.attributes.position, c = new Float32Array(P.count * 3);
+      for (let i = 0; i < P.count; i++) { const y = P.getY(i), f = Math.min(1, 0.25 + y / 0.12) * Math.min(1, (1.04 - y) / 0.3); c[i * 3] = c[i * 3 + 1] = c[i * 3 + 2] = f; }
+      geo.setAttribute('color', new THREE.BufferAttribute(c, 3));
+    }
+    const g = new THREE.Group(), k = st.big ? 1.25 : 1, mats = [], layers = [];
+    for (const [w, h, y, op] of [[1.45, 1, 0, 0.95], [1.75, 0.86, 0.02, 0.5]]) {
+      const mat = new THREE.MeshBasicMaterial({ map: mesh.material.map, color, vertexColors: true, transparent: true, opacity: op, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false });
+      const m = new THREE.Mesh(geo, mat); m.scale.set(w * 4.6, h * 4.6, w * 4.6); m.position.y = y * 4.6; m.rotation.y = Math.random() * 6.28; m.userData.op = op; g.add(m); mats.push(mat); layers.push(m);
+    }
+    g.position.y = 1.25 * k; g.scale.setScalar(k); st.group.add(g); st.vortex = { g, mats, layers };
+  }).catch(() => {});
+}
+function updateVortex(s, dt, t, me) {
+  const v = s.vortex; if (!v) return;
+  const d = me ? Math.hypot(me.group.position.x - s.x, me.group.position.z - s.z) : 0, near = Math.min(1, Math.max(0, (60 - d) / 12));   // uzakta söner
+  v.g.visible = near > 0; if (!v.g.visible) return;
+  const sp = 1 + (s.flash || 0) * 1.6, ph = s.phase || 0;   // vurulunca ve kırılırken hızlanır
+  v.layers[0].rotation.y += dt * 2.6 * sp; v.layers[1].rotation.y += dt * 1.7 * sp;
+  v.layers.forEach((m, i) => { m.material.opacity = Math.min(1, m.userData.op * (0.82 + 0.18 * Math.sin(t * 2.3 + ph + i * 2)) * (1 + (s.flash || 0) * 0.4)) * near; });
+  const b = 1 + Math.sin(t * 1.5 + ph) * 0.04; v.g.scale.set((s.big ? 1.25 : 1) * b, (s.big ? 1.25 : 1) * (2 - b), (s.big ? 1.25 : 1) * b);
+}
 function createStone(s) {
   if (stones[s.id]) return;
   const plain = s.kind === 'tas';      // Taş Ocağı'ndaki sıradan taş: rünsüz, ışıksız, daha küçük
@@ -303,8 +332,8 @@ function createStone(s) {
       inner.add(h);
     }).catch(() => {});
   }
-  if (!s.kind) {   // metin taşı: kullanıcının dört taşı (METIN_MODEL); çatlakları nabız atar, kırılınca içinden ejderha çıkar
-    const ry = rr() * Math.PI * 2, [mf, mh] = METIN_MODEL[(/(\S+) Metini/.exec(s.name || '') || [])[1]] || METIN_MODEL['Gölge'];
+  if (!s.kind) {   // metin taşı: kullanıcının beş taşı (METIN_MODEL); çatlakları nabız atar, kırılınca içinden ejderha çıkar
+    const ry = rr() * Math.PI * 2, [mf, mh] = metinModel(s);
     loadModel(`models/mobs/${mf}.glb`).then((src) => {
       const m = src.clone(true), bb = new THREE.Box3().setFromObject(m), k = mh / Math.max(1e-3, bb.max.y - bb.min.y);
       m.scale.setScalar(k); m.position.set(-(bb.min.x + bb.max.x) / 2 * k, -bb.min.y * k - 0.14, -(bb.min.z + bb.max.z) / 2 * k);
@@ -377,7 +406,8 @@ function createStone(s) {
   }
   const shards = new THREE.Group();     // eski sürümle uyum: boş grup
   // yerde hafif ışık halkası
-  const glow = new THREE.Mesh(new THREE.RingGeometry(1.3, 2.6, 40), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.12, depthWrite: false, blending: THREE.AdditiveBlending }));
+  const glowCol = s.kind ? color : metinModel(s)[2];
+  const glow = new THREE.Mesh(new THREE.RingGeometry(1.3, 2.6, 40), new THREE.MeshBasicMaterial({ color: glowCol, transparent: true, opacity: 0.12, depthWrite: false, blending: THREE.AdditiveBlending }));
   glow.rotation.x = -Math.PI / 2; glow.position.y = 0.06;
   if (plain) { glow.material.color.set(MINERALS[(s.shape || 0) % MINERALS.length].c[0]); glow.material.opacity = 0.2; }
   g.add(inner, shards, glow);
@@ -385,7 +415,8 @@ function createStone(s) {
   scene.add(g);
   const label = makeLabel(plain ? s.name : `${s.name} · Sv. ${s.lv}`, plain ? '#d8d3c4' : s.rune ? '#' + new THREE.Color(s.rune).lerp(new THREE.Color('#ffffff'), 0.45).getHexString() : s.color === 'purple' ? '#c8d0ff' : '#ffb4a3', true);
   label.hp.style.width = (100 * s.hp / s.max) + '%';
-  stones[s.id] = { ...s, group: g, rock: inner, label, shake: 0, mat: stoneMat, glow, shards, glowColor: color, flash: 0, wisp: 0, phase: rr() * 6 };
+  stones[s.id] = { ...s, group: g, rock: inner, label, shake: 0, mat: stoneMat, glow, shards, glowColor: glowCol, flash: 0, wisp: 0, phase: rr() * 6 };
+  if (!s.kind || s.kind === 'ates') addVortex(s.id, s.kind ? '#ff6a1a' : glowCol);
 }
 // taşın içinden çıkan ruh ejderi: ışıyan gövde halkaları, boynuzlu baş ve çırpan kanatlar; taşın etrafında spiral çizip göğe yükselir ve silinir
 const DR_N = 30, DR_DUR = 5.0;
@@ -531,6 +562,7 @@ function updateStones(dt, t) {
   for (const s of Object.values(stones)) {
     if (hasGround()) s.group.position.y = groundH(s.x, s.z);
     if (s.shake > 0) { s.shake -= dt; s.rock.position.x = (Math.random() - 0.5) * 0.25; } else s.rock.position.x = 0;
+    if (s.vortex) updateVortex(s, dt, t, players[myId]);
     if (s.mixer) { s.mixer.update(dt); for (const b of s.arms) b.scale.setScalar(0.0001); }
     if (s.kind === 'kabak') {      // Kabak Metini (buz ağacı): dallardan buz kıvılcımı yağar, gövdede arada bir yıldırım çakar
       const me = players[myId];
@@ -606,7 +638,7 @@ function updateStones(dt, t) {
 }
 function removeStone(id) {
   const s = stones[id]; if (!s) return;
-  scene.remove(s.group); s.label.el.remove(); if (s.hd) { s.hd.neck.geometry.dispose(); s.hd.neck.material.dispose(); } if (s.dr) { scene.remove(s.dr.g); s.dr.mats.forEach((m) => m.dispose()); } delete stones[id];
+  scene.remove(s.group); s.label.el.remove(); if (s.vortex) s.vortex.mats.forEach((m) => m.dispose()); if (s.hd) { s.hd.neck.geometry.dispose(); s.hd.neck.material.dispose(); } if (s.dr) { scene.remove(s.dr.g); s.dr.mats.forEach((m) => m.dispose()); } delete stones[id];
 }
 
 

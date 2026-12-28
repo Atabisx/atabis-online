@@ -2630,3 +2630,7 @@ Sunucu etkinliği: geri sayım → meteor düşüşü → parçalanma → krater
 ### 9.376 Kor Savaş Atı binek oldu
 - **Kor Savaş Atı Mührü** (`kor_muhru`, binek `korat`): kullanıcının Emberbound Warhorse modeli 2,2 m boyda biner; binici modelin kendi eyerine oturur. Üstünde saldırı ve beceri serbest, hız at kadar; koşarken kor saçar, ara sıra kişner. Boss Vadisi (Ayaz Muhafızı, Zümrüt Zehir Örümceği, Dev Kurt Örümceği), Kızıl Savaş Atı ve Sakura Ejderi'nden %5 düşer. GM'ye bir kez çantaya verilir. Evcil hayvan sürümü yerinde.
 - Koşu düzeltmesi (pet için de): arka toynağın ucu ve bilek tüyleri artık uzamıyor (`rig()`: `legGap` ön/arka ayrımı, yeni `tailCurve`; modelde kuyruğu ayağa bağlayan 62 üçgen kapatıldı).
+
+### 9.377 Volkan yumurtası ve metin taşlarının kasırgası
+- Beşinci metin taşı: **Volkan Yumurtası** `metin_volkan` (Şeytan ve Açgözlülük Metini). Volkan Metin Ovası'nda çıkar.
+- **Enerji kasırgası** (`props/kasirga.glb`, 1.258 üçgen, 112 KB, `tools/vortex.py`): kullanıcının Tornado Vortex modeli bütün metin taşlarının ve Ateş Metini'nin üstünde döner. Kasırga, yerdeki halka ve kıvılcımlar taşın kendi renginde (`METIN_MODEL`). Vurulunca ve kırılırken hızlanır, 60 m'den uzakta çizilmez.
