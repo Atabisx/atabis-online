@@ -301,7 +301,7 @@ def build_items():
             items[f'tas_{key}_{g}'] = {'name': f'{name} +{g}', 'slot': 'stone', 'stone': {'type': key, 'for': target, 'stat': stat, 'value': vals[g], 'grade': g},
                                        'desc': desc.format(v=vals[g]) + (' Silaha takılır.' if target == 'weapon' else ' Zırha takılır.'),
                                        'lv': 1, 'price': 2000 * (g + 1) ** 2, 'rarity': 1 if g < 2 else 2, 'color': color, 'stack': 200,
-                                       **({'model': {'kirma': 'tas_kritik', 'delme': 'tas_deli', 'hayat': 'ruh_yasam'}.get(key) or 'ruh_' + key} if key in ('hiz', 'guc', 'ceviklik', 'avci', 'savasci', 'ninja', 'sura', 'saman', 'okcu', 'hayat', 'kacinma', 'buyu') else {})}
+                                       **({'model': {'kirma': 'tas_kritik', 'delme': 'tas_deli', 'hayat': 'ruh_cehennem', 'savunma': 'ruh_kale', 'hiz': 'ruh_azur', 'buyu': 'ruh_mavi_prizma', 'kacinma': 'ruh_yasam'}.get(key) or 'ruh_' + key} if key in ('hiz', 'guc', 'ceviklik', 'avci', 'savasci', 'ninja', 'sura', 'saman', 'okcu', 'hayat', 'savunma', 'kacinma', 'buyu') else {})}
     # demirci yaprakları: 30. seviye ve üstü eşyaları +6'dan sonra yükseltmek için (metin taşlarından düşer)
     # görünüş eşyaları: kanat (az stat), kostüm (sadece görünüş, rengi boyar), evcil hayvan (tecrübe bonusu, peşinden gelir)
     # kanatlar: yalnız kullanıcının getirdiği modeller (client/models/wings/*.glb)

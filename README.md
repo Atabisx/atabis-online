@@ -2634,3 +2634,6 @@ Sunucu etkinliği: geri sayım → meteor düşüşü → parçalanma → krater
 ### 9.377 Volkan yumurtası ve metin taşlarının kasırgası
 - Beşinci metin taşı: **Volkan Yumurtası** `metin_volkan` (Şeytan ve Açgözlülük Metini). Volkan Metin Ovası'nda çıkar.
 - **Enerji kasırgası** (`props/kasirga.glb`, 1.258 üçgen, 112 KB, `tools/vortex.py`): kullanıcının Tornado Vortex modeli bütün metin taşlarının ve Ateş Metini'nin üstünde döner. Kasırga, yerdeki halka ve kıvılcımlar taşın kendi renginde (`METIN_MODEL`). Vurulunca ve kırılırken hızlanır, 60 m'den uzakta çizilmez.
+
+### 9.378 Zırh taşlarının kristal modelleri
+- Zırha takılan beş ruh taşı kullanıcının kristalleriyle görünür: **Yaşam** `ruh_cehennem` (Inferno Crystal), **Savunma** `ruh_kale` (Mana Crystal), **Hız** `ruh_azur` (Azure Prism), **Büyü** `ruh_mavi_prizma` (Blue Crystal Prism), **Kaçınma** `ruh_yasam` (eski Yaşam Taşı'nın Celestial Prism modeli). Etkileri ve eşya anahtarları aynı; seviye arttıkça parlar (`KRISTAL_RUH`, game.js).

@@ -684,7 +684,8 @@ export const ITEM_MODELS = {
   // taş ve mücevher modelleri (tools/stonegen.py): tek mesh, PBR + emissive; lod: küçük simgeler için düşük poligonlu sürüm (_lod.glb)
   ruh_hiz: { armor: true, fit: 0.5, y: 0, lod: true }, ruh_guc: { armor: true, fit: 0.5, y: 0, lod: true }, ruh_ceviklik: { armor: true, fit: 0.5, y: 0, lod: true }, ruh_avci: { armor: true, fit: 0.5, y: 0, lod: true },
   ruh_savasci: { armor: true, fit: 0.5, y: 0, lod: true }, ruh_ninja: { armor: true, fit: 0.5, y: 0, lod: true }, ruh_sura: { armor: true, fit: 0.5, y: 0, lod: true },
-  ruh_saman: { armor: true, fit: 0.5, y: 0, lod: true }, ruh_okcu: { armor: true, fit: 0.5, y: 0, lod: true }, ruh_hayat: { armor: true, fit: 0.5, y: 0, lod: true }, ruh_yasam: { armor: true, fit: 0.6, y: 0, lod: true },   // Celestial Prism: Yaşam Taşı
+  ruh_saman: { armor: true, fit: 0.5, y: 0, lod: true }, ruh_okcu: { armor: true, fit: 0.5, y: 0, lod: true }, ruh_hayat: { armor: true, fit: 0.5, y: 0, lod: true }, ruh_yasam: { armor: true, fit: 0.6, y: 0, lod: true },   // Celestial Prism: Kaçınma Taşı
+  ruh_cehennem: { armor: true, fit: 0.6, y: 0, lod: true }, ruh_kale: { armor: true, fit: 0.6, y: 0, lod: true }, ruh_azur: { armor: true, fit: 0.6, y: 0, lod: true }, ruh_mavi_prizma: { armor: true, fit: 0.6, y: 0, lod: true },   // Yaşam, Savunma, Hız, Büyü Taşı
 
   ruh_savunma: { armor: true, fit: 0.5, y: 0, lod: true }, ruh_kacinma: { armor: true, fit: 0.5, y: 0, lod: true }, ruh_buyu: { armor: true, fit: 0.5, y: 0, lod: true },
   mucevher_yakut: { armor: true, fit: 0.4, y: 0, lod: true }, mucevher_safir: { armor: true, fit: 0.4, y: 0, lod: true },

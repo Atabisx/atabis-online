@@ -2931,7 +2931,7 @@ function iconBuilder(key, def) {
     if (!(def.model && ITEM_MODELS[def.model])) return icons.spiritStoneMesh(def.color, def.stone.grade, def.stone.type);
     const g = itemModel(def.model, icons.spiritStoneMesh(def.color, def.stone.grade, def.stone.type), true);
     // seviye yükseldikçe iç ışık güçlenir (+0 sönük, +4 parlak)
-    if (def.model === 'ruh_yasam') { g.userData.ready.then(() => g.traverse((o) => { if (o.isMesh && o.material && o.material.map) { const m = o.material = o.material.clone(); m.emissive = new THREE.Color('#ffffff'); m.emissiveMap = m.map; m.emissiveIntensity = 0.05 + 0.2 * def.stone.grade; } })); return g; }
+    if (KRISTAL_RUH.test(def.model)) { g.userData.ready.then(() => g.traverse((o) => { if (o.isMesh && o.material && o.material.map) { const m = o.material = o.material.clone(); m.emissive = new THREE.Color('#ffffff'); m.emissiveMap = m.map; const kale = def.model === 'ruh_kale'; m.emissiveIntensity = kale ? 0.16 + 0.1 * def.stone.grade : 0.05 + 0.2 * def.stone.grade; if (kale) m.metalness = 0.5; } })); return g; }
     g.userData.ready.then(() => g.traverse((o) => { if (o.isMesh && o.material && o.material.emissiveMap) { o.material = o.material.clone(); o.material.emissiveIntensity = 0.5 + 0.3 * def.stone.grade; } }));
     return g;
   };
@@ -2971,7 +2971,8 @@ function mountIcon(file) {
 const MOUNT_ICON_POSE = { ry: -1.05, rx: 0.12 };
 const ICON_POSE = { pet: { ry: 0.45, rx: 0.06 }, weapon: { rz: -0.8, ry: 0.35 }, armor: { ry: 0.45, rx: 0.08 }, helmet: { ry: 0.65, rx: 0.1 }, shield: { ry: 0.35, rx: 0.05 }, shoes: { ry: 0.55, rx: 0.2 },
   bracelet: { ry: 0.3 }, earring: { ry: 0.4 }, necklace: { ry: 0.25, rx: 0.1 }, wings: { ry: 0.25, rx: 0.15 }, potion: { ry: 0.3, rx: 0.1, light: 2.6, zoom: 1.15 }, fish: { ry: 0.5 }, gem: { rx: 0.5 }, use: { ry: 0.5, rx: 0.15 }, stone: { rx: 0.4, ry: 0.3 }, material: { rx: 0.3, ry: 0.4 } };
-const iconPose = (d) => (d.model === 'ruh_yasam' ? { ry: 0.3, rx: 0.08, light: 1.3, zoom: 1.25 } : d.model === 'iksir_mucevher_kalp' ? { ...ICON_POSE.potion, light: 0.95 } : /^iksir_/.test(d.model || '') ? ICON_POSE.potion : ICON_POSE[d.slot]);   // siyah metal şişe fazla ışıkta grileşir
+const KRISTAL_RUH = /^ruh_(yasam|cehennem|kale|azur|mavi_prizma)$/;   // kullanıcının kristal modelleri: kendi dokusuyla ışır
+const iconPose = (d) => (KRISTAL_RUH.test(d.model || '') ? { ry: 0.3, rx: 0.08, light: 1.3, zoom: 1.25 } : d.model === 'iksir_mucevher_kalp' ? { ...ICON_POSE.potion, light: 0.95 } : /^iksir_/.test(d.model || '') ? ICON_POSE.potion : ICON_POSE[d.slot]);   // siyah metal şişe fazla ışıkta grileşir
 function itemIcon(key, def, size = 26, slot) {
   if (def && key) {
     const b = iconBuilder(key, def);
