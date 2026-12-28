@@ -2614,3 +2614,8 @@ Sunucu etkinliği: geri sayım → meteor düşüşü → parçalanma → krater
 
 ### 9.372 Taş Ocağı madenleri
 - Taş Ocağı'nda kırılan taşlar kullanıcının 6 maden taşıyla değişti: yakut, elmas, gümüş, altın, zümrüt, lapis (`mobs/maden_*.glb`, `tools/bottles.py --names`). Rastgele çıkarlar, hafif ışıldar, vurulunca parlar, kendi renginde kıvılcım saçarlar. Can ve ganimet aynı. Eski elementel taşların dosyaları (`element_*.glb`) durur.
+
+### 9.373 Sakura İblis Tapınağı ve karlı köy kapıları
+- **Sakura İblis Tapınağı** (harita 34, kullanıcının Sakura Demon Shrine modeli, Sv. 90): yükseltilmiş yuvarlak boss arenası (~50 m), kurt heykelli merdivenin tepesindeki torii kapısında Atabis Köyü'ne dönüş portalı. Boss: güçlendirilmiş **Sakura Ejderi** (Sv. 100, pembe nefes, 2 dk'da doğar; Sakura Ejderi Mührü ve Anka Kuşu Mührü düşürebilir). Arenadan çıkılınca peşini bırakır.
+- `tools/mapmeshy.py --base y`: yükseltilmiş arena; çevre arazi aşağıda kalır, yalnız modelin üstü yürünür.
+- **Karlı köy kapıları** (`props/buz_kapi.glb`, Frostwood Gate): Atabis Köyü'nün doğu ve batı yollarındaki ahşap torii kapılarının yerine.

@@ -12,7 +12,7 @@ ap = argparse.ArgumentParser(); ap.add_argument('src'); ap.add_argument('out'); 
 ap.add_argument('--lod0', type=int, default=1000000); ap.add_argument('--lod1', type=int, default=250000); ap.add_argument('--seed', default='0,18'); ap.add_argument('--cell', type=float, default=0.4)
 ap.add_argument('--step', type=float, default=0.32); ap.add_argument('--clear', type=float, default=1.8); ap.add_argument('--png', default='')
 ap.add_argument('--bridge', action='append', default=[], help='x0,z0,y0,x1,z1,y1,en (m): modeldeki korkuluğun kapattığı geçiş')
-ap.add_argument('--far', type=int, default=0, help='uzak hal bütün modelden serbest sadeleşir (çok hafif; köy içindeki yapı için)'); ap.add_argument('--tex', type=int, default=4096); ap.add_argument('--ground', type=float, default=None, help='modelin y düzeyi: çevre arazi bu düzeyde, modelin boş yerleri de yürünür'); a = ap.parse_args(); here = os.path.dirname(os.path.abspath(__file__))
+ap.add_argument('--far', type=int, default=0, help='uzak hal bütün modelden serbest sadeleşir (çok hafif; köy içindeki yapı için)'); ap.add_argument('--tex', type=int, default=4096); ap.add_argument('--base', type=float, default=None, help='yükseltilmiş arena: çevre arazi modelin bu y düzeyinde, yalnız üstü yürünür'); ap.add_argument('--ground', type=float, default=None, help='modelin y düzeyi: çevre arazi bu düzeyde, modelin boş yerleri de yürünür'); a = ap.parse_args(); here = os.path.dirname(os.path.abspath(__file__))
 b = open(a.src, 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; j = json.loads(b[20:20 + n]); o = 28 + n
 def acc(i, k):
     ac = j['accessors'][i]; v = j['bufferViews'][ac['bufferView']]
@@ -72,7 +72,7 @@ for k in range(a.grid ** 2):
 m = j['materials'][0]; pb = m['pbrMetallicRoughness']
 def tex(name, ref, size, ql):
     im = j['images'][j['textures'][ref['index']]['source']]; v = j['bufferViews'][im['bufferView']]
-    g = Image.open(io.BytesIO(b[o + v['byteOffset']:o + v['byteOffset'] + v['byteLength']])).convert('RGB')
+    g = Image.open(io.BytesIO(b[o + v.get('byteOffset', 0):o + v.get('byteOffset', 0) + v['byteLength']])).convert('RGB')
     if g.size[0] > size: g = g.resize((size, size), Image.LANCZOS)
     s = io.BytesIO(); g.save(s, 'WEBP', quality=ql, method=5); return emit(name, s.getvalue(), 'webp')
 bc = tex('renk', pb['baseColorTexture'], a.tex, 92)
@@ -91,7 +91,7 @@ sx, sz = a.seed.split(',')
 subprocess.run([f'{td}/walkgrid', td + '/t', td + '/g', *map(str, (nx, nz, x0, z0, a.cell, sx, sz, a.step, a.clear)), *[x for q in a.bridge for x in q.split(',')]], check=True)
 R = np.fromfile(td + '/g', 'f4').reshape(nx, nz); ok = np.isfinite(R)
 ok2 = ndimage.binary_opening(ndimage.binary_closing(ok, iterations=1), iterations=1)            # tek hücrelik gürültü
-if a.ground is not None:   # açık yapılar: ince duvar, kafes, korkuluk (yerden 0,45-1,6 m) ve basamaksız yükselti engeldir
+if a.ground is not None or a.base is not None:   # açık yapılar: ince duvar, kafes, korkuluk (yerden 0,45-1,6 m) ve basamaksız yükselti engeldir
     v = W[T0]; e1, e2 = v[:, 1] - v[:, 0], v[:, 2] - v[:, 0]; n_ = np.cross(e1, e2); l_ = np.linalg.norm(n_, axis=1); m_ = np.abs(n_[:, 1]) < .6 * l_; v = v[m_]; q_ = np.concatenate([v.mean(1), v.reshape(-1, 3), (v[:, 0] + v[:, 1]) / 2, (v[:, 1] + v[:, 2]) / 2, (v[:, 0] + v[:, 2]) / 2])
     i_ = ((q_[:, 0] - x0) / a.cell).astype(int); j_ = ((q_[:, 2] - z0) / a.cell).astype(int); dy = q_[:, 1] - np.where(ok, R, 1e9)[i_, j_]; hit = (dy > .45) & (dy < 1.6); wall = np.zeros((nx, nz), int); np.add.at(wall, (i_[hit], j_[hit]), 1); jump = np.zeros((nx, nz), bool); R0 = np.where(ok, R, 1e6)
     for ax in (0, 1):
@@ -100,7 +100,7 @@ if a.ground is not None:   # açık yapılar: ince duvar, kafes, korkuluk (yerde
     for q in a.bridge:   # merdiven ve kapı: açık bırakılır
         q = list(map(float, q.split(','))); dx, dz = q[3] - q[0], q[4] - q[1]; l2 = dx * dx + dz * dz; t_ = ((gx - q[0]) * dx + (gz - q[1]) * dz) / l2; s_ = np.abs((gx - q[0]) * dz - (gz - q[1]) * dx) / l2 ** .5; ok2 |= ok & (t_ >= 0) & (t_ <= 1) & (s_ <= q[6] / 2)
 _, (ei, ej) = ndimage.distance_transform_edt(~ok, return_indices=True); H = R[ei, ej]
-y0 = float(np.percentile(R[ok], 1)) - 0.25 if a.ground is None else a.ground * a.scale; H = ndimage.uniform_filter(H - y0, 3)
+y0 = float(np.percentile(R[ok], 1)) - 0.25 if a.ground is None and a.base is None else (a.base if a.ground is None else a.ground) * a.scale; H = ndimage.uniform_filter(H - y0, 3)
 lab, nl = ndimage.label(ok2); s = lab[int((float(sx) - x0) / a.cell), int((float(sz) - z0) / a.cell)]; walk = lab == s
 if a.ground is not None: edge = np.ones((nx, nz), bool); edge[2:-2, 2:-2] = False; walk |= edge; H[edge] = 0   # kenar araziyle birleşir
 def rle(mask):

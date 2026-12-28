@@ -1285,6 +1285,13 @@ if __name__ == '__main__':
                  'hunt': [25, -19, 16], 'bossSpots': [[25, -20]], 'keepOut': [[8, -40, 42, 0], [-5, -8, 55, 56], [12, 50, 39, 90]], 'decor': [['j_maple', -18.5, 23.4, 0.44], ['j_maple', 55.7, -7.6, 1.4], ['j_maple', 69.8, -15.3, 5.39], ['j_maple', -10.9, 10.8, 5.13], ['j_maple', -5.0, 38.2, 4.01], ['j_maple', -16.1, -14.0, 1.29], ['j_maple', -18.3, 46.8, 4.8], ['j_maple', 12, 58, 1.0], ['j_maple', 38.5, 60, 2.6], ['j_lamp_1', 21.4, 54, 0], ['j_lamp_1', 28.6, 54, 0], ['j_lamp_1', 21.4, 60, 0], ['j_lamp_1', 28.6, 60, 0], ['j_lamp_1', 21.4, 66, 0], ['j_lamp_1', 28.6, 66, 0], ['j_tori_gate', 25, 71, 0], ['j_bench', 19.5, 70, 1.57], ['j_bench', 30.5, 70, -1.57]],
                  'model': {'file': 'dag_konagi', 'chunks': 'dag_konagi/manifest.json', 'scale': 28, 'x': 25, 'z': 25, 'noSkirt': True}})
     # Zindan Portalı (kullanıcının modeli): Atabis Köyü kuzey yolunun ucunda, önünde Zindan Bekçisi
+    # Sakura İblis Tapınağı (kullanıcının Sakura Demon Shrine modeli): yüksek boss arenası; dipteki torii kapısında köye dönüş portalı. 1 birim = 42 m
+    se = mobs['sakura_ejder']; base_ = mobs['ayaz_muhafizi']; se.update({'lv': 100, 'hp': int(base_['hp'] * 1.8), 'exp': int(base_['exp'] * 1.8), 'def': base_['def'], 'yang': [int(v * 1.6) for v in base_['yang']], 'boss': True, 'respawn': 120, 'hitR': 3.0, 'potions': base_.get('potions', [])})
+    se['drops'] = [d for d in base_['drops'] if d[0] not in ('ejder_muhru', 'anka_muhru')] + [['ejder_muhru', 0.05], ['anka_muhru', 0.04]]
+    maps.append({'id': len(maps), 'name': 'Sakura İblis Tapınağı', 'minLevel': 90, 'theme': 'sakura_tapinak', 'village': False, 'noRoad': True, 'tier': 9, 'seed': 6363,
+                 'bounds': [-14, 64], 'spawns': [], 'bosses': ['sakura_ejder'], 'bossSpots': [[27.5, 29]], 'hunt': [27.5, 31.5, 25], 'stoneDrops': [], 'stones': 0, 'spawn': [25.6, 55.5],
+                 'keepOut': [[-12, -18, 62, 68]], 'portals': [{'to': 0, 'x': 27.6, 'z': -4.6}],
+                 'model': {'file': 'sakura_tapinak', 'chunks': 'sakura_tapinak/manifest.json', 'scale': 42, 'x': 25, 'z': 25, 'noSkirt': True}})
     # Dağ Konağı, Atabis Köyü'nde: güney yolunun ucunda, kapısı meydana bakar (hafif sürüm: tools/mapmeshy.py --far 70000 --tex 2048)
     maps[0]['building'] = {'file': 'dag_konagi_koy', 'base': 28, 'scale': 19, 'x': 24, 'z': 64.5, 'back': True}
     maps[0]['keepOut'] = [[4, 42.5, 45, 88]]; maps[0]['tpGate'] = [33.5, 42.6, -0.35, -0.94]   # ışınlanma portalı yolu kapatmasın

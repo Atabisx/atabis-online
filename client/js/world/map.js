@@ -51,6 +51,7 @@ const THEMES = {
   dragon_valley: { ground: '#7a8a5a', ground2: '#768656', path: '#9a8a6a', sky: '#c8b8a8', fog: [35, 95], props: { m_parlak_mantar: 16, m_kaya_tas: 4, rockcl: 10, glowshroom: 3, boulder: 30, bones: 15, tree: 10, m_ejder_heykeli: 6, m_boynuz: 8, m_totem: 3, m_s_taht: 4, m_s_isik: 3, m_c_kor: 3 } },
   lake: { ground: '#6c9b4b', ground2: '#689748', path: '#b8996a', sky: '#a8d0e8', fog: [45, 110], props: { m_kaya_tas: 4, m_kafes_cit: 2, flowers: 14, rockcl: 5, fern: 8, stump: 3, tree: 16, pine: 12, reed: 25, rock: 8, m_s_isik: 2 } },
   slavica: { ground: '#6f9a4a', ground2: '#6a9546', path: '#a08a62', sky: '#a9c9e0', fog: [45, 120], props: {} },
+  sakura_tapinak: { ground: '#3a2a30', ground2: '#35262c', path: '#5a4048', sky: '#d9a3b4', fog: [50, 150], props: { pine: 40, rockcl: 14, boulder: 12, tree: 14 } },   // Sakura İblis Tapınağı: pembe alacakaranlık, aşağıda karanlık orman
   dag_konagi: { ground: '#6d8f58', ground2: '#678852', path: '#b3aca0', sky: '#bccad3', fog: [45, 125], props: { pine: 34, rockcl: 8, rock: 8, flowers: 10, fern: 10 } },   // Dağ Konağı Köyü (kullanıcının Meshy modeli): sisli dağ havası
   orman_koyu: { ground: '#7f8a78', ground2: '#7a8573', path: '#a59c88', sky: '#a9c9e0', fog: [50, 130], props: {} },   // Orman Köyü (kullanıcının Meshy haritası)
   kabak: { ground: '#1c0f0d', ground2: '#190d0b', path: '#2e1812', sky: '#1a0604', fog: [18, 62], props: { rockcl: 8, lava: 22, lavarock: 28, spike: 16, dead: 12, m_diken: 8, m_kokler: 7, m_s_nobetci: 3, m_c_kizil: 5, m_c_kor: 4, m_hw_balkabagi1: 14, m_hw_balkabagi2: 14, m_hw_balkabagi3: 14, m_hw_mumlu_kabak1: 10, m_hw_mumlu_kabak2: 10, m_hw_mum1: 9, m_hw_mum2: 9 } },
@@ -1274,6 +1275,7 @@ const MODEL_PROPS = {
   c_nekro: { f: 's_necropolis-circle', w: 8, r: 0, v: 0.2, tint: ['#3a3640', '#b07aff'] },
   c_element: { f: 's_elemental-runic-circle', w: 8, r: 0, v: 0.2, tint: ['#5a6068', '#5ad8ff'] },
   c_yesil: { f: 's_verdant-runic-circle', w: 7, r: 0, v: 0.2, tint: ['#3e4a38', '#6aff6a'] },
+  buz_kapi: { h: 7.4, r: 0, v: 0 },   // Frostwood Gate: karlı köy kapısı
   dev_agac: { h: 35, r: 0.1, v: 0 },
   buyucu_kulesi: { h: 11, r: 0.17, v: 0.1 }, orman_hani: { h: 6.5, r: 0.35, v: 0.05 },   // kullanıcının büyücü kulesi ve büyük ahşap han modelleri
   agac_banyan: { h: 9, r: 0.06, v: 0.1 }, cali_genis: { h: 1.9, r: 0.2, v: 0.3 },
@@ -1382,7 +1384,7 @@ function buildJapanese(rnd, def = {}) {
   const P = (n, x, z, rot) => modelProp(n, x, z, rnd, rot);
   const H = Math.PI / 2;
   // dört yolda torii kapısı (kuzey/güney yolu Z boyunca, doğu/batı yolu X boyunca)
-  P('j_tori_gate', 25, -16, 0); if (!def.building) P('j_tori_gate', 25, 66, 0); P('j_tori_gate', 66, 25, H); P('j_tori_gate', -16, 25, H);
+  if (!def.dungeonGate) P('buz_kapi', 25, -16, 0); if (!def.building) P('buz_kapi', 25, 66, Math.PI); P('buz_kapi', 66, 25, -H); P('buz_kapi', -16, 25, H);   // karlı köy kapıları (kullanıcının Frostwood Gate modeli), fenerli yüzleri meydana bakar
   // meydan: bankları ve fenerler
   // bankalar kaldırıldı
   for (const [x, z] of [[21.5, -2], [28.5, -2], ...(def.building ? [[21.5, 43], [28.5, 43]] : [[21.5, 52], [28.5, 52]]), [54, 21.5], [54, 28.5], [-4, 21.5], [-4, 28.5]]) P('j_lamp_1', x, z, 0);
@@ -2377,7 +2379,7 @@ export function loadMap(scene, def) {
   if (def.desert) buildDesertRealm(def, rnd);
   if (def.npcList) for (const n of def.npcList) npcs.push({ ...n });
   if (def.building) placeBuilding(def, def.building);
-  if (def.hunt) {   // güvenli köydeki av alanı: yerde soluk kızıl sınır halkası
+  if (def.hunt && def.safe) {   // güvenli köydeki av alanı: yerde soluk kızıl sınır halkası
     const [hx, hz, hr] = def.hunt, ring = new THREE.Mesh(new THREE.RingGeometry(hr - 0.35, hr, 96), new THREE.MeshBasicMaterial({ color: '#ff4a2f', transparent: true, opacity: 0.45, depthWrite: false }));
     ring.rotation.x = -Math.PI / 2; ring.position.set(hx, 0.05, hz); group.add(ring);
   }
