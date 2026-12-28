@@ -80,7 +80,7 @@ export function startStoneDeath(ctx, s, toward) {
   s.dying = true; s.drT = 1e9;
   if (s.dr) { ctx.scene.remove(s.dr.g); s.dr.mats.forEach((m) => m.dispose()); s.dr = null; }
   if (s.hd) { s.hd.t = -1; s.hd.g.visible = false; s.hd.neck.visible = false; }
-  if (s.mat) { s.mat.emissiveMap = makeCrackTex(); s.mat.emissive.set('#ff6a1a'); }
+  if (s.mat && !s.egg) { s.mat.emissiveMap = makeCrackTex(); s.mat.emissive.set('#ff6a1a'); }
   // ---- ejderha grubu (taş kırılana dek gizli) ----
   const G = new THREE.Group(); G.visible = false; G.position.set(s.x, gy(), s.z); ctx.scene.add(G);
   const headMat = new THREE.ShaderMaterial({ uniforms: { uTime: { value: 0 }, uOp: { value: 0 } }, vertexShader: VS, fragmentShader: FS, transparent: true, depthWrite: true });

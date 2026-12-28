@@ -2619,3 +2619,6 @@ Sunucu etkinliği: geri sayım → meteor düşüşü → parçalanma → krater
 - **Sakura İblis Tapınağı** (harita 34, kullanıcının Sakura Demon Shrine modeli, Sv. 90): yükseltilmiş yuvarlak boss arenası (~50 m), kurt heykelli merdivenin tepesindeki torii kapısında Atabis Köyü'ne dönüş portalı. Boss: güçlendirilmiş **Sakura Ejderi** (Sv. 100, pembe nefes, 2 dk'da doğar; Sakura Ejderi Mührü ve Anka Kuşu Mührü düşürebilir). Arenadan çıkılınca peşini bırakır.
 - `tools/mapmeshy.py --base y`: yükseltilmiş arena; çevre arazi aşağıda kalır, yalnız modelin üstü yürünür.
 - **Karlı köy kapıları** (`props/buz_kapi.glb`, Frostwood Gate): Atabis Köyü'nün doğu ve batı yollarındaki ahşap torii kapılarının yerine.
+
+### 9.374 Metin taşları: Obsidyen Kor Yumurtası
+- Bütün metin taşları kullanıcının Obsidian Ember Egg modeliyle görünür (`mobs/metin_yumurta.glb`, 10.000 üçgen, `tools/eggstone.py`): lav çatlakları nabız atar, vurulunca parlar, kırılınca çatlaklar akkorlaşıp içinden ejderha çıkar. Taşın türü yazısından ve yerdeki ışık halkasının renginden anlaşılır; can, ad ve ganimet aynı. Ateş, Kabak ve Yılbaşı Metini kendi modelini korur; model yüklenemezse eski rünlü taş görünür.

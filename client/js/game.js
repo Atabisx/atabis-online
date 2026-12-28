@@ -300,6 +300,16 @@ function createStone(s) {
       inner.add(h);
     }).catch(() => {});
   }
+  if (!s.kind) {   // metin taşı: kullanıcının Obsidyen Kor Yumurtası; lav çatlakları nabız atar, kırılınca içinden ejderha çıkar
+    const ry = rr() * Math.PI * 2;
+    loadModel('models/mobs/metin_yumurta.glb').then((src) => {
+      const m = src.clone(true), bb = new THREE.Box3().setFromObject(m), k = 3.8 / Math.max(1e-3, bb.max.y - bb.min.y);
+      m.scale.setScalar(k); m.position.set(-(bb.min.x + bb.max.x) / 2 * k, -bb.min.y * k - 0.14, -(bb.min.z + bb.max.z) / 2 * k);
+      const h = new THREE.Group(), st = stones[s.id]; h.add(m); h.rotation.set((rr() - 0.5) * 0.1, ry, (rr() - 0.5) * 0.1);
+      h.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.material = o.material.clone(); if (st) { st.mat = o.material; st.egg = true; } } });
+      inner.remove(body); inner.add(h);
+    }).catch(() => {});   // yüklenemezse eski rünlü taş kalır
+  }
   if (s.kind === 'kabak') {   // Kabak Metini: kullanıcının Buz Yıldırımı Ağacı (eski kabak modeli: models/mobs/kabak_feneri.glb)
     inner.remove(body); const ry = rr() * Math.PI * 2;
     loadModel('models/mobs/buz_metini.glb').then((src) => {
@@ -583,7 +593,7 @@ function updateStones(dt, t) {
     { const me2 = players[myId]; updateSpiritDragon(s, dt, t, !me2 || Math.hypot(me2.group.position.x - s.x, me2.group.position.z - s.z) < 55); }
     s.flash = Math.max(0, s.flash - dt * 3);
     // ışık çıkan yerler (rün çizgileri) güçlü parlar: emissive haritası zaten sadece onları aydınlatır
-    const pulse = 2.6 + Math.sin(t * 1.8 + s.phase) * 0.9;
+    const pulse = s.egg ? 1.7 + Math.sin(t * 1.8 + s.phase) * 0.8 : 2.6 + Math.sin(t * 1.8 + s.phase) * 0.9;
     s.mat.emissiveIntensity = pulse + s.flash * 3;
     s.glow.material.opacity = 0.11 + Math.sin(t * 1.6 + s.phase) * 0.04 + s.flash * 0.3;
     s.shards.rotation.y += dt * 0.8;
