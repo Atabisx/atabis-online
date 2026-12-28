@@ -81,7 +81,7 @@ export const MOB_MODELS = {
   kurt_orumcek: { kind: 'skel', size: 3.4, clips: { idle: 'Idle', walk: 'Walk', run: 'Run', atk: ['Atk', 'Spit'], hit: 'Hit', die: 'Death', roar: 'Roar' }, walkRate: 1.2 },   // Dev Kurt Örümceği (Boss Vadisi): tools/spiderrig.py --wolf
   zumrut_orumcek: { kind: 'skel', size: 2.9, clips: { idle: 'Idle', walk: 'Walk', run: 'Run', atk: ['Atk', 'Spit'], hit: 'Hit', die: 'Death', roar: 'Roar' }, walkRate: 1.25 },   // Zümrüt Zehir Örümceği (Boss Vadisi): tools/spiderrig.py iskeleti ve klipleri
   firtina_yarasa: { kind: 'skel', size: 1.9, fixScale: 1.75, clips: { idle: 'Idle', walk: 'Fly', run: 'Fly', atk: 'Attack' }, walkRate: 1.1 },   // Fırtına Yarasası (evcil; Stormfang Bat): tools/batrig.py iskeleti ve klipleri
-  kor_savasati: { kind: 'quad', size: 1.9, legTop: 0.36, head: 0.2, tail: 0.13, tailFirst: true, tailCurve: [[-0.01, 0.09], [0.06, 0.09], [0.17, 0.1], [0.23, 0.118], [0.3, 0.13]], legGap: [0.36, 0.62], freq: 9, amp: 0.4 },   // Kor Savaş Atı (evcil; Emberbound Warhorse)
+  kor_savasati: { kind: 'quad', size: 1.9, legTop: 0.36, head: 0.2, tail: 0.13, tailFirst: true, tailCurve: [[-0.01, 0.07], [0.06, 0.077], [0.13, 0.08], [0.16, 0.096], [0.2, 0.11], [0.24, 0.12], [0.3, 0.13]], legGap: [0.36, 0.62], freq: 9, amp: 0.4 },   // Kor Savaş Atı (evcil; Emberbound Warhorse)
   ayaz_muhafizi: { kind: 'coil', size: 4.6, lunge: 0.35 },   // Ayaz Muhafızı (Boss Vadisi; Frostbound Warden): tek parça, pelerin/asa yırtılmasın diye bütün gövde süzülür ve atılır
   lunagaron: { kind: 'skel', size: 1.3, clips: { idle: 'Pose', walk: 'Pose' }, freezeIdle: true, walkRate: 1.0 },   // Lunagaron (Monster Hunter; evcil)
   mantis: { kind: 'skel', size: 6.0, clips: { idle: 'C8', walk: 'C6', run: 'C6', atk: ['C3', 'C4'], hit: 'C7', roar: 'C0' }, walkRate: 1.0 },   // Gölge Alev Mantisi (boss)
@@ -163,6 +163,7 @@ export function rig(geo, spec) {
     let mz = 0, c = 0;
     for (let i = 0; i < n; i++) if (y(i) < legTopY) { mz += z(i); c++; }
     mz /= c || 1;
+    if (spec.legGap) mz = bb.min.z + L * (spec.legGap[0] + spec.legGap[1]) / 2;   // yere sarkan kuyruk ortalamayı arkaya çeker, arka toynağın ucu ön bacak sanılırdı
     const mx = midX(bb.min.y + 0.6 * (legTopY - bb.min.y));
     const sum = [0, 0, 0, 0, 0], cnt = [0, 0, 0, 0, 0];
     const headZ = bb.max.z - spec.head * L, tailZ = bb.min.z + (spec.tail || 0) * L;
@@ -173,8 +174,8 @@ export function rig(geo, spec) {
       let k = 1; while (k < c.length - 1 && f > c[k][0]) k++;
       return bb.min.z + L * (c[k - 1][1] + (c[k][1] - c[k - 1][1]) * clamp01((f - c[k - 1][0]) / (c[k][0] - c[k - 1][0])));
     };
-    // legGap: ön ve arka bacak arasında sarkan örtü/üzengi bacakla gerilmesin
-    const gap = (i, front) => { const g = spec.legGap; if (!g) return 1; const f = (z(i) - bb.min.z) / L; return front ? clamp01((f - g[1]) / 0.05) : clamp01((g[0] - f) / 0.05); };
+    // legGap: ön ve arka bacak arasında sarkan örtü/üzengi bacakla gerilmesin (toynak hizası hariç: orada örtü yok)
+    const gap = (i, front) => { const g = spec.legGap; if (!g || y(i) - bb.min.y < 0.15 * H) return 1; const f = (z(i) - bb.min.z) / L; return front ? clamp01((f - g[1]) / 0.05) : clamp01((g[0] - f) / 0.05); };
     for (let i = 0; i < n; i++) {
       if (spec.tailFirst && z(i) < tailAt(i)) {
         // yerde kıvrılan kuyruk bacak sanılmasın
@@ -593,6 +594,7 @@ export const MOUNTS = {
   kaplan: { file: 'kaplan_binek', spec: { kind: 'quad', size: 1.35, legTop: 0.43, head: 0.21, tail: 0.1, freq: 7, amp: 0.42 }, riderY: 0.36, riderZ: -0.23, spread: 0.8, offX: 0.165 },   // eyer (sırt) yerden 1.2 m; kalça ~0.95 m
   raptor: { file: 'raptor_binek', spec: { kind: 'quad', size: 1.5, legTop: 0.55, head: 0.2, tail: 0.12, freq: 9, amp: 0.22 }, riderY: 0.3, riderZ: 0.5, spread: 0.45 },   // Avcı Raptor: iki ayaklı, kalçası yerden ~1 m
   savasati: { file: 'tekboynuz', spec: { kind: 'skel', size: 1.75, clips: { idle: 'Idle', walk: 'Idle', run: 'Idle', atk: 'Idle' }, walkRate: 1.0, gait: { fl: ['LThigh', 'LForeleg'], fr: ['RThigh', 'RForeleg'], bl: ['BLThigh', 'BLThigh2'], br: ['BRThigh', 'BRThigh2'], amp: 0.5, flex: 0.9, freq: 8 } }, riderY: 0.45, riderZ: -0.05, spread: 0.35, offX: 0.056 },   // Kızıl Savaş Atı (boss'tan düşer)
+  korat: { file: 'kor_savasati', spec: { ...MOB_MODELS.kor_savasati, size: 2.2 }, riderY: 0.72, riderZ: -0.13, spread: 0.6 },   // Kor Savaş Atı (Emberbound Warhorse): kendi eyeri var, oturma yeri yerden ~1,55 m
   anka: { file: 'anka', spec: { kind: 'anka', size: 4.6 }, riderY: 0.69, riderZ: 0, spread: 0.5, fly: 3.4 },   // Anka Kuşu: statik model, kanatlar/kuyruk kodla çırpılır
   ejder: { file: 'sakura_ejder', spec: { kind: 'skel', size: 3.6, clips: { idle: 'Idle', walk: 'Walk', run: 'Run', fire: 'Fire', roar: 'Roar', hit: 'Beaten' }, stripTracks: /(Hips|Spine|Neck|neck_|Head|jaw|tongue|eye_)/, walkRate: 1.0, pitch: 0.6, pitchY: 1.3 }, riderY: 1.75, riderZ: -0.3, spread: 0.6, offX: 0.45, fly: 4.2 },   // Sakura Ejderi: uçan binek (boss'tan düşer)
   leviathan: { file: 'leviathan', spec: { kind: 'skel', size: 7, clips: { idle: 'B_Idle01_1', walk: 'B_Idle01_1', run: 'B_Idle01_1', fire: 'B_AtkWaterBall01', roar: 'B_AtkEnergyCharge01_1', hit: 'B_AtkTailWhip01' }, walkRate: 1.0, pitch: 1.4, pitchY: 3.0 }, riderY: 3.4, riderZ: 0.3, spread: 0.5, fly: 3.0 },   // Leviathan (FF7 Remake): su ejderi, uçan binek

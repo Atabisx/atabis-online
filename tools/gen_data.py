@@ -270,6 +270,7 @@ def build_items():
     items['leviathan_muhru'] = {'name': 'Leviathan Mührü', 'slot': 'use', 'desc': 'Kullanınca dev su ejderi Leviathan\'a biner ya da iner; havada süzülürsün. Üstünde saldırabilir ve beceri kullanabilirsin. Valak\'tan nadiren düşer.', 'lv': 60, 'price': 0, 'rarity': 6, 'color': '#3a7fd8'}
     items['seething_muhru'] = {'name': 'Kızgın Rüzgâr Mührü', 'slot': 'use', 'desc': 'Kullanınca Kızgın Rüzgâr kartalına biner ya da iner; havada süzülürsün. Üstünde saldırabilir ve beceri kullanabilirsin. Valak Vadisi bosslarından nadiren düşer.', 'lv': 60, 'price': 0, 'rarity': 5, 'color': '#8a2a3a'}
     items['anka_muhru'] = {'name': 'Anka Kuşu Mührü', 'slot': 'use', 'desc': 'Kullanınca Anka Kuşuna biner ya da iner; havada süzülürsün. Üstünde saldırabilir ve beceri kullanabilirsin. Boss Vadisi bosslarından nadiren düşer.', 'lv': 60, 'price': 0, 'rarity': 5, 'color': '#4fbf8a'}
+    items['kor_muhru'] = {'name': 'Kor Savaş Atı Mührü', 'slot': 'use', 'desc': 'Kullanınca Kor Savaş Atına biner ya da iner. Üstünde saldırabilir ve beceri kullanabilirsin; at kadar hızlısın, koşarken kor saçar. Boss Vadisi, Boss Vadisi 2 ve Sakura Tapınağı bosslarından düşer.', 'lv': 40, 'price': 0, 'rarity': 5, 'color': '#d8301a'}
     items['savasati_muhru'] = {'name': 'Kızıl Savaş Atı Mührü', 'slot': 'use', 'desc': 'Kullanınca Kızıl Savaş Atına biner ya da iner. Üstünde saldırabilir ve beceri kullanabilirsin; at kadar hızlısın. Boss Vadisi 2\'deki Kızıl Savaş Atı boss\'undan düşer.', 'lv': 40, 'price': 0, 'rarity': 4, 'color': '#c0461a'}
     # ---- Kış Etkinliği (Kardan Adam Avı) ödülleri: Kar Kristali ile satın alınır (server/game/kardan.js) ----
     items['sandik_yaprak'] = {'name': 'Yaprak Sandığı', 'slot': 'use', 'chestKind': 'yaprak', 'desc': 'Aç: 1-3 adet yaprak (mor, mavi ya da kırmızı) çıkar. Balıklardan düşer.', 'lv': 1, 'price': 2000, 'rarity': 2, 'color': '#5fcf6a', 'stack': 50}
@@ -1217,6 +1218,8 @@ if __name__ == '__main__':
             d.setdefault('bossCfg', {})['moves'] = True
     for k in ('fildisi_tarantula', 'kurt_orumcek', 'ayaz_muhafizi', 'zumrut_orumcek', 'valak', 'galiark', 'b1ates', 'lb_sirtlan', 'lb_uzayli', 'b2mantar', 'sakura_ejder'):   # Anka Kuşu Mührü: Boss Vadisi / Kadim Boss Vadisi bosslarından nadiren
         if k in mobs and not any(d[0] == 'anka_muhru' for d in mobs[k].get('drops', [])): mobs[k].setdefault('drops', []).append(['anka_muhru', 0.04 if k in ('sakura_ejder', 'valak') else 0.02])
+    for k in ('ayaz_muhafizi', 'zumrut_orumcek', 'kurt_orumcek', 'b2at'):   # Kor Savaş Atı Mührü
+        if k in mobs: mobs[k].setdefault('drops', []).append(['kor_muhru', 0.05])
     for k in ('mantis', 'bahamut'):
         if k in mobs: mobs[k].setdefault('drops', []).extend([['seething_muhru', 0.03], ['anka_muhru', 0.03]])
     if 'valak' in mobs and not any(d[0] == 'leviathan_muhru' for d in mobs['valak'].get('drops', [])): mobs['valak'].setdefault('drops', []).append(['leviathan_muhru', 0.03])

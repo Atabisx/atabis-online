@@ -2626,3 +2626,7 @@ Sunucu etkinliği: geri sayım → meteor düşüşü → parçalanma → krater
 ### 9.375 Dört ayrı metin taşı
 - Metin türleri artık kullanıcının dört taşıyla görünür (`METIN_MODEL`, game.js): **Zümrüt Orman Yumurtası** `metin_zumrut` (Keder, Sertlik, Ölüm), **Kor Taşı** `metin_kor` (Savaş, Açgözlülük, Pung-Ma), **Obsidyen** `metin_yumurta` (Gölge, Düşüş), **Kızıl Kor Yumurtası** `metin_kizil` (Şeytan, Katliam). Her biri 10.000 üçgen, 0,6-0,8 MB; ad, can ve ganimet aynı.
 - `tools/eggstone.py --isik lav|kor|yesil|kendi`: hangi renklerin parlayacağı.
+
+### 9.376 Kor Savaş Atı binek oldu
+- **Kor Savaş Atı Mührü** (`kor_muhru`, binek `korat`): kullanıcının Emberbound Warhorse modeli 2,2 m boyda biner; binici modelin kendi eyerine oturur. Üstünde saldırı ve beceri serbest, hız at kadar; koşarken kor saçar, ara sıra kişner. Boss Vadisi (Ayaz Muhafızı, Zümrüt Zehir Örümceği, Dev Kurt Örümceği), Kızıl Savaş Atı ve Sakura Ejderi'nden %5 düşer. GM'ye bir kez çantaya verilir. Evcil hayvan sürümü yerinde.
+- Koşu düzeltmesi (pet için de): arka toynağın ucu ve bilek tüyleri artık uzamıyor (`rig()`: `legGap` ön/arka ayrımı, yeni `tailCurve`; modelde kuyruğu ayağa bağlayan 62 üçgen kapatıldı).
