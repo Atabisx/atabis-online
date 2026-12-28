@@ -686,6 +686,8 @@ export const ITEM_MODELS = {
   ruh_savasci: { armor: true, fit: 0.5, y: 0, lod: true }, ruh_ninja: { armor: true, fit: 0.5, y: 0, lod: true }, ruh_sura: { armor: true, fit: 0.5, y: 0, lod: true },
   ruh_saman: { armor: true, fit: 0.5, y: 0, lod: true }, ruh_okcu: { armor: true, fit: 0.5, y: 0, lod: true }, ruh_hayat: { armor: true, fit: 0.5, y: 0, lod: true }, ruh_yasam: { armor: true, fit: 0.6, y: 0, lod: true },   // Celestial Prism: Kaçınma Taşı
   ruh_cehennem: { armor: true, fit: 0.6, y: 0, lod: true }, ruh_kale: { armor: true, fit: 0.6, y: 0, lod: true }, ruh_azur: { armor: true, fit: 0.6, y: 0, lod: true }, ruh_mavi_prizma: { armor: true, fit: 0.6, y: 0, lod: true },   // Yaşam, Savunma, Hız, Büyü Taşı
+  // silaha takılan ruh taşları (gen_data.py STONE_MODELS)
+  ruh_elmas_pembe: { armor: true, fit: 0.6, y: 0, lod: true }, ruh_elmas_altin: { armor: true, fit: 0.6, y: 0, lod: true }, ruh_elmas_yakut: { armor: true, fit: 0.6, y: 0, lod: true }, ruh_bosluk: { armor: true, fit: 0.6, y: 0, lod: true }, ruh_bosluk_kehribar: { armor: true, fit: 0.6, y: 0, lod: true }, ruh_bosluk_gece: { armor: true, fit: 0.6, y: 0, lod: true }, ruh_buzul: { armor: true, fit: 0.6, y: 0, lod: true }, ruh_cehennem_gunes: { armor: true, fit: 0.6, y: 0, lod: true }, ruh_azur_orman: { armor: true, fit: 0.6, y: 0, lod: true }, ruh_altin_prizma: { armor: true, fit: 0.6, y: 0, lod: true },
 
   ruh_savunma: { armor: true, fit: 0.5, y: 0, lod: true }, ruh_kacinma: { armor: true, fit: 0.5, y: 0, lod: true }, ruh_buyu: { armor: true, fit: 0.5, y: 0, lod: true },
   mucevher_yakut: { armor: true, fit: 0.4, y: 0, lod: true }, mucevher_safir: { armor: true, fit: 0.4, y: 0, lod: true },

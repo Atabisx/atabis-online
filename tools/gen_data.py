@@ -107,6 +107,10 @@ STONES = [
     ('buyu', 'Büyü Taşı', 'armor', 'mp', [50, 100, 150, 200, 300], '#2f7fd0', 'Maks. Mana +{v}.'),
 ]
 
+# ruh taşı modelleri: kullanıcının kristalleri ve renk çeşitleri (tools/gemtint.py)
+STONE_MODELS = {'kirma': 'ruh_elmas_pembe', 'delme': 'ruh_elmas_altin', 'guc': 'ruh_cehennem_gunes', 'ceviklik': 'ruh_buzul', 'avci': 'ruh_bosluk_kehribar', 'savasci': 'ruh_elmas_yakut', 'ninja': 'ruh_bosluk_gece',
+                'sura': 'ruh_bosluk', 'saman': 'ruh_azur_orman', 'okcu': 'ruh_altin_prizma', 'hayat': 'ruh_cehennem', 'savunma': 'ruh_kale', 'hiz': 'ruh_azur', 'kacinma': 'ruh_yasam', 'buyu': 'ruh_mavi_prizma'}
+
 def build_items():
     items = {}
     for i, (lv, tname, color) in enumerate(TIERS):
@@ -301,7 +305,7 @@ def build_items():
             items[f'tas_{key}_{g}'] = {'name': f'{name} +{g}', 'slot': 'stone', 'stone': {'type': key, 'for': target, 'stat': stat, 'value': vals[g], 'grade': g},
                                        'desc': desc.format(v=vals[g]) + (' Silaha takılır.' if target == 'weapon' else ' Zırha takılır.'),
                                        'lv': 1, 'price': 2000 * (g + 1) ** 2, 'rarity': 1 if g < 2 else 2, 'color': color, 'stack': 200,
-                                       **({'model': {'kirma': 'tas_kritik', 'delme': 'tas_deli', 'hayat': 'ruh_cehennem', 'savunma': 'ruh_kale', 'hiz': 'ruh_azur', 'buyu': 'ruh_mavi_prizma', 'kacinma': 'ruh_yasam'}.get(key) or 'ruh_' + key} if key in ('hiz', 'guc', 'ceviklik', 'avci', 'savasci', 'ninja', 'sura', 'saman', 'okcu', 'hayat', 'savunma', 'kacinma', 'buyu') else {})}
+                                       'model': STONE_MODELS[key]}
     # demirci yaprakları: 30. seviye ve üstü eşyaları +6'dan sonra yükseltmek için (metin taşlarından düşer)
     # görünüş eşyaları: kanat (az stat), kostüm (sadece görünüş, rengi boyar), evcil hayvan (tecrübe bonusu, peşinden gelir)
     # kanatlar: yalnız kullanıcının getirdiği modeller (client/models/wings/*.glb)

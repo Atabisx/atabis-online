@@ -2637,3 +2637,6 @@ Sunucu etkinliği: geri sayım → meteor düşüşü → parçalanma → krater
 
 ### 9.378 Zırh taşlarının kristal modelleri
 - Zırha takılan beş ruh taşı kullanıcının kristalleriyle görünür: **Yaşam** `ruh_cehennem` (Inferno Crystal), **Savunma** `ruh_kale` (Mana Crystal), **Hız** `ruh_azur` (Azure Prism), **Büyü** `ruh_mavi_prizma` (Blue Crystal Prism), **Kaçınma** `ruh_yasam` (eski Yaşam Taşı'nın Celestial Prism modeli). Etkileri ve eşya anahtarları aynı; seviye arttıkça parlar (`KRISTAL_RUH`, game.js).
+
+### 9.379 Silah taşlarının kristal modelleri
+- Silaha takılan on ruh taşı da kullanıcının kristalleriyle görünür (`STONE_MODELS`, gen_data.py). Kendi renginde: **Kırma** pembe elmas `ruh_elmas_pembe`, **Lanetli** `ruh_bosluk` (Violet Void Crystal), **Çeviklik** `ruh_buzul` (Azure Shard). Renk çeşidi (`tools/gemtint.py`, biçim aynı): **Delme** altın elmas, **Şövalye** yakut elmas, **Canavar** kehribar ve **Suikastçı** gece mavisi (Violet Void), **Güç** turuncu (Inferno), **Büyücü** yeşil (Azure Prism), **Fatih** altın (Blue Crystal Prism). Etkiler ve anahtarlar aynı.
