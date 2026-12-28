@@ -77,6 +77,8 @@ export const MOB_MODELS = {
   chaos: { kind: 'skel', size: 5.5, clips: { idle: 'Idle', walk: 'Idle', run: 'Idle', atk: ['Attack 1', 'Attack 2', 'Attack 3'] } },   // Chaos (FFXII); 4 klip: Idle + 3 saldırı
   humanity: { kind: 'skel', size: 9.0, clips: { idle: 'Btl_Std01', walk: 'Btl_Walk01', run: 'Btl_Run01', atk: ['Btl_Atk01', 'Btl_Atk02', 'Btl_Atk03', 'Btl_Atk04', 'Btl_Skl01', 'Btl_Skl02', 'Btl_Skl03', 'Btl_Skl04', 'Btl_Skl05', 'Btl_Skl06', 'Btl_Skl07', 'Btl_Skl08'], hit: 'Dmg_Hit01', die: 'Dmg_Die01', roar: 'Btl_Int01' }, walkRate: 1.0 },   // Humanity (Mir4 Kara Ejder; boss, tüm klipler)
   orman_samani: { kind: 'skel', size: 2.0, clips: { idle: 'Idle', walk: 'Walk', run: 'Walk', atk: 'Attack' }, walkRate: 1.0 },   // Orman Şamanı (evcil)
+  fildisi_tarantula: { kind: 'skel', size: 4.2, clips: { idle: 'Idle', walk: 'Walk', run: 'Run', atk: ['Atk', 'Spit'], hit: 'Hit', die: 'Death', roar: 'Roar' }, walkRate: 1.1 },   // Fildişi Tarantula (Dağ Konağı Köyü): tools/spiderrig.py --fang
+  kurt_orumcek: { kind: 'skel', size: 3.4, clips: { idle: 'Idle', walk: 'Walk', run: 'Run', atk: ['Atk', 'Spit'], hit: 'Hit', die: 'Death', roar: 'Roar' }, walkRate: 1.2 },   // Dev Kurt Örümceği (Boss Vadisi): tools/spiderrig.py --wolf
   zumrut_orumcek: { kind: 'skel', size: 2.9, clips: { idle: 'Idle', walk: 'Walk', run: 'Run', atk: ['Atk', 'Spit'], hit: 'Hit', die: 'Death', roar: 'Roar' }, walkRate: 1.25 },   // Zümrüt Zehir Örümceği (Boss Vadisi): tools/spiderrig.py iskeleti ve klipleri
   firtina_yarasa: { kind: 'skel', size: 1.9, fixScale: 1.75, clips: { idle: 'Idle', walk: 'Fly', run: 'Fly', atk: 'Attack' }, walkRate: 1.1 },   // Fırtına Yarasası (evcil; Stormfang Bat): tools/batrig.py iskeleti ve klipleri
   kor_savasati: { kind: 'quad', size: 1.9, legTop: 0.36, head: 0.2, tail: 0.13, tailFirst: true, tailCurve: [[-0.01, 0.09], [0.06, 0.09], [0.17, 0.1], [0.23, 0.118], [0.3, 0.13]], legGap: [0.36, 0.62], freq: 9, amp: 0.4 },   // Kor Savaş Atı (evcil; Emberbound Warhorse)
@@ -642,6 +644,7 @@ export const ITEM_MODELS = {
   lav_kilic: { grip: 0.13, len: 1.2 },
   diken_asa: { grip: 0.42, len: 1.65, center: true },   // Diken Kraliçesi'nin kendi asası (tools/charmeshy.py)
   daelithra_kilic: { grip: 0.1, len: 1.5, center: true },
+  golge_hancer: { grip: 0.24, len: 0.62, center: false },   // Gölge Elf'in kendi eğri hançeri (tools/posechar.py --weapon)
   buz_balta: { grip: 0.2, len: 1.05 },
   katana: { grip: 0.13, len: 1.15, center: true },
   runik_kilic: { grip: 0.13, len: 1.15, center: true },
@@ -679,13 +682,14 @@ export const ITEM_MODELS = {
   // taş ve mücevher modelleri (tools/stonegen.py): tek mesh, PBR + emissive; lod: küçük simgeler için düşük poligonlu sürüm (_lod.glb)
   ruh_hiz: { armor: true, fit: 0.5, y: 0, lod: true }, ruh_guc: { armor: true, fit: 0.5, y: 0, lod: true }, ruh_ceviklik: { armor: true, fit: 0.5, y: 0, lod: true }, ruh_avci: { armor: true, fit: 0.5, y: 0, lod: true },
   ruh_savasci: { armor: true, fit: 0.5, y: 0, lod: true }, ruh_ninja: { armor: true, fit: 0.5, y: 0, lod: true }, ruh_sura: { armor: true, fit: 0.5, y: 0, lod: true },
-  ruh_saman: { armor: true, fit: 0.5, y: 0, lod: true }, ruh_okcu: { armor: true, fit: 0.5, y: 0, lod: true }, ruh_hayat: { armor: true, fit: 0.5, y: 0, lod: true },
+  ruh_saman: { armor: true, fit: 0.5, y: 0, lod: true }, ruh_okcu: { armor: true, fit: 0.5, y: 0, lod: true }, ruh_hayat: { armor: true, fit: 0.5, y: 0, lod: true }, ruh_yasam: { armor: true, fit: 0.6, y: 0, lod: true },   // Celestial Prism: Yaşam Taşı
+
   ruh_savunma: { armor: true, fit: 0.5, y: 0, lod: true }, ruh_kacinma: { armor: true, fit: 0.5, y: 0, lod: true }, ruh_buyu: { armor: true, fit: 0.5, y: 0, lod: true },
   mucevher_yakut: { armor: true, fit: 0.4, y: 0, lod: true }, mucevher_safir: { armor: true, fit: 0.4, y: 0, lod: true },
   mucevher_zumrut: { armor: true, fit: 0.4, y: 0, lod: true }, mucevher_ametist: { armor: true, fit: 0.4, y: 0, lod: true },
-  iksir: { armor: true, fit: 0.62, y: 0 },
-  iksir_oto_mavi: { armor: true, fit: 0.62, y: 0 }, iksir_oto_kirmizi: { armor: true, fit: 0.62, y: 0 },
-  iksir_kirmizi: { armor: true, fit: 0.62, y: 0 }, iksir_mavi: { armor: true, fit: 0.62, y: 0 }, iksir_yesil: { armor: true, fit: 0.62, y: 0 }, iksir_sari: { armor: true, fit: 0.62, y: 0 }, iksir_mor: { armor: true, fit: 0.62, y: 0 }, iksir_beyaz: { armor: true, fit: 0.62, y: 0 },   // renkli iksir şişeleri (sıvı rengi pişirilmiş)
+  // 8 simya şişesi (kullanıcının modeli; tools/bottles.py)
+  iksir_mucevher_kalp: { armor: true, fit: 0.62, y: 0 },   // Mücevherli Kalp: otomatik kırmızı iksir
+  iksir_kalp: { armor: true, fit: 0.62, y: 0 }, iksir_mana: { armor: true, fit: 0.62, y: 0 }, iksir_yesil_kristal: { armor: true, fit: 0.62, y: 0 }, iksir_hiz: { armor: true, fit: 0.62, y: 0 }, iksir_guc: { armor: true, fit: 0.62, y: 0 }, iksir_tasderi: { armor: true, fit: 0.62, y: 0 }, iksir_can: { armor: true, fit: 0.62, y: 0 }, iksir_ruzgar: { armor: true, fit: 0.62, y: 0 },
   kupe_halka: { armor: true, fit: 0.5, y: 0 }, kupe_mavi: { armor: true, fit: 0.5, y: 0 }, kolye_inci: { armor: true, fit: 0.55, y: 0 }, kolye_kum: { armor: true, fit: 0.55, y: 0 }, kolye_damla: { armor: true, fit: 0.55, y: 0 }, kolye_kurt: { armor: true, fit: 0.55, y: 0 }, kolye_yakut: { armor: true, fit: 0.6, y: 0 }, kolye_safir: { armor: true, fit: 0.5, y: 0 },
   obsidyen_kilic: { grip: 0.12, len: 1.3, center: true }, kryven_kilic: { grip: 0.1, len: 1.15, center: true },
   maske: { armor: true, height: 0.32, y: -0.04, fit: 0.5 }, istiridye: { armor: true, fit: 0.5, y: 0 },

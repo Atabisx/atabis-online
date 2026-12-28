@@ -1,0 +1,8 @@
+{"_not": "Elf Suikastçı (Meshy, kaya üstünde savaş duruşu, iki hançer). tools/posechar.py. Konumlar meshypet çıktısında; karakterin solu +x, yüzü +z.",
+ "joints": {
+ "Hips": [0.03, 1.08, 0.05], "Spine": [0.02, 1.17, 0.05], "Spine1": [0.01, 1.27, 0.045], "Spine2": [-0.01, 1.37, 0.02], "Neck": [-0.005, 1.53, 0.005], "Head": [0.005, 1.62, 0.035], "HeadTop_End": [0.01, 1.84, 0.05],
+ "LeftShoulder": [0.035, 1.49, 0.05], "LeftArm": [0.105, 1.485, 0.1], "LeftForeArm": [0.25, 1.31, 0.135], "LeftHand": [0.4, 1.115, 0.215], "LeftHandMiddle1": [0.435, 1.07, 0.235],
+ "RightShoulder": [-0.05, 1.49, -0.055], "RightArm": [-0.14, 1.475, -0.125], "RightForeArm": [-0.29, 1.385, -0.235], "RightHand": [-0.44, 1.275, -0.19], "RightHandMiddle1": [-0.475, 1.235, -0.16],
+ "LeftUpLeg": [0.12, 1.05, 0.065], "LeftLeg": [0.285, 0.71, 0.075], "LeftFoot": [0.468, 0.25, -0.03], "LeftToeBase": [0.483, 0.175, 0.08], "LeftToe_End": [0.485, 0.165, 0.155],
+ "RightUpLeg": [-0.06, 1.04, 0.07], "RightLeg": [-0.1, 0.875, 0.41], "RightFoot": [-0.3, 0.47, 0.27], "RightToeBase": [-0.335, 0.375, 0.375], "RightToe_End": [-0.34, 0.36, 0.43]},
+ "yaw": {"Hips": 0, "Spine": -6, "Spine1": -18, "Spine2": -38, "Neck": -8, "Head": 18}}

@@ -12,7 +12,7 @@ ap = argparse.ArgumentParser(); ap.add_argument('src'); ap.add_argument('out'); 
 ap.add_argument('--lod0', type=int, default=1000000); ap.add_argument('--lod1', type=int, default=250000); ap.add_argument('--seed', default='0,18'); ap.add_argument('--cell', type=float, default=0.4)
 ap.add_argument('--step', type=float, default=0.32); ap.add_argument('--clear', type=float, default=1.8); ap.add_argument('--png', default='')
 ap.add_argument('--bridge', action='append', default=[], help='x0,z0,y0,x1,z1,y1,en (m): modeldeki korkuluğun kapattığı geçiş')
-a = ap.parse_args(); here = os.path.dirname(os.path.abspath(__file__))
+ap.add_argument('--far', type=int, default=0, help='uzak hal bütün modelden serbest sadeleşir (çok hafif; köy içindeki yapı için)'); ap.add_argument('--tex', type=int, default=4096); ap.add_argument('--ground', type=float, default=None, help='modelin y düzeyi: çevre arazi bu düzeyde, modelin boş yerleri de yürünür'); a = ap.parse_args(); here = os.path.dirname(os.path.abspath(__file__))
 b = open(a.src, 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; j = json.loads(b[20:20 + n]); o = 28 + n
 def acc(i, k):
     ac = j['accessors'][i]; v = j['bufferViews'][ac['bufferView']]
@@ -40,7 +40,7 @@ mn = np.full(len(up), 1 << 30); mx = np.full(len(up), -1)
 for k in range(3): np.minimum.at(mn, wp[T0[:, k]], k0); np.maximum.at(mx, wp[T0[:, k]], k0)
 lock = (mx >= 0) & (mn != mx); print('kilitli sınır noktası', int(lock.sum()))
 # LOD1 parça parça sadeleşir: sınır kilitli olduğundan komşularla (LOD0 ya da LOD1) tam oturur
-T1 = [qem(T0[k0 == k], max(200, int(a.lod1 * (k0 == k).mean())), lock) if (k0 == k).any() else None for k in range(a.grid ** 2)]
+T1 = [None] * a.grid ** 2 if a.far else [qem(T0[k0 == k], max(200, int(a.lod1 * (k0 == k).mean())), lock) if (k0 == k).any() else None for k in range(a.grid ** 2)]
 os.makedirs(a.out, exist_ok=True)
 for f in os.listdir(a.out): os.remove(os.path.join(a.out, f))
 def emit(name, data, ext):
@@ -48,9 +48,13 @@ def emit(name, data, ext):
     return {'f': fn, 'size': len(data), 'sha256': h, 'crc32': zlib.crc32(data) & 0xffffffff}
 SC = float(np.abs(P).max() / 32000); QP = np.round(P / SC).astype('<i2')   # bütün parçalar aynı ızgaraya yuvarlanır: sınırda çatlak yok
 QN = np.clip(np.round(N / (np.linalg.norm(N, axis=1, keepdims=True) + 1e-9) * 127), -127, 127).astype('i1'); QU = np.round(np.clip(U, 0, 1) * 65535).astype('<u2')
-def glb(T):
-    us, F = np.unique(T, return_inverse=True); F = F.reshape(-1, 3); nv = len(us); A = np.zeros((nv, 4), '<i2'); A[:, :3] = QP[us]; B = np.zeros((nv, 4), 'i1'); B[:, :3] = QN[us]
-    big = nv > 65535; parts = [A.tobytes(), B.tobytes(), QU[us].tobytes(), F.astype('<u4' if big else '<u2').tobytes()]; off = np.cumsum([0] + [len(p) for p in parts]).tolist(); bn = b''.join(parts); bn += b'\0' * (-len(bn) % 4)
+if a.far:
+    sys.path.insert(0, here); import meshyout
+    fp, fn_, fu, ft = meshyout.simplify(P.astype('f4'), QN, QU.astype('u2'), T0.astype(np.int64), a.far); ko = cellof(fp[ft].mean(1)); ko = ko[:, 0] * a.grid + ko[:, 1]; FAR = (np.round(fp / SC).astype('<i2'), fn_, fu.astype('<u2')); T1 = [ft[ko == k] for k in range(a.grid ** 2)]
+def glb(T, arr=None):
+    QP_, QN_, QU_ = arr or (QP, QN, QU)
+    us, F = np.unique(T, return_inverse=True); F = F.reshape(-1, 3); nv = len(us); A = np.zeros((nv, 4), '<i2'); A[:, :3] = QP_[us]; B = np.zeros((nv, 4), 'i1'); B[:, :3] = QN_[us]
+    big = nv > 65535; parts = [A.tobytes(), B.tobytes(), QU_[us].tobytes(), F.astype('<u4' if big else '<u2').tobytes()]; off = np.cumsum([0] + [len(p) for p in parts]).tolist(); bn = b''.join(parts); bn += b'\0' * (-len(bn) % 4)
     g = {'asset': {'version': '2.0', 'generator': 'mapmeshy.py'}, 'extensionsUsed': ['KHR_mesh_quantization'], 'extensionsRequired': ['KHR_mesh_quantization'], 'scene': 0, 'scenes': [{'nodes': [0]}], 'nodes': [{'mesh': 0, 'scale': [SC] * 3}],
          'meshes': [{'primitives': [{'attributes': {'POSITION': 0, 'NORMAL': 1, 'TEXCOORD_0': 2}, 'indices': 3}]}],
          'accessors': [{'bufferView': 0, 'componentType': 5122, 'count': nv, 'type': 'VEC3', 'min': A[:, :3].min(0).tolist(), 'max': A[:, :3].max(0).tolist()}, {'bufferView': 1, 'componentType': 5120, 'normalized': True, 'count': nv, 'type': 'VEC3'},
@@ -63,7 +67,7 @@ for k in range(a.grid ** 2):
     t0 = T0[k0 == k]
     if not len(t0): continue
     pp = P[t0].reshape(-1, 3); e = []
-    for lod, t in enumerate((t0, T1[k])): x = emit(f'c_{k // a.grid}_{k % a.grid}_{lod}', glb(t), 'glb'); x['tris'] = len(t); e.append(x); tot[lod] += x['size']
+    for lod, t in enumerate((t0, T1[k])): x = emit(f'c_{k // a.grid}_{k % a.grid}_{lod}', glb(t, FAR if a.far and lod else None), 'glb'); x['tris'] = len(t); e.append(x); tot[lod] += x['size']
     man['chunks'].append({'gx': k // a.grid, 'gz': k % a.grid, 'box': [pp.min(0).tolist(), pp.max(0).tolist()], 'lod': e})
 m = j['materials'][0]; pb = m['pbrMetallicRoughness']
 def tex(name, ref, size, ql):
@@ -71,21 +75,34 @@ def tex(name, ref, size, ql):
     g = Image.open(io.BytesIO(b[o + v['byteOffset']:o + v['byteOffset'] + v['byteLength']])).convert('RGB')
     if g.size[0] > size: g = g.resize((size, size), Image.LANCZOS)
     s = io.BytesIO(); g.save(s, 'WEBP', quality=ql, method=5); return emit(name, s.getvalue(), 'webp')
-bc = tex('renk', pb['baseColorTexture'], 4096, 92)
-man['tex'] = {'map': bc, 'normal': tex('normal', m['normalTexture'], 4096, 95), 'mr': tex('puruz', pb['metallicRoughnessTexture'], 2048, 85)}
-man['texLow'] = {'map': bc, 'normal': tex('normal_t', m['normalTexture'], 2048, 93), 'mr': tex('puruz_t', pb['metallicRoughnessTexture'], 1024, 85)}
+bc = tex('renk', pb['baseColorTexture'], a.tex, 92)
+man['tex'] = {'map': bc, 'normal': tex('normal', m['normalTexture'], a.tex, 95), 'mr': tex('puruz', pb['metallicRoughnessTexture'], 2048, 85)}
+man['texLow'] = {'map': bc, 'normal': tex('normal_t', m['normalTexture'], a.tex // 2, 93), 'mr': tex('puruz_t', pb['metallicRoughnessTexture'], 1024, 85)}
+if m.get('emissiveTexture'):   # pencere/fener ışığı
+    man['tex']['emissive'] = tex('isik', m['emissiveTexture'], 2048, 88); man['texLow']['emissive'] = tex('isik_t', m['emissiveTexture'], 1024, 85)
 man['totalBytes'] = sum(tot) + sum(x['size'] for x in man['tex'].values())
 json.dump(man, open(a.out + '/manifest.json', 'w'), separators=(',', ':'))
 # ---- yürünecek zemin ----
 W = P * a.scale; x0, z0 = W[:, 0].min() - a.cell, W[:, 2].min() - a.cell; nx, nz = [int(np.ceil(np.ptp(W[:, i]) / a.cell)) + 3 for i in (0, 2)]
-with open(td + '/t', 'wb') as f: np.array([len(T0)], 'i4').tofile(f); W[T0].astype('f4').tofile(f)
+WT = W[T0]
+if a.ground is not None: g_ = a.ground * a.scale; X0, X1, Z0, Z1 = x0 - 1, x0 + nx * a.cell + 1, z0 - 1, z0 + nz * a.cell + 1; WT = np.concatenate([WT, [[[X0, g_, Z0], [X0, g_, Z1], [X1, g_, Z1]], [[X0, g_, Z0], [X1, g_, Z1], [X1, g_, Z0]]]])
+with open(td + '/t', 'wb') as f: np.array([len(WT)], 'i4').tofile(f); WT.astype('f4').tofile(f)
 sx, sz = a.seed.split(',')
 subprocess.run([f'{td}/walkgrid', td + '/t', td + '/g', *map(str, (nx, nz, x0, z0, a.cell, sx, sz, a.step, a.clear)), *[x for q in a.bridge for x in q.split(',')]], check=True)
 R = np.fromfile(td + '/g', 'f4').reshape(nx, nz); ok = np.isfinite(R)
 ok2 = ndimage.binary_opening(ndimage.binary_closing(ok, iterations=1), iterations=1)            # tek hücrelik gürültü
+if a.ground is not None:   # açık yapılar: ince duvar, kafes, korkuluk (yerden 0,45-1,6 m) ve basamaksız yükselti engeldir
+    v = W[T0]; e1, e2 = v[:, 1] - v[:, 0], v[:, 2] - v[:, 0]; n_ = np.cross(e1, e2); l_ = np.linalg.norm(n_, axis=1); m_ = np.abs(n_[:, 1]) < .6 * l_; v = v[m_]; q_ = np.concatenate([v.mean(1), v.reshape(-1, 3), (v[:, 0] + v[:, 1]) / 2, (v[:, 1] + v[:, 2]) / 2, (v[:, 0] + v[:, 2]) / 2])
+    i_ = ((q_[:, 0] - x0) / a.cell).astype(int); j_ = ((q_[:, 2] - z0) / a.cell).astype(int); dy = q_[:, 1] - np.where(ok, R, 1e9)[i_, j_]; hit = (dy > .45) & (dy < 1.6); wall = np.zeros((nx, nz), int); np.add.at(wall, (i_[hit], j_[hit]), 1); jump = np.zeros((nx, nz), bool); R0 = np.where(ok, R, 1e6)
+    for ax in (0, 1):
+        d_ = np.abs(np.diff(R0, axis=ax)) > .75; jump |= np.pad(d_, [(0, 1), (0, 0)] if ax == 0 else [(0, 0), (0, 1)]) | np.pad(d_, [(1, 0), (0, 0)] if ax == 0 else [(0, 0), (1, 0)])
+    ok2 = ok & (wall < 3) & ~jump; gx, gz = x0 + (np.arange(nx) + .5)[:, None] * a.cell, z0 + (np.arange(nz) + .5)[None] * a.cell
+    for q in a.bridge:   # merdiven ve kapı: açık bırakılır
+        q = list(map(float, q.split(','))); dx, dz = q[3] - q[0], q[4] - q[1]; l2 = dx * dx + dz * dz; t_ = ((gx - q[0]) * dx + (gz - q[1]) * dz) / l2; s_ = np.abs((gx - q[0]) * dz - (gz - q[1]) * dx) / l2 ** .5; ok2 |= ok & (t_ >= 0) & (t_ <= 1) & (s_ <= q[6] / 2)
 _, (ei, ej) = ndimage.distance_transform_edt(~ok, return_indices=True); H = R[ei, ej]
-y0 = float(np.percentile(R[ok], 1)) - 0.25; H = ndimage.uniform_filter(H - y0, 3)
+y0 = float(np.percentile(R[ok], 1)) - 0.25 if a.ground is None else a.ground * a.scale; H = ndimage.uniform_filter(H - y0, 3)
 lab, nl = ndimage.label(ok2); s = lab[int((float(sx) - x0) / a.cell), int((float(sz) - z0) / a.cell)]; walk = lab == s
+if a.ground is not None: edge = np.ones((nx, nz), bool); edge[2:-2, 2:-2] = False; walk |= edge; H[edge] = 0   # kenar araziyle birleşir
 def rle(mask):
     v = mask.ravel(); ch = np.flatnonzero(np.diff(v.astype('i1'))) + 1; return {'start': bool(v[0]), 'runs': np.diff(np.r_[0, ch, len(v)]).tolist()}
 json.dump({'cell': a.cell, 'x0': float(x0), 'z0': float(z0), 'nx': nx, 'nz': nz, 'y0': y0 / a.scale, 'h': np.round(H * 20).astype(int).ravel().tolist(), 'hScale': 0.05, 'block': rle(~walk), 'core': rle(np.ones_like(walk))}, open(a.out + '.json', 'w'), separators=(',', ':'))

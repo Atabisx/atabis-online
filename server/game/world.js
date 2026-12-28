@@ -32,6 +32,8 @@ const HERBS = ['ot_zumrut', 'ot_altin', 'ot_alev', 'ot_kaya', 'ot_kan', 'ot_bulu
 const PEARLS = [['inci_beyaz', 70], ['inci_mavi', 25], ['inci_kirmizi', 5]];
 // köy merkezi (meydan ve çevresi): burada oyuncular birbirine vuramaz, düello yapılamaz
 function inVillageArea(q) { const d = q && q.zone && q.zone.def; return !!(d && d.village && Math.hypot(q.x - 25, q.z - 25) < (d.villageR || 22)); }
+// güvenli köy: içindeki av alanı (def.hunt = [x, z, yarıçap]) dışında saldırı ve beceri kapalı
+function inSafe(q) { const d = q.zone.def, h = d.hunt; return !!d.safe && !(h && Math.hypot(q.x - h[0], q.z - h[1]) < h[2]); }
 function z0announce(p, msg) { if (p.zone) p.zone.emit('announce', msg); }
 function roll(table) {
   const total = table.reduce((a, [, w]) => a + w, 0);
@@ -191,7 +193,7 @@ function createWorld(io) {
     if (p.quests.kit70 >= 2) return;
     if (p.level < R.START_LEVEL) { p.level = R.START_LEVEL; p.exp = 0; }
     const kit = R.startKit(p.class);
-    { const w = kit.equip.weapon, wd = w && R.ITEMS[w[0]]; if (wd && !R.skinOk(wd, p)) w[0] = 'kristal_kilic'; else if (wd && p.skin === 'diken_kralice' && R.ITEMS.diken_asa) w[0] = 'diken_asa'; }   // asa yalnız İmparatoriçe ve Diken Kraliçesi'ne; diğerleri kılıçla başlar
+    { const w = kit.equip.weapon, wd = w && R.ITEMS[w[0]]; if (wd && !R.skinOk(wd, p)) w[0] = 'kristal_kilic'; else if (wd && p.skin === 'diken_kralice' && R.ITEMS.diken_asa) w[0] = 'diken_asa'; else if (wd && p.skin === 'elf_golge' && R.ITEMS.golge_hancer) w[0] = 'golge_hancer'; }   // asa yalnız İmparatoriçe ve Diken Kraliçesi'ne; diğerleri kılıçla başlar
     const room = () => p.inventory.length < R.invSize(p);
     const again = p.quests.kit70 === 1;    // ilk setini almış: aynı eşyalar +9'a çıkar, eksikler (ayakkabı) eklenir
     for (const [slot, [key, up]] of Object.entries(kit.equip)) {
@@ -757,7 +759,7 @@ function createWorld(io) {
       const now = Date.now();
       const cd = R.attackCooldown(p);
       if (now - p.lastAttack < cd) return;
-      if (p.zone.def.safe) return;
+      if (inSafe(p)) return;
       if (p.quests.warhorse !== 'done' && p.mounted !== 'mamut' && p.mounted !== 'raptor' && p.mounted !== 'bulut' && p.mounted !== 'karbulut' && p.mounted !== 'savasati' && p.mounted !== 'ejder' && p.mounted !== 'anka' && p.mounted !== 'leviathan' && p.mounted !== 'seething') setMounted(p, false);   // savaş atıyla atın üstünde vurulabilir
       p.combo = now - p.lastAttack < 1200 ? (p.combo + 1) % 3 : 0;
       p.lastAttack = now;
@@ -1033,7 +1035,7 @@ function createWorld(io) {
       const key = data && data.key;
       const sk = R.skillsOf(p).find((s) => s.key === key);
       if (!sk || p.dead || !p.zone) return;
-      if (p.zone.def.safe) { notice(p, 'Burada beceri kullanılamaz.'); return; }
+      if (inSafe(p)) { notice(p, 'Burada beceri kullanılamaz.'); return; }
       const lv = p.skills[key] || 0;
       if (!lv) { notice(p, `${sk.name} henüz öğrenilmedi. Beceri penceresinden puan ver.`); return; }
       const now = Date.now();

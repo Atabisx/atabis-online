@@ -59,11 +59,15 @@ async function draw(job) {
   _box.setFromObject(holder);
   _box.getCenter(_c); _box.getSize(_s);
   holder.position.sub(_c);
-  const r = Math.max(_s.x, _s.y, _s.z) * 0.62;
+  const r = Math.max(_s.x, _s.y, _s.z) * 0.62 / (pose.zoom || 1);
   const dist = r / Math.tan((camera.fov || 28) * Math.PI / 360) * 1.05;
   camera.position.set(dist * 0.18, dist * 0.22, dist);
   camera.lookAt(0, 0, 0);
+  // koyu camlı modeller (iksir şişeleri) için simgeye özel ışık; çizimden sonra eski haline döner
+  const lit = pose.light ? scene.children.filter((o) => o.isLight) : [];
+  for (const l of lit) l.intensity *= pose.light;
   renderer.render(scene, camera);
+  for (const l of lit) l.intensity /= pose.light;
   try { cache[job.key] = renderer.domElement.toDataURL('image/png'); } catch (e) { /* yok say */ }
   scene.remove(holder);
   pending.delete(job.key);

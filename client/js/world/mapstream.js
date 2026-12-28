@@ -183,7 +183,7 @@ export class MapStreamer {
   // opts: manifest, root (THREE.Group: ölçek ve konum verilmiş), net (netInfo), prefetch (arka planda tümünü indir)
   constructor(opts) {
     this.m = opts.manifest; this.root = opts.root; this.alive = true; this.mx = 0; this.mz = 0; this.focused = false;
-    this.cx = opts.cx; this.cz = opts.cz; this.scale = opts.scale;       // dünya -> model koordinatı
+    this.cx = opts.cx; this.cz = opts.cz; this.scale = opts.scale; this.flip = !!opts.flip;       // dünya -> model koordinatı
     this.state = new Map();      // key -> {lod, mesh, loading, want}
     this.baseMesh = null; this.acc = 0; this.active = 0; this.maxActive = 2; this.prefetchOn = opts.prefetch !== false;
     this.stats = { loaded: 0, tris: 0, queued: 0, prefetched: 0, prefetchTotal: 0 };
@@ -208,6 +208,7 @@ export class MapStreamer {
       M.map = map; M.color.set('#ffffff'); M.needsUpdate = true;
       const nm = await one(tx.normal, false); if (!nm) return; M.normalMap = nm; M.needsUpdate = true;
       const mr = await one(tx.mr, false); if (!mr) return; M.metalnessMap = M.roughnessMap = mr; M.metalness = 1; M.roughness = 1; M.needsUpdate = true;
+      if (tx.emissive) { const em = await one(tx.emissive, true); if (em) { M.emissiveMap = em; M.emissive = new THREE.Color('#ffffff'); M.emissiveIntensity = 1; M.needsUpdate = true; } }   // pencere ve fener ışığı
     } catch (e) { console.warn('Harita dokusu yüklenemedi', e); }
   }
   async loadBase() {
@@ -222,7 +223,7 @@ export class MapStreamer {
   prep(o) { o.traverse((x) => { if (x.isMesh) { x.receiveShadow = true; x.castShadow = false; x.frustumCulled = true; if (this.mat) x.material = this.mat; else if (x.material) x.material.side = THREE.DoubleSide; } }); }
   // oyuncu dünya konumu (x,z)
   focus(wx, wz, dt) {
-    this.mx = (wx - this.cx) / this.scale; this.mz = (wz - this.cz) / this.scale; this.focused = true;
+    const f = this.flip ? -1 : 1; this.mx = (wx - this.cx) / this.scale * f; this.mz = (wz - this.cz) / this.scale * f; this.focused = true;
     this.acc += dt || 0.016; if (this.acc < 0.25) return; this.acc = 0;
     this.sync();
   }

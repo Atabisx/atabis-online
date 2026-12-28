@@ -1,12 +1,18 @@
 # Meshy örümceğine iskelet (gövde, karın, dişler, 8 bacak x 3 kemik), deri ağırlığı ve ters kinematikli klipler ekler: ayaklar yere basar, gövde üstünde hareket eder.
 # Klipler: Idle, Walk, Run, Atk (iki ön bacakla ezme), Spit (karnı kıvırıp zehir püskürtme), Hit, Roar (tehdit duruşu), Death (sırtüstü düşüp bacak toplama).
-# Kullanım: python3 tools/spiderrig.py ara.glb client/models/mobs/zumrut_orumcek.glb [--tris 60000]
+# Kullanım: python3 tools/spiderrig.py ara.glb client/models/mobs/zumrut_orumcek.glb [--tris 60000] [--wolf | --fang]
 import argparse, numpy as np, meshyout as M
-ap = argparse.ArgumentParser(); ap.add_argument('src'); ap.add_argument('dst'); ap.add_argument('--tris', type=int, default=60000); a = ap.parse_args()
+ap = argparse.ArgumentParser(); ap.add_argument('src'); ap.add_argument('dst'); ap.add_argument('--tris', type=int, default=60000); ap.add_argument('--fang', action='store_true', help='Fildişi Tarantula ölçüleri'); ap.add_argument('--wolf', action='store_true', help='Dev Kurt Örümceği ölçüleri'); a = ap.parse_args(); FANG = a.fang; WOLF = a.wolf or FANG
 j, im, P, N, U, T = M.read(a.src); P, N, U, T = M.simplify(P, N, U, T, a.tris); P = P.astype(float)
 # bacaklar (sol taraf +x): kök, diz, bilek, uç — modelden jeodezik yolla ölçüldü
 LEG = {1: [(.145, .24, .36), (.335, .40, .56), (.44, .16, .80), (.44, .0, .82)], 2: [(.175, .25, .21), (.565, .45, .305), (.88, .17, .42), (.89, .0, .43)], 3: [(.18, .24, .09), (.565, .38, .085), (.765, .16, .08), (.76, .0, .07)], 4: [(.20, .25, -.03), (.56, .37, -.23), (.74, .16, -.355), (.73, .0, -.35)]}
-B0 = np.array([0, .27, .15]); BN = [('Body', None, B0), ('Abdomen', 'Body', (0, .30, -.03)), ('Head', 'Body', (0, .24, .30))] + [(f'Fang{s}', 'Head', (.05 * x, .20, .40)) for s, x in (('L', 1), ('R', -1))]
+if WOLF:
+    LEG = {1: [(.17, .33, .07), (.355, .50, .37), (.505, .12, .645), (.55, .0, .76)], 2: [(.21, .35, .02), (.50, .555, .155), (.86, .11, .30), (.945, .0, .335)], 3: [(.20, .35, -.07), (.42, .60, -.125), (.85, .12, -.195), (.945, .0, -.205)], 4: [(.18, .36, -.16), (.325, .75, -.33), (.615, .12, -.645), (.70, .0, -.715)]}
+if FANG:
+    LEG = {1: [(.15, .43, .13), (.265, .67, .48), (.30, .13, .87), (.30, .0, .92)], 2: [(.17, .43, .07), (.45, .67, .32), (.73, .12, .52), (.765, .0, .54)], 3: [(.18, .43, .0), (.47, .70, .015), (.84, .15, -.06), (.89, .02, -.07)], 4: [(.17, .44, -.08), (.345, .89, -.21), (.84, .15, -.69), (.89, .02, -.735)]}
+B0 = np.array([0, .46, .03] if FANG else [0, .40, .0] if WOLF else [0, .27, .15]); BN = [('Body', None, B0), ('Abdomen', 'Body', (0, .30, -.03)), ('Head', 'Body', (0, .24, .30))] + [(f'Fang{s}', 'Head', (.05 * x, .20, .40)) for s, x in (('L', 1), ('R', -1))]
+if WOLF: BN = [('Body', None, B0), ('Abdomen', 'Body', (0, .46, -.20)), ('Head', 'Body', (0, .42, .14)), ('FangL', 'Head', (.05, .39, .17)), ('FangR', 'Head', (-.05, .39, .17)), ('PalpL', 'Body', (.15, .32, .12)), ('PalpR', 'Body', (-.15, .32, .12))]
+if FANG: BN = [('Body', None, B0), ('Abdomen', 'Body', (0, .47, -.12)), ('Head', 'Body', (0, .50, .15)), ('FangL', 'Head', (.045, .54, .20)), ('FangR', 'Head', (-.045, .54, .20)), ('PalpL', 'Body', (.12, .46, .20)), ('PalpR', 'Body', (-.12, .46, .20))]
 JL = {}
 for s, x in (('L', 1), ('R', -1)):
     for i in LEG:
@@ -18,12 +24,45 @@ for key, q in JL.items():   # üstten bakışta en yakın bacak çizgisi; t: çi
     for k in range(2):
         A, B = L[k], L[k + 1]; v = B - A; u = np.clip(((X - A) @ v) / (v @ v), 0 if k else -9, 1 if k == 0 else 1.4); e = np.linalg.norm(X - A - np.clip(u, 0, 1.4)[:, None] * v, axis=1); m = e < d; d[m] = e[m]; t[m] = k + u[m]
     sel[key] = (d, t); best = np.minimum(best, d)
-body = np.ones(len(P)); abd_line = (P[:, 2] < .02) & (P[:, 1] > .25 + .10 * np.clip((np.abs(P[:, 0]) - .2) / .15, 0, 1)) & (np.abs(P[:, 0]) < .34) & (np.hypot(P[:, 0] / .335, (P[:, 2] + .36) / .42) < 1.0)
+body = np.ones(len(P)); palp = (np.abs(P[:, 0]) > .125) & (np.abs(P[:, 0]) < .225) & (P[:, 2] > .10) & (P[:, 2] < .31) & (P[:, 1] < .335 - 1.2 * np.clip(np.abs(P[:, 0]) - .2, 0, 1)); abd_line = (P[:, 2] < .02) & (P[:, 1] > .25 + .10 * np.clip((np.abs(P[:, 0]) - .2) / .15, 0, 1)) & (np.abs(P[:, 0]) < .34) & (np.hypot(P[:, 0] / .335, (P[:, 2] + .36) / .42) < 1.0)
+if FANG: palp = (np.abs(P[:, 0]) > .097) & (np.abs(P[:, 0]) < .20) & (P[:, 2] > .20) & (P[:, 2] < .42) & (P[:, 1] < .53) & ~((np.abs(P[:, 0]) > .175) & (P[:, 1] > .30))
+if WOLF: abd_line = (P[:, 2] < -.20) & (((P[:, 0] / .235) ** 2 + ((P[:, 1] - .57) / .225) ** 2 + ((P[:, 2] + .47) / .305) ** 2) < 1.05); 
+if FANG: abd_line = (P[:, 2] < -.12) & ((((P[:, 0] / .245) ** 2 + ((P[:, 1] - .55) / .255) ** 2 + ((P[:, 2] + .53) / .41) ** 2) < 1.12) | ((P[:, 2] < -.35) & (np.abs(P[:, 0]) < .25)))
+if WOLF: abd_line |= palp
 for (s, i), (d, t) in sel.items():
     m = (d == best) & (d < .11) & (t > 0) & ~abd_line; full = ss(t, .02, .22); b_ = ss(t, .90, 1.08); c_ = ss(t, 1.86, 2.0)
     W[m, ix[f'A{i}{s}']] = (full * (1 - b_))[m]; W[m, ix[f'B{i}{s}']] = (b_ * (1 - c_))[m]; W[m, ix[f'C{i}{s}']] = (b_ * c_)[m]; body[m] = 1 - full[m]
 ab = np.where(abd_line, np.maximum(ss(-P[:, 2], -.03, .06), ss(np.hypot(P[:, 0], P[:, 1] - .3), .16, .24)), ss(-P[:, 2], .0, .10)); hd = ss(P[:, 2], .27, .36) * (1 - ab); fg = ss(P[:, 2], .40, .46) * ss(-P[:, 1], -.24, -.17) * (np.abs(P[:, 0]) < .2)
+if WOLF:
+    x_ = np.abs(P[:, 0]); ab = np.where(palp, 0, np.where(abd_line, ss(-P[:, 2], *((.12, .19) if FANG else (.20, .27))), 0)); hd = np.where(palp, 0, ss(-P[:, 1], -.42, -.385) * ss(P[:, 2], .10, .15) * (x_ < .118)); fg = np.ones(len(P)); pl = np.where(palp, ss(-P[:, 1], -.335, -.28), 0)
+    if FANG: hd = np.where(palp, 0, ss(-P[:, 1], -.585, -.55) * ss(P[:, 2], .165, .205) * (x_ < .099)); pl = np.where(palp, ss(P[:, 2], .20, .26), 0)
+    for s, m in (('L', P[:, 0] > 0), ('R', P[:, 0] <= 0)): W[:, ix['Palp' + s]] = body * pl * m
+    body = body * (1 - pl)
 W[:, ix['Abdomen']] = body * ab; W[:, ix['FangL']] = body * hd * fg * (P[:, 0] > 0); W[:, ix['FangR']] = body * hd * fg * (P[:, 0] <= 0); W[:, ix['Head']] = body * hd * (1 - fg); W[:, 0] = body * (1 - ab) * (1 - hd); W /= W.sum(1, keepdims=True)
+if FANG:   # uzun kıllar: her köşe, yüzey üzerinden en yakın çekirdeğin (bacak ekseni, gövde, diş) ağırlığını alır
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import dijkstra
+    up_, wi = np.unique(P, axis=0, return_inverse=True); wi = wi.ravel(); tw = wi[T]; e_ = np.concatenate([tw[:, [0, 1]], tw[:, [1, 2]], tw[:, [2, 0]]]); G_ = coo_matrix((np.linalg.norm(up_[e_[:, 0]] - up_[e_[:, 1]], axis=1) + 1e-6, (e_[:, 0], e_[:, 1])), shape=(len(up_),) * 2).tocsr()
+    def near(Q, L):
+        m = np.full(len(Q), 9.0)
+        for A, B in zip(np.array(L[:-1], float), np.array(L[1:], float)): v = B - A; t = np.clip(((Q - A) @ v) / (v @ v), 0, 1); m = np.minimum(m, np.linalg.norm(Q - A - t[:, None] * v, axis=1))
+        return m
+    BEND = {1: [(.29, .47, .74)], 2: [(.60, .47, .47)], 3: [(.70, .46, -.02)], 4: [(.56, .78, -.42), (.72, .45, -.57)]}; reg = np.full(len(up_), -1); lines = []
+    for x in (1, -1):
+        for i in LEG: lines.append(([np.array(q) * [x, 1, 1] for q in [LEG[i][0], LEG[i][1], *BEND[i], LEG[i][3]]], .062, ('L' if x > 0 else 'R', i)))
+        lines.append(([np.array(q) * [x, 1, 1] for q in [(.12, .46, .22), (.13, .46, .32), (.125, .06, .33)]], .05, 'Palp' + ('L' if x > 0 else 'R')))
+    ds = np.stack([near(up_, L) / r for L, r, _ in lines]); bi = ds.argmin(0); core = ds.min(0) < 1; body_ = (((up_[:, 0] / .19) ** 2 + ((up_[:, 1] - .50) / .14) ** 2 + ((up_[:, 2] - .03) / .19) ** 2) < 1.0) | ((((up_[:, 0]) / .243) ** 2 + ((up_[:, 1] - .55) / .25) ** 2 + ((up_[:, 2] + .53) / .405) ** 2) < 1.03) | ((np.abs(up_[:, 0]) < .092) & (up_[:, 2] > .17) & (up_[:, 1] < .58) & (up_[:, 1] > .3)); core &= ~body_
+    _, pre, src = dijkstra(G_, directed=False, indices=np.flatnonzero(core | body_), min_only=True, return_predecessors=True); WW = np.zeros((len(up_), W.shape[1])); WW[wi] = W; tt = up_
+    for q, (L, r, nm) in enumerate(lines):   # çekirdekte ağırlık yalnız kendi uzvuna (ve köke yakınsa gövdeye) ait olsun
+        m = core & (bi == q)
+        if isinstance(nm, str): b_ = ss(up_[m][:, 2], .20, .25); WW[m] = 0; WW[np.flatnonzero(m), ix[nm]] = b_; WW[m, 0] = 1 - b_; continue
+        (sd, i) = nm; c4 = [ix[f'{n}{i}{sd}'] for n in 'ABC']; p_ = up_[m]; bd = np.full(len(p_), 9.0); ta = np.zeros(len(p_))
+        for g_, (A, B) in enumerate(zip(L[:-1], L[1:])): v = B - A; u_ = ((p_ - A) @ v) / (v @ v); dd = np.linalg.norm(p_ - A - np.clip(u_, 0, 1)[:, None] * v, axis=1); q_ = dd < bd; bd[q_] = dd[q_]; ta[q_] = g_ + np.clip(u_[q_], 0 if g_ else -1, 1)
+        n_ = len(L) - 1; fu = ss(ta, .0, .16); bb = ss(ta, .93, 1.08); cc = ss(ta, n_ - .28, n_ - .16)
+        WW[m] = 0; k_ = np.flatnonzero(m); WW[k_, c4[0]] = fu * (1 - bb); WW[k_, c4[1]] = np.maximum(fu, bb) * bb * (1 - cc); WW[k_, c4[2]] = np.maximum(fu, bb) * bb * cc; WW[k_, 0] = np.clip(1 - WW[k_].sum(1), 0, 1)
+    dead_ = src < 0; src[dead_] = np.flatnonzero(dead_); WW = WW[src]; e2 = coo_matrix((np.ones(len(e_) * 2), (np.r_[e_[:, 0], e_[:, 1]], np.r_[e_[:, 1], e_[:, 0]])), shape=(len(up_),) * 2).tocsr(); dg = np.asarray(e2.sum(1)).ravel().clip(1)
+    for _ in range(3): WW = .5 * WW + .5 * (e2 @ WW) / dg[:, None]
+    W = WW[wi]; W /= W.sum(1, keepdims=True); print('çekirdek', core.mean().round(2), body_.mean().round(2))
 # ---- kinematik ----
 def Rx(t): c, s, z, o = np.cos(t), np.sin(t), 0 * t, 0 * t + 1; return np.stack([o, z, z, z, c, -s, z, s, c], -1).reshape(-1, 3, 3)
 def Ry(t): c, s, z, o = np.cos(t), np.sin(t), 0 * t, 0 * t + 1; return np.stack([c, z, s, z, o, z, -s, z, c], -1).reshape(-1, 3, 3)
@@ -69,11 +108,12 @@ def clip(name, D, fr=30):
         h = ss(u, 0, .22) * (1 - ss(u, .3, 1)); pi += -.14 * h; ro += .10 * h * np.sin(u * 14); p[:, 2] = -.12 * h; p[:, 1] = -.05 * h; ab[0] = .16 * h; fn = -.4 * h
         for s, x in (('L', 1), ('R', -1)): F[s, 1] += np.stack([z, .14 * h, -.08 * h], 1)
     else:   # Death: sendeler, sırtüstü devrilir, bacaklar içeri toplanır
-        r = ss(u, .18, .52); c = ss(u, .40, .85); st = np.sin(u * 30) * ss(u, 0, .08) * (1 - r); ro += np.pi * .97 * r + .10 * st; p[:, 1] = -.05 * ss(u, 0, .15) + .42 * np.sin(np.pi * np.clip((u - .18) / .34, 0, 1)) + .16 * r; p[:, 0] = -.18 * r; ab[0] = -.15 * c; fn = -.5 * r; hx = .2 * c
+        r = ss(u, .18, .52); c = ss(u, .40, .85); st = np.sin(u * 30) * ss(u, 0, .08) * (1 - r); ro += np.pi * .97 * r + .10 * st; p[:, 1] = -.05 * ss(u, 0, .15) + .42 * np.sin(np.pi * np.clip((u - .18) / .34, 0, 1)) + (-.05 if FANG else .05 if WOLF else .16) * r; p[:, 0] = -.18 * r; ab[0] = -.15 * c; fn = -.5 * r; hx = .2 * c
     RB = Ry(ya) @ Rx(pi) @ Rz(ro); R = {'Body': quat(RB), 'Abdomen': quat(Ry(ab[1]) @ Rx(ab[0])), 'Head': quat(Rx(hx)), 'FangL': quat(Rz(-fn * .5) @ Rx(fn * .5)), 'FangR': quat(Rz(fn * .5) @ Rx(fn * .5))}
+    if WOLF: pw = .10 * np.sin(2 * np.pi * u * max(1, round(D * 1.6))) - .5 * fn; R['PalpL'] = quat(Rx(-pw)); R['PalpR'] = quat(Rx(-np.roll(pw, 0) * (-1 if name in ('Idle', 'Walk') else 1)))
     for k, q in JL.items():
         g = np.einsum('nji,nj->ni', RB, F[k] - B0 - p) + B0
-        if name == 'Death': s_ = 1 if k[0] == 'L' else -1; rest = q[3]; cur = np.array([rest[0] * .30, -.10 + .02 * k[1], .14 + (rest[2] - .14) * .45]); v = ss(u, .20, .36)[:, None]; g = g * (1 - v) + (rest * (1 - c[:, None]) + cur * c[:, None] + np.stack([z, .03 * np.sin(t * 26 + k[1]) * (1 - ss(u, .8, 1)), z], 1)) * v
+        if name == 'Death': s_ = 1 if k[0] == 'L' else -1; rest = q[3]; cur = np.array([rest[0] * .30, (.02 if WOLF else -.10) + .02 * k[1], .14 + (rest[2] - .14) * .45]); v = ss(u, .20, .36)[:, None]; g = g * (1 - v) + (rest * (1 - c[:, None]) + cur * c[:, None] + np.stack([z, .03 * np.sin(t * 26 + k[1]) * (1 - ss(u, .8, 1)), z], 1)) * v
         R[f'A{k[1]}{k[0]}'], R[f'B{k[1]}{k[0]}'] = solve(q, g)
     return t, R, p + B0
 o = M.Out(j, im); ms = o.mesh(P, N, U, T, W); nodes, sk = o.skin(BN); an = [o.anim(n, *clip(n, D)) for n, D in (('Idle', 3.0), ('Walk', .9), ('Run', .55), ('Atk', 1.0), ('Spit', 1.0), ('Hit', .5), ('Roar', 1.8), ('Death', 1.8))]

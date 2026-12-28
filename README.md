@@ -2576,3 +2576,41 @@ Sunucu etkinliği: geri sayım → meteor düşüşü → parçalanma → krater
 - **Ametist Kristal Ağaç** (`props/ametist_agac.glb`, 10 bin üçgen): Boss Vadisi'ne 22 tane (`decor`); düz yerlerde, yol/giriş/boss noktalarından uzak. Kristalleri yavaşça parlayıp söner.
 - **Kristal Boşluk Portalı** (`props/void_portali.glb`, 30 bin üçgen, 1,5 MB): bütün Işınlayıcı alanlarında (eski mor halkanın yerine) ve haritalar arası bütün geçitlerde (eski taş kapının yerine). Girdabı döner (gölgelendirici), kristalleri nabız gibi atar, kıvılcımlar içine çekilir. Eski modellerin dosyaları duruyor (`props/isinlanma_portali.glb`, `mobs/tas_kapi.glb`).
 - **Test:** `map.js` ile headless Chrome'da Boss Vadisi, Atabis Köyü, Orman Köyü ve Slavica'da çizildi. Gerçek telefonda denenmedi.
+
+### 9.364 Yeni iksir şişeleri
+- Bütün iksirler (20 eşya) kullanıcının 8 simya şişesini kullanır: kırmızı `iksir_kalp`, mavi + otomatik mavi `iksir_mana`, Yeşil `iksir_yesil_kristal`, Hız `iksir_hiz`, Güç `iksir_guc`, Taş Deri `iksir_tasderi`, Can `iksir_can`, Rüzgar `iksir_ruzgar`. Envanter simgesi, dükkân ve yere düşen eşya kendi modeliyle görünür. Simge ayarına `light` ve `zoom` eklendi; iksirler daha aydınlık ve büyük çizilir.
+- `tools/bottles.py`: tek dosyadaki şişeleri ayırır, doku parçalarını şişe başına küçük atlasa yeniden dizer (yeniden boyama yok). Toplam 3,9 MB; eski 9 iksir dosyası (12 MB) kaldırıldı, git geçmişinde.
+
+### 9.365 Mücevherli Kalp ve Buz Yıldırımı Ağacı
+- Otomatik kırmızı iksirler (24 saat, 48 saat, 1 ay) kullanıcının Mücevherli Kalp şişesini kullanır: `iksir_mucevher_kalp` (12.000 üçgen, 0,8 MB).
+- Kabak Diyarı'nda Kabak Metini artık Buz Yıldırımı Ağacı olarak görünür (`models/mobs/buz_metini.glb`, 20.000 üçgen, 3,4 MB): buz kıvılcımı yağar, arada yıldırım çakar, ışığı ve yazısı mavidir. Canı, ganimeti ve adı aynı; eski kabak modeli dosyada durur.
+
+### 9.366 Yaşam Taşı ve Diken Kraliçesi'nin bakışı
+- Hayat Taşı (`tas_hayat_0..4`) artık **Yaşam Taşı** adını ve kullanıcının Celestial Prism modelini taşır: `ruh_yasam` (30.000 üçgen) + `ruh_yasam_lod` (simge, 12.000). Etkisi ve eşya anahtarları aynı; seviye arttıkça taş daha çok parlar. Eski `ruh_hayat` dosyada durur.
+- Diken Kraliçesi yere bakmaz: `CHAR_MODELS.diken_kralice.headUp = 25` → `liftHead` (retarget.js) boyun ve başı bütün animasyonlarda doğrultur. Model dosyası değişmedi.
+
+### 9.367 Gölge Elfi (yeni karakter)
+- `elf_golge` (kullanıcının Elf Assassin modeli): karakter seçiminde, Suikastçı tabanlı (`base: ninja`). Başlangıç silahı kendi iki eğri hançeri: `golge_hancer` (Magma Hançeri gücünde, aynı evrim zinciri). `noParts`, `headUp: 18`.
+- **Araç:** `tools/posechar.py` + `tools/rig/elf_golge.json`: duruş verilmiş tek parça modeli kaya kaidesinden ve hançerlerinden ayırır, iskelet ve deri ağırlığı verir, duruşu geri alıp düz ayakta hale getirir, çene altını kapatır, üç kalite yazar (200 / 110 / 60 bin üçgen).
+
+### 9.368 Dağ Konağı Köyü (yeni harita)
+- Harita 33, güvenli köy, yaratıksız (kullanıcının Pavilions in the Mountain Mist modeli, ~48x53 m): havuzlu avlu, merdivenle çıkılıp içine girilen ana salon, güneyde kapılı ve fenerli giriş yolu; market, silah, zırh, demirci, depo, seyis, kostüm, Işınlayıcı ve Atabis Köyü geçidi.
+- `tools/mapmeshy.py --ground y`: model çevredeki araziye oturur; ince duvar, korkuluk ve basamaksız yükselti engel olur; `--bridge` merdiven ve kapıyı açar. Işıklı doku (`tex.emissive`) desteği `mapstream.js`'te.
+- Harita ayarları: `roadRect` (yalnız belirtilen yerde yol), `keepOut` (rastgele süs konmayacak alanlar).
+- 1,8 milyon üçgen → yakın 900 bin + uzak 288 bin, 16 parça.
+
+### 9.369 Dev Kurt Örümceği ve Zindan Portalı
+- **Dev Kurt Örümceği** (`kurt_orumcek`, kullanıcının Giant Wolf Spider modeli): Boss Vadisi'nde 4 tane (Ayaz Muhafızı 4, Zümrüt Zehir Örümceği 4). Dosyada animasyon yoktu; `tools/spiderrig.py --wolf` iskelet ve 8 klip ekler (bekleme, yürüme, koşma, ön bacakla ezme, zehir püskürtme, irkilme, tehdit, ölüm), dişler ve ön kollar ayrı oynar. 60.000 üçgen.
+- **Zindan Portalı** (`props/zindan_portali.glb`): Atabis Köyü'nün kuzey yolunda, kemerinde mavi girdap; önündeki Zindan Bekçisi zindan penceresini açar. Harita ayarı: `dungeonGate: [x, z, yön]`.
+
+### 9.370 Fildişi Tarantula (Dağ Konağı Köyü)
+- Yeni boss `fildisi_tarantula` (kullanıcının Ivory Fang Tarantula modeli): Dağ Konağı Köyü'nde konağın arkasında (kuzey). `tools/spiderrig.py --fang`: iskelet + 8 klip, uzun kıllar yüzey üzerinden bağlı oldukları bacağa takılır. 60.000 üçgen.
+- **Av alanı:** `hunt: [x, z, yarıçap]`: güvenli köyün içinde yalnız bu halkada saldırı ve beceri açıktır; boss vurulmadan saldırmaz, oyuncu halkadan çıkınca yuvasına döner. Yerde soluk kızıl sınır çizilir.
+
+### 9.371 Dağ Konağı, Atabis Köyü'nde
+- Konak artık karakterlerin doğduğu Atabis Köyü'nde de var: güney yolunun ucunda, kapısı meydana bakar (~33x36 m). Avlusu, merdiveni ve ana salonu gezilir. Dağ Konağı Köyü haritası yerinde durur.
+- Hafif sürüm `maps/dag_konagi_koy`: yakın 420 bin, uzak 70 bin üçgen; oyuna girişi bekletmez, arka planda iner (telefonda ilk görüntü ~4 MB). `tools/mapmeshy.py --far N --tex N`.
+- Harita ayarları: `building` (köyün içine yapı), `tpGate` (ışınlanma portalının yeri), `keepOut` sokak fenerlerini de kapsar. Güney torii kapısı ve iki bayrak yerini konağa bıraktı.
+
+### 9.372 Taş Ocağı madenleri
+- Taş Ocağı'nda kırılan taşlar kullanıcının 6 maden taşıyla değişti: yakut, elmas, gümüş, altın, zümrüt, lapis (`mobs/maden_*.glb`, `tools/bottles.py --names`). Rastgele çıkarlar, hafif ışıldar, vurulunca parlar, kendi renginde kıvılcım saçarlar. Can ve ganimet aynı. Eski elementel taşların dosyaları (`element_*.glb`) durur.

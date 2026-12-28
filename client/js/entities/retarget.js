@@ -97,3 +97,16 @@ export function correctFrame(frame, clips) {
   const M = R.clone().invert().multiply(C.clone().invert()).multiply(R);
   return { ...frame, p: frame.p.clone().applyQuaternion(M), q: M.clone().multiply(frame.q) };
 }
+
+// Başı doğrultur: kaynak animasyonda baş öne eğik olduğundan karakter yere bakar. Boyun ve başı bütün kliplerde
+// 'deg' derece yukarı kaldırır (üçte biri boyunda); model ve dinlenme pozu değişmez. Sahne Soldier yönündedir (yüz -z).
+export function liftHead(dstScene, clips, deg) {
+  const X = new THREE.Vector3(1, 0, 0), q = new THREE.Quaternion();
+  dstScene.traverse((o) => {
+    const k = o.isBone && strip(o.name); if (k !== 'Neck' && k !== 'Head') return;
+    const T = clips.restT[k]; if (!T) return;
+    const R = new THREE.Quaternion().setFromAxisAngle(X, deg * (k === 'Neck' ? 1 : 2) / 3 * Math.PI / 180);
+    const M = T.clone().invert().multiply(R).multiply(T);
+    for (const c of clips) for (const t of c.tracks) if (t.name === `${o.name}.quaternion`) for (let i = 0; i < t.values.length; i += 4) q.fromArray(t.values, i).multiply(M).toArray(t.values, i);
+  });
+}

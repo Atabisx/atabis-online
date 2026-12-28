@@ -51,6 +51,7 @@ const THEMES = {
   dragon_valley: { ground: '#7a8a5a', ground2: '#768656', path: '#9a8a6a', sky: '#c8b8a8', fog: [35, 95], props: { m_parlak_mantar: 16, m_kaya_tas: 4, rockcl: 10, glowshroom: 3, boulder: 30, bones: 15, tree: 10, m_ejder_heykeli: 6, m_boynuz: 8, m_totem: 3, m_s_taht: 4, m_s_isik: 3, m_c_kor: 3 } },
   lake: { ground: '#6c9b4b', ground2: '#689748', path: '#b8996a', sky: '#a8d0e8', fog: [45, 110], props: { m_kaya_tas: 4, m_kafes_cit: 2, flowers: 14, rockcl: 5, fern: 8, stump: 3, tree: 16, pine: 12, reed: 25, rock: 8, m_s_isik: 2 } },
   slavica: { ground: '#6f9a4a', ground2: '#6a9546', path: '#a08a62', sky: '#a9c9e0', fog: [45, 120], props: {} },
+  dag_konagi: { ground: '#6d8f58', ground2: '#678852', path: '#b3aca0', sky: '#bccad3', fog: [45, 125], props: { pine: 34, rockcl: 8, rock: 8, flowers: 10, fern: 10 } },   // Dağ Konağı Köyü (kullanıcının Meshy modeli): sisli dağ havası
   orman_koyu: { ground: '#7f8a78', ground2: '#7a8573', path: '#a59c88', sky: '#a9c9e0', fog: [50, 130], props: {} },   // Orman Köyü (kullanıcının Meshy haritası)
   kabak: { ground: '#1c0f0d', ground2: '#190d0b', path: '#2e1812', sky: '#1a0604', fog: [18, 62], props: { rockcl: 8, lava: 22, lavarock: 28, spike: 16, dead: 12, m_diken: 8, m_kokler: 7, m_s_nobetci: 3, m_c_kizil: 5, m_c_kor: 4, m_hw_balkabagi1: 14, m_hw_balkabagi2: 14, m_hw_balkabagi3: 14, m_hw_mumlu_kabak1: 10, m_hw_mumlu_kabak2: 10, m_hw_mum1: 9, m_hw_mum2: 9 } },
   dark_throne: { ground: '#15141a', ground2: '#131218', path: '#24222c', sky: '#08060e', fog: [16, 60], props: { m_buyucu_kulesi: 3, glowshroom: 10, rockcl: 5, pillar: 25, darkcrystal: 30, spike: 10, m_harabe_kapi: 4, m_diken: 8, m_kokler: 6, m_s_kafatasi: 5, m_s_nobetci: 4, m_c_nekro: 6 } },
@@ -412,6 +413,7 @@ export function updateMap(t) {
   waveU.value = t;
   if (portalFx.length) updatePortalFx(t);
   if (voidFx.length) updateVoidFx(t);
+  for (const f of gateFx) f.sw.material.uniforms.t.value = t;
   for (const w of waters) { w.t.offset.x = t * w.flow[0]; w.t.offset.y = t * w.flow[1]; }
   for (const w of sways) { const k = Math.sin(t * w.sp + w.ph); w.m.rotation.z = w.rz0 + k * w.a; w.m.rotation.x = w.rx0 + Math.cos(t * w.sp * 0.8 + w.ph) * w.a * 0.7; }
   for (const p of pulses) { const v = p.base + Math.sin(t * p.sp + p.ph) * p.amp + Math.sin(t * p.sp * 2.7 + p.ph * 1.7) * p.amp * 0.35; if (p.m.emissiveIntensity !== undefined && p.emi) p.m.emissiveIntensity = v; else p.m.opacity = Math.min(1, v); }
@@ -860,6 +862,7 @@ function buildShrine(th, rnd, SX, SZ) {
   for (const dx of [-2.4, 2.4]) for (const dz of [2, 6.5]) { lantern(SX + dx, SZ + 5 + dz); }
 }
 // ---------- ana yollar boyunca fener direkleri ----------
+const inKeep = (def, x, z) => !!def.keepOut && def.keepOut.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1);
 function lampRoads(R, skip) {
   for (let r = 24; r < R - 4; r += 11) {
     for (const [dx, dz, sd] of [[1, 0, 1], [-1, 0, -1], [0, 1, 1], [0, -1, -1]]) {
@@ -1379,10 +1382,10 @@ function buildJapanese(rnd, def = {}) {
   const P = (n, x, z, rot) => modelProp(n, x, z, rnd, rot);
   const H = Math.PI / 2;
   // dört yolda torii kapısı (kuzey/güney yolu Z boyunca, doğu/batı yolu X boyunca)
-  P('j_tori_gate', 25, -16, 0); P('j_tori_gate', 25, 66, 0); P('j_tori_gate', 66, 25, H); P('j_tori_gate', -16, 25, H);
+  P('j_tori_gate', 25, -16, 0); if (!def.building) P('j_tori_gate', 25, 66, 0); P('j_tori_gate', 66, 25, H); P('j_tori_gate', -16, 25, H);
   // meydan: bankları ve fenerler
   // bankalar kaldırıldı
-  for (const [x, z] of [[21.5, -2], [28.5, -2], [21.5, 52], [28.5, 52], [54, 21.5], [54, 28.5], [-4, 21.5], [-4, 28.5]]) P('j_lamp_1', x, z, 0);
+  for (const [x, z] of [[21.5, -2], [28.5, -2], ...(def.building ? [[21.5, 43], [28.5, 43]] : [[21.5, 52], [28.5, 52]]), [54, 21.5], [54, 28.5], [-4, 21.5], [-4, 28.5]]) P('j_lamp_1', x, z, 0);
   // küçük tapınak ve çevresi (güney)
   // batı yolunun iki yanında karşılıklı iki han (doğudaki çiftin aynısı, düz hizalı): kuzeydeki Market + Silahçı, güneydeki Kâhin + Simyacı
   chinaHall(15, 13.3, 0, rnd); chinaHall(15, 36.7, Math.PI, rnd);   // NPC evleri: iki Çin salonu (Market+Silahçı | Kâhin), önleri meydana bakar
@@ -1392,7 +1395,7 @@ function buildJapanese(rnd, def = {}) {
   for (const [bx, bz] of [[31.4, 37.4], [37.6, 36.6], [31.2, 13.6], [37.8, 14.0], [9.0, 19.6], [52.6, 19.4], [9.2, 30.6], [52.4, 30.2]]) barrel(bx, bz, true);
   for (const [cx2, cz2, cs] of [[37.8, 38.7, 1.0], [31.3, 11.9, 1.1], [10.4, 20.6, 0.9], [51.2, 20.5, 1.0], [10.4, 29.4, 1.0]]) crate(cx2, cz2, cs, true);
   logPile(38.4, 11.6); logPile(30.6, 39.6);
-  for (const [bx, bz] of [[20.0, 5.5], [30.0, 5.5], [20.0, 44.5], [30.0, 44.5]]) banner(bx, bz, rnd);   // kuzey/güney giriş yollarının iki yanında bayraklar
+  for (const [bx, bz] of [[20.0, 5.5], [30.0, 5.5], ...(def.building ? [] : [[20.0, 44.5], [30.0, 44.5]])]) banner(bx, bz, rnd);   // kuzey/güney giriş yollarının iki yanında bayraklar
    // Simyacı açık alanda (güney yol kenarı), arkasında iksir dağıtıcı
   chinaHall(46, 13.3, 0, rnd); chinaHall(46, 36.7, Math.PI, rnd);   // doğuda iki Çin salonu (Zırhçı | Depo, Demirci, Seyis)   // iki büyük ahşap han karşılıklı; avluları doğu yoluna bakar, satıcılar avlularda
   P('japon_kale', -2, -3, 0.77);   // Japon kalesi: kuzeybatı köşede, köy meydanına bakar
@@ -1901,12 +1904,13 @@ function portalGlow(X, Z, color = '#8fd0ff', soft = false) {   // soft: ışık 
 }
 // Kristal Boşluk Portalı (kullanıcının modeli): girdabı döner, kristalleri nabız gibi atar, içine kıvılcım çekilir. (X, Z)'de durur, (dx, dz) yönüne bakar
 const voidFx = [];
-const VOID_MAT = () => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { t: { value: 0 } },
+const gateFx = [];   // Zindan Portalı girdabı
+const VOID_MAT = (c1 = '0.32, 0.12, 1.0', c2 = '1.0, 0.35, 1.0') => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { t: { value: 0 } },
   vertexShader: 'varying vec2 v; void main(){ v = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
   fragmentShader: `varying vec2 v; uniform float t;
     void main(){ float r = length(v); if (r > 1.0) discard; float a = atan(v.y, v.x), s = log(r + 0.05);
       float w = pow(0.5 + 0.5 * sin(a * 3.0 + s * 5.0 + t * 2.2), 5.0) + 0.6 * pow(0.5 + 0.5 * sin(a * 5.0 + s * 8.0 + t * 3.1), 8.0);
-      float k = smoothstep(1.0, 0.72, r) * smoothstep(0.02, 0.35, r); vec3 c = mix(vec3(0.32, 0.12, 1.0), vec3(1.0, 0.35, 1.0), w);
+      float k = smoothstep(1.0, 0.72, r) * smoothstep(0.02, 0.35, r); vec3 c = mix(vec3(${c1}), vec3(${c2}), w);
       gl_FragColor = vec4(c * (w * 0.75 + 0.10) * k, 1.0); }` });
 function voidPortal(X, Z, dx, dz, H = 4.6) {
   const w = new THREE.Group(), host = group, k = H / 1.849; w.position.set(X, groundH(X, Z), Z); w.rotation.y = Math.atan2(dx, dz); host.add(w);
@@ -1919,6 +1923,18 @@ function voidPortal(X, Z, dx, dz, H = 4.6) {
     const pts = new THREE.Points(pg, new THREE.PointsMaterial({ map: glowTex(), color: '#d77bff', size: 0.2, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false })); pts.frustumCulled = false;
     w.add(m, sw, pts); voidFx.push({ w, X, Z, k, sw, mats, pts, pp, ph: Array.from({ length: N }, () => [Math.random() * 6.283, Math.random(), 0.25 + Math.random() * 0.3]) });
   }).catch((e) => console.warn('Portal modeli yüklenemedi', e));
+}
+// Zindan Portalı (kullanıcının modeli): kemerin içinde mavi girdap döner; önü 'rot' yönüne bakar (0 = +z)
+function dungeonGate(X, Z, rot = 0, H = 8) {
+  const w = new THREE.Group(), host = group, k = H / 1.58; w.position.set(X, groundH(X, Z), Z); w.rotation.y = rot; host.add(w);
+  const c = Math.abs(Math.cos(rot)), s = Math.abs(Math.sin(rot)), hx = (0.95 * c + 0.55 * s) * k, hz = (0.95 * s + 0.55 * c) * k; colliders.push({ x0: X - hx, z0: Z - hz, x1: X + hx, z1: Z + hz });
+  loadModel('models/props/zindan_portali.glb').then((src) => {
+    if (host !== group) return;
+    const m = src.clone(true); m.scale.setScalar(k); m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.userData.shared = true; } });
+    const back = new THREE.Mesh(new THREE.PlaneGeometry(0.66, 0.78), new THREE.MeshBasicMaterial({ color: '#050a1c', side: THREE.DoubleSide })); back.scale.setScalar(k); back.position.set(0, 0.58 * k, -0.22 * k);
+    const sw = new THREE.Mesh(new THREE.CircleGeometry(1, 40), VOID_MAT('0.08, 0.30, 1.0', '0.45, 0.95, 1.0')); sw.scale.set(0.33 * k, 0.37 * k, 1); sw.position.set(0, 0.62 * k, -0.2 * k);
+    w.add(m, back, sw); gateFx.push({ sw });
+  }).catch((e) => console.warn('Zindan Portalı yüklenemedi', e));
 }
 function updateVoidFx(t) {
   for (const f of voidFx) {
@@ -2077,6 +2093,22 @@ function buildModelMap(def, th, onReady) {
   }).catch((e) => console.warn('Harita modeli yüklenemedi:', M.file, e));
 }
 
+// köyün içine konan büyük yapı (Dağ Konağı): parça parça gelir; ızgarası yalnız kendi alanında zemin yüksekliği ve engel verir. back: kapısı kuzeye (-z) bakar
+function placeBuilding(def, B) {
+  const host = group, k = B.scale / B.base;
+  fetch(`models/maps/${B.file}.json`).then((r) => r.json()).then((d) => {
+    if (host !== group) return;
+    const n = d.nx * d.nz; let h = new Float32Array(d.h), block = unRle(d.block, n), x0 = d.x0, z0 = d.z0;
+    if (B.back) { h = h.reverse(); block = block.reverse(); x0 = -(d.x0 + d.nx * d.cell); z0 = -(d.z0 + d.nz * d.cell); }
+    HM = { nx: d.nx, nz: d.nz, cell: d.cell * k, x0: x0 * k, z0: z0 * k, h, hScale: d.hScale * k, block, core: new Uint8Array(n), cx: B.x, cz: B.z };
+    return loadManifest(`models/maps/${B.file}/manifest.json`).then((man) => {
+      if (host !== group) return;
+      const root = new THREE.Group(); root.scale.setScalar(B.scale); root.position.set(B.x, -d.y0 * B.scale, B.z); if (B.back) root.rotation.y = Math.PI; host.add(root);
+      streamer = new MapStreamer({ manifest: man, root, cx: B.x, cz: B.z, scale: B.scale, flip: B.back });
+    });
+  }).catch((e) => console.warn('Yapı yüklenemedi', B.file, e));
+}
+
 // ---------- Crimson Dragon arenası: hareketli lav, rün parıltısı, kor, enerji dalgaları, ışık huzmeleri, gökte ejder siluetleri ----------
 function glowTexture(inner = 'rgba(255,255,255,1)') {
   const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
@@ -2232,7 +2264,7 @@ export function loadMap(scene, def) {
     group.traverse((o) => { if (o.geometry && !o.userData.shared) o.geometry.dispose(); });
   }
   if (streamer) { streamer.dispose(); streamer = null; }
-  colliders.length = 0; circles.length = 0; wavers.length = 0; flames.length = 0; warLights = 0; waters.length = 0; portalFx.length = 0; voidFx.length = 0; sways.length = 0; pulses.length = 0; rockQ.length = 0; dynamic = []; HM = null; arenaTick = null; envFx = null;
+  colliders.length = 0; circles.length = 0; wavers.length = 0; flames.length = 0; warLights = 0; waters.length = 0; portalFx.length = 0; voidFx.length = 0; gateFx.length = 0; sways.length = 0; pulses.length = 0; rockQ.length = 0; dynamic = []; HM = null; arenaTick = null; envFx = null;
   group = new THREE.Group();
   const [bmin, bmax] = def.bounds || [-15, 65];
   BOUNDS.min = bmin; BOUNDS.max = bmax;
@@ -2276,6 +2308,7 @@ export function loadMap(scene, def) {
   add(ground, mid, 0, mid, false);
   // geçitleri birbirine bağlayan ana yol: toprak doku
   { const fg = farGround(th, mid); group.add(fg); }
+  if (def.roadRect) { const [x0, x1, z0, z1] = def.roadRect; group.add(softRoad(th, x0, x1, z0, z1, 0.03)); }   // yalnız belirtilen yerde yol
   if (!def.noRoad) { const rd = softRoad(th, bmin - 5, bmax + 5, 22.4, 27.6, 0.03); group.add(rd); }
 
   const npcs = [];
@@ -2308,7 +2341,7 @@ export function loadMap(scene, def) {
     if (def.villageR) buildOuterVillage(th, rnd, def.villageR, def);
     if (def.market) buildMarket(th, rnd, def.market, def.id === 0);
     if (def.shrine) modelProp('buyucu_kulesi', def.shrine[0], def.shrine[1], rnd, 0);   // benim yaptığım kırmızı pagoda yerine kullanıcının uzun büyücü kulesi
-    if (def.villageR) lampRoads(def.villageR, (x, z) => !!(def.market && Math.hypot(x - def.market.x, z - def.market.z) < def.market.r + 3));
+    if (def.villageR) lampRoads(def.villageR, (x, z) => inKeep(def, x, z) || !!(def.market && Math.hypot(x - def.market.x, z - def.market.z) < def.market.r + 3));
     const vg = group; group = main;
     if (globalThis.__keepRaw) globalThis.__keepRaw.raw = vg;   // araç: birleştirilmemiş (düzenlenebilir) köyü dışa aktarmak için
     group.add(mergeStatic(vg));
@@ -2343,6 +2376,12 @@ export function loadMap(scene, def) {
   if (def.dungeon) buildDungeon(th, rnd, def);
   if (def.desert) buildDesertRealm(def, rnd);
   if (def.npcList) for (const n of def.npcList) npcs.push({ ...n });
+  if (def.building) placeBuilding(def, def.building);
+  if (def.hunt) {   // güvenli köydeki av alanı: yerde soluk kızıl sınır halkası
+    const [hx, hz, hr] = def.hunt, ring = new THREE.Mesh(new THREE.RingGeometry(hr - 0.35, hr, 96), new THREE.MeshBasicMaterial({ color: '#ff4a2f', transparent: true, opacity: 0.45, depthWrite: false }));
+    ring.rotation.x = -Math.PI / 2; ring.position.set(hx, 0.05, hz); group.add(ring);
+  }
+  if (def.dungeonGate) dungeonGate(...def.dungeonGate);   // Zindan Portalı: [x, z, yön]
   if (def.slavica && !def.model) buildSlavica(rnd);
   if (def.decor && !def.model) for (const [n, x, z, rot] of def.decor) { modelProp(n, x, z, rnd, rot); group.children[group.children.length - 1].position.y = groundH(x, z) - ((MODEL_PROPS[n] || {}).sink || 0); }   // modelsiz haritalarda özel süsler
 
@@ -2355,6 +2394,7 @@ export function loadMap(scene, def) {
     if (def.river && Math.abs(x - def.river.x) < def.river.w / 2 + 4) return true;
     if (def.lake && Math.hypot(x - def.lake.x, z - def.lake.z) < def.lake.r + 4) return true;
     if (Math.hypot(x - def.spawn[0], z - def.spawn[1]) < 6) return true;
+    if (inKeep(def, x, z)) return true;
     for (const p of def.portals) if (Math.hypot(x - p.x, z - p.z) < 7) return true;
     return false;
   };
@@ -2437,6 +2477,7 @@ export function loadMap(scene, def) {
   // Işınlayıcı'nın yanına (taşın karşı yanına) Kristal Boşluk Portalı konur (eski mor halkanın yerine; onun dosyası isinlanma_portali.glb duruyor)
   for (const n of npcs) if (n.kind === 'teleport' && !def.lake) {   // göl haritasında kapı yok
     let dx = n.x - 25, dz = n.z - 25; const dl = Math.hypot(dx, dz) || 1; dx /= dl; dz /= dl;
+    if (def.tpGate) { const [gx, gz, fx, fz] = def.tpGate; voidPortal(gx, gz, fx, fz); circles.push({ x: gx - fx * 0.9, z: gz - fz * 0.9, r: 1.3 }); continue; }   // portalın yeri haritada belirtilmiş
     voidPortal(n.x - dz * 5.5, n.z + dx * 5.5, -dx, -dz); circles.push({ x: n.x - dz * 5.5 + dx * 0.9, z: n.z + dx * 5.5 + dz * 0.9, r: 1.3 });
   }
   // Işınlanma alanının (NPC + taş + kapı) tam ortasına süzülen sihirli küre konur; kendi animasyonu oynar

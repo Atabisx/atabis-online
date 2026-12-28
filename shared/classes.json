@@ -126,5 +126,18 @@
     "color": "#ff2a55",
     "startWeapon": "staff0",
     "base": "saman"
+  },
+  "elf_golge": {
+    "name": "Gölge Elfi",
+    "desc": "Ak saçlı, iki eğri hançerli gölge savaşçısı. Suikastçı becerileriyle hızlı ve kritik vuruşlar yapar.",
+    "hp": 170,
+    "mp": 70,
+    "atk": 0.95,
+    "def": 3,
+    "crit": 0.25,
+    "speed": 1.12,
+    "color": "#c9b27a",
+    "startWeapon": "sword0",
+    "base": "ninja"
   }
 }

@@ -189,7 +189,7 @@ class Zone {
   // Metin2 gibi: taşın adı ve rün rengi seviyesinden gelir; metin haritalarında seviye aralıktan rastgele
   makeStone(x, z, forceKind) {
     // Taş Ocağı: sıradan taş (rünsüz, ışıksız); kazmayla 5 vuruşta kırılır, %15 Taş Cilası verir
-    if (this.def.quarry) return { id: this.nextId++, spot: -1, x, z, lv: 1, hp: 175, max: 175, name: 'Taş', color: 'red', rune: null, rock: '#8a877f', shape: Math.floor(Math.random() * 4), big: false, kind: 'tas' };
+    if (this.def.quarry) return { id: this.nextId++, spot: -1, x, z, lv: 1, hp: 175, max: 175, name: 'Taş', color: 'red', rune: null, rock: '#8a877f', shape: Math.floor(Math.random() * 6), big: false, kind: 'tas' };
     const r = this.def.stoneLv;
     if (forceKind === 'yilbasi') {      // Yılbaşı Metini: süslü çam ağacı ve hediye kutuları; yalnız Yılbaşı Şenliği'nde çıkar
       const lv0 = r ? r[0] + Math.floor(Math.random() * (r[1] - r[0] + 1)) : this.def.minLevel + 4, big0 = Math.random() < 0.2;
@@ -201,7 +201,7 @@ class Zone {
     const t = stoneType(lv);
     if (this.def.pumpkin && Math.random() < this.def.pumpkin) {
       const hpk = Math.round((100 + lv * lv * 2.5 + lv * 20) * (big ? 22 : 17));      // metin taşı canı x1,4 (sert)
-      return { id: this.nextId++, spot: -1, x, z, lv, hp: hpk, max: hpk, name: (big ? 'Büyük ' : '') + 'Kabak Metini', color: big ? 'purple' : 'red', rune: '#ff8a1a', rock: t.rock, shape: 0, big, kind: 'kabak' };
+      return { id: this.nextId++, spot: -1, x, z, lv, hp: hpk, max: hpk, name: (big ? 'Büyük ' : '') + 'Kabak Metini', color: big ? 'purple' : 'red', rune: '#4aa8ff', rock: t.rock, shape: 0, big, kind: 'kabak' };
     }
     const hp = Math.round((100 + lv * lv * 2.5 + lv * 20) * (big ? 22 : 17));      // metin taşı canı x1,4
     if (this.def.ates && Math.random() < this.def.ates) return { id: this.nextId++, spot: -1, x, z, lv, hp, max: hp, name: (big ? 'Büyük ' : '') + 'Ateş Metini', color: big ? 'purple' : 'red', rune: '#ff6a1a', rock: t.rock, shape: t.shape, big, kind: 'ates' };
@@ -594,8 +594,8 @@ class Zone {
       }
       if (m.state === 'chase') {
         const t = m.target;
-        const home = Math.hypot(m.x - m.homeX, m.z - m.homeZ);
-        if (!t || t.dead || t.zone !== this || home > (d.meteorBoss ? 90 : LEASH)) { m.state = 'return'; m.target = null; }
+        const home = Math.hypot(m.x - m.homeX, m.z - m.homeZ), hunt = this.def.hunt;   // güvenli köydeki av alanı: oyuncu çıkınca boss yuvasına döner
+        if (!t || t.dead || t.zone !== this || home > (d.meteorBoss ? 90 : hunt ? hunt[2] : LEASH) || (hunt && Math.hypot(t.x - hunt[0], t.z - hunt[1]) > hunt[2])) { m.state = 'return'; m.target = null; }
         else {
           const dd = dist(m, t);
           if (d.meteorBoss && this.hooks.meteor) {   // Meteor Lord: telegraflı Meteor Yumruğu / Kızıl Patlama / Göktaşı Yağmuru (meteor.js)
@@ -638,7 +638,7 @@ class Zone {
       if (m.state === 'idle') {
         if (now > m.nextWander) {
           m.nextWander = now + (d.boss ? rand(1500, 4500) : rand(3000, 8000));
-          const a = rand(0, Math.PI * 2), r = d.boss ? rand(4, 14) : rand(1, 6);
+          const a = rand(0, Math.PI * 2), r = d.boss ? rand(4, this.def.hunt ? this.def.hunt[2] / 2 : 14) : rand(1, 6);
           m.wx = m.homeX + Math.cos(a) * r; m.wz = m.homeZ + Math.sin(a) * r;
         }
         if (Math.hypot(m.x - m.wx, m.z - m.wz) > 0.4) { tx = m.wx; tz = m.wz; speed = d.speed * (d.boss ? 0.5 : 0.35); }

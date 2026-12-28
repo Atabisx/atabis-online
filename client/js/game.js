@@ -13,7 +13,7 @@ import { buildArmorParts } from './entities/armorparts.js';
 import { itemModel, ITEM_MODELS, attachMountModel, MOUNT, MOUNTS, WORN, loadWorn, loadModel } from './entities/models.js';
 import { buildOutfit, undersuitColor } from './entities/outfits.js';
 import { createTrail } from './weapon-trail.js';
-import { retargetClips, correctFrame } from './entities/retarget.js';
+import { retargetClips, correctFrame, liftHead } from './entities/retarget.js';
 import * as sfx from './audio.js';
 import * as fx from './fx.js';
 import { initKardan } from './kardan.js';
@@ -274,7 +274,8 @@ function stoneGeometry(shape, rr) {
   return geo;
 }
 let auraTex = null, coreTex = null; const coreV = new THREE.Vector3();
-const ELEMENTS = [{ f: 'toprak', c: ['#c9a060', '#8a6a3a'] }, { f: 'ates', c: ['#ff7a2a', '#ffd060'] }, { f: 'hava', c: ['#e8f4ff', '#a8d8ff'] }, { f: 'su', c: ['#4a8aff', '#9ad0ff'] }];
+// Taş Ocağı madenleri (kullanıcının 6 taşı; tools/bottles.py): dosya, kıvılcım renkleri
+const MINERALS = [{ f: 'yakut', c: ['#ff3040', '#ff9aa0'] }, { f: 'elmas', c: ['#dff2ff', '#ffffff'] }, { f: 'gumus', c: ['#c8d0d8', '#f0f4f8'] }, { f: 'altin', c: ['#ffb020', '#ffe08a'] }, { f: 'zumrut', c: ['#20d070', '#a0ffc8'] }, { f: 'lapis', c: ['#3050ff', '#ffd880'] }];
 function createStone(s) {
   if (stones[s.id]) return;
   const plain = s.kind === 'tas';      // Taş Ocağı'ndaki sıradan taş: rünsüz, ışıksız, daha küçük
@@ -287,36 +288,25 @@ function createStone(s) {
   const body = new THREE.Mesh(stoneGeometry(s.shape || 0, rr), stoneMat);
   body.castShadow = true; body.receiveShadow = true; body.rotation.y = rr() * Math.PI * 2; body.position.y = -0.15;
   const inner = new THREE.Group(); inner.add(body);
-  if (plain) {   // Taş Ocağı taşı: kullanıcının elementel dikili taşları (toprak, ateş, hava, su); içindeki küre nabız atar ve döner
-    inner.remove(body); const ry = rr() * Math.PI * 2, el = ELEMENTS[(s.shape || 0) % 4];
-    loadModel('models/mobs/element_' + el.f + '.glb').then((src) => {
-      const m = src.clone(true), bb = new THREE.Box3().setFromObject(m), k = 2.3 / Math.max(1e-3, bb.max.y - bb.min.y);
-      m.scale.setScalar(k); m.position.y = -bb.min.y * k - 0.05;
-      const h = new THREE.Group(); h.add(m); h.rotation.y = ry;
-      let orb = null; m.traverse((o) => { if (o.name === 'orb') orb = o; if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-      const st = stones[s.id]; if (st) { st.orb = orb; st.orbS = orb ? orb.scale.x : 1; st.elColor = el.c; }
+  if (plain) {   // Taş Ocağı taşı: kullanıcının maden taşları (yakut, elmas, gümüş, altın, zümrüt, lapis); kristalli yüzü ocağın ortasına bakar
+    const el = MINERALS[(s.shape || 0) % MINERALS.length], [mx, mz] = (currentMap && currentMap.spawn) || [25, 25], ry = Math.atan2(mx - s.x, mz - s.z) + (rr() - 0.5) * 1.4;
+    inner.remove(body);
+    loadModel('models/mobs/maden_' + el.f + '.glb').then((src) => {
+      const m = src.clone(true), bb = new THREE.Box3().setFromObject(m), k = 2.15 / Math.max(1e-3, bb.max.y - bb.min.y);
+      m.scale.setScalar(k); m.position.y = -bb.min.y * k - 0.12;
+      const h = new THREE.Group(), st = stones[s.id]; h.add(m); h.rotation.y = ry;
+      m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.material = o.material.clone(); o.material.emissive = new THREE.Color('#ffffff'); o.material.emissiveMap = o.material.map; o.material.emissiveIntensity = 0.1; if (st) st.oreMat = o.material; } });
+      if (st) st.elColor = el.c;
       inner.add(h);
     }).catch(() => {});
   }
-  if (s.kind === 'kabak') {   // Kabak Metini: taş yerine kabak modeli
+  if (s.kind === 'kabak') {   // Kabak Metini: kullanıcının Buz Yıldırımı Ağacı (eski kabak modeli: models/mobs/kabak_feneri.glb)
     inner.remove(body); const ry = rr() * Math.PI * 2;
-    loadModel('models/mobs/kabak_feneri.glb').then((src) => {
-      const m = src.clone(true), bb = new THREE.Box3().setFromObject(m), k = 2.6 / Math.max(1e-3, bb.max.y - bb.min.y);
-      m.scale.setScalar(k); m.position.set(-(bb.min.x + bb.max.x) / 2 * k, -bb.min.y * k, -(bb.min.z + bb.max.z) / 2 * k);
-      const h = new THREE.Group(); h.add(m); h.rotation.y = ry;
-      h.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.material = o.material.clone(); o.material.emissive = new THREE.Color('#ff4a08'); o.material.emissiveIntensity = 0.12; } });
-      // oyuk yüz: iki üçgen göz, burun ve dişli ağız; içeriden yanan ateş gibi parlar (kabağın ön yüzüne oturtulur)
-      const RX = (bb.max.x - bb.min.x) / 2 * k * 0.97, RY = 0.87, YC = 0.87;
-      const fm = new THREE.MeshBasicMaterial({ color: '#fff2a0', side: THREE.DoubleSide, toneMapped: false });
-      const poly = (pts) => {
-        const sh = new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y))), g = new THREE.ShapeGeometry(sh), ps = g.attributes.position;
-        for (let i = 0; i < ps.count; i++) { const x = ps.getX(i), y = ps.getY(i), q = 1 - (x / RX) ** 2 - ((y - YC) / RY) ** 2; ps.setZ(i, RX * Math.sqrt(Math.max(q, 0.05)) + 0.05); }
-        const me = new THREE.Mesh(g, fm); h.add(me); return me;
-      };
-      poly([[-0.62, 1.12], [-0.2, 1.12], [-0.41, 1.5]]); poly([[0.2, 1.12], [0.62, 1.12], [0.41, 1.5]]);   // gözler
-      poly([[-0.07, 0.9], [0.07, 0.9], [0, 1.03]]);                                                       // burun
-      poly([[-0.75, 0.74], [-0.5, 0.52], [-0.33, 0.66], [-0.15, 0.42], [0, 0.62], [0.15, 0.42], [0.33, 0.66], [0.5, 0.52], [0.75, 0.74], [0.5, 0.3], [0, 0.18], [-0.5, 0.3]]);   // dişli ağız
-      const st = stones[s.id]; if (st) st.faceMat = fm;
+    loadModel('models/mobs/buz_metini.glb').then((src) => {
+      const m = src.clone(true), bb = new THREE.Box3().setFromObject(m), k = 4.8 / Math.max(1e-3, bb.max.y - bb.min.y);
+      m.scale.setScalar(k); m.position.set(-(bb.min.x + bb.max.x) / 2 * k, -bb.min.y * k - 0.12, -(bb.min.z + bb.max.z) / 2 * k);
+      const h = new THREE.Group(), st = stones[s.id]; h.add(m); h.rotation.y = ry;
+      h.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.material = o.material.clone(); if (st) st.iceMat = o.material; } });
       inner.add(h);
     }).catch(() => {});
   }
@@ -376,7 +366,7 @@ function createStone(s) {
   // yerde hafif ışık halkası
   const glow = new THREE.Mesh(new THREE.RingGeometry(1.3, 2.6, 40), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.12, depthWrite: false, blending: THREE.AdditiveBlending }));
   glow.rotation.x = -Math.PI / 2; glow.position.y = 0.06;
-  if (plain) { glow.material.color.set(ELEMENTS[(s.shape || 0) % 4].c[0]); glow.material.opacity = 0.2; }
+  if (plain) { glow.material.color.set(MINERALS[(s.shape || 0) % MINERALS.length].c[0]); glow.material.opacity = 0.2; }
   g.add(inner, shards, glow);
   g.position.set(s.x, 0, s.z);
   scene.add(g);
@@ -522,21 +512,28 @@ function updateBlasts(dt) {
 }
 // her karede: rün nabzı, vurulunca parlama, dönen kırıklar, ışık zerreleri
 const FIRE = ['#ff4a10', '#ff9a20', '#ffd860'];
+const ICE_SPARK = ['#4aa8ff', '#9adcff', '#e8faff'];
 const XMAS_SPARK = ['#ffd36b', '#ff4a4a', '#6bff8a', '#ffffff'];
 function updateStones(dt, t) {
   for (const s of Object.values(stones)) {
     if (hasGround()) s.group.position.y = groundH(s.x, s.z);
     if (s.shake > 0) { s.shake -= dt; s.rock.position.x = (Math.random() - 0.5) * 0.25; } else s.rock.position.x = 0;
     if (s.mixer) { s.mixer.update(dt); for (const b of s.arms) b.scale.setScalar(0.0001); }
-    if (s.kind === 'kabak') {      // Kabak Metini: gövdeden ve tepeden alev yükselir
+    if (s.kind === 'kabak') {      // Kabak Metini (buz ağacı): dallardan buz kıvılcımı yağar, gövdede arada bir yıldırım çakar
       const me = players[myId];
       if (!me || Math.hypot(me.group.position.x - s.x, me.group.position.z - s.z) < 70) {
+        s.zap = Math.max(0, (s.zap || 0) - dt * 4); s.zapT = (s.zapT === undefined ? Math.random() * 3 : s.zapT) - dt;
+        const k = s.big ? 1.25 : 1;
+        if (s.zapT <= 0) {
+          s.zapT = 1.6 + Math.random() * 2.6; s.zap = 1;
+          for (let i = 0; i < 8; i++) fx.emit(s.x + (Math.random() - 0.5) * 1.2 * k, (1 + Math.random() * 2.6) * k, s.z + (Math.random() - 0.5) * 1.2 * k, { vx: (Math.random() - 0.5) * 3, vy: Math.random() * 2, vz: (Math.random() - 0.5) * 3, color: '#d8f4ff', size: 0.24, life: 0.4, drag: 1.5 });
+        }
+        if (s.iceMat) s.iceMat.emissiveIntensity = 1 + Math.sin(t * 2 + s.phase) * 0.2 + s.zap * 1.6 + s.flash * 1.2;
         s.fl = (s.fl || 0) + dt;
-        while (s.fl > 0.03) {
-          s.fl -= 0.03;
-          const k = s.big ? 1.25 : 1, a = Math.random() * 6.283, r = Math.random() * 0.55 * k, c = FIRE[(Math.random() * 3) | 0];
-          fx.emit(s.x + Math.cos(a) * r, 1.9 * k + Math.random() * 0.4, s.z + Math.sin(a) * r, { vx: (Math.random() - 0.5) * 0.5, vy: 2.4 + Math.random() * 1.6, vz: (Math.random() - 0.5) * 0.5, color: c, size: (0.8 + Math.random() * 0.6) * k, life: 0.7 + Math.random() * 0.5, drag: 0.8, alpha: 0.9 });
-          if (Math.random() < 0.35) fx.emit(s.x + (Math.random() - 0.5) * 1.4 * k, 0.9 * k + Math.random() * 0.8, s.z + (Math.random() - 0.5) * 1.4 * k, { vy: 0.8 + Math.random(), color: '#ff9a30', size: 0.22, life: 0.7, drag: 0.5, alpha: 0.9 });   // kıvılcım
+        while (s.fl > 0.09) {
+          s.fl -= 0.09;
+          const a = Math.random() * 6.283, r = Math.random() * 2 * k;
+          fx.emit(s.x + Math.cos(a) * r, (2.4 + Math.random() * 2) * k, s.z + Math.sin(a) * r, { vx: (Math.random() - 0.5) * 0.4, vy: -0.5 - Math.random() * 0.6, vz: (Math.random() - 0.5) * 0.4, color: ICE_SPARK[(Math.random() * 3) | 0], size: 0.2 + Math.random() * 0.14, life: 1.5, drag: 0.4 });
         }
       }
     }
@@ -570,8 +567,9 @@ function updateStones(dt, t) {
       }
     }
     if (s.hd) updateStoneHead(s, dt);
-    if (s.kind === 'tas') {   // elementel taş: küre nabız atıp döner, çevresinde elementin renginde kıvılcımlar yükselir
+    if (s.kind === 'tas') {   // maden taşı: ışıldar, çevresinde kendi renginde kıvılcımlar yükselir
       s.flash = Math.max(0, s.flash - dt * 3);
+      if (s.oreMat) s.oreMat.emissiveIntensity = 0.1 + Math.max(0, Math.sin(t * 1.6 + s.phase)) * 0.08 + s.flash * 0.7;   // hafif ışıltı, vurulunca parlar
       if (s.orb) { const pu = 1 + Math.sin(t * 2.4 + s.phase) * 0.12 + s.flash * 0.25; s.orb.scale.setScalar(s.orbS * pu); s.orb.rotation.y += dt * 1.6; s.orb.rotation.x += dt * 0.7; }
       const me = players[myId];
       if (s.elColor && (!me || Math.hypot(me.group.position.x - s.x, me.group.position.z - s.z) < 40)) {
@@ -581,7 +579,6 @@ function updateStones(dt, t) {
       }
       continue;
     }
-    if (s.faceMat) s.faceMat.color.setRGB(1, 0.85 + Math.sin(t * 9 + s.phase) * 0.08 + Math.random() * 0.07, 0.35);
     if (!s.mat) continue;
     { const me2 = players[myId]; updateSpiritDragon(s, dt, t, !me2 || Math.hypot(me2.group.position.x - s.x, me2.group.position.z - s.z) < 55); }
     s.flash = Math.max(0, s.flash - dt * 3);
@@ -630,7 +627,8 @@ const CHAR_MODELS = {
   saman: { url: 'models/chars/saman.glb' },
   imparatorice: { url: 'models/chars/imparatorice.glb', k: 0.235 },   // Uçurum İmparatoriçesi: Büyücü sınıfının görünümü                    // Boşluk Hükümdarı (mor portal halkalı, dikenli siyah zırhlı kral; kılıcı kesildi)
   paladin: { url: 'models/chars/paladin.glb', k: 1.0 },   // Paladin (Stylized Paladin): Şövalye tabanlı görünüm; tools/fbx2glb.py(DUMP) + prims2atlas.py + glbrig.py (tools/rig/paladin.json)
-  diken_kralice: { url: 'models/chars/diken_kralice.glb', k: 1.0, noParts: true },   // Diken Kraliçesi (Neon Thorn Empress): Büyücü tabanlı görünüm; tools/charmeshy.py (tools/rig/diken_kralice.json). noParts: elbisesinin üstüne zırh plakası takılmaz
+  diken_kralice: { url: 'models/chars/diken_kralice.glb', k: 1.0, noParts: true, headUp: 25 },   // Diken Kraliçesi (Neon Thorn Empress): Büyücü tabanlı görünüm; tools/charmeshy.py (tools/rig/diken_kralice.json). noParts: elbisesinin üstüne zırh plakası takılmaz; headUp: baş kaç derece doğrultulur (yere bakmasın)
+  elf_golge: { url: 'models/chars/elf_golge.glb', k: 1.0, noParts: true, headUp: 18 },   // Gölge Elfi (Elf Assassin): Suikastçı tabanlı görünüm; tools/posechar.py (tools/rig/elf_golge.json)
   daelithra: { url: 'models/chars/daelithra.glb', k: 1.05 },   // Daelithra (şeytan kız): Suikastçı tabanlı görünüm; tools/objatlas2glb.py + glbrig.py (tools/rig/daelithra.json)
   elf: { url: 'models/chars/elf.glb', k: 1.0 },                // Solgun Elf Suikastçısı: boss/yaratık modeli (mobs/solgun_elf.glb) tools/glbrig.py ile iskeletlendi (tools/rig/elf_suikastci.json)
   okcu: { url: 'models/chars/okcu.glb' },
@@ -734,6 +732,7 @@ const modelReady = (async () => {
       if (cfg.turn) turnIdle(sc, moves, cfg.turn);
       if (atk) moves.push(...atkClips(retargetClips(atk.scene, sc, atk.animations)));
       moves.push(...kqClips(sc, kq));
+      if (cfg.headUp) liftHead(sc, moves, cfg.headUp);
       for (const k of Object.keys(cc)) if (cc[k] && cc[k].bone) cc[k] = correctFrame(cc[k], moves);
       charModels[cls] = { scene: sc, calib: cc, clips: moves, cfg };
     } catch (e) { console.warn('Karakter modeli hazırlanamadı', cls, e); }
@@ -2762,7 +2761,7 @@ function dropMesh(d) {
   } else if (def.slot === 'armor' && !(def.model && ITEM_MODELS[def.model] && ITEM_MODELS[def.model].fit)) {
     shape = def.plate ? chestMesh(def) : new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.34, 0.2), mat('#d9cfb8'));
     shape.position.y = 0.3;
-  } else if (def.model && ITEM_MODELS[def.model] && ['bracelet', 'earring', 'necklace', 'helmet', 'armor', 'costume', 'mask', 'stone', 'use', 'gem'].includes(def.slot) && ITEM_MODELS[def.model].fit) {
+  } else if (def.model && ITEM_MODELS[def.model] && ['bracelet', 'earring', 'necklace', 'helmet', 'armor', 'costume', 'mask', 'stone', 'use', 'gem', 'potion'].includes(def.slot) && ITEM_MODELS[def.model].fit) {
     // takı ve taç: yerde kendi modeliyle görünür
     shape = itemModel(def.model, null); shape.position.y = 0.35;
   } else if (def.slot === 'helmet') {
@@ -2847,9 +2846,10 @@ function potionColorKey(col) {   // iksirin rengine en yakın şişe: kırmızı
   if (h < 255) return 'mavi';
   return 'mor';
 }
-function potionModelOf(def) {   // iksirler rengine göre ayrı şişe modeli (kırmızı/mavi/yeşil/sarı/mor/beyaz)
+function potionModelOf(def) {   // iksirin kendi şişesi (def.model); yoksa rengine en yakın şişe
+  if (def.model && ITEM_MODELS[def.model]) return itemModel(def.model, icons.potionMesh(def));
   if (!def.color) return icons.potionMesh(def);
-  return itemModel('iksir_' + potionColorKey(def.color), icons.potionMesh(def));
+  return itemModel('iksir_' + ({ kirmizi: 'kalp', mavi: 'mana', yesil: 'yesil_kristal', sari: 'hiz', mor: 'guc', beyaz: 'tasderi' })[potionColorKey(def.color)], icons.potionMesh(def));
 }
 function iconBuilder(key, def) {
   const s = def.slot;
@@ -2886,6 +2886,7 @@ function iconBuilder(key, def) {
     if (!(def.model && ITEM_MODELS[def.model])) return icons.spiritStoneMesh(def.color, def.stone.grade, def.stone.type);
     const g = itemModel(def.model, icons.spiritStoneMesh(def.color, def.stone.grade, def.stone.type), true);
     // seviye yükseldikçe iç ışık güçlenir (+0 sönük, +4 parlak)
+    if (def.model === 'ruh_yasam') { g.userData.ready.then(() => g.traverse((o) => { if (o.isMesh && o.material && o.material.map) { const m = o.material = o.material.clone(); m.emissive = new THREE.Color('#ffffff'); m.emissiveMap = m.map; m.emissiveIntensity = 0.05 + 0.2 * def.stone.grade; } })); return g; }
     g.userData.ready.then(() => g.traverse((o) => { if (o.isMesh && o.material && o.material.emissiveMap) { o.material = o.material.clone(); o.material.emissiveIntensity = 0.5 + 0.3 * def.stone.grade; } }));
     return g;
   };
@@ -2924,17 +2925,18 @@ function mountIcon(file) {
 }
 const MOUNT_ICON_POSE = { ry: -1.05, rx: 0.12 };
 const ICON_POSE = { pet: { ry: 0.45, rx: 0.06 }, weapon: { rz: -0.8, ry: 0.35 }, armor: { ry: 0.45, rx: 0.08 }, helmet: { ry: 0.65, rx: 0.1 }, shield: { ry: 0.35, rx: 0.05 }, shoes: { ry: 0.55, rx: 0.2 },
-  bracelet: { ry: 0.3 }, earring: { ry: 0.4 }, necklace: { ry: 0.25, rx: 0.1 }, wings: { ry: 0.25, rx: 0.15 }, potion: { ry: 0.3, rx: 0.1 }, fish: { ry: 0.5 }, gem: { rx: 0.5 }, use: { ry: 0.5, rx: 0.15 }, stone: { rx: 0.4, ry: 0.3 }, material: { rx: 0.3, ry: 0.4 } };
+  bracelet: { ry: 0.3 }, earring: { ry: 0.4 }, necklace: { ry: 0.25, rx: 0.1 }, wings: { ry: 0.25, rx: 0.15 }, potion: { ry: 0.3, rx: 0.1, light: 2.6, zoom: 1.15 }, fish: { ry: 0.5 }, gem: { rx: 0.5 }, use: { ry: 0.5, rx: 0.15 }, stone: { rx: 0.4, ry: 0.3 }, material: { rx: 0.3, ry: 0.4 } };
+const iconPose = (d) => (d.model === 'ruh_yasam' ? { ry: 0.3, rx: 0.08, light: 1.3, zoom: 1.25 } : d.model === 'iksir_mucevher_kalp' ? { ...ICON_POSE.potion, light: 0.95 } : /^iksir_/.test(d.model || '') ? ICON_POSE.potion : ICON_POSE[d.slot]);   // siyah metal şişe fazla ışıkta grileşir
 function itemIcon(key, def, size = 26, slot) {
   if (def && key) {
     const b = iconBuilder(key, def);
-    const url = b && icons.iconURL(key, b, key === 'at_muhru' || key === 'savas_muhru' || key === 'mamut_muhru' || key === 'raptor_muhru' || key === 'savasati_muhru' || key === 'ejder_muhru' || key === 'anka_muhru' || key === 'leviathan_muhru' || key === 'seething_muhru' ? MOUNT_ICON_POSE : ICON_POSE[def.slot]);
+    const url = b && icons.iconURL(key, b, key === 'at_muhru' || key === 'savas_muhru' || key === 'mamut_muhru' || key === 'raptor_muhru' || key === 'savasati_muhru' || key === 'ejder_muhru' || key === 'anka_muhru' || key === 'leviathan_muhru' || key === 'seething_muhru' ? MOUNT_ICON_POSE : iconPose(def));
     if (url) return `<img class="ico3d" src="${url}" width="${size + 8}" height="${size + 8}" alt="" draggable="false">`;
   }
   return iconSvg(def, size, slot);
 }
 // site resimleri için: tarayıcıda window.__itemIcon('anahtar') çağrılırsa eşyanın 3D simgesi (dataURL) döner, çizilene kadar null
-window.__itemIcon = (key) => { const def = ITEMS[key]; if (!def) return null; const b = iconBuilder(key, def); return b ? icons.iconURL(key, b, ICON_POSE[def.slot]) : null; };
+window.__itemIcon = (key) => { const def = ITEMS[key]; if (!def) return null; const b = iconBuilder(key, def); return b ? icons.iconURL(key, b, iconPose(def)) : null; };
 icons.onIconsReady(() => {
   setPotIcons();
   if (inv && inv.inventory && !mountBtn.querySelector('img')) updateToolButtons();
@@ -3780,7 +3782,7 @@ function setAuto(on) {
   autoBtn.classList.toggle('on', on); autoBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
   toast(on ? 'Otomatik av açık' : 'Otomatik av kapalı');
 }
-autoBtn.addEventListener('click', () => { sfx.click(); if (!auto.on && currentMap && currentMap.safe) { toast('Burada av yok.'); return; } setAuto(!auto.on); });
+autoBtn.addEventListener('click', () => { sfx.click(); if (!auto.on && currentMap && currentMap.safe && !currentMap.hunt) { toast('Burada av yok.'); return; } setAuto(!auto.on); });
 let myHpFrac = 1, myMpMax = 1;
 // hedefin konumu ve gövde yarıçapı
 function autoTargetPos(t) {
@@ -4045,8 +4047,8 @@ function treantCastFx(c) {
   const m = mobs[c.id]; if (m) m.tr = { kind: c.kind, t0: performance.now(), D: c.delay };
   const pos = m ? m.v.root.position : { x: c.x, z: c.z };
   const sm = m && m.def && m.def.style && m.def.style.model;
-  if (c.kind === 'punch' && m && !m.v.treantFists && !(m.def.style && m.def.style.fireSlam) && sm !== 'orumcek' && sm !== 'mantar' && sm !== 'zumrut_orumcek' && (makeSlamRig(m.v.root) || makeSlamRig(m.v.root, true))) { slamStrike(c, m, pos); return; }
-  if ((sm === 'mantar' || sm === 'zumrut_orumcek') && c.th === 'poison') { poisonCast(c, m, pos); return; }
+  if (c.kind === 'punch' && m && !m.v.treantFists && !(m.def.style && m.def.style.fireSlam) && sm !== 'orumcek' && sm !== 'mantar' && sm !== 'zumrut_orumcek' && sm !== 'kurt_orumcek' && sm !== 'fildisi_tarantula' && (makeSlamRig(m.v.root) || makeSlamRig(m.v.root, true))) { slamStrike(c, m, pos); return; }
+  if ((sm === 'mantar' || sm === 'zumrut_orumcek' || sm === 'kurt_orumcek' || sm === 'fildisi_tarantula') && c.th === 'poison') { poisonCast(c, m, pos); return; }
   if (sm === 'dragona' && c.kind !== 'punch') { poisonCast(c, m, pos); return; }   // Dragona: yumruk eliyle, diğer yetenekler ağzından zehir
   if (sm === 'orumcek' && c.kind === 'punch') { clawStrike(c, m, pos); return; }
   const th = c.th === 'claw' ? 'fire' : (c.th || 'wood');
@@ -4091,7 +4093,7 @@ const _mouthV = new THREE.Vector3();
 function mouthPos(m) {
   let b = null; m.v.root.traverse((o) => { if (!b && o.isBone && /^(mixamorigHead|Bip001[-_ ]?Head)$/i.test(o.name)) b = o; });
   m.v.root.updateMatrixWorld(true);
-  if (!b && m.def && m.def.style && m.def.style.model === 'zumrut_orumcek') m.v.root.traverse((o) => { if (!b && o.isBone && /^FangL/.test(o.name)) b = o; });   // örümcek: zehir dişlerinden çıkar
+  if (!b && m.def && m.def.style && /^((zumrut|kurt)_orumcek|fildisi_tarantula)$/.test(m.def.style.model)) m.v.root.traverse((o) => { if (!b && o.isBone && /^FangL/.test(o.name)) b = o; });   // örümcek: zehir dişlerinden çıkar
   if (b) { b.getWorldPosition(_mouthV); if (/^Bip001/i.test(b.name)) { _mouthV.x += Math.sin(m.v.root.rotation.y) * 0.45; _mouthV.z += Math.cos(m.v.root.rotation.y) * 0.45; } return { x: _mouthV.x, y: _mouthV.y - groundH(_mouthV.x, _mouthV.z), z: _mouthV.z }; }
   return { x: m.v.root.position.x, y: (m.height || 2) * 0.75, z: m.v.root.position.z };
 }
@@ -4316,7 +4318,7 @@ export function startGame(sock, opts = {}) {
     else onMapChange(data);
   });
   const onMapChange = (data) => { closeAllWindows(); setTimeout(() => social.refreshWb(), 50); if (MAPS[data.map] && MAPS[data.map].worldBoss) camYaw = Math.PI;   // ejder yuvasında kamera boss'a bakar
-  amDead = false; auto.target = null; auto.skip.clear(); if (auto.on && data && MAPS[data.map] && (MAPS[data.map].safe || MAPS[data.map].war)) setAuto(false); deadEl.classList.remove('open'); setFishState('idle'); enterMap(data); updateToolButtons(); renderSkillbar(); refreshFoes(); if (!(currentMap && currentMap.dungeon)) social.clearDungeon(); };
+  amDead = false; auto.target = null; auto.skip.clear(); if (auto.on && data && MAPS[data.map] && ((MAPS[data.map].safe && !MAPS[data.map].hunt) || MAPS[data.map].war)) setAuto(false); deadEl.classList.remove('open'); setFishState('idle'); enterMap(data); updateToolButtons(); renderSkillbar(); refreshFoes(); if (!(currentMap && currentMap.dungeon)) social.clearDungeon(); };
   socket.on('inv', (data) => { Object.assign(inv, data); renderInv(); if (depotWin.classList.contains('open')) renderDepot(); if (shopKind) renderShop(); renderSmith(); if (trade) renderTrade(); social.refreshGuild(); social.refreshStallWins(); });
   socket.on('upgraded', ({ ok, name, up, stone, evolved }) => { if (evolved && ok) evoBanner(name); smithResult(ok, evolved ? `EVRİM · ${name}` : ok ? (stone ? `BAŞARILI · ${name}` : `BAŞARILI · ${name} +${up}`) : (stone ? 'BAŞARISIZ · taş kırıldı' : `BAŞARISIZ · ${name} +${up}`)); });
   socket.on('pearlResult', ({ ok, text }) => { toast(text); if (ok) { sfx.enchant(); const me = players[myId]; if (me) fx.levelUp(me); } else sfx.hit('stone', false, null); });
@@ -4595,7 +4597,7 @@ export function startGame(sock, opts = {}) {
   if (!meteor) meteor = initMeteor({ socket, fx, scene, camera, renderer, mobs, teleDisc, spikeFx, toast, sfx, hemi, sun, groundH, isTouch: matchMedia('(pointer: coarse)').matches,
     getMapName: () => (currentMap ? currentMap.name : ''), getYaw: () => camYaw });
   socket.on('trCast', (c) => treantCastFx(c));
-  socket.on('trEnrage', ({ id }) => { const m = mobs[id]; if (!m) return; m.rage = true; m.tr = { kind: 'enrage', t0: performance.now(), D: 1400 }; if (m.def && m.def.style && m.def.style.model === 'zumrut_orumcek' && m.v.roar) m.v.roar(); const p = m.v.root.position; sfx.dragonRoar(p); fx.shockwave(p.x, p.z, 10, '#ff3a2a', 0.9); fx.flash(p.x, 3, p.z, '#ff3a2a', 160, 0.5); log('<b>Sistem:</b> Treant öfkelendi! Gözleri kızardı.'); });
+  socket.on('trEnrage', ({ id }) => { const m = mobs[id]; if (!m) return; m.rage = true; m.tr = { kind: 'enrage', t0: performance.now(), D: 1400 }; if (m.def && m.def.style && /^((zumrut|kurt)_orumcek|fildisi_tarantula)$/.test(m.def.style.model) && m.v.roar) m.v.roar(); const p = m.v.root.position; sfx.dragonRoar(p); fx.shockwave(p.x, p.z, 10, '#ff3a2a', 0.9); fx.flash(p.x, 3, p.z, '#ff3a2a', 160, 0.5); log('<b>Sistem:</b> Treant öfkelendi! Gözleri kızardı.'); });
   socket.on('rooted', ({ sec, ice }) => { rootedUntil = performance.now() + sec * 1000; const me = players[myId];
     if (ice) { log('<b>Sistem:</b> Buza yakalandın, kısa süre hareket edemezsin!'); if (me) { const P = me.group.position; fx.shockwave(P.x, P.z, 2.2, '#9fe6ff', 0.6); for (let i = 0; i < 6; i++) spikeFx(P.x + Math.cos(i * 1.047) * 0.9, P.z + Math.sin(i * 1.047) * 0.9, 1.3, 0.2, '#bfeaff', sec * 1000, 0, 0, 0); } return; }
     log('<b>Sistem:</b> Sarmaşıklar seni yakaladı, kısa süre hareket edemezsin!'); if (me) treantVines(me.group.position.x, me.group.position.z, 1.6, sec * 1000); });
@@ -5168,7 +5170,7 @@ function pedFade() {   // ışık sütunu yukarı doğru silinir
   const cv = document.createElement('canvas'); cv.width = 4; cv.height = 64; const cx = cv.getContext('2d'), g = cx.createLinearGradient(0, 64, 0, 0); g.addColorStop(0, '#fff'); g.addColorStop(1, '#000'); cx.fillStyle = g; cx.fillRect(0, 0, 4, 64);
   return (pedFade.t = new THREE.CanvasTexture(cv));
 }
-const PED_COL = { diken_kralice: '#ff2a55', savasci: '#ff9a2a', ninja: '#ff3030', imparatorice: '#ffe08a', daelithra: '#ff3a6a', paladin: '#ffd25a', saman: '#4aff6a', sura: '#b46bff', okcu: '#ff7a2a', elf: '#9a5cff' };
+const PED_COL = { diken_kralice: '#ff2a55', elf_golge: '#e0c890', savasci: '#ff9a2a', ninja: '#ff3030', imparatorice: '#ffe08a', daelithra: '#ff3a6a', paladin: '#ffd25a', saman: '#4aff6a', sura: '#b46bff', okcu: '#ff7a2a', elf: '#9a5cff' };
 function runeTex() {
   if (runeTex.t) return runeTex.t;
   const cv = document.createElement('canvas'); cv.width = cv.height = 256; const x = cv.getContext('2d'), c = 128;
@@ -5546,13 +5548,13 @@ function loop() {
   updateBlasts(dt);
   for (let i = stoneDeaths.length - 1; i >= 0; i--) if (!stoneDeaths[i].update(dt)) stoneDeaths.splice(i, 1);
   updateFishing(dt, clock.elapsedTime);
-  for (const s of Object.values(stones)) { if (s.dying) { s.label.el.style.display = 'none'; continue; } placeLabel(s.label, s.x, (s.kind === 'tas' ? 2.2 : 4.6) + s.group.position.y, s.z); }
+  for (const s of Object.values(stones)) { if (s.dying) { s.label.el.style.display = 'none'; continue; } placeLabel(s.label, s.x, (s.kind === 'tas' ? 2.2 : s.kind === 'kabak' ? (s.big ? 6.4 : 5.2) : 4.6) + s.group.position.y, s.z); }
   if (hasGround()) for (const s of Object.values(stallObjs)) s.group.position.y = groundH(s.x, s.z);
   for (const d of Object.values(drops)) {
     d.t += dt;
     if (d.iconSpr && !d.iconSpr.userData.done) {
       const df = ITEMS[d.key], bl = df && iconBuilder(d.key, df);
-      const url = bl && icons.iconURL(d.key, bl, d.key === 'at_muhru' || d.key === 'savas_muhru' || d.key === 'mamut_muhru' || d.key === 'raptor_muhru' || d.key === 'savasati_muhru' || d.key === 'ejder_muhru' || d.key === 'anka_muhru' || d.key === 'leviathan_muhru' || d.key === 'seething_muhru' ? MOUNT_ICON_POSE : ICON_POSE[df.slot]);
+      const url = bl && icons.iconURL(d.key, bl, d.key === 'at_muhru' || d.key === 'savas_muhru' || d.key === 'mamut_muhru' || d.key === 'raptor_muhru' || d.key === 'savasati_muhru' || d.key === 'ejder_muhru' || d.key === 'anka_muhru' || d.key === 'leviathan_muhru' || d.key === 'seething_muhru' ? MOUNT_ICON_POSE : iconPose(df));
       if (url) {
         d.iconSpr.userData.done = true;
         new THREE.TextureLoader().load(url, (tex) => {
