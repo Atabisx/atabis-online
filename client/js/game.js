@@ -2972,7 +2972,8 @@ const MOUNT_ICON_POSE = { ry: -1.05, rx: 0.12 };
 const ICON_POSE = { pet: { ry: 0.45, rx: 0.06 }, weapon: { rz: -0.8, ry: 0.35 }, armor: { ry: 0.45, rx: 0.08 }, helmet: { ry: 0.65, rx: 0.1 }, shield: { ry: 0.35, rx: 0.05 }, shoes: { ry: 0.55, rx: 0.2 },
   bracelet: { ry: 0.3 }, earring: { ry: 0.4 }, necklace: { ry: 0.25, rx: 0.1 }, wings: { ry: 0.25, rx: 0.15 }, potion: { ry: 0.3, rx: 0.1, light: 2.6, zoom: 1.15 }, fish: { ry: 0.5 }, gem: { rx: 0.5 }, use: { ry: 0.5, rx: 0.15 }, stone: { rx: 0.4, ry: 0.3 }, material: { rx: 0.3, ry: 0.4 } };
 const KRISTAL_RUH = /^ruh_(yasam|cehennem|kale|azur|mavi_prizma|elmas|bosluk|buzul|altin_prizma)/;   // kullanıcının kristal modelleri: kendi dokusuyla ışır
-const iconPose = (d) => (/^ruh_elmas/.test(d.model || '') ? { ry: 0.3, rx: 0.55, light: 1.3, zoom: 1.5 } : KRISTAL_RUH.test(d.model || '') ? { ry: 0.3, rx: 0.08, light: 1.3, zoom: 1.25 } : d.model === 'iksir_mucevher_kalp' ? { ...ICON_POSE.potion, light: 0.95 } : /^iksir_/.test(d.model || '') ? ICON_POSE.potion : ICON_POSE[d.slot]);   // siyah metal şişe fazla ışıkta grileşir
+const KOYU_ZIRH = /^zirh_(fang|nobetci|simsek|azur|lav|hacli|buyucu|kizilhac|kanli)$/;   // koyu dokulu zırhlar simgede aydınlatılır
+const iconPose = (d) => (/^ruh_elmas/.test(d.model || '') ? { ry: 0.3, rx: 0.55, light: 1.3, zoom: 1.5 } : KRISTAL_RUH.test(d.model || '') ? { ry: 0.3, rx: 0.08, light: 1.3, zoom: 1.25 } : d.model === 'iksir_mucevher_kalp' ? { ...ICON_POSE.potion, light: 0.95 } : /^iksir_/.test(d.model || '') ? ICON_POSE.potion : KOYU_ZIRH.test(d.model || '') ? { ...ICON_POSE.armor, light: d.model === 'zirh_hacli' ? 6 : 2.8 } : /^firtina_/.test(d.model || '') ? { ...ICON_POSE.weapon, light: 2.6 } : ICON_POSE[d.slot]);   // siyah metal şişe fazla ışıkta grileşir
 function itemIcon(key, def, size = 26, slot) {
   if (def && key) {
     const b = iconBuilder(key, def);

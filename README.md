@@ -2649,3 +2649,7 @@ Sunucu etkinliği: geri sayım → meteor düşüşü → parçalanma → krater
 - **Dev Yaban Domuzu** `dev_domuz` (Sv. 86, Boss Vadisi; çizgi boyunca hücum eder) ve **Ateş Akrebi** `ates_akrebi` (Sv. 80, Volkan Metin Ovası'nda 2 tane; ateş yetenekleri): `tools/beastrig.py`. Domuz kendi Meshy iskeletini kullanır, akrebin iskeleti burada kurulur. Klipler: Idle, Walk, Run, Atk, Atk2, Hit, Roar, Death. Boss Vadisi'nde artık dört tür boss üçer tane.
 - **Kar Kaplanı** (`karkaplan_muhru`, binek `karkaplan`; Domuz ve Ayaz Muhafızı'ndan %5) ve **Tüylü Koşucu** (`tuylu_muhru`, binek `tuylu`; Akrep ve Zümrüt Örümcek'ten %5): `tools/mountrig.py`. Kaplanın ön ayakları arasında yere sarkan zincir adımda gerildiği için kesildi. GM'ye birer kez verilir.
 - **Fırtına silahları** (Elemental Warlord Arsenal; `tools/cephane.py` + `bottles.py`), metin taşından: Kızıl/Gölge/Altın Fırtına Kılıcı (75/85/95, bütün sınıflar), Alaca/Altın/Mor Fırtına Baltası (80/90/99, Şövalye ve Lanetli).
+
+### 9.382 Dört zırh daha
+- `tools/armorwear.py` ile: **Kara Haçlı Paltosu** `zirh_hacli` (Sv. 78, Dark Crusader Vestments), **Gök Büyücüsü Pelerini** `zirh_buyucu` (83, Ethereal Enchanter's Attire; dosyadaki küçük ikinci kopya atıldı), **Kızıl Haçlı** `zirh_kizilhac` (88, Crimson Crusader), **Kan Şövalyesi** `zirh_kanli` (98, Blood Knight). Metin taşından düşer, bütün sınıflar giyer.
+- FBX + PNG paketi: `tools/fbxraw.py` ham GLB yapar. Ayak ucu baldır kadar şişirilmez (koşarken uzuyordu). Yeni zırh ve Fırtına silahlarının simgeleri aydınlatıldı (`KOYU_ZIRH`).

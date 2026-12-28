@@ -150,7 +150,7 @@ function fitWear(src, model, C) {
     rr.sort((x, y) => x - y); const r0 = rr.length ? rr[Math.floor(rr.length * 0.25)] : 0.05, rc = cl(radial(ia, P(ia), P(ib), 0.8), 0.05 * u, 0.24 * u), sr = cl(rc * 1.12 / r0, 0.8 * su, 1.7 * su);
     frames[nm] = { A, B, s: [sr, /^arm/.test(nm) ? Math.min(sl, 1.35 * su) : sl, sr], dz: 0 };
   };
-  for (const [sd, X] of [['L', I.L], ['R', I.R]]) { limb('arm' + sd, X.arm, X.fore); limb('fore' + sd, X.fore, X.hand); limb('up' + sd, X.up, X.leg); limb('leg' + sd, X.leg, X.foot); frames['foot' + sd] = frames['leg' + sd]; }
+  for (const [sd, X] of [['L', I.L], ['R', I.R]]) { limb('arm' + sd, X.arm, X.fore); limb('fore' + sd, X.fore, X.hand); limb('up' + sd, X.up, X.leg); limb('leg' + sd, X.leg, X.foot); const f = frames['leg' + sd]; if (f) frames['foot' + sd] = { ...f, s: [Math.min(f.s[0], 1.15 * su), f.s[1], Math.min(f.s[2], 1.1 * su)] }; }   // ayak ucu baldır kadar şişirilmez
   const sp = [I.hips, I.sp, I.sp1, I.sp2, I.neck], spt = sp.map((b) => P(b).sub(Ph).dot(U) / H);
   const bone = { armL: I.L.arm, foreL: I.L.fore, armR: I.R.arm, foreR: I.R.fore, upL: I.L.up, legL: I.L.leg, footL: I.L.foot, upR: I.R.up, legR: I.R.leg, footR: I.R.foot };
   const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), si = new Uint16Array(n * 4), sw = new Float32Array(n * 4), drop = new Uint8Array(n), q = V(), r = V(), nn = V(), acc = V(), na = V();
