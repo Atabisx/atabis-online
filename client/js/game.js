@@ -1563,6 +1563,7 @@ function createPlayer(p) {
     const model = SkeletonUtils.clone(cm ? cm.scene : gltf.scene);
     obj.calib = cm ? cm.calib : calib;
     obj.custom = !!cm; obj.charCfg = cm ? cm.cfg : null; obj.skin = (p.look && p.look.skin) || null;
+    if (obj.skin === 'elf_golge') fx.preloadElf();   // beceri modelleri (pençe, çiçek, balta) önceden iner
     model.traverse((o) => {
       if (o.isBone) obj.boneMap[o.name] = o;
       if (o.isMesh) {
@@ -2021,6 +2022,17 @@ const MOVES = {
     const c01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x), sm = (x) => x * x * (3 - 2 * x);
     const y = t < 0.2 ? 0 : t < 0.8 ? 3.2 * sm(c01((t - 0.2) / 0.6)) : t < 2.35 ? 3.2 + 0.12 * Math.sin(t * 3) : t < 2.5 ? 3.2 * (1 - Math.pow(c01((t - 2.35) / 0.15), 2)) : 0;
     return { yaw: t > 0.8 && t < 1.6 ? 0.6 * Math.sin((t - 0.8) * Math.PI / 0.8) : 0, y, pitch: 0, fwd: 0 };
+  } },
+  // Gölge Elfi (fx.js g_* ve sunucu hits ile aynı zamanlama)
+  g_pence: { dur: 1.55, combos: [[0.13, 0], [0.36, 1], [0.64, 2]], fn: (t) => {   // sağ pençe, sol pençe, sıçrayıp yere pençe
+    const u = clamp01((t - 0.9) / 0.38);
+    return { yaw: -0.5 * Math.sin(Math.PI * clamp01((t - 0.2) / 0.35)) + 0.5 * Math.sin(Math.PI * clamp01((t - 0.58) / 0.35)), y: 1.5 * Math.sin(Math.PI * u) - 0.2 * Math.sin(Math.PI * clamp01((t - 1.28) / 0.3)), pitch: 0.4 * Math.sin(Math.PI * clamp01((t - 1.05) / 0.4)), fwd: 0.5 * _sm(t / 0.35) + 0.9 * _sm(u) - 1.4 * _sm((t - 1.35) / 0.25) };
+  } },
+  g_cicek: { dur: 2.0, cast: 'gcicek', fn: (t) => ({ yaw: Math.PI * 2 * (_sm(t / 0.7) + _sm((t - 1.3) / 0.45)), y: 1.1 * _sm((t - 0.15) / 0.5) * (1 - _sm((t - 1.5) / 0.35)) + 0.05 * Math.sin(t * 6) * _sm(t / 0.5) * (1 - _sm((t - 1.4) / 0.2)), pitch: 0, fwd: 0 }) },
+  g_balta: { dur: 1.8, cast: 'fsmash', fn: (t) => ({ yaw: 0, y: -0.2 * _sm(t / 0.35) * (1 - _sm((t - 0.55) / 0.2)) + 0.8 * Math.sin(Math.PI * clamp01((t - 0.55) / 0.45)) - 0.25 * Math.sin(Math.PI * clamp01((t - 1.0) / 0.45)), pitch: 0.35 * _sm((t - 0.82) / 0.18) * (1 - _sm((t - 1.15) / 0.4)), fwd: 0.4 * _sm((t - 0.7) / 0.3) * (1 - _sm((t - 1.4) / 0.35)) }) },
+  g_anka: { dur: 2.4, cast: 'storm', fn: (t) => {   // hızlanan 5 dönüş, sıçrayış, 2.1'de iniş ve anka
+    const j = clamp01((t - 1.62) / 0.48);
+    return { yaw: Math.PI * 2 * 5 * Math.pow(clamp01((t - 0.15) / 1.55), 1.25), y: 0.25 * Math.sin(Math.PI * clamp01((t - 0.15) / 1.5)) + 2.6 * Math.sin(Math.PI * Math.pow(j, 0.8)) - 0.28 * Math.sin(Math.PI * clamp01((t - 2.1) / 0.35)), pitch: 0, fwd: 0 };
   } },
   i_kesis: { dur: 1.6, jump: 1.0, jumpAt: [0.05, 1.3], spin: 5, lunge: 0.4, combos: [[0.15, 0], [0.3, 1], [0.45, 2], [0.6, 0], [0.75, 1], [0.9, 2], [1.15, 2]] },
   e_kilic: { dur: 0.85, jump: 0.7, jumpAt: [0.1, 0.75], cast: 'raise', combos: [[0.7, 2]] },
@@ -2518,7 +2530,12 @@ function applyCast(p, dt) {
   _r.crossVectors(_f, _u);
   p.model.updateMatrixWorld(true);
   const TS = t * (p.castDur || 1);   // saniye
-  if (p.castKind === 'fdans') {   // kollar yana açık hızlı dönüş
+  if (p.castKind === 'gcicek') {   // Neon Çiçek: kollar yandan göğe açılır, kapanışta göğüste birleşir, patlamada savrulur
+    const up = seg(TS, 0.1, 0.55) * (1 - seg(TS, 0.72, 0.92)), cl = seg(TS, 0.72, 0.92) * (1 - seg(TS, 1.42, 1.52)), op = seg(TS, 1.45, 1.56) * (1 - seg(TS, 1.75, 2.0));
+    rotWorld(p.bones.arm, _f, -2.2 * up - 1.5 * op); rotWorld(p.bones.armL, _f, 2.2 * up + 1.5 * op);
+    rotWorld(p.bones.arm, _r, 1.2 * cl); rotWorld(p.bones.armL, _r, 1.2 * cl); rotWorld(p.bones.fore, _r, 0.9 * cl); rotWorld(p.bones.foreL, _r, 0.9 * cl);
+    rotWorld(p.bones.spine, _r, 0.15 * up - 0.2 * cl + 0.25 * op); rotWorld(p.bones.neck, _r, 0.15 * up + 0.1 * cl);
+  } else if (p.castKind === 'fdans') {   // kollar yana açık hızlı dönüş
     const sp = seg(TS, 0.05, 0.2) * (1 - seg(TS, 1.65, 1.85));
     rotWorld(p.bones.arm, _f, -1.4 * sp); rotWorld(p.bones.armL, _f, 1.4 * sp); rotWorld(p.bones.fore, _r, -0.15 * sp); rotWorld(p.bones.spine, _r, 0.08 * sp);
   } else if (p.castKind === 'fay') {   // kılıç başın üstüne kalkar, dalışta sert iner
@@ -3564,6 +3581,10 @@ const SKILL_ICONS = {
   f_ay: '<path d="M16 3a9 9 0 1 0 5 13 7 7 0 0 1-5-13z"/><path d="m4 20 4-4"/>',
   f_ejder: '<path d="M4 18c4 1 6-3 8-5s5-1 8-5"/><path d="m16 5 4 3-1 4"/><path d="M4 12c3 0 4-2 6-3"/>',
   f_idam: '<path d="m12 2 2 5-2 4-2-4z"/><path d="m5 9 2 4-3 2z"/><path d="m19 9-2 4 3 2z"/><path d="M12 13v9"/>',
+  g_pence: '<path d="M5 3c1 7 1 12-2 18"/><path d="M12 3c1 7 1 12-2 18"/><path d="M19 3c1 7 1 12-2 18"/><path d="M8 5c0 4 0 6-1 9M15 5c0 4 0 6-1 9"/>',
+  g_cicek: '<path d="M12 21c-3-4-3-9 0-14 3 5 3 10 0 14z"/><path d="M12 21C7 20 4 16 3 9c5 1 8 5 9 12z"/><path d="M12 21c5-1 8-5 9-12-5 1-8 5-9 12z"/><path d="M12 2v2"/>',
+  g_balta: '<path d="M12 3v19"/><path d="M12 5c-3-2-6-2-8 0 1 3 1 5 0 8 3 1 6 0 8-3"/><path d="M12 5c3-2 6-2 8 0-1 3-1 5 0 8-3 1-6 0-8-3"/>',
+  g_anka: '<path d="M12 8c-3-4-7-5-10-4 1 5 4 8 8 9"/><path d="M12 8c3-4 7-5 10-4-1 5-4 8-8 9"/><path d="M12 5c2 3 2 7 0 10-2-3-2-7 0-10z"/><path d="M12 15v6M9 16l-2 4M15 16l2 4"/>',
   d_yer: '<path d="M12 2v9"/><path d="m9 8 3 3 3-3"/><path d="M3 21h18"/><path d="M7 21l2-4 2 3 2-5 2 4 2-3"/><path d="M5 17c1-2 2-3 4-3M19 17c-1-2-2-3-4-3"/>',
   d_uclu: '<path d="M3 6c5 0 9 2 12 5"/><path d="M21 8c-5 1-9 3-12 6"/><path d="M5 19 19 5"/><path d="M15 5h4v4"/>',
   d_diz: '<path d="M7 21v-6l4-3 3 2v7"/><path d="M11 12 9 6l5-2 3 5-3 3"/><path d="M17 4c2 0 4 1 4 3"/><path d="M4 21h16"/>',
@@ -5171,7 +5192,7 @@ export async function lobbyShowChar(c) {
   lobbyFlourish(true);
 }
 // seçilen karakter gösteri yapar (Metin2 gibi): ışık sütununda belirir, selam, vuruşlar, sınıfına özel beceriler; durunca kendi kendine devam eder
-const LOBBY_SKILLS = { paladin: [0, 1, 2, 3], daelithra: [3, 0, 1, 2], savasci: [1, 0, 3], ninja: [2, 0, 1], sura: [2, 0, 3], saman: [2, 1, 3], okcu: [2, 0, 3], elf: [0, 1, 2, 3], imparatorice: [0, 2, 1, 3] };
+const LOBBY_SKILLS = { elf_golge: [3, 0, 1, 2], paladin: [0, 1, 2, 3], daelithra: [3, 0, 1, 2], savasci: [1, 0, 3], ninja: [2, 0, 1], sura: [2, 0, 3], saman: [2, 1, 3], okcu: [2, 0, 3], elf: [0, 1, 2, 3], imparatorice: [0, 2, 1, 3] };
 function lobbyFlourish(appear) {
   const o = lobby.char; if (!o) return;
   const lk = (o.look && o.look.skin) || o.cls, list = SKILLS[lk] || SKILLS[o.cls] || [], order = LOBBY_SKILLS[lk] || LOBBY_SKILLS[o.cls] || [1, 0];

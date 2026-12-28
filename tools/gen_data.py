@@ -1151,6 +1151,18 @@ SKILLS['paladin'] = [
        hits=[[1.7, 0.2], [2.0, 0.2], [2.3, 0.2], [2.55, 0.4]]),
 ]
 
+# Gölge Elfi: kullanıcının pençe, çiçek ve balta modelleriyle yapılan 4 özel beceri (client/js/fx.js g_*)
+SKILLS['elf_golge'] = [
+    sk('g_pence', 'Cehennem Pençesi', 'Önüne art arda iki alevli pençe savurur; üçüncüde sıçrayıp yere dev bir pençe izi kazır. Vurduklarını yakar.', 'front', 24, 3, 8, '#ff6a1a', radius=7, mult=2.8, multLv=0.2, dot={'mult': 0.25, 'multLv': 0.02, 'sec': 4}, combo=2,
+       hits=[[0.4, 0.25], [0.78, 0.25], [1.25, 0.5]]),
+    sk('g_cicek', 'Neon Çiçek', 'Çevresinde topraktan dev bir neon çiçek açar. Taç yapraklar kafes gibi kapanıp düşmanları hapseder, sonra patlayıp yaprak yağdırır.', 'aoe', 42, 5, 14, '#ff2f92', radius=6, mult=3.4, multLv=0.24, stun=1.5, knock=2.5, combo=1,
+       hits=[[0.9, 0.35], [1.5, 0.65]]),
+    sk('g_balta', 'Ejder Baltası', 'Gökte dev bir ejder baltası belirir ve öne iner. Yer yarılır, buz mavisi dikenler fışkırır; düşmanlar sersemler.', 'aoe', 58, 6, 24, '#27e6d2', radius=5.5, ahead=4.5, mult=4.6, multLv=0.3, stun=2, knock=3, combo=2,
+       hits=[[1.0, 0.7], [1.35, 0.3]]),
+    sk('g_anka', 'Anka Dansı', 'Dönerek çevresine alev sarmalları örer, sıçrayıp yere iner; ateşten bir anka kanat açarak göğe yükselir ve her yeri yakar.', 'aoe', 88, 8, 48, '#ff3a10', radius=7.5, mult=6.2, multLv=0.4, stun=1.2, knock=3.5, dot={'mult': 0.35, 'multLv': 0.03, 'sec': 5}, combo=2,
+       hits=[[0.5, 0.15], [0.9, 0.15], [1.3, 0.2], [2.1, 0.5]]),
+]
+
 if __name__ == '__main__':
     items = build_items()
     mobs, maps = build(items)

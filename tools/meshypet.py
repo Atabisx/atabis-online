@@ -6,6 +6,7 @@ import numpy as np
 from PIL import Image
 ap = argparse.ArgumentParser(); ap.add_argument('src'); ap.add_argument('dst'); ap.add_argument('--tris', type=int, default=60000)
 ap.add_argument('--yaw', type=float, default=0); ap.add_argument('--tex', type=int, default=2048); ap.add_argument('--tex2', type=int, default=1024)
+ap.add_argument('--efekt', action='store_true', help='beceri efekti modeli: yalnız renk dokusu kalır')
 a = ap.parse_args()
 b = open(a.src, 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; j = json.loads(b[20:20 + n]); o = 28 + n
 def acc(i, k):
@@ -44,7 +45,9 @@ def tex(ref, size, q):
     g = Image.open(io.BytesIO(b[o + v.get('byteOffset', 0):o + v.get('byteOffset', 0) + v['byteLength']])).convert('RGB')
     if g.size[0] > size: g = g.resize((size, size), Image.LANCZOS)
     s = io.BytesIO(); g.save(s, 'WEBP', quality=q, method=6); images.append({'mimeType': 'image/webp', 'bufferView': view(s.getvalue())}); ref['index'] = len(images) - 1
-pb = m['pbrMetallicRoughness']; tex(pb['baseColorTexture'], a.tex, 90); 
+pb = m['pbrMetallicRoughness']
+if a.efekt: pb.pop('metallicRoughnessTexture', None); m.pop('normalTexture', None); m.pop('emissiveTexture', None)
+tex(pb['baseColorTexture'], a.tex, 90); 
 if 'metallicRoughnessTexture' in pb: tex(pb['metallicRoughnessTexture'], a.tex2, 85) 
 if 'normalTexture' in m: tex(m['normalTexture'], a.tex2, 88)
 if 'emissiveTexture' in m: tex(m['emissiveTexture'], a.tex2, 88)

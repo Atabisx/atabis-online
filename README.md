@@ -2657,3 +2657,8 @@ Sunucu etkinliği: geri sayım → meteor düşüşü → parçalanma → krater
 ### 9.383 Alev Savaşçısı Zırhı ve zırh düzeltmeleri
 - **Alev Savaşçısı Zırhı** `zirh_alev` (Sv. 93, Emberflame Warrior; metin taşından, bütün sınıflar). Yakanın içindeki boyun kütüğü giyilmez.
 - Düzeltme: çizmenin ucu etek sayıldığı için koşarken uzuyordu (Mavi Alev, Kızıl Haçlı, Gök Büyücüsü, Kan Şövalyesi). Ayak boyu artık karakterin kendi ayağından ölçülür; üst kol en çok 1,25 kat genişler.
+
+### 9.384 Gölge Elfi'ne kendi becerileri
+- Gölge Elfi artık Suikastçı becerilerini değil kendi dört becerisini kullanır (`skills.json` `elf_golge`, kaynak `tools/gen_data.py`): **Cehennem Pençesi** `g_pence`, **Neon Çiçek** `g_cicek`, **Ejder Baltası** `g_balta`, **Anka Dansı** `g_anka`. Eski becerilere verilen puanlar girişte kendiliğinden iade edilir.
+- Modeller: `client/models/fx/` cehennem_pence, neon_cicek, ejder_balta (`tools/meshypet.py --efekt`: yalnız renk dokusu). Anka modelsiz, kodla çizilir (`phoenix`, `featherMat`).
+- Efektler `fx.js` sonunda (`golgePence`, `golgeCicek`, `golgeBalta`, `golgeAnka`); taç yaprakları gölgelendiricide bükülür (`uBend`), modeller yırtılarak belirir (`uWipe`), yanarak silinir (`uErase`). Hareketler `game.js` `MOVES.g_*`, sesler `audio.js` `elfSound`; vuruş anları sunucudaki `hits` ile aynıdır.

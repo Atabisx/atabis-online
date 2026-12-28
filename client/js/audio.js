@@ -411,6 +411,20 @@ function fireSound(key, v) {
     whoosh(1.62, 7000, 0.3); boom(1.7, 100, 0.7); roar(1.7, 0.9, 0.25, 500, 5000);
   }
 }
+// Gölge Elfi becerileri
+function elfSound(key, v) {
+  const rip = (t, vol = 0.32) => { noise({ t: t - 0.04, dur: 0.16, vol: vol * v, type: 'highpass', f0: 9000, f1: 1500, q: 1 }); for (let i = 0; i < 3; i++) noise({ t: t + i * 0.03, dur: 0.09, vol: vol * 0.7 * v, f0: 5000 - i * 900, f1: 700, q: 4 }); };
+  const boom = (t, f0 = 100, vol = 0.6) => { tone({ type: 'sine', f0, f1: 25, t, dur: 1.2, vol: vol * v }); noise({ t, dur: 0.9, vol: 0.42 * v, f0: 3600, f1: 80, q: 1 }); };
+  const roar = (t, d, vol = 0.2) => noise({ t, dur: d, vol: vol * v, f0: 350, f1: 3500, q: 1.5 });
+  const bell = (t, n, vol = 0.1, d = 1.2) => { tone({ type: 'sine', f0: NOTE(n), t, dur: d, vol: vol * v }); tone({ type: 'sine', f0: NOTE(n + 12), t, dur: d * 0.6, vol: vol * 0.4 * v }); };
+  if (key === 'g_pence') { rip(0.4); roar(0.4, 0.4, 0.16); rip(0.78, 0.36); roar(0.78, 0.4, 0.18); rip(1.22, 0.45); boom(1.25, 95, 0.65); roar(1.27, 1.2, 0.26); }
+  else if (key === 'g_cicek') { [0, 3, 7, 10, 14].forEach((n, i) => bell(0.1 + i * 0.11, 69 + n, 0.08)); noise({ t: 0.1, dur: 0.6, vol: 0.14 * v, f0: 500, f1: 5000, q: 2 });
+    rip(0.88, 0.34); tone({ type: 'square', f0: 700, f1: 180, t: 0.88, dur: 0.2, vol: 0.1 * v, filter: 2600 }); tone({ type: 'sawtooth', f0: 110, f1: 520, t: 0.95, dur: 0.55, vol: 0.09 * v, filter: 1800 }); boom(1.5, 115, 0.6); [81, 85, 88].forEach((n, i) => bell(1.52 + i * 0.07, n, 0.1, 1.5)); }
+  else if (key === 'g_balta') { tone({ type: 'sawtooth', f0: 55, f1: 170, t: 0.05, dur: 0.75, vol: 0.13 * v, filter: 900 }); bell(0.3, 50, 0.12, 1.4); noise({ t: 0.72, dur: 0.28, vol: 0.4 * v, type: 'highpass', f0: 1500, f1: 7000, q: 1 });
+    boom(1.0, 72, 0.95); tone({ type: 'square', f0: 60, f1: 27, t: 1.0, dur: 0.9, vol: 0.2 * v, filter: 420 }); bell(1.0, 62, 0.14, 1.6); boom(1.35, 105, 0.45); }
+  else { [0.5, 0.9, 1.3].forEach((t, i) => { rip(t, 0.24); roar(t, 0.45, 0.15 + i * 0.03); }); roar(0.1, 1.9, 0.12); tone({ type: 'sawtooth', f0: 90, f1: 360, t: 0.2, dur: 1.8, vol: 0.07 * v, filter: 1500 });
+    boom(2.1, 85, 0.9); roar(2.1, 1.4, 0.32); tone({ type: 'sawtooth', f0: 700, f1: 1500, t: 2.12, dur: 0.35, vol: 0.09 * v, filter: 4000 }); tone({ type: 'sawtooth', f0: 1500, f1: 600, t: 2.45, dur: 0.7, vol: 0.08 * v, filter: 3500 }); }   // anka çığlığı
+}
 // Paladin savaşçı becerileri
 function warriorSound(key, v) {
   const sh = (t, f1 = 8000, f2 = 1200, vol = 0.22) => noise({ t, dur: 0.16, vol: vol * v, type: 'highpass', f0: f1, f1: f2, q: 1 });
@@ -452,6 +466,7 @@ export function skill(sk, pos) {
   if (sk.target !== 'self' && sk.target !== 'heal') play(pick('qi', 3), 0.42 * v, 0.06, sk.target === 'aoe' ? 0.85 : 1);   // Qi katmanı: asıl beceri sesinin üstüne
   if (sk.key === 'd_firtina') { stormSound(v); return; }
   if (/^f_(dans|ay|ejder|idam)$/.test(sk.key)) { warriorSound(sk.key, v); return; }
+  if (/^g_(pence|cicek|balta|anka)$/.test(sk.key)) { elfSound(sk.key, v); return; }
   if (/^d_(yer|uclu|diz)$/.test(sk.key)) { fireSound(sk.key, v); return; }
   if (sk.key[0] === 'i' && bladeSound(sk.key, v)) return;
   if (shamanSound(sk.key, v)) return;
