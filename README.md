@@ -2653,3 +2653,7 @@ Sunucu etkinliği: geri sayım → meteor düşüşü → parçalanma → krater
 ### 9.382 Dört zırh daha
 - `tools/armorwear.py` ile: **Kara Haçlı Paltosu** `zirh_hacli` (Sv. 78, Dark Crusader Vestments), **Gök Büyücüsü Pelerini** `zirh_buyucu` (83, Ethereal Enchanter's Attire; dosyadaki küçük ikinci kopya atıldı), **Kızıl Haçlı** `zirh_kizilhac` (88, Crimson Crusader), **Kan Şövalyesi** `zirh_kanli` (98, Blood Knight). Metin taşından düşer, bütün sınıflar giyer.
 - FBX + PNG paketi: `tools/fbxraw.py` ham GLB yapar. Ayak ucu baldır kadar şişirilmez (koşarken uzuyordu). Yeni zırh ve Fırtına silahlarının simgeleri aydınlatıldı (`KOYU_ZIRH`).
+
+### 9.383 Alev Savaşçısı Zırhı ve zırh düzeltmeleri
+- **Alev Savaşçısı Zırhı** `zirh_alev` (Sv. 93, Emberflame Warrior; metin taşından, bütün sınıflar). Yakanın içindeki boyun kütüğü giyilmez.
+- Düzeltme: çizmenin ucu etek sayıldığı için koşarken uzuyordu (Mavi Alev, Kızıl Haçlı, Gök Büyücüsü, Kan Şövalyesi). Ayak boyu artık karakterin kendi ayağından ölçülür; üst kol en çok 1,25 kat genişler.

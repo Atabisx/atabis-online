@@ -15,7 +15,8 @@ C = {'lav': dict(hips=(0, .30, 0), neck=(0, 1.62, -.04), arm=[(.55, 1.45, -.07),
      'hacli': dict(hips=(0, 1.17, .05), neck=(0, 1.72, .02), arm=[(.21, 1.62, .0), (.45, 1.42, .0)], fore=[(.45, 1.42, .0), (.72, 1.24, .02)], half=.235, depth=.19, zc=.08, armX=.19, armY=1.50, armD=(.16, .14), skirtY=1.17, long=1, hand=1.2, glow=.9),
      'kizilhac': dict(hips=(0, 1.15, .0), neck=(0, 1.72, -.03), arm=[(.24, 1.68, -.04), (.33, 1.38, -.05)], fore=[(.33, 1.38, -.05), (.40, 1.12, .0)], leg=[(.11, 1.05, -.02), (.15, .58, -.02), (.18, .10, -.07)], half=.20, depth=.14, zc=0, armX=.17, armY=1.52, armD=(.11, .088), skirtY=1.10, hand=1.02, legR=.115, legTop=.93, knee=.58, glow=.3),
      'kanli': dict(hips=(0, 1.13, .0), neck=(0, 1.70, -.05), arm=[(.22, 1.68, -.06), (.32, 1.36, -.05)], fore=[(.32, 1.36, -.05), (.39, 1.12, .0)], leg=[(.10, 1.03, -.02), (.17, .62, -.02), (.20, .12, -.07)], half=.20, depth=.15, zc=-.01, armX=.17, armY=1.50, armD=(.12, .10), skirtY=1.06, hand=1.02, legR=.125, legTop=.93, knee=.62, glow=.3),
-     'buyucu': dict(hips=(0, 1.20, .0), neck=(0, 1.72, -.0), arm=[(.18, 1.66, -.02), (.235, 1.36, -.02)], fore=[(.235, 1.36, -.02), (.27, 1.12, .02)], leg=[(.09, 1.10, .0), (.13, .60, .0), (.17, .12, -.02)], half=.165, depth=.14, zc=0, armX=.15, armY=1.60, armD=(.10, .085), only='R', skirtY=1.20, long=1, hand=.97, handX=.20, legR=.075, legTop=.85, knee=.60, shift=.245, single=1, glow=.35)}
+     'buyucu': dict(hips=(0, 1.20, .0), neck=(0, 1.72, -.0), arm=[(.18, 1.66, -.02), (.235, 1.36, -.02)], fore=[(.235, 1.36, -.02), (.27, 1.12, .02)], leg=[(.09, 1.10, .0), (.13, .60, .0), (.17, .12, -.02)], half=.165, depth=.14, zc=0, armX=.15, armY=1.60, armD=(.10, .085), only='R', skirtY=1.20, long=1, hand=.97, handX=.20, legR=.075, legTop=.85, knee=.60, shift=.245, single=1, glow=.35),
+     'alev': dict(hips=(0, 1.16, .0), neck=(0, 1.73, -.03), arm=[(.215, 1.615, -.03), (.48, 1.615, -.03)], fore=[(.48, 1.615, -.03), (.735, 1.615, -.02)], leg=[(.13, 1.08, .0), (.175, .585, .01), (.205, .18, -.06)], half=.215, depth=.16, zc=-.02, armX=.215, skirtY=1.12, hand=1.02, legR=.108, legTop=.95, knee=.585, omuz=(1.70, 1.725, .42), armLo=1.50, boyun=(1.64, .085, -.02), glow=.5)}
 j, im, P, N, U, T, *_ = M.read(sys.argv[1]); P = P.astype(float); c = C[sys.argv[3]]; ix = {k: i for i, k in enumerate(SEG)}; ss = lambda v, a, b: (lambda t: t * t * (3 - 2 * t))(np.clip((v - a) / (b - a), 0, 1))
 if 'shift' in c: P[:, 0] += c['shift']
 if 'single' in c:   # dosyada zırhın küçük bir kopyası daha var: yalnız büyük parça kalır
@@ -40,7 +41,8 @@ for S, sg in (('L', x > 0), ('R', x <= 0)):
         f = 1 if 'fore' not in c else ss(a_t, .85, 1.15); a = ss(np.abs(x), c['armX'] - .035 * H, c['armX'] + .035 * H) * (y > c['hips'][1] - (.1 if 'fore' in c else -.05) * H) * sg
         if sys.argv[3] == 'nobetci': a = np.where((np.minimum(a_d, seg(*c['fore'])[1]) < .15) & (np.abs(x) > .19), ss(a_t, -.12, .16), 0) * ((y > c['hips'][1]) | (np.abs(x) > .56)) * sg
         if 'armD' in c: a = ((y > c['armY']) & (np.abs(x) > c['armX']) | (a_d < c['armD'][0]) & (np.abs(x) > c['armX']) | (seg(*c['fore'])[1] < c['armD'][1])) * ss(a_t, -.12, .16) * (y > c['hips'][1] - .12 * H if c.get('hand', 0) > 1.1 else True) * sg
-        if sys.argv[3] == 'azur': a = a * (1 - ss(y, 1.655, 1.68) * (np.abs(x) < .40))   # alevli omuzluk gövdeyle durur, kolla yana yatmaz
+        if sys.argv[3] == 'azur' or 'omuz' in c: o0, o1, ox = c.get('omuz', (1.655, 1.68, .40)); a = a * (1 - ss(y, o0, o1) * (np.abs(x) < ox))   # alevli omuzluk gövdeyle durur, kolla yana yatmaz
+        if 'armLo' in c: a = a * ss(y, c['armLo'] - .03, c['armLo'] + .02)   # göğsün yanı kola yapışmasın
         W[:, 0] *= 1 - a; W[:, ix['arm' + S]] = a * (1 - f if 'fore' in c else 1); W[:, ix['fore' + S]] = a * f if 'fore' in c else 0
     if 'armD' in c and c['hand'] < 1.1:   # kolun ucundaki el: gövdeye/eteğe yapışmasın
         f0, f1 = np.array(c['fore'][0], float), np.array(c['fore'][1], float); tt = seg(f0, f1)[0]; hd = seg(f1, f1 + (f1 - f0) * .85 + [.01, 0, .03])[1]; H_ = sg & (tt > c['hand']) & (hd < .10) & (np.abs(x) > c.get('handX', .30))
@@ -55,14 +57,16 @@ if 'parts' in c:
             W[m, 0] = (hipw)[m]
 elif 'leg' in c or 'skirtY' in c:
     legs = np.zeros(len(Q), bool)
+    cloth = np.hypot(np.abs(x) - (c['leg'][2][0] if 'leg' in c else 0), 0) > .11   # uzun eteğin yere değen kenarı ayak sayılmaz
     if 'legR' in c:   # bol eteğin içindeki bacak zırhı
-        for S, s in (('L', 1), ('R', -1)): t, d = seg(c['leg'][0], c['leg'][2]); m = (s * x > 0) & (d < c['legR'] + .0) & (y < c['legTop']) | (s * x > 0) & (y < .10) & (d < .2); legs |= m; ky = c.get('knee', .60); kn = ss(-y, -ky - .06, -ky + .06); W[m] = 0; W[m, ix['up' + S]] = 1 - kn[m]; W[m, ix['leg' + S]] = kn[m]
+        for S, s in (('L', 1), ('R', -1)): t, d = seg(c['leg'][0], c['leg'][2]); m = (s * x > 0) & (d < c['legR'] + .0) & (y < c['legTop']) | (s * x > 0) & (y < (.13 if 'knee' in c else .10)) & (np.hypot(s * x - c['leg'][2][0], z - c['leg'][2][2]) < .36) & (~cloth if c.get('long') else True); m |= (s * x > 0) & (y < .50) & ('long' not in c); legs |= m; ky = c.get('knee', .60); kn = ss(-y, -ky - .06, -ky + .06); W[m] = 0; W[m, ix['up' + S]] = 1 - kn[m]; W[m, ix['leg' + S]] = kn[m]
     m = (y < c['skirtY'] + .04 * H) & ~legs & (W[:, 0] > .5); f = ss(-y, -c['skirtY'] - .04 * H, -c['skirtY'] + .04 * H); W[m, ix['skirt']] = f[m]; W[m, 0] = 1 - f[m]
 if 'leg' in c:   # bilekten aşağısı ayakla döner
     for S in 'LR': f = ss(-y, -c['leg'][2][1] - .03 * H, -c['leg'][2][1] + .02 * H); W[:, ix['foot' + S]] = W[:, ix['leg' + S]] * f; W[:, ix['leg' + S]] *= 1 - f
 if 'parts' not in c and not c.get('exploded'):
     dg = np.asarray(G.sum(1)).ravel().clip(1); hard = W[:, ix['yok']] > 0
     for _ in range(3): W2 = .5 * W + .5 * (G @ W) / dg[:, None]; W2[:, ix['yok']] = 0; W = np.where(hard[:, None], W, W2 / W2.sum(1, keepdims=True).clip(1e-6))
+if 'boyun' in c: put((y > c['boyun'][0]) & (np.hypot(x, z - c['boyun'][2]) < c['boyun'][1]), 'yok')   # yakanın içindeki boyun kütüğü
 if 'armD' in c and 'single' not in c:   # el kesilince boşta kalan kırıntılar
     bad = W[:, ix['yok']] > .4; k = ~(bad[e[:, 0]] | bad[e[:, 1]]); _, l2 = connected_components(coo_matrix((np.ones(k.sum()), (e[k, 0], e[k, 1])), shape=(len(Q),) * 2), False); n2 = np.bincount(l2); put((n2[l2] < 150) & (np.abs(x) > .28) & (y < c['hips'][1] + .05) & (W[:, ix['skirt']] + W[:, 0] > .5), 'yok')
 W /= W.sum(1, keepdims=True).clip(1e-6); o = M.Out(j, im); ms = o.mesh(P, N, U, T, W[inv]); mir = lambda q: [-q[0], q[1], q[2]]; sg = {}

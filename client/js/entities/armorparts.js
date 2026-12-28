@@ -147,10 +147,21 @@ function fitWear(src, model, C) {
   const limb = (nm, ia, ib) => {
     const q = W.seg[nm]; if (!q) return; const a = v3(q[0]), b = v3(q[1]), A = mk(a, b, Z), B = mk(P(ia), P(ib), F), sl = P(ia).distanceTo(P(ib)) / a.distanceTo(b), si = W.segs.indexOf(nm), rr = [], t = V();
     for (let i = 0; i < n; i++) { if (JI.getX(i) !== si || JW.getX(i) < 0.8) continue; t.fromBufferAttribute(P0, i).sub(a); const k = t.dot(A.y); if (k < 0 || k > a.distanceTo(b)) continue; rr.push(t.addScaledVector(A.y, -k).length()); }
-    rr.sort((x, y) => x - y); const r0 = rr.length ? rr[Math.floor(rr.length * 0.25)] : 0.05, rc = cl(radial(ia, P(ia), P(ib), 0.8), 0.05 * u, 0.24 * u), sr = cl(rc * 1.12 / r0, 0.8 * su, 1.7 * su);
+    rr.sort((x, y) => x - y); const r0 = rr.length ? rr[Math.floor(rr.length * 0.25)] : 0.05, rc = cl(radial(ia, P(ia), P(ib), 0.8), 0.05 * u, 0.24 * u), sr = cl(rc * 1.12 / r0, 0.8 * su, (/^arm/.test(nm) ? 1.25 : 1.7) * su);   // üst kol balon gibi şişmesin
     frames[nm] = { A, B, s: [sr, /^arm/.test(nm) ? Math.min(sl, 1.35 * su) : sl, sr], dz: 0 };
   };
-  for (const [sd, X] of [['L', I.L], ['R', I.R]]) { limb('arm' + sd, X.arm, X.fore); limb('fore' + sd, X.fore, X.hand); limb('up' + sd, X.up, X.leg); limb('leg' + sd, X.leg, X.foot); const f = frames['leg' + sd]; if (f) frames['foot' + sd] = { ...f, s: [Math.min(f.s[0], 1.15 * su), f.s[1], Math.min(f.s[2], 1.1 * su)] }; }   // ayak ucu baldır kadar şişirilmez
+  // ayak: boyu ve bilek yüksekliği karakterin kendi ayağından ölçülür (yoksa koşarken çizme ucu uzar)
+  const foot = (sd, X) => {
+    const f = frames['leg' + sd]; if (!f) return; const fi = W.segs.indexOf('foot' + sd), t = V(), al = [], ak = P(X.foot), cz = [], cy = []; let ay = 1e9;
+    for (let i = 0; i < n; i++) if (JI.getX(i) === fi && JW.getX(i) > 0.8) { t.fromBufferAttribute(P0, i); al.push(t.z - W.seg['leg' + sd][1][2]); ay = Math.min(ay, t.y); }
+    const G = C.body.geometry, gp = G.attributes.position, gi = G.attributes.skinIndex, gw = G.attributes.skinWeight, kid = new Set([X.foot]); C.body.skeleton.bones.forEach((b, i) => { if (b.parent && b.parent === C.body.skeleton.bones[X.foot]) kid.add(i); });
+    for (let i = 0; i < gp.count; i++) { let w = 0; for (let k = 0; k < 4; k++) if (kid.has(gi.getComponent(i, k))) w += gw.getComponent(i, k); if (w > 0.6) { t.fromBufferAttribute(gp, i).sub(ak); cz.push(t.dot(F)); cy.push(-t.dot(U)); } }
+    const q = (a, p) => { a.sort((x, y) => x - y); return a.length ? a[Math.floor((a.length - 1) * p)] : 0; }, aL = q(al, 0.97), cL = q(cz, 0.95), cH = q(cy, 0.97), aH = W.seg['leg' + sd][1][1] - ay;
+    const cap = 1.15 * su, sz = cz.length > 20 && aL > 0.01 ? cl(cL * 1.12 / aL, 0.55 * su, cap) : cap, sy = cy.length > 20 && aH > 0.01 ? cl(cH * 1.04 / aH, 0.5 * su, 1.3 * su) : f.s[1];
+    const o = f.B.o.clone().addScaledVector(f.B.y, W.seg['leg' + sd][0] ? v3(W.seg['leg' + sd][0]).distanceTo(v3(W.seg['leg' + sd][1])) * f.s[1] : 0);
+    frames['foot' + sd] = { A: { ...f.A, o: v3(W.seg['leg' + sd][1]) }, B: { ...f.B, o }, s: [Math.min(f.s[0], cap), sy, sz], dz: 0 };
+  };
+  for (const [sd, X] of [['L', I.L], ['R', I.R]]) { limb('arm' + sd, X.arm, X.fore); limb('fore' + sd, X.fore, X.hand); limb('up' + sd, X.up, X.leg); limb('leg' + sd, X.leg, X.foot); foot(sd, X); }
   const sp = [I.hips, I.sp, I.sp1, I.sp2, I.neck], spt = sp.map((b) => P(b).sub(Ph).dot(U) / H);
   const bone = { armL: I.L.arm, foreL: I.L.fore, armR: I.R.arm, foreR: I.R.fore, upL: I.L.up, legL: I.L.leg, footL: I.L.foot, upR: I.R.up, legR: I.R.leg, footR: I.R.foot };
   const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), si = new Uint16Array(n * 4), sw = new Float32Array(n * 4), drop = new Uint8Array(n), q = V(), r = V(), nn = V(), acc = V(), na = V();
