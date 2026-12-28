@@ -94,14 +94,14 @@ const BONUS_TYPES = {
 for (const c of CLASS_KEYS_BONUS()) BONUS_TYPES['vs_' + c] = { name: CLS_NAMES[c] + ' Karşı Güç', unit: '%', grades: pct(3, 6, 9, 12, 15), slots: [] };
 // yaratık türleri ve elementleri (Metin2'deki hayvan / şeytan / mistik / ork / ölümsüz ayrımı)
 const MOB_RACE = {
-  hayvan: ['fildisi_tarantula', 'kurt_orumcek', 'zumrut_orumcek', 'kobra', 'kkaplan', 'kertyavru', 'sisorumcek', 'golgekurt', 'kayaakrep', 'kumakrep', 'colkurt', 'kurbaga', 'karkurt', 'buzayi', 'mastodont', 'atesbocek', 'korkurt', 'lb_ates', 'lb_sirtlan', 'kb_leopar', 'kb_mamut', 'col_kurbaga', 'col_kaplumbaga', 'yeti'],
+  hayvan: ['dev_domuz', 'ates_akrebi', 'fildisi_tarantula', 'kurt_orumcek', 'zumrut_orumcek', 'kobra', 'kkaplan', 'kertyavru', 'sisorumcek', 'golgekurt', 'kayaakrep', 'kumakrep', 'colkurt', 'kurbaga', 'karkurt', 'buzayi', 'mastodont', 'atesbocek', 'korkurt', 'lb_ates', 'lb_sirtlan', 'kb_leopar', 'kb_mamut', 'col_kurbaga', 'col_kaplumbaga', 'yeti'],
   olumsuz: ['mumya', 'karasovalye', 'iskelet', 'hayalet', 'karaasker', 'karakomutan', 'ayazruhu'],
   seytan: ['iblismuhafiz', 'alevib', 'ej_demon', 'zej_golge', 'ej_cadi', 'buyucu', 'hiclik', 'gargoyl', 'dunyaboss'],
   mistik: ['ayaz_muhafizi', 'tasgolem', 'camur', 'kristalgolem', 'lavgolem', 'kb_golem', 'zkralice', 'kb_buz', 'gencejder', 'ejdermuhafiz', 'ejderbuyucu'],
   ork: ['haydut', 'lb_uzayli'],
 };
 const MOB_ELEM = {
-  ates: ['kertyavru', 'atesbocek', 'lavgolem', 'korkurt', 'alevib', 'lb_ates', 'dunyaboss', 'ej_demon', 'iblismuhafiz', 'gencejder'],
+  ates: ['ates_akrebi', 'kertyavru', 'atesbocek', 'lavgolem', 'korkurt', 'alevib', 'lb_ates', 'dunyaboss', 'ej_demon', 'iblismuhafiz', 'gencejder'],
   ruzgar: ['ayaz_muhafizi', 'karkurt', 'buzayi', 'yeti', 'kb_buz', 'kb_leopar', 'kb_mamut', 'kb_golem', 'kristalgolem', 'sisorumcek'],
   simsek: ['ejdermuhafiz', 'gargoyl', 'lb_uzayli', 'karakomutan'],
   buyu: ['buyucu', 'ejderbuyucu', 'hayalet', 'hiclik', 'ej_cadi', 'zej_golge', 'ayazruhu', 'zkralice'],

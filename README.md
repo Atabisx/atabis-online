@@ -2644,3 +2644,8 @@ Sunucu etkinliği: geri sayım → meteor düşüşü → parçalanma → krater
 ### 9.380 Beş yeni zırh, bütün parçaları karaktere oturur
 - Yeni zırhlar (bütün sınıflar, metin taşından düşer): **Gölge Diş** `zirh_fang` (Sv. 75, Shadowfang), **Kızıl Nöbetçi** `zirh_nobetci` (80, Crimson Sentinel), **Mor Şimşek** `zirh_simsek` (85, Lightning Leather), **Mavi Alev** `zirh_azur` (90, Azure Flame), **Lav Lordu** `zirh_lav` (95, Balrog Cinderplate).
 - **Yeni giydirme:** `tools/armorwear.py` her köşeye vücut parçasını (gövde, kol, önkol, uyluk, baldır, ayak, etek) yazar; `fitWear` (armorparts.js) bunları karakterin aynı kemiğine, onun ölçüsünde taşır. Omuzluk, kolluk, pantolon, çizme ve etek de görünür. Kask ve eldiven parmakları giyilmez (yüz ve el karakterin kendisi kalır). Eski zırhlar eski yolla devam eder.
+
+### 9.381 İki boss, iki binek, altı silah
+- **Dev Yaban Domuzu** `dev_domuz` (Sv. 86, Boss Vadisi; çizgi boyunca hücum eder) ve **Ateş Akrebi** `ates_akrebi` (Sv. 80, Volkan Metin Ovası'nda 2 tane; ateş yetenekleri): `tools/beastrig.py`. Domuz kendi Meshy iskeletini kullanır, akrebin iskeleti burada kurulur. Klipler: Idle, Walk, Run, Atk, Atk2, Hit, Roar, Death. Boss Vadisi'nde artık dört tür boss üçer tane.
+- **Kar Kaplanı** (`karkaplan_muhru`, binek `karkaplan`; Domuz ve Ayaz Muhafızı'ndan %5) ve **Tüylü Koşucu** (`tuylu_muhru`, binek `tuylu`; Akrep ve Zümrüt Örümcek'ten %5): `tools/mountrig.py`. Kaplanın ön ayakları arasında yere sarkan zincir adımda gerildiği için kesildi. GM'ye birer kez verilir.
+- **Fırtına silahları** (Elemental Warlord Arsenal; `tools/cephane.py` + `bottles.py`), metin taşından: Kızıl/Gölge/Altın Fırtına Kılıcı (75/85/95, bütün sınıflar), Alaca/Altın/Mor Fırtına Baltası (80/90/99, Şövalye ve Lanetli).

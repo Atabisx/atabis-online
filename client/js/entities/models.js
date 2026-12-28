@@ -78,6 +78,8 @@ export const MOB_MODELS = {
   humanity: { kind: 'skel', size: 9.0, clips: { idle: 'Btl_Std01', walk: 'Btl_Walk01', run: 'Btl_Run01', atk: ['Btl_Atk01', 'Btl_Atk02', 'Btl_Atk03', 'Btl_Atk04', 'Btl_Skl01', 'Btl_Skl02', 'Btl_Skl03', 'Btl_Skl04', 'Btl_Skl05', 'Btl_Skl06', 'Btl_Skl07', 'Btl_Skl08'], hit: 'Dmg_Hit01', die: 'Dmg_Die01', roar: 'Btl_Int01' }, walkRate: 1.0 },   // Humanity (Mir4 Kara Ejder; boss, tüm klipler)
   orman_samani: { kind: 'skel', size: 2.0, clips: { idle: 'Idle', walk: 'Walk', run: 'Walk', atk: 'Attack' }, walkRate: 1.0 },   // Orman Şamanı (evcil)
   fildisi_tarantula: { kind: 'skel', size: 4.2, clips: { idle: 'Idle', walk: 'Walk', run: 'Run', atk: ['Atk', 'Spit'], hit: 'Hit', die: 'Death', roar: 'Roar' }, walkRate: 1.1 },   // Fildişi Tarantula (Dağ Konağı Köyü): tools/spiderrig.py --fang
+  dev_domuz: { kind: 'skel', size: 3.4, clips: { idle: 'Idle', walk: 'Walk', run: 'Run', atk: ['Atk', 'Atk2'], hit: 'Hit', die: 'Death', roar: 'Roar' }, walkRate: 1.1 },   // Dev Yaban Domuzu (Boss Vadisi): tools/beastrig.py --kind domuz
+  ates_akrebi: { kind: 'skel', size: 3.0, clips: { idle: 'Idle', walk: 'Walk', run: 'Run', atk: ['Atk', 'Atk2'], hit: 'Hit', die: 'Death', roar: 'Roar' }, walkRate: 1.1 },   // Ateş Akrebi (Volkan Metin Ovası): tools/beastrig.py --kind akrep
   kurt_orumcek: { kind: 'skel', size: 3.4, clips: { idle: 'Idle', walk: 'Walk', run: 'Run', atk: ['Atk', 'Spit'], hit: 'Hit', die: 'Death', roar: 'Roar' }, walkRate: 1.2 },   // Dev Kurt Örümceği (Boss Vadisi): tools/spiderrig.py --wolf
   zumrut_orumcek: { kind: 'skel', size: 2.9, clips: { idle: 'Idle', walk: 'Walk', run: 'Run', atk: ['Atk', 'Spit'], hit: 'Hit', die: 'Death', roar: 'Roar' }, walkRate: 1.25 },   // Zümrüt Zehir Örümceği (Boss Vadisi): tools/spiderrig.py iskeleti ve klipleri
   firtina_yarasa: { kind: 'skel', size: 1.9, fixScale: 1.75, clips: { idle: 'Idle', walk: 'Fly', run: 'Fly', atk: 'Attack' }, walkRate: 1.1 },   // Fırtına Yarasası (evcil; Stormfang Bat): tools/batrig.py iskeleti ve klipleri
@@ -595,6 +597,8 @@ export const MOUNTS = {
   raptor: { file: 'raptor_binek', spec: { kind: 'quad', size: 1.5, legTop: 0.55, head: 0.2, tail: 0.12, freq: 9, amp: 0.22 }, riderY: 0.3, riderZ: 0.5, spread: 0.45 },   // Avcı Raptor: iki ayaklı, kalçası yerden ~1 m
   savasati: { file: 'tekboynuz', spec: { kind: 'skel', size: 1.75, clips: { idle: 'Idle', walk: 'Idle', run: 'Idle', atk: 'Idle' }, walkRate: 1.0, gait: { fl: ['LThigh', 'LForeleg'], fr: ['RThigh', 'RForeleg'], bl: ['BLThigh', 'BLThigh2'], br: ['BRThigh', 'BRThigh2'], amp: 0.5, flex: 0.9, freq: 8 } }, riderY: 0.45, riderZ: -0.05, spread: 0.35, offX: 0.056 },   // Kızıl Savaş Atı (boss'tan düşer)
   korat: { file: 'kor_savasati', spec: { ...MOB_MODELS.kor_savasati, size: 2.2 }, riderY: 0.72, riderZ: -0.13, spread: 0.6 },   // Kor Savaş Atı (Emberbound Warhorse): kendi eyeri var, oturma yeri yerden ~1,55 m
+  karkaplan: { file: 'kar_kaplani', spec: { kind: 'skel', size: 1.55, clips: { idle: 'Idle', walk: 'Walk', run: 'Run', atk: 'Atk', hit: 'Hit', roar: 'Roar' }, walkRate: 1.0 }, riderY: 0.36, riderZ: 0.05, spread: 1.15 },   // Kar Kaplanı (Snow Tiger): kendi eyeri; tools/mountrig.py kaplan
+  tuylu: { file: 'tuylu_kosucu', spec: { kind: 'skel', size: 2.09, clips: { idle: 'Idle', walk: 'Walk', run: 'Run', atk: 'Atk', hit: 'Hit', roar: 'Roar' }, walkRate: 1.0 }, riderY: 0.52, riderZ: 0.42, spread: 0.55 },   // Tüylü Koşucu (Raumerdor): tools/mountrig.py kus
   anka: { file: 'anka', spec: { kind: 'anka', size: 4.6 }, riderY: 0.69, riderZ: 0, spread: 0.5, fly: 3.4 },   // Anka Kuşu: statik model, kanatlar/kuyruk kodla çırpılır
   ejder: { file: 'sakura_ejder', spec: { kind: 'skel', size: 3.6, clips: { idle: 'Idle', walk: 'Walk', run: 'Run', fire: 'Fire', roar: 'Roar', hit: 'Beaten' }, stripTracks: /(Hips|Spine|Neck|neck_|Head|jaw|tongue|eye_)/, walkRate: 1.0, pitch: 0.6, pitchY: 1.3 }, riderY: 1.75, riderZ: -0.3, spread: 0.6, offX: 0.45, fly: 4.2 },   // Sakura Ejderi: uçan binek (boss'tan düşer)
   leviathan: { file: 'leviathan', spec: { kind: 'skel', size: 7, clips: { idle: 'B_Idle01_1', walk: 'B_Idle01_1', run: 'B_Idle01_1', fire: 'B_AtkWaterBall01', roar: 'B_AtkEnergyCharge01_1', hit: 'B_AtkTailWhip01' }, walkRate: 1.0, pitch: 1.4, pitchY: 3.0 }, riderY: 3.4, riderZ: 0.3, spread: 0.5, fly: 3.0 },   // Leviathan (FF7 Remake): su ejderi, uçan binek
@@ -647,6 +651,13 @@ export const ITEM_MODELS = {
   diken_asa: { grip: 0.42, len: 1.65, center: true },   // Diken Kraliçesi'nin kendi asası (tools/charmeshy.py)
   daelithra_kilic: { grip: 0.1, len: 1.5, center: true },
   golge_hancer: { grip: 0.24, len: 0.62, center: false },   // Gölge Elf'in kendi eğri hançeri (tools/posechar.py --weapon)
+  // Elemental Warlord Arsenal (tools/cephane.py + bottles.py)
+  firtina_kizil: { grip: 0.13, len: 1.25, center: true },
+  firtina_golge: { grip: 0.13, len: 1.25, center: true },
+  firtina_altin: { grip: 0.13, len: 1.25, center: true },
+  firtina_balta_alaca: { grip: 0.28, len: 1.35, center: true },
+  firtina_balta_altin: { grip: 0.28, len: 1.35, center: true },
+  firtina_balta_mor: { grip: 0.28, len: 1.35, center: true },
   buz_balta: { grip: 0.2, len: 1.05 },
   katana: { grip: 0.13, len: 1.15, center: true },
   runik_kilic: { grip: 0.13, len: 1.15, center: true },

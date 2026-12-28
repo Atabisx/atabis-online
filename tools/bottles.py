@@ -12,7 +12,9 @@ if a.names: NAMES = [r_.split(',') for r_ in a.names.split(';')]
 XS = [-9] + [float(v) for v in a.xs.split(',')] + [9]; c = P[T].mean(1)
 for row in (0, 1):
     for col in range(len(XS) - 1):
-        x0 = XS; k = (c[:, 0] > x0[col]) & (c[:, 0] < x0[col + 1]) & ((c[:, 1] > a.y) == (row == 0)); us, t = np.unique(T[k], return_inverse=True); t = t.reshape(-1, 3); p, n, u = P[us], N[us], U[us] / 65535.0
+        x0 = XS; k = (c[:, 0] > x0[col]) & (c[:, 0] < x0[col + 1]) & ((c[:, 1] > a.y) == (row == 0))
+        if not k.any(): continue
+        us, t = np.unique(T[k], return_inverse=True); t = t.reshape(-1, 3); p, n, u = P[us], N[us], U[us] / 65535.0
         q = np.round(u * 65535).astype(np.int64); _, w = np.unique(q[:, 0] << 16 | q[:, 1], return_inverse=True); m = w.max() + 1; ni, li = connected_components(coo_matrix((np.ones(2 * len(t)), (w[t][:, :2].ravel(), w[t][:, 1:].ravel())), shape=(m, m)), directed=False); isl = li[w]
         px = u * S; lo = np.full((ni, 2), 1e9); hi = np.full((ni, 2), -1e9); np.minimum.at(lo, isl, px); np.maximum.at(hi, isl, px); lo = np.floor(lo).astype(int) - 2; wh = np.ceil(hi).astype(int) + 2 - lo; od = np.lexsort((-wh[:, 0], -wh[:, 1]))
         W = int(max(np.sqrt((wh[:, 0] * wh[:, 1]).sum()) * 1.04, wh.max())); pos = np.zeros((ni, 2), int); x = y = h = 0   # raf dizimi
