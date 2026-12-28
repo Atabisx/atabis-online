@@ -2545,3 +2545,34 @@ Sunucu etkinliği: geri sayım → meteor düşüşü → parçalanma → krater
 - **Ölçek:** kesinlikle küçültülmedi (scale 1, Blender 1 birim = 1 m). Kulübe = temel + 2 yan duvar + 2 ön duvar + çatı modüllerinden birleşir; idari bina, kulübeler, ahır/kule/değirmen çarkı, çit, ağaç, çalı, kaya, tezgâh, varil, sandık, bank vb. katalogdaki asıl modeller.
 - **Dosyalar:** `client/models/maps/slavica_koy.glb` (kaynak paletle, ~7,5 MB, ~230 bin üçgen, normalsiz → düz gölgeli low-poly) ve çarpışma ızgarası `slavica_koy.json` (`tools/mapglb.py --scale 1`). Harita `tools/gen_data.py`: "Slavica Köyü" (eski test köyünün yerine; güvenli bölge, NPC'ler meydanda, çıkış ışınlayıcısı güney yolunun ucunda).
 - **Kontrol:** başlangıç/NPC/portal noktalarının engelsiz ve birbirine yürünebilir olduğu ızgarada ararak doğrulandı; GLB başsız Chrome'da çizildi. Gerçek telefonda/sunucuda denenmedi (özellikle 230 bin üçgenin telefon performansı).
+
+### 9.359 Kor Savaş Atı (pet) ve Ayaz Muhafızı (Boss Vadisi'nin yeni boss'u)
+- **Kor Savaş Atı** (`pet_savasati`, kullanıcının Emberbound Warhorse modeli): saldırı +45, savunma +10, can +400, kritik +%5; pet becerisi "Kor Hücumu" (ort. hasar). Pet Yumurtası'ndan (nadir, ağırlık 2) ve premium mağazadan (420). Model `kor_savasati.glb`: 1,88 milyon → 90 bin üçgen, 70 MB → 4,3 MB. Yürürken bacak, kuyruk ve baş oynar; `rig()` için isteğe bağlı `tailCurve` (sarkan kuyruk arka ayakla karışmaz) ve `legGap` (üzengi/örtü gerilmez) eklendi, diğer modeller etkilenmez.
+- **Boss Vadisi:** Ateş Tükürgeci, Galiark, Sırtlan Reisi, Mantar Muhafızı, Sakura Ejderi ve girişteki 5 Dragona kaldırıldı (tanımları `mobs.json`'da durur; Kadim Boss Vadisi'ndeki Sırtlan Reisi yerinde). Yerine 10 **Ayaz Muhafızı** (`ayaz_muhafizi`, kullanıcının Frostbound Warden modeli, Sv. 88, 4,6 m, 60 sn'de doğar, önce vurulmadan saldırmaz, 8 m'den buz nefesi).
+- **Ganimet:** Sırtlan Reisi'nin ganimeti + 9. kademe miğfer/kalkan/takı %2 (eskiden Ateş Tükürgeci) + Sakura Ejderi Mührü %2 (eskiden Sakura Ejderi), Anka Mührü %2.
+- **Araç:** `tools/meshypet.py` + `tools/seamqem.cpp`: Meshy modellerini doku dikişlerini koruyarak sadeleştirir (orijinal UV/normaller aynı kalır). `ayaz_muhafizi.glb`: 1,28 milyon → 70 bin üçgen, 3,3 MB.
+- **Test:** modeller oyunun kendi modülleriyle headless Chrome'da çizildi (duruş, yürüyüş, saldırı); harita doğuşu, ganimet ve pet bilgisi sunucu modülleriyle denendi. Gerçek telefonda/sunucuda oynanmadı.
+
+### 9.360 Orman Köyü (kullanıcının Meshy haritası, parçalı ve dokulu)
+- Yeni harita (id 32, güvenli köy, yaratıksız): meydan ve fıskiye, evler, göletli halka, merdivenle çıkılan tepedeki mor geçit, çevrede ağaç kuşağı. ~114 m. Meydanda iksir, silah, zırh, demirci, depo, seyis, kostüm ve Işınlayıcı; güney yolunda Atabis Köyü geçidi. Eski haritalar yerinde.
+- **Araç:** `tools/mapmeshy.py` (+ `seamqem.cpp`, `walkgrid.cpp`): 5,3 milyon üçgen / 198 MB → yakın 1 milyon + uzak 250 bin üçgen, 35 parça; dokular 4096 (telefonda renk 4096, normal 2048). Ekranda ~400 bin üçgen. İlk girişte ~20 MB iner, telefonda saklanır.
+- `mapstream.js`: parçalı haritalarda ortak doku (`manifest.tex/texLow`), tabansız harita ve `entryAll` desteği. `noSkirt` ile `chunks` birlikte çalışır.
+- Yürüme ızgarası katmanlı: ağaç ve tabela altından geçilir, ev/çit/fıskiye engeldir. Tepedeki korkuluk merdivenin ağzını kapattığı için `--bridge` ile geçiş açıldı.
+- **Test:** oyunun `map.js`/`mapstream.js` koduyla headless Chrome'da yüklendi ve çizildi; sunucuda 33 haritanın hepsi açıldı. Gerçek telefonda denenmedi.
+
+### 9.361 Diken Kraliçesi (karakter) ve Fırtına Yarasası (pet)
+- **Diken Kraliçesi** (`diken_kralice`, kullanıcının Neon Thorn Empress modeli): yeni karakter seçiminde; Büyücü tabanlı görünüm (`base: saman`, Büyücü becerileri). Asa kullanır (`R.skinOk`: İmparatoriçe + Diken Kraliçesi). Başlangıç silahı modelin kendi asası: `diken_asa` (Kök Asa zinciriyle evrimleşir). Elbisesinin üstüne zırh plakası takılmaz (`noParts`), zırhın gücü geçerlidir.
+- **Araç:** `tools/charmeshy.py` + `tools/rig/diken_kralice.json`: asayı ayırır, iskelet ve deri ağırlığı verir, saç/eteği omurga ve bacaklara yumuşak bağlar, üç kalite yazar (196 / 110 / 60 bin üçgen). `seamqem.cpp` "gevşek" geçiş: çok parçalı dokularda da dokuyu kaydırmadan iner.
+- **Fırtına Yarasası** (`pet_yarasa`, kullanıcının Stormfang Bat modeli): saldırı +42, kritik +%5, kaçınma +%4, mana +200; beceri "Fırtına Çığlığı" (saldırı hızı). Pet Yumurtası (ağırlık 2) ve premium 420. `tools/batrig.py` 11 kemikli iskelet + Idle (süzülme), Fly (uçuş), Attack (atılıp ısırma) üretir. Sahibi vurdukça saldırır (`pet.atk`), kanatlarından kıvılcım dökülür (`pet.spark`).
+- **Test:** modeller, klipler (bekleme/yürüme/koşma/kılıç vuruşu), asanın ele oturması oyunun kendi modülleri ve kalibrasyonuyla headless Chrome'da çizildi; asa izni, pet bilgisi ve haritalar sunucu modülleriyle denendi. Karakter oluşturma ve gerçek oyun denenmedi.
+
+### 9.362 Mor Şimşek ve Kızıl Tutulma kanatları, Zümrüt Zehir Örümceği (boss)
+- **Mor Şimşek Kanadı** (`kanat_mor_simsek`; saldırı +40, can +420, mana +260, savunma +14) ve **Kızıl Tutulma Kanadı** (`kanat_kizil_tutulma`; saldırı +42, can +460, savunma +16), Sv. 99. Kanat Sandığı (ağırlık 4'er) ve Boss Vadisi: Mor Şimşek Ayaz Muhafızı'ndan, Kızıl Tutulma örümcekten (%0,3). Kendi parıltı dokuları çakar/atar (`wing.pulse`), kıvılcım saçar (`wing.spark`). Kızıl kanat dosyasında aynı kanadın 8 kopyası vardı; iskelet başlı çift kullanıldı. Araç: `tools/wingmeshy.py`.
+- **Zümrüt Zehir Örümceği** (`zumrut_orumcek`, Sv. 90): Boss Vadisi'nde 5 tane, Ayaz Muhafızı 10 → 7 (panelin 12 boss sınırı). Yetenekler `treant.js` poison teması: önce yerde uyarı, sonra zehir. `tools/spiderrig.py`: 29 kemik, ters kinematikle 8 klip (Idle, Walk, Run, Atk, Spit, Hit, Roar, Death).
+- `tools/meshyout.py`: yeni araçların ortak okuma/sadeleştirme/GLB yazma parçası.
+- **Test:** kanatlar karakter sırtında, örümcek klipleri oyunun modülleriyle headless Chrome'da çizildi; 33 harita sunucu modülüyle açıldı. Gerçek oyunda denenmedi.
+
+### 9.363 Ametist Kristal Ağaçlar ve Kristal Boşluk Portalı
+- **Ametist Kristal Ağaç** (`props/ametist_agac.glb`, 10 bin üçgen): Boss Vadisi'ne 22 tane (`decor`); düz yerlerde, yol/giriş/boss noktalarından uzak. Kristalleri yavaşça parlayıp söner.
+- **Kristal Boşluk Portalı** (`props/void_portali.glb`, 30 bin üçgen, 1,5 MB): bütün Işınlayıcı alanlarında (eski mor halkanın yerine) ve haritalar arası bütün geçitlerde (eski taş kapının yerine). Girdabı döner (gölgelendirici), kristalleri nabız gibi atar, kıvılcımlar içine çekilir. Eski modellerin dosyaları duruyor (`props/isinlanma_portali.glb`, `mobs/tas_kapi.glb`).
+- **Test:** `map.js` ile headless Chrome'da Boss Vadisi, Atabis Köyü, Orman Köyü ve Slavica'da çizildi. Gerçek telefonda denenmedi.

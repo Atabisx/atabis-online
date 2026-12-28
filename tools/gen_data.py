@@ -263,7 +263,7 @@ def build_items():
                          'lv': 25, 'price': 0, 'rarity': 2, 'color': '#c9a35a'}
     items['mamut_muhru'] = {'name': 'Yünlü Mamut Mührü', 'slot': 'use', 'desc': 'Kullanınca dev yünlü mamuta biner ya da iner. Mamutun üstünde saldırabilir ve beceri kullanabilirsin; at kadar hızlıdır. Mastodont ve Dev Yünlü Mamut boss\'larından düşer.', 'lv': 40, 'price': 0, 'rarity': 3, 'color': '#b8a58a'}
     items['raptor_muhru'] = {'name': 'Avcı Raptor Mührü', 'slot': 'use', 'desc': 'Kullanınca çevik Avcı Raptora biner ya da iner. Üstünde saldırabilir ve beceri kullanabilirsin; at kadar hızlıdır. Kadim Boss Vadisi bosslarından düşer.', 'lv': 40, 'price': 0, 'rarity': 4, 'color': '#e0802f'}
-    items['ejder_muhru'] = {'name': 'Sakura Ejderi Mührü', 'slot': 'use', 'desc': 'Kullanınca Sakura Ejderine biner ya da iner; havada süzülürsün. Üstünde saldırabilir ve beceri kullanabilirsin. Boss Vadisi\'ndeki Sakura Ejderi\'nden düşer.', 'lv': 60, 'price': 0, 'rarity': 5, 'color': '#ff8ac8'}
+    items['ejder_muhru'] = {'name': 'Sakura Ejderi Mührü', 'slot': 'use', 'desc': 'Kullanınca Sakura Ejderine biner ya da iner; havada süzülürsün. Üstünde saldırabilir ve beceri kullanabilirsin. Boss Vadisi\'ndeki Ayaz Muhafızı\'ndan düşer.', 'lv': 60, 'price': 0, 'rarity': 5, 'color': '#ff8ac8'}
     items['leviathan_muhru'] = {'name': 'Leviathan Mührü', 'slot': 'use', 'desc': 'Kullanınca dev su ejderi Leviathan\'a biner ya da iner; havada süzülürsün. Üstünde saldırabilir ve beceri kullanabilirsin. Valak\'tan nadiren düşer.', 'lv': 60, 'price': 0, 'rarity': 6, 'color': '#3a7fd8'}
     items['seething_muhru'] = {'name': 'Kızgın Rüzgâr Mührü', 'slot': 'use', 'desc': 'Kullanınca Kızgın Rüzgâr kartalına biner ya da iner; havada süzülürsün. Üstünde saldırabilir ve beceri kullanabilirsin. Valak Vadisi bosslarından nadiren düşer.', 'lv': 60, 'price': 0, 'rarity': 5, 'color': '#8a2a3a'}
     items['anka_muhru'] = {'name': 'Anka Kuşu Mührü', 'slot': 'use', 'desc': 'Kullanınca Anka Kuşuna biner ya da iner; havada süzülürsün. Üstünde saldırabilir ve beceri kullanabilirsin. Boss Vadisi bosslarından nadiren düşer.', 'lv': 60, 'price': 0, 'rarity': 5, 'color': '#4fbf8a'}
@@ -309,10 +309,12 @@ def build_items():
              ('kanat_melek', 'Melek Kanadı', 'model', '#f4f1ea', '#fff4d8', 60, 0, 2, {'atk': 24, 'hp': 320, 'mp': 220, 'def': 10}),
              ('kanat_mavi_ejder', 'Mavi Ejder Kanadı', 'model', '#2a9ad8', '#3fb8ff', 70, 0, 2, {'atk': 32, 'hp': 380, 'mp': 200, 'def': 14}),
              ('kanat_altin_anka', 'Altın Anka Kanadı', 'model', '#e8b54a', '#7fd8ff', 1, 0, 2, {'atk': 34, 'hp': 400, 'mp': 260, 'def': 12}),
-             ('kanat_beyaz_melek', 'Beyaz Melek Kanadı', 'model', '#f4f1ea', '#fff4d8', 75, 0, 2, {'atk': 36, 'hp': 400, 'mp': 240, 'def': 14})]
+             ('kanat_beyaz_melek', 'Beyaz Melek Kanadı', 'model', '#f4f1ea', '#fff4d8', 75, 0, 2, {'atk': 36, 'hp': 400, 'mp': 240, 'def': 14}),
+             ('kanat_mor_simsek', 'Mor Şimşek Kanadı', 'model', '#9a4dff', '#b46bff', 75, 0, 2, {'atk': 40, 'hp': 420, 'mp': 260, 'def': 14}),
+             ('kanat_kizil_tutulma', 'Kızıl Tutulma Kanadı', 'model', '#d81e1e', '#ff3a2a', 75, 0, 2, {'atk': 42, 'hp': 460, 'def': 16})]
     for key, name, kind, color, glow, lv, pr, rar, st in WINGS:
         items[key] = {'name': name, 'slot': 'wings', 'lv': lv, 'price': pr or 5000000, 'rarity': rar, 'color': color,
-                      'wing': {'kind': kind, 'color': color, 'glow': glow, **({'model': key, 'scale': {'kanat_mavi_ejder': 0.85, 'kanat_altin_anka': 1.4, 'kanat_beyaz_melek': 1.3}.get(key, 1.15), **({'flap': 'up'} if key in ('kanat_melek', 'kanat_altin_anka') else {})} if kind == 'model' else {})}, 'desc': 'Sırtına takılan kanat. ' + ('Sadece boss\'lardan düşer.' if not pr else 'Kostümcüden alınır, boss\'lardan da düşebilir.'), **st}
+                      'wing': {'kind': kind, 'color': color, 'glow': glow, **({'model': key, 'scale': {'kanat_mavi_ejder': 0.85, 'kanat_altin_anka': 1.4, 'kanat_beyaz_melek': 1.3, 'kanat_kizil_tutulma': 1.3}.get(key, 1.15), **({'flap': 'up'} if key in ('kanat_melek', 'kanat_altin_anka', 'kanat_kizil_tutulma') else {}), **{'kanat_mor_simsek': {'spark': '#b46bff', 'pulse': 'simsek'}, 'kanat_kizil_tutulma': {'spark': '#ff4a2a', 'pulse': 'kor', 'flapAmp': 0.7, 'flapBase': -0.22}}.get(key, {})} if kind == 'model' else {})}, 'desc': 'Sırtına takılan kanat. ' + ('Sadece boss\'lardan düşer.' if not pr else 'Kostümcüden alınır, boss\'lardan da düşebilir.'), **st}
     # taçlar (kullanıcının getirdiği modeller): miğfer yerine takılır, sadece boss'lardan nadiren düşer
     # (fiyat dükkânda satılmaz, sadece NPC'ye satarken çeyreği alınır; 'tier' yok ki sıradan düşme listelerine girmesin)
     CROWNS = [('tac_gumus', 'Mücevherli Gümüş Taç', 'gumus_tac', '#c9cdd8', 43, 400000, {'def': 42, 'hp': 160, 'mp': 100}),
@@ -406,12 +408,14 @@ def build_items():
             ('pet_koloss', 'Kızıl Karanlık Koloss', 'dog', '#5a0e0e', {'atk': 45, 'def': 15, 'hp': 450, 'crit': 4}, 'Saldırı +45, savunma +15, can +450, kritik +%4', 'kizil_koloss'),
             ('pet_leopar', 'Kar Leoparı Yavrusu', 'dog', '#cfd8e6', {'atk': 38, 'crit': 4, 'dodge': 4, 'hp': 300}, 'Saldırı +38, kritik +%4, kaçınma +%4, can +300', 'kar_leopari'),
             ('pet_lunagaron', 'Lunagaron', 'dog', '#4a5a8a', {'atk': 55, 'crit': 6}, 'Saldırı +55, kritik +%6', 'lunagaron'),
-            ('pet_saman', 'Orman Şamanı', 'dog', '#7ab030', {'atk': 40, 'mp': 300, 'crit': 4}, 'Saldırı +40, mana +300, kritik +%4', 'orman_samani')]
-    PET_SCALE = {'lunagaron': 1.0, 'orman_samani': 1.0, 'fennec_tilki': 0.8, 'kar_leopari': 0.5, 'kizil_koloss': 0.4, 'horoz': 2.4, 'tavuk': 2.6, 'masal_tilki': 0.9, 'kabak': 2.4}   # küçük modeller pet olunca büyütülür
+            ('pet_saman', 'Orman Şamanı', 'dog', '#7ab030', {'atk': 40, 'mp': 300, 'crit': 4}, 'Saldırı +40, mana +300, kritik +%4', 'orman_samani'),
+            ('pet_savasati', 'Kor Savaş Atı', 'dog', '#d8301a', {'atk': 45, 'def': 10, 'hp': 400, 'crit': 5}, 'Saldırı +45, savunma +10, can +400, kritik +%5', 'kor_savasati'),
+            ('pet_yarasa', 'Fırtına Yarasası', 'flyer', '#3fe0d0', {'atk': 42, 'crit': 5, 'dodge': 4, 'mp': 200}, 'Saldırı +42, kritik +%5, kaçınma +%4, mana +200', 'firtina_yarasa')]
+    PET_SCALE = {'kor_savasati': 1.0, 'lunagaron': 1.0, 'orman_samani': 1.0, 'fennec_tilki': 0.8, 'kar_leopari': 0.5, 'kizil_koloss': 0.4, 'horoz': 2.4, 'tavuk': 2.6, 'masal_tilki': 0.9, 'kabak': 2.4}   # küçük modeller pet olunca büyütülür
     for key, name, shape, color, bonus, text, model in PETS:
-        items[key] = {'name': name, 'slot': 'pet', 'lv': 1, 'price': 5000000, 'rarity': 2 if key in ('pet_mavi_ejder', 'pet_kristal_ejder', 'pet_koloss', 'pet_leopar') else 1, 'color': color,
-                      'pet': {'shape': 'worm' if shape == 'snake' else shape, 'color': color, 'model': model, **({'scale': PET_SCALE[model]} if model in PET_SCALE else {}), **({'glide': True} if model == 'kizil_koloss' else {})}, 'bonus': bonus,
-                      'desc': f'Peşinden gelen evcil hayvan. {text}. Metin taşlarından düşer' + (' (çok nadir).' if key in ('pet_mavi_ejder', 'pet_kristal_ejder', 'pet_koloss', 'pet_leopar') else '.')}
+        items[key] = {'name': name, 'slot': 'pet', 'lv': 1, 'price': 5000000, 'rarity': 2 if key in ('pet_mavi_ejder', 'pet_kristal_ejder', 'pet_koloss', 'pet_leopar', 'pet_savasati', 'pet_yarasa') else 1, 'color': color,
+                      'pet': {'shape': 'worm' if shape == 'snake' else shape, 'color': color, 'model': model, **({'scale': PET_SCALE[model]} if model in PET_SCALE else {}), **({'glide': True} if model == 'kizil_koloss' else {}), **({'atk': True, 'spark': '#4ff0e0'} if model == 'firtina_yarasa' else {})}, 'bonus': bonus,
+                      'desc': f'Peşinden gelen evcil hayvan. {text}. Metin taşlarından düşer' + (' (çok nadir).' if key in ('pet_mavi_ejder', 'pet_kristal_ejder', 'pet_koloss', 'pet_leopar', 'pet_savasati', 'pet_yarasa') else '.')}
     for key, name, color in [('yaprak_mor', 'Mor Yaprak', '#9b59d0'), ('yaprak_mavi', 'Yeşil Yaprak', '#4fbf5a'), ('yaprak_kirmizi', 'Kırmızı Yaprak', '#e0453a')]:
         items[key] = {'name': name, 'slot': 'material', 'desc': "Demircide eşyaları +6'dan sonra yükseltmek ve +9'dan sonra evrimleştirmek için gerekir. Metin taşlarından düşer.",
                       'lv': 1, 'price': 400, 'rarity': 1, 'color': color, 'stack': 200}
@@ -485,6 +489,9 @@ def build_items():
     # asalar yalnızca Uçurum İmparatoriçesi'nin; silinen eşyalar; ayakkabılar evrimleşmez
     for k, v in items.items():
         if v.get('slot') == 'weapon' and v.get('type') == 'staff': v['skin'] = 'imparatorice'
+    # Diken Asası: Diken Kraliçesi'nin kendi asası (başlangıç silahı); Kök Asa ile aynı zincirden evrimleşir
+    items['diken_asa'] = {**items['kok_asa'], 'name': 'Diken Asası', 'color': '#ff2a55', 'atk': 140, 'model': 'diken_asa', 'desc': "Diken Kraliçesi'nin kızıl kristalli dikenli asası. Başlangıçta verilir. +9'da Ayaz Üçlü Mızrak Asası olur. Her yükseltme 5'er Mor, Yeşil ve Kırmızı Yaprak ister."}
+    items['diken_asa'].pop('stoneDrop', None)
     for k in ('maymun_asa', 'magma_kilic', 'ayaz_gurz', 'buz_balta', 'magma_gurz', 'magma_buyukkilic', 'celik_kilic', 'ayaz_hancer'):
         items.pop(k, None); items.pop(k + '_L', None)
     for k, v in items.items():
@@ -650,7 +657,7 @@ LEVEL_MAPS = {
         ('lb_sirtlan', 'Sırtlan Reisi Kahkaha', 87, 'wolf', '#c9a36a', 2.6, {'model': 'sirtlan', 'aura': '#ffb347', 'hitR': 2.6, 'n': 3}),
         ('lb_uzayli', 'Uzaylı Avcı', 88, 'humanoid', '#7fd1a8', 2.4, {'model': 'uzayli', 'aura': '#7fffd4', 'hitR': 3.0, 'n': 3})]),
 }
-ALLOWED_BOSSES = {'chaos', 'humanity', 'cehennem_kurdu', 'mantis', 'bahamut', 'valak', 'b2at', 'b1ates', 'b2alev', 'b2iblis', 'daelithra', 'dragona', 'sakura_ejder', 'galiark', 'gulyabani', 'kobra', 'hiclik', 'ejdermuhafiz', 'noel_boss', 'lb_uzayli', 'lb_sirtlan', 'lb_ates', 'zej_golge', 'zkralice', 'dunyaboss', 'b2golem', 'b2treant', 'b2magma', 'b2cerberus', 'b2kurbaga', 'b2mantar', 'b2orumcek'}   # oyunda kalan tüm boss'lar
+ALLOWED_BOSSES = {'ayaz_muhafizi', 'zumrut_orumcek', 'chaos', 'humanity', 'cehennem_kurdu', 'mantis', 'bahamut', 'valak', 'b2at', 'b1ates', 'b2alev', 'b2iblis', 'daelithra', 'dragona', 'sakura_ejder', 'galiark', 'gulyabani', 'kobra', 'hiclik', 'ejdermuhafiz', 'noel_boss', 'lb_uzayli', 'lb_sirtlan', 'lb_ates', 'zej_golge', 'zkralice', 'dunyaboss', 'b2golem', 'b2treant', 'b2magma', 'b2cerberus', 'b2kurbaga', 'b2mantar', 'b2orumcek'}   # oyunda kalan tüm boss'lar
 KEEP_BOSSES = {'zkralice', 'dunyaboss'}   # olay sistemleri buna bağlı: zindan ve dünya boss'u
 # metin haritalarının dev boss'ları: para ve level kasılır (her harita farklı, 3'er tane, çok büyük)
 GIANT_BOSSES = {
@@ -1173,6 +1180,23 @@ if __name__ == '__main__':
             if m['name'] == 'Boss Vadisi':
                 m['fixedMobs'] = [{'mob': 'dragona', 'x': -46, 'z': zz} for zz in (13, 19, 25, 31, 37)]   # giriş (portal x=-62, doğuş x=-57) önünde 5 nöbetçi
                 m['bosses'] = ['b1ates'] * 6 + ['galiark'] * 6 + ['lb_sirtlan'] * 6 + ['b2mantar'] * 6 + ['sakura_ejder'] * 2   # istenen: Ateş Tükürgeci, Galiark Kraliçesi, Sırtlan Reisi, Mantar Muhafızı (+ Sakura Ejderi: ejder bineğinin düştüğü yer)
+    # Boss Vadisi (9.359): eski boss'lar ve girişteki Dragona nöbetçileri kalktı; yalnız Ayaz Muhafızı (kullanıcının Frostbound Warden modeli).
+    # Tecrübe/ganimet tabanı Sırtlan Reisi; Sakura Ejderi Mührü artık buradan düşer (tek kaynağı Sakura Ejderi idi)
+    am = json.loads(json.dumps(mobs['lb_sirtlan']))
+    am.update({'name': 'Ayaz Muhafızı', 'lv': 88, 'hp': int(am['hp'] * 1.25), 'atk': int(am['atk'] * 1.1), 'exp': int(am['exp'] * 1.2), 'shape': 'humanoid', 'color': '#3aa8e8', 'scale': 1.0,
+               'speed': 4.6, 'range': 8.0, 'cd': 2000, 'respawn': 60, 'hitR': 2.4, 'style': {'model': 'ayaz_muhafizi', 'aura': '#5fd0ff', 'breath': '#6fdcff'}})
+    am['drops'] += [[g + '9', 0.02] for g in ('helmet', 'bracelet', 'earring', 'shield', 'necklace')] + [['ejder_muhru', 0.02], ['kanat_mor_simsek', 0.003]];   # 9. kademe takılar eskiden Ateş Tükürgeci'nden düşerdi
+    mobs['ayaz_muhafizi'] = am
+    # Zümrüt Zehir Örümceği (kullanıcının Emerald Venom Spider modeli): alanı önce yerde gösterilen zehir yetenekleri (treant.js, poison)
+    zo = json.loads(json.dumps(am)); zo.update({'name': 'Zümrüt Zehir Örümceği', 'lv': 90, 'hp': int(am['hp'] * 1.15), 'exp': int(am['exp'] * 1.15), 'shape': 'frog', 'color': '#2fd06a', 'speed': 5.4, 'range': 4.4, 'cd': 1600, 'hitR': 2.8,
+               'style': {'model': 'zumrut_orumcek', 'aura': '#4dff8a'}, 'treant': True, 'bossCfg': {'theme': 'poison', 'rooted': False, 'fw': 3.4, 'dmg': 0.75}})
+    zo['drops'] = [d for d in zo['drops'] if d[0] not in ('ejder_muhru', 'kanat_mor_simsek')] + [['kanat_kizil_tutulma', 0.003]]; mobs['zumrut_orumcek'] = zo
+    for m in maps:
+        if m['name'] == 'Boss Vadisi': m.pop('fixedMobs', None); m['bosses'] = ['zumrut_orumcek' if i % 5 in (1, 3) else 'ayaz_muhafizi' for i in range(12)]   # 7 Ayaz Muhafızı + 5 Zümrüt Zehir Örümceği (panel sınırı 12), dönüşümlü dağılır
+    # Boss Vadisi süsü: Ametist Kristal Ağaçlar (düz yerlerde; yol, giriş ve boss noktalarından uzak)
+    AMETIST = [[-15.4,-18.7,0],[74.5,108.8,2.4],[11.6,57.8,4.8],[83.9,-24.8,0.92],[-47.9,90.6,3.32],[32.3,-44.8,5.72],[107.9,66.5,1.84],[36.5,0.9,4.24],[-48.9,44.6,0.36],[54.4,71.6,2.76],[-54.6,-24.9,5.16],[-6.2,-57.3,1.28],[-12.5,108,3.68],[77.7,41.6,6.08],[-20.4,65.6,2.2],[0.3,9.9,4.6],[-36.3,5.9,0.72],[42.3,101.5,3.12],[-36,-50.9,5.52],[65.8,9.2,1.64],[41.8,38.5,4.04],[53.2,-23,0.16]]
+    for m in maps:
+        if m['name'] == 'Boss Vadisi': m['decor'] = [['ametist_agac', x, z, r] for x, z, r in AMETIST]
     for m in maps:   # izin verilmeyen boss'lar her haritadan kalktı
         bs = m.get('bosses') or []
         if bs and isinstance(bs[0], str):
@@ -1182,7 +1206,7 @@ if __name__ == '__main__':
     for d in mobs.values():   # iki kollu iskeleti olan treant boss'lar: 4 farklı kemik animasyonlu yumruk (tek kol, çift, yatay, ayak basma)
         if d.get('treant') and (d.get('style') or {}).get('model') in ('dragona', 'uzayli', 'sirtlan'):
             d.setdefault('bossCfg', {})['moves'] = True
-    for k in ('valak', 'galiark', 'b1ates', 'lb_sirtlan', 'lb_uzayli', 'b2mantar', 'sakura_ejder'):   # Anka Kuşu Mührü: Boss Vadisi / Kadim Boss Vadisi bosslarından nadiren
+    for k in ('ayaz_muhafizi', 'zumrut_orumcek', 'valak', 'galiark', 'b1ates', 'lb_sirtlan', 'lb_uzayli', 'b2mantar', 'sakura_ejder'):   # Anka Kuşu Mührü: Boss Vadisi / Kadim Boss Vadisi bosslarından nadiren
         if k in mobs and not any(d[0] == 'anka_muhru' for d in mobs[k].get('drops', [])): mobs[k].setdefault('drops', []).append(['anka_muhru', 0.04 if k in ('sakura_ejder', 'valak') else 0.02])
     for k in ('mantis', 'bahamut'):
         if k in mobs: mobs[k].setdefault('drops', []).extend([['seething_muhru', 0.03], ['anka_muhru', 0.03]])
@@ -1232,6 +1256,15 @@ if __name__ == '__main__':
         if (d.get('lv') or 1) < LV0: d['lv'] = LV0
     for mp in maps:
         if not mp.get('village') and (mp.get('minLevel') or 1) < LV0: mp['minLevel'] = LV0
+    # Orman Köyü (9.360): kullanıcının Meshy haritası, parçalı ve dokulu (tools/mapmeshy.py); güvenli köy, NPC'ler meydanda. Merkez (25,25), 1 birim = 60 m
+    maps.append({'id': len(maps), 'name': 'Orman Köyü', 'minLevel': 1, 'theme': 'orman_koyu', 'village': False, 'safe': True, 'tpOk': True, 'noRoad': True, 'tier': 0, 'seed': 6161,
+                 'bounds': [-35, 85], 'spawns': [], 'bosses': [], 'stoneDrops': [], 'stones': 0, 'spawn': [34, 43],
+                 'portals': [{'to': 0, 'x': 25, 'z': 57}],
+                 'npcList': [{'kind': 'potions', 'name': 'Market (İksir)', 'x': 36.2, 'z': 28.3}, {'kind': 'weapons', 'name': 'Silahçı', 'x': 12.8, 'z': 34.6},
+                             {'kind': 'armor', 'name': 'Zırhçı', 'x': 12.8, 'z': 32}, {'kind': 'blacksmith', 'name': 'Demirci', 'x': 15, 'z': 29},
+                             {'kind': 'depot', 'name': 'Depo', 'x': 36, 'z': 39.5}, {'kind': 'stable', 'name': 'Seyis', 'x': 37.2, 'z': 35.8},
+                             {'kind': 'cosmetics', 'name': 'Kostümcü', 'x': 37.2, 'z': 32}, {'kind': 'teleport', 'name': 'Işınlayıcı', 'x': 20.5, 'z': 41.5}],
+                 'model': {'file': 'orman_koyu', 'chunks': 'orman_koyu/manifest.json', 'scale': 60, 'x': 25, 'z': 25, 'noSkirt': True}})
     for name, data in (('items.json', items), ('mobs.json', mobs), ('maps.json', maps), ('skills.json', SKILLS)):
         with open(os.path.join(ROOT, name), 'w', encoding='utf8') as f:
             json.dump(data, f, ensure_ascii=False, separators=(',', ':'))

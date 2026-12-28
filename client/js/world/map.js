@@ -5,7 +5,7 @@ import { mat, glowMat, seededRandom } from '../util.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { loadModel } from '../entities/models.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
-import { MapStreamer, loadManifest } from './mapstream.js';
+import { MapStreamer, loadManifest, setTexLow } from './mapstream.js';
 import { groundMaterial, bakeAO, farGround, buildHorizon, softRoad, buildScatter, zoneDecal, moodFor as envMood } from './env.js';
 import { groundTex, cobbleTex, plasterTex, woodTex, roofTex, stoneTex, boxGeo, planeGeo, texMat } from './textures.js';
 
@@ -51,13 +51,14 @@ const THEMES = {
   dragon_valley: { ground: '#7a8a5a', ground2: '#768656', path: '#9a8a6a', sky: '#c8b8a8', fog: [35, 95], props: { m_parlak_mantar: 16, m_kaya_tas: 4, rockcl: 10, glowshroom: 3, boulder: 30, bones: 15, tree: 10, m_ejder_heykeli: 6, m_boynuz: 8, m_totem: 3, m_s_taht: 4, m_s_isik: 3, m_c_kor: 3 } },
   lake: { ground: '#6c9b4b', ground2: '#689748', path: '#b8996a', sky: '#a8d0e8', fog: [45, 110], props: { m_kaya_tas: 4, m_kafes_cit: 2, flowers: 14, rockcl: 5, fern: 8, stump: 3, tree: 16, pine: 12, reed: 25, rock: 8, m_s_isik: 2 } },
   slavica: { ground: '#6f9a4a', ground2: '#6a9546', path: '#a08a62', sky: '#a9c9e0', fog: [45, 120], props: {} },
+  orman_koyu: { ground: '#7f8a78', ground2: '#7a8573', path: '#a59c88', sky: '#a9c9e0', fog: [50, 130], props: {} },   // Orman Köyü (kullanıcının Meshy haritası)
   kabak: { ground: '#1c0f0d', ground2: '#190d0b', path: '#2e1812', sky: '#1a0604', fog: [18, 62], props: { rockcl: 8, lava: 22, lavarock: 28, spike: 16, dead: 12, m_diken: 8, m_kokler: 7, m_s_nobetci: 3, m_c_kizil: 5, m_c_kor: 4, m_hw_balkabagi1: 14, m_hw_balkabagi2: 14, m_hw_balkabagi3: 14, m_hw_mumlu_kabak1: 10, m_hw_mumlu_kabak2: 10, m_hw_mum1: 9, m_hw_mum2: 9 } },
   dark_throne: { ground: '#15141a', ground2: '#131218', path: '#24222c', sky: '#08060e', fog: [16, 60], props: { m_buyucu_kulesi: 3, glowshroom: 10, rockcl: 5, pillar: 25, darkcrystal: 30, spike: 10, m_harabe_kapi: 4, m_diken: 8, m_kokler: 6, m_s_kafatasi: 5, m_s_nobetci: 4, m_c_nekro: 6 } },
 };
 
 let group = null;
 let MQ = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) ? 0 : 1;   // 0 düşük (telefon): hafif model ve az efekt
-export function setMapQuality(q) { MQ = q; }
+export function setMapQuality(q) { MQ = q; setTexLow(q === 0 || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)); }
 export const themeOf = (def) => THEMES[def.theme] || THEMES.village_green;
 let arenaTick = null;
 let streamer = null;   // parça parça yüklenen büyük harita (mapstream.js)
@@ -410,6 +411,7 @@ export function updateMap(t) {
   if (flames.length) updateWar(t);
   waveU.value = t;
   if (portalFx.length) updatePortalFx(t);
+  if (voidFx.length) updateVoidFx(t);
   for (const w of waters) { w.t.offset.x = t * w.flow[0]; w.t.offset.y = t * w.flow[1]; }
   for (const w of sways) { const k = Math.sin(t * w.sp + w.ph); w.m.rotation.z = w.rz0 + k * w.a; w.m.rotation.x = w.rx0 + Math.cos(t * w.sp * 0.8 + w.ph) * w.a * 0.7; }
   for (const p of pulses) { const v = p.base + Math.sin(t * p.sp + p.ph) * p.amp + Math.sin(t * p.sp * 2.7 + p.ph * 1.7) * p.amp * 0.35; if (p.m.emissiveIntensity !== undefined && p.emi) p.m.emissiveIntensity = v; else p.m.opacity = Math.min(1, v); }
@@ -1243,6 +1245,7 @@ function banner(X, Z, rnd) {
 
 // kullanıcının getirdiği dokulu süs modelleri: boy (m), çarpışma yarıçapı oranı (0: içinden geçilir), boy oynaması
 const MODEL_PROPS = {
+  ametist_agac: { h: 8.5, r: 0.13, v: 0.4, sink: 0.35, glow: 'kristal' },   // Ametist Kristal Ağaç (Boss Vadisi): kristalleri yavaşça parlayıp söner
   col_agac1: { h: 3.2, r: 0.05, v: 0.3 }, col_agac2: { h: 3.8, r: 0.05, v: 0.3 }, col_agac3: { h: 4.0, r: 0.05, v: 0.3 }, col_agac4: { h: 2.7, r: 0.06, v: 0.3 },   // Kum Denizi: kuru çöl ağaçları
   koy_evi: { h: 7.5, r: 0.5, v: 0 },
   cin_salon: { h: 6.4, r: 0, v: 0 },
@@ -1326,6 +1329,7 @@ function modelProp(name, x, z, rnd, rot) {
   loadModel(`models/props/${cfg.f || name}.glb`).then((src) => {
     const m = src.clone(true);
     if (cfg.tint) paintSummon(m, cfg, name);
+    if (cfg.glow) src.traverse((o) => { if (o.isMesh && o.material && o.material.emissiveMap && !pulses.some((q) => q.m === o.material)) pulses.push({ m: o.material, emi: true, base: 1.5, amp: 0.55, sp: 0.9, ph: 0 }); });
     const bb = new THREE.Box3().setFromObject(m), size = bb.getSize(new THREE.Vector3());
     const s = H / Math.max(cfg.w ? Math.max(size.x, size.z) : size.y, 1e-3);
     m.scale.setScalar(s);
@@ -1879,10 +1883,10 @@ function beamTex() {
   for (let i = 0; i < 9; i++) { g.fillStyle = 'rgba(255,255,255,0.16)'; g.fillRect(i * 8 + 2, 0, 2, 256); }
   const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; return (beamTexC = t);
 }
-function portalGlow(X, Z, color = '#8fd0ff') {
+function portalGlow(X, Z, color = '#8fd0ff', soft = false) {   // soft: ışık sütunu ve kıvılcımlar soluk (arkasındaki portal görünsün)
   const g = new THREE.Group(); g.position.set(X, 0, Z);
   const add0 = { transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false };
-  const disc = new THREE.Mesh(new THREE.CircleGeometry(3.3, 40), new THREE.MeshBasicMaterial({ map: glowTex(), color, opacity: 0.95, ...add0 })); disc.rotation.x = -Math.PI / 2; disc.position.y = 0.1;
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(3.3, 40), new THREE.MeshBasicMaterial({ map: glowTex(), color, opacity: 0.95, ...add0 })); disc.rotation.x = -Math.PI / 2; disc.position.y = 0.1; if (soft) disc.scale.setScalar(0.8);
   const r1 = new THREE.Mesh(new THREE.RingGeometry(2.0, 2.25, 48), new THREE.MeshBasicMaterial({ color, opacity: 0.85, ...add0 })); r1.rotation.x = -Math.PI / 2; r1.position.y = 0.12;
   const r2 = new THREE.Mesh(new THREE.RingGeometry(1.2, 1.32, 6), new THREE.MeshBasicMaterial({ color: '#e8f6ff', opacity: 0.9, ...add0 })); r2.rotation.x = -Math.PI / 2; r2.position.y = 0.14;
   const bt = beamTex();
@@ -1890,16 +1894,45 @@ function portalGlow(X, Z, color = '#8fd0ff') {
   const N = 46, pp = new Float32Array(N * 3), ph = [];
   for (let i = 0; i < N; i++) ph.push({ a: Math.random() * 6.283, r: 0.4 + Math.random() * 1.7, y: Math.random() * 6, sp: 0.6 + Math.random() * 1.1 });
   const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pp, 3));
-  const pts = new THREE.Points(pg, new THREE.PointsMaterial({ map: glowTex(), color: '#ffffff', size: 0.5, opacity: 0.95, sizeAttenuation: true, ...add0 }));
+  const pts = new THREE.Points(pg, new THREE.PointsMaterial({ map: glowTex(), color: soft ? '#c98bff' : '#ffffff', size: soft ? 0.16 : 0.5, opacity: 0.95, sizeAttenuation: true, ...add0 }));
   pts.frustumCulled = false;
   g.add(disc, r1, r2, beam, pts); group.add(g);
-  portalFx.push({ disc, r1, r2, beam, bt, pts, pp, ph, ph0: Math.random() * 6 });
+  portalFx.push({ soft, disc, r1, r2, beam, bt, pts, pp, ph, ph0: Math.random() * 6 });
+}
+// Kristal Boşluk Portalı (kullanıcının modeli): girdabı döner, kristalleri nabız gibi atar, içine kıvılcım çekilir. (X, Z)'de durur, (dx, dz) yönüne bakar
+const voidFx = [];
+const VOID_MAT = () => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { t: { value: 0 } },
+  vertexShader: 'varying vec2 v; void main(){ v = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: `varying vec2 v; uniform float t;
+    void main(){ float r = length(v); if (r > 1.0) discard; float a = atan(v.y, v.x), s = log(r + 0.05);
+      float w = pow(0.5 + 0.5 * sin(a * 3.0 + s * 5.0 + t * 2.2), 5.0) + 0.6 * pow(0.5 + 0.5 * sin(a * 5.0 + s * 8.0 + t * 3.1), 8.0);
+      float k = smoothstep(1.0, 0.72, r) * smoothstep(0.02, 0.35, r); vec3 c = mix(vec3(0.32, 0.12, 1.0), vec3(1.0, 0.35, 1.0), w);
+      gl_FragColor = vec4(c * (w * 0.75 + 0.10) * k, 1.0); }` });
+function voidPortal(X, Z, dx, dz, H = 4.6) {
+  const w = new THREE.Group(), host = group, k = H / 1.849; w.position.set(X, groundH(X, Z), Z); w.rotation.y = Math.atan2(dx, dz); host.add(w);
+  loadModel('models/props/void_portali.glb').then((src) => {
+    if (host !== group) return;
+    const m = src.clone(true); m.scale.setScalar(k); const mats = [];
+    m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.userData.shared = true; if (o.material.emissiveMap) mats.push(o.material); } });
+    const sw = new THREE.Mesh(new THREE.CircleGeometry(1, 40), VOID_MAT()); sw.scale.set(0.31 * k, 0.42 * k, 1); sw.position.set(0, 0.79 * k, -0.3 * k);
+    const N = 30, pp = new Float32Array(N * 3), pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pp, 3));
+    const pts = new THREE.Points(pg, new THREE.PointsMaterial({ map: glowTex(), color: '#d77bff', size: 0.2, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false })); pts.frustumCulled = false;
+    w.add(m, sw, pts); voidFx.push({ w, X, Z, k, sw, mats, pts, pp, ph: Array.from({ length: N }, () => [Math.random() * 6.283, Math.random(), 0.25 + Math.random() * 0.3]) });
+  }).catch((e) => console.warn('Portal modeli yüklenemedi', e));
+}
+function updateVoidFx(t) {
+  for (const f of voidFx) {
+    f.w.position.y = groundH(f.X, f.Z);   // model haritalarında zemin yüksekliği sonradan iner
+    f.sw.material.uniforms.t.value = t; for (const m of f.mats) m.emissiveIntensity = 1.25 + Math.sin(t * 1.8) * 0.35;
+    f.ph.forEach(([a0, p0, sp], i) => { const u = (p0 + t * sp) % 1, r = (1 - u) * 0.62 + 0.03, a = a0 + u * 5 + t * 0.3; f.pp[i * 3] = Math.cos(a) * r * f.k; f.pp[i * 3 + 1] = (0.79 + Math.sin(a) * r * 1.05) * f.k; f.pp[i * 3 + 2] = (-0.27 + (1 - u) * 0.55) * f.k; });
+    f.pts.geometry.attributes.position.needsUpdate = true;
+  }
 }
 function updatePortalFx(t) {
   for (const f of portalFx) {
     f.r1.rotation.z = t * 0.7; f.r2.rotation.z = -t * 1.3;
     const k = 1 + Math.sin(t * 2 + f.ph0) * 0.06; f.r1.scale.setScalar(k); f.disc.material.opacity = 0.75 + Math.sin(t * 2.4 + f.ph0) * 0.2;
-    f.bt.offset.x = t * 0.15; f.beam.material.opacity = 0.65 + Math.sin(t * 3 + f.ph0) * 0.15; f.beam.rotation.y = t * 0.4;
+    f.bt.offset.x = t * 0.15; f.beam.material.opacity = (0.65 + Math.sin(t * 3 + f.ph0) * 0.15) * (f.soft ? 0.12 : 1); f.beam.rotation.y = t * 0.4;
     for (let i = 0; i < f.ph.length; i++) {
       const q = f.ph[i], y = (q.y + t * q.sp) % 6.5, a = q.a + t * 0.9;
       f.pp[i * 3] = Math.cos(a) * q.r * (1 - y / 9); f.pp[i * 3 + 1] = 0.2 + y; f.pp[i * 3 + 2] = Math.sin(a) * q.r * (1 - y / 9);
@@ -1919,13 +1952,10 @@ function portalMesh(X, Z, color) {
   g.visible = false;   // eski kutu çerçeve gizli; yerine kullanıcının taş kapı modeli
   g.position.set(X, 0, Z);
   group.add(g);
-  portalGlow(X, Z);
-  loadModel('models/mobs/tas_kapi.glb').then((src) => {
-    const m = src.clone(true), box = new THREE.Box3().setFromObject(m), c = box.getCenter(new THREE.Vector3());
-    const w = new THREE.Group(); m.position.set(-c.x, -box.min.y, -c.z); w.add(m); w.scale.setScalar(1.15); w.position.set(X, 0, Z);
-    m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-    group.add(w);
-  }).catch((e) => console.warn('Kapı modeli yüklenemedi', e));
+  // haritanın içine bakan Kristal Boşluk Portalı (eski taş kapının yerine; onun dosyası mobs/tas_kapi.glb duruyor); önünde mor ışık halkaları
+  const mid = (BOUNDS.min + BOUNDS.max) / 2, ax = Math.abs(X - mid) >= Math.abs(Z - mid), sx = ax ? Math.sign(X - mid) || 1 : 0, sz = ax ? 0 : Math.sign(Z - mid) || 1;
+  portalGlow(X - sx * 1.2, Z - sz * 1.2, '#b06bff', true);
+  voidPortal(X + sx * 1.6, Z + sz * 1.6, -sx, -sz, 5.6);
   return { group: g, field };
 }
 
@@ -1999,7 +2029,7 @@ function buildModelMap(def, th, onReady) {
     const n = d.nx * d.nz, h = new Float32Array(d.h);
     HM = { ...d, h, block: unRle(d.block, n), core: unRle(d.core, n), cx: M.x, cz: M.z };
     // etek örgüsü: adanın dışında yerden kenara yükselen toprak; modelin kendi yüzeyinin altına gömülür
-    if (M.noSkirt) { if (onReady) onReady(); return loadArenaModel(); }
+    if (M.noSkirt) { if (onReady) onReady(); return M.chunks ? loadChunks() : loadArenaModel(); }
     const step = 2, sx = Math.floor((d.nx - 1) / step), sz = Math.floor((d.nz - 1) / step);
     const geo = new THREE.PlaneGeometry(sx * step * d.cell, sz * step * d.cell, sx, sz);
     geo.rotateX(-Math.PI / 2);
@@ -2014,6 +2044,15 @@ function buildModelMap(def, th, onReady) {
     skirt.position.set(ox, 0, oz); skirt.receiveShadow = true;
     holder.add(skirt);
     if (onReady) onReady();
+    function loadChunks() {
+      // parçalı harita: model bütün olarak değil, oyuncu yaklaştıkça parça parça gelir
+      return loadManifest('models/maps/' + M.chunks).then((man) => {
+        if (group !== holder.parent) return;
+        const root = new THREE.Group(); root.scale.setScalar(M.scale); root.position.set(M.x, -d.y0 * M.scale, M.z);
+        holder.add(root);
+        streamer = new MapStreamer({ manifest: man, root, cx: M.x, cz: M.z, scale: M.scale });
+      });
+    }
     function loadArenaModel() {
       return loadModel(glb + '.glb').then((src) => {
         if (group !== holder.parent) return;
@@ -2026,15 +2065,7 @@ function buildModelMap(def, th, onReady) {
       });
     }
     if (M.noSkirt) return;
-    if (M.chunks) {
-      // parçalı harita: model bütün olarak değil, oyuncu yaklaştıkça parça parça gelir
-      return loadManifest('models/maps/' + M.chunks).then((man) => {
-        if (group !== holder.parent) return;
-        const root = new THREE.Group(); root.scale.setScalar(M.scale); root.position.set(M.x, -d.y0 * M.scale, M.z);
-        holder.add(root);
-        streamer = new MapStreamer({ manifest: man, root, cx: M.x, cz: M.z, scale: M.scale });
-      });
-    }
+    if (M.chunks) return loadChunks();
     return loadModel(glb + '.glb').then((src) => {
       if (group !== holder.parent) return;
       const m = src.clone(true);
@@ -2201,7 +2232,7 @@ export function loadMap(scene, def) {
     group.traverse((o) => { if (o.geometry && !o.userData.shared) o.geometry.dispose(); });
   }
   if (streamer) { streamer.dispose(); streamer = null; }
-  colliders.length = 0; circles.length = 0; wavers.length = 0; flames.length = 0; warLights = 0; waters.length = 0; portalFx.length = 0; sways.length = 0; pulses.length = 0; rockQ.length = 0; dynamic = []; HM = null; arenaTick = null; envFx = null;
+  colliders.length = 0; circles.length = 0; wavers.length = 0; flames.length = 0; warLights = 0; waters.length = 0; portalFx.length = 0; voidFx.length = 0; sways.length = 0; pulses.length = 0; rockQ.length = 0; dynamic = []; HM = null; arenaTick = null; envFx = null;
   group = new THREE.Group();
   const [bmin, bmax] = def.bounds || [-15, 65];
   BOUNDS.min = bmin; BOUNDS.max = bmax;
@@ -2245,7 +2276,7 @@ export function loadMap(scene, def) {
   add(ground, mid, 0, mid, false);
   // geçitleri birbirine bağlayan ana yol: toprak doku
   { const fg = farGround(th, mid); group.add(fg); }
-  { const rd = softRoad(th, bmin - 5, bmax + 5, 22.4, 27.6, 0.03); group.add(rd); }
+  if (!def.noRoad) { const rd = softRoad(th, bmin - 5, bmax + 5, 22.4, 27.6, 0.03); group.add(rd); }
 
   const npcs = [];
   if (def.model) {
@@ -2313,7 +2344,7 @@ export function loadMap(scene, def) {
   if (def.desert) buildDesertRealm(def, rnd);
   if (def.npcList) for (const n of def.npcList) npcs.push({ ...n });
   if (def.slavica && !def.model) buildSlavica(rnd);
-  if (def.decor && !def.model) for (const [n, x, z, rot] of def.decor) { modelProp(n, x, z, rnd, rot); group.children[group.children.length - 1].position.y = groundH(x, z); }   // modelsiz haritalarda özel süsler
+  if (def.decor && !def.model) for (const [n, x, z, rot] of def.decor) { modelProp(n, x, z, rnd, rot); group.children[group.children.length - 1].position.y = groundH(x, z) - ((MODEL_PROPS[n] || {}).sink || 0); }   // modelsiz haritalarda özel süsler
 
   // doğa: köy merkezinden, yoldan ve geçitlerden uzak
   const blocked = (x, z) => {
@@ -2403,16 +2434,10 @@ export function loadMap(scene, def) {
       group.add(w);
     }).catch((e) => console.warn('Işınlanma taşı yüklenemedi', e));
   }
-  // Işınlayıcı'nın yanına (taşın karşı yanına) mor ışınlanma kapısı (kullanıcının fantezi portalı) konur
-  for (const n of npcs) if (n.kind === 'teleport' && !def.lake) {   // göl haritasında mor kapı yok
+  // Işınlayıcı'nın yanına (taşın karşı yanına) Kristal Boşluk Portalı konur (eski mor halkanın yerine; onun dosyası isinlanma_portali.glb duruyor)
+  for (const n of npcs) if (n.kind === 'teleport' && !def.lake) {   // göl haritasında kapı yok
     let dx = n.x - 25, dz = n.z - 25; const dl = Math.hypot(dx, dz) || 1; dx /= dl; dz /= dl;
-    loadModel('models/props/isinlanma_portali.glb').then((src) => {
-      const m = src.clone(true), box = new THREE.Box3().setFromObject(m), sz = box.getSize(new THREE.Vector3()), w = new THREE.Group();
-      const k = 3.4 / Math.max(1e-3, sz.y); m.scale.setScalar(k); m.position.set(-(box.min.x + box.max.x) / 2 * k, -box.min.y * k, -(box.min.z + box.max.z) / 2 * k); w.add(m);
-      w.position.set(n.x - dz * 5.5, 0, n.z + dx * 5.5); w.rotation.y = Math.atan2(-dx, -dz);
-      m.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-      group.add(w);
-    }).catch((e) => console.warn('Işınlanma kapısı yüklenemedi', e));
+    voidPortal(n.x - dz * 5.5, n.z + dx * 5.5, -dx, -dz); circles.push({ x: n.x - dz * 5.5 + dx * 0.9, z: n.z + dx * 5.5 + dz * 0.9, r: 1.3 });
   }
   // Işınlanma alanının (NPC + taş + kapı) tam ortasına süzülen sihirli küre konur; kendi animasyonu oynar
   for (const n of npcs) if (n.kind === 'teleport') {

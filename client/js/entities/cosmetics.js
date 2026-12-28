@@ -14,15 +14,16 @@ function modelWings(w) {
   root.userData.ready = loadModel(`models/wings/${w.model}.glb`).then((scene) => {
     const m = scene.clone(true);
     m.traverse((o) => {
-      if (o.isMesh) { o.castShadow = true; o.material = o.material.clone(); o.material.side = THREE.DoubleSide; if (w.glow) { o.material.emissive = new THREE.Color(w.glow); o.material.emissiveIntensity = 0.12; } }
+      if (o.isMesh) { o.castShadow = true; o.material = o.material.clone(); o.material.side = THREE.DoubleSide; if (o.material.emissiveMap) { o.material.emissive = new THREE.Color('#ffffff'); o.material.emissiveIntensity = 1.4; (root.userData.glowMats = root.userData.glowMats || []).push(o.material); } else if (w.glow) { o.material.emissive = new THREE.Color(w.glow); o.material.emissiveIntensity = 0.12; } }
       if (o.name === 'sol') L = o; if (o.name === 'sag') R = o;
     });
     body.add(m);
   }).catch((e) => console.warn('kanat modeli', e));
   root.userData.flap = (t, moving) => {
+    if (root.userData.glowMats) for (const m of root.userData.glowMats) m.emissiveIntensity = w.pulse === 'simsek' ? 1.1 + 0.4 * Math.sin(t * 3) + (Math.sin(t * 7.3) * Math.sin(t * 11.9) > 0.72 ? 1.8 : 0) : 1.3 + 0.6 * Math.sin(t * 2.2);   // kendi parıltı dokusu olan kanat: şimşek çakar / kor gibi atar
     if (!L || !R) return;
     if (w.flap === 'up') {   // düz melek kanadı: kanat uçları aşağı yukarı çırpılır (hareketteyken hızlı ve geniş)
-      const sp = moving ? 9 : 2.6, amp = moving ? 0.55 : 0.28, base = moving ? 0.25 : 0.1;
+      const sp = moving ? 9 : 2.6, amp = (moving ? 0.55 : 0.28) * (w.flapAmp || 1), base = w.flapBase != null ? w.flapBase : moving ? 0.25 : 0.1;
       const f = base + Math.sin(t * sp) * amp, g = Math.sin(t * sp + 0.8) * amp * 0.25;
       L.rotation.z = -f; R.rotation.z = f; L.rotation.y = -g; R.rotation.y = g;
       return;

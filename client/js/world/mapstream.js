@@ -116,6 +116,10 @@ export async function loadManifest(url) {
   return manifests[url];
 }
 const fileUrl = (m, e) => m.dir + e.f;
+// ortak doku (man.tex / telefonda man.texLow): parçalar dokusuz gelir, hepsi tek malzemeyi paylaşır (tools/mapmeshy.py)
+let texLow = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+export function setTexLow(on) { texLow = !!on; }
+const texOf = (m) => (texLow && m.texLow) || m.tex || null;
 
 // yarıçap (parça sayısı) içinde, oyuncudan uzaklığa göre sıralı parçalar
 function cellDist(m, c, mx, mz) {
@@ -125,10 +129,12 @@ function cellDist(m, c, mx, mz) {
 }
 // oyuna girişte inmesi şart olan dosyalar (taban + oyuncunun çevresindeki yakın parçalar); gerisi oyun sırasında akar
 export function neededFiles(m, mx, mz) {
-  const out = [{ e: m.base, k: 'base', d: 0 }];
+  const out = m.base ? [{ e: m.base, k: 'base', d: 0 }] : [];
+  const tx = texOf(m); if (tx) for (const k of Object.keys(tx)) out.push({ e: tx[k], k: 'tex:' + k, d: 0 });
   for (const c of m.chunks) {
     const d = cellDist(m, c, mx, mz);
     if (d <= m.stream.lod0 && c.lod[0]) out.push({ e: c.lod[0], k: c.key + ':0', d });   // yalnız yakın parçalar: oyuna girmek için gereken en az veri
+    else if (m.entryAll && c.lod[1]) out.push({ e: c.lod[1], k: c.key + ':1', d });   // küçük harita: uzak parçaların hafif hali de girişte hazır olsun
   }
   return out.sort((a, b) => a.d - b.d);
 }
@@ -164,7 +170,7 @@ export async function missingBytes(m, need) {
 }
 // eski sürümlerin dosyalarını depodan sil
 export async function pruneStore(m) {
-  const keep = new Set([m.base, ...m.chunks.flatMap((c) => c.lod)].map((e) => fileUrl(m, e)));
+  const keep = new Set([...(m.base ? [m.base] : []), ...Object.values(m.tex || {}), ...Object.values(m.texLow || {}), ...m.chunks.flatMap((c) => c.lod)].map((e) => fileUrl(m, e)));
   try { for (const k of await idb.keys('files')) if (typeof k === 'string' && k.startsWith(m.dir) && !keep.has(k)) await idb.del('files', k); } catch (e) { /* */ }
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) { /* */ }
 }
@@ -183,7 +189,26 @@ export class MapStreamer {
     this.stats = { loaded: 0, tris: 0, queued: 0, prefetched: 0, prefetchTotal: 0 };
     for (const c of this.m.chunks) this.state.set(c.key, { c, lod: -1, mesh: null, loading: false });
     this.pq = null;
-    this.loadBase();
+    if (this.m.tex) this.loadTex();
+    if (this.m.base) this.loadBase();
+  }
+  // bütün parçaların ortak malzemesi: dokular inince kendiliğinden görünür
+  async loadTex() {
+    this.mat = new THREE.MeshStandardMaterial({ color: '#8a8f80', metalness: 0, roughness: 0.9, side: THREE.DoubleSide });
+    const tx = texOf(this.m), one = async (e, srgb) => {
+      const { buf } = await downloadFile(fileUrl(this.m, e), e, () => {});
+      const bm = await createImageBitmap(new Blob([buf], { type: 'image/webp' }), { imageOrientation: 'none', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+      const t = new THREE.Texture(bm); t.flipY = false; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true;
+      if (!this.alive) { bm.close && bm.close(); return null; }
+      this.texs.push(t); return t;
+    };
+    this.texs = [];
+    try {
+      const M = this.mat, map = await one(tx.map, true); if (!map) return;
+      M.map = map; M.color.set('#ffffff'); M.needsUpdate = true;
+      const nm = await one(tx.normal, false); if (!nm) return; M.normalMap = nm; M.needsUpdate = true;
+      const mr = await one(tx.mr, false); if (!mr) return; M.metalnessMap = M.roughnessMap = mr; M.metalness = 1; M.roughness = 1; M.needsUpdate = true;
+    } catch (e) { console.warn('Harita dokusu yüklenemedi', e); }
   }
   async loadBase() {
     try {
@@ -194,7 +219,7 @@ export class MapStreamer {
       this.baseMesh = g.scene; this.prep(g.scene); this.root.add(g.scene);
     } catch (e) { console.warn('Harita tabanı yüklenemedi', e); }
   }
-  prep(o) { o.traverse((x) => { if (x.isMesh) { x.receiveShadow = true; x.castShadow = false; x.frustumCulled = true; if (x.material) x.material.side = THREE.DoubleSide; } }); }
+  prep(o) { o.traverse((x) => { if (x.isMesh) { x.receiveShadow = true; x.castShadow = false; x.frustumCulled = true; if (this.mat) x.material = this.mat; else if (x.material) x.material.side = THREE.DoubleSide; } }); }
   // oyuncu dünya konumu (x,z)
   focus(wx, wz, dt) {
     this.mx = (wx - this.cx) / this.scale; this.mz = (wz - this.cz) / this.scale; this.focused = true;
@@ -222,7 +247,7 @@ export class MapStreamer {
   drop(st) {
     if (!st.mesh) return;
     this.root.remove(st.mesh);
-    st.mesh.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach((m) => m.dispose()); });
+    st.mesh.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material !== this.mat) [].concat(o.material).forEach((m) => m.dispose()); });
     this.stats.tris -= st.tris || 0; this.stats.loaded--;
     st.mesh = null; st.lod = -1; st.tris = 0;
   }
@@ -236,7 +261,7 @@ export class MapStreamer {
       this.prep(g.scene);
       const old = st.mesh, oldTris = st.tris || 0;
       this.root.add(g.scene);
-      if (old) { this.root.remove(old); old.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach((m) => m.dispose()); }); this.stats.tris -= oldTris; } else this.stats.loaded++;
+      if (old) { this.root.remove(old); old.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material !== this.mat) [].concat(o.material).forEach((m) => m.dispose()); }); this.stats.tris -= oldTris; } else this.stats.loaded++;
       st.mesh = g.scene; st.lod = lod; st.tris = e.tris || 0; this.stats.tris += st.tris;
     } catch (err) { console.warn('Parça yüklenemedi', e.f, err); }
     finally { st.loading = false; this.active--; this.acc = 1; }
@@ -256,6 +281,7 @@ export class MapStreamer {
   }
   dispose() {
     this.alive = false;
+    if (this.mat) { for (const t of this.texs || []) { t.dispose(); if (t.image && t.image.close) t.image.close(); } this.mat.dispose(); }
     for (const st of this.state.values()) this.drop(st);
     if (this.baseMesh) { this.root.remove(this.baseMesh); this.baseMesh.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach((m) => m.dispose()); }); this.baseMesh = null; }
   }

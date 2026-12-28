@@ -630,6 +630,7 @@ const CHAR_MODELS = {
   saman: { url: 'models/chars/saman.glb' },
   imparatorice: { url: 'models/chars/imparatorice.glb', k: 0.235 },   // Uçurum İmparatoriçesi: Büyücü sınıfının görünümü                    // Boşluk Hükümdarı (mor portal halkalı, dikenli siyah zırhlı kral; kılıcı kesildi)
   paladin: { url: 'models/chars/paladin.glb', k: 1.0 },   // Paladin (Stylized Paladin): Şövalye tabanlı görünüm; tools/fbx2glb.py(DUMP) + prims2atlas.py + glbrig.py (tools/rig/paladin.json)
+  diken_kralice: { url: 'models/chars/diken_kralice.glb', k: 1.0, noParts: true },   // Diken Kraliçesi (Neon Thorn Empress): Büyücü tabanlı görünüm; tools/charmeshy.py (tools/rig/diken_kralice.json). noParts: elbisesinin üstüne zırh plakası takılmaz
   daelithra: { url: 'models/chars/daelithra.glb', k: 1.05 },   // Daelithra (şeytan kız): Suikastçı tabanlı görünüm; tools/objatlas2glb.py + glbrig.py (tools/rig/daelithra.json)
   elf: { url: 'models/chars/elf.glb', k: 1.0 },                // Solgun Elf Suikastçısı: boss/yaratık modeli (mobs/solgun_elf.glb) tools/glbrig.py ile iskeletlendi (tools/rig/elf_suikastci.json)
   okcu: { url: 'models/chars/okcu.glb' },
@@ -1374,7 +1375,7 @@ function applyLook(p, look) {
     const cosWorn = null;   // tüm bedeni değiştiren takım kullanılmaz: karakterin kendi modeli (yüz, saç, beden) hep kalır
     dressWorn(p, cosWorn);
     // zırh: omuzluk, göğüslük, kol, kemer, bacak parçaları karakterin kendi kemiklerine bağlanır (kemikle birlikte hareket eder)
-    if (a && a.model && p.bodyMesh) {
+    if (a && a.model && p.bodyMesh && !(p.charCfg && p.charCfg.noParts)) {
       try {
         p.group.updateWorldMatrix(true, false); const fq = p.group.getWorldQuaternion(new THREE.Quaternion()), tok = p._armTok = (p._armTok || 0) + 1;
         buildArmorParts(p.bodyMesh, fq, a, p.look.armor).then((list) => {
@@ -1689,7 +1690,7 @@ function applyCosmetics(p) {
       holder.add(w);
       holder.scale.setScalar(ws);
       p.group.add(holder);
-      p.wings = holder; p.wingMesh = w; p.wingEvo = wevo;
+      p.wings = holder; p.wingMesh = w; p.wingEvo = wevo; p.wingSpark = (realWing && realWing.spark) || null;
       // kanat gövdeyle birleşik: göğüs kemiğinin duruştan sapmasını her karede kanada uygula
       p.wingBone = null;
       const cb = p.bones && (p.bones.chest || p.bones.spine);
@@ -1712,7 +1713,7 @@ function applyCosmetics(p) {
       const gp = p.group.position;
       v.root.position.set(gp.x + 1, 0, gp.z + 1);
       scene.add(v.root);
-      p.pet = { root: v.root, v, evo: pevo, acc: 0, t: Math.random() * 10, fly: d.pet.shape === 'flyer', glide: !!d.pet.glide, air: 0 };   // Ejder Yavrusu havada değil, yerde yürür
+      p.pet = { root: v.root, v, evo: pevo, acc: 0, t: Math.random() * 10, fly: d.pet.shape === 'flyer', glide: !!d.pet.glide, air: 0, atk: !!d.pet.atk, spark: d.pet.spark || null, sAcc: 0 };   // Ejder Yavrusu havada değil, yerde yürür
     }
   }
 }
@@ -1778,6 +1779,7 @@ function updateCosmetics(p, dt, t) {
       p.wings.matrix.multiplyMatrices(_wm2, p.wingH0); p.wings.matrixWorldNeedsUpdate = true;
     }
     p.wings.visible = !p.dead; p.wingMesh.userData.flap(t + (p.id.length || 0), p.moving);
+    if (p.wingSpark && !p.dead && Math.random() < dt * (p.moving ? 16 : 8)) { const gp = p.group.position, fr = p.group.rotation.y - FACE_OFFSET, sx = (Math.random() - 0.5) * 2.2; fx.emit(gp.x - Math.sin(fr) * 0.45 + Math.cos(fr) * sx, gp.y + 0.8 + Math.random() * 1.2, gp.z - Math.cos(fr) * 0.45 - Math.sin(fr) * sx, { vx: (Math.random() - 0.5) * 0.6, vy: Math.random() * 0.7 - 0.2, vz: (Math.random() - 0.5) * 0.6, color: Math.random() < 0.25 ? '#ffffff' : p.wingSpark, size: 0.06 + Math.random() * 0.07, life: 0.55, drag: 1 }); }
     if (p.wingEvo >= 2 && !p.dead && Math.random() < dt * 6) { const gp = p.group.position; fx.emit(gp.x + (Math.random() - 0.5) * 1.6, gp.y + 1 + Math.random(), gp.z + (Math.random() - 0.5) * 1.6, { vy: 0.4, color: WING_GLOW[p.wingEvo], size: 0.1, life: 0.8, drag: 1 }); }
   }
   if (p.tfOn && !p.dead) {                       // dönüşüm aurası
@@ -1816,7 +1818,17 @@ function updateCosmetics(p, dt, t) {
     pet.air += (want - pet.air) * Math.min(1, dt * 2.5);
   }
   pet.root.position.y = (pet.glide ? pet.air * (1.3 + Math.sin(pet.t * 3) * 0.12 + Math.abs(Math.sin(pet.t * 8)) * 0.18) : pet.fly ? 1.1 + (pet.wd ? 0.45 + Math.abs(Math.sin(pet.t * 9)) * 0.35 : Math.sin(pet.t * 3) * 0.15) : 0) + groundH(pet.root.position.x, pet.root.position.z);
-  if (pet.v.update) pet.v.update(pet.t, moving || (pet.glide && pet.air > 0.3), 0, dt);
+  // saldıran evcil (Fırtına Yarasası): sahibi vurdukça o da aynı yöne atılıp ısırır
+  let pAtk = 0;
+  if (pet.atk && (p.atkT > 0 || p.swingT > 0 || p.castT > 0) && !p.dead) {
+    pet.root.rotation.y = angleLerp(pet.root.rotation.y, f, 1 - Math.exp(-10 * dt));
+    if (pet.t > (pet.nextAtk || 0)) { pAtk = 1; pet.nextAtk = pet.t + 1.1; if (pet.spark) fx.emit(pet.root.position.x, pet.root.position.y + 0.5, pet.root.position.z, { vy: 0.3, color: pet.spark, size: 0.5, life: 0.25, drag: 1 }); }
+  }
+  if (pet.v.update) pet.v.update(pet.t, moving || (pet.glide && pet.air > 0.3), pAtk, dt);
+  if (pet.spark && pet.root.visible) {   // kanatlarından dökülen şimşek kıvılcımları
+    pet.sAcc += dt * (moving ? 14 : 7);
+    while (pet.sAcc > 1) { pet.sAcc -= 1; const r = 0.6 * PET_SCALE[pet.evo]; fx.emit(pet.root.position.x + (Math.random() - 0.5) * r * 2, pet.root.position.y + (0.3 + Math.random() * 0.5) * PET_SCALE[pet.evo], pet.root.position.z + (Math.random() - 0.5) * r * 2, { vx: (Math.random() - 0.5) * 0.8, vy: -0.4 - Math.random() * 0.5, vz: (Math.random() - 0.5) * 0.8, color: Math.random() < 0.3 ? '#e8ffff' : pet.spark, size: 0.06 + Math.random() * 0.06, life: 0.45, drag: 1 }); }
+  }
   // evrimleşen evcil hayvanın etrafında kademesinin renginde kıvılcımlar (Genç mavi, Olgun mor, Efsanevi altın)
   if (pet.evo > 0 && pet.root.visible) {
     pet.acc += dt * (4 + pet.evo * 4);
@@ -4033,8 +4045,8 @@ function treantCastFx(c) {
   const m = mobs[c.id]; if (m) m.tr = { kind: c.kind, t0: performance.now(), D: c.delay };
   const pos = m ? m.v.root.position : { x: c.x, z: c.z };
   const sm = m && m.def && m.def.style && m.def.style.model;
-  if (c.kind === 'punch' && m && !m.v.treantFists && !(m.def.style && m.def.style.fireSlam) && sm !== 'orumcek' && sm !== 'mantar' && (makeSlamRig(m.v.root) || makeSlamRig(m.v.root, true))) { slamStrike(c, m, pos); return; }
-  if (sm === 'mantar' && c.th === 'poison') { poisonCast(c, m, pos); return; }
+  if (c.kind === 'punch' && m && !m.v.treantFists && !(m.def.style && m.def.style.fireSlam) && sm !== 'orumcek' && sm !== 'mantar' && sm !== 'zumrut_orumcek' && (makeSlamRig(m.v.root) || makeSlamRig(m.v.root, true))) { slamStrike(c, m, pos); return; }
+  if ((sm === 'mantar' || sm === 'zumrut_orumcek') && c.th === 'poison') { poisonCast(c, m, pos); return; }
   if (sm === 'dragona' && c.kind !== 'punch') { poisonCast(c, m, pos); return; }   // Dragona: yumruk eliyle, diğer yetenekler ağzından zehir
   if (sm === 'orumcek' && c.kind === 'punch') { clawStrike(c, m, pos); return; }
   const th = c.th === 'claw' ? 'fire' : (c.th || 'wood');
@@ -4079,6 +4091,7 @@ const _mouthV = new THREE.Vector3();
 function mouthPos(m) {
   let b = null; m.v.root.traverse((o) => { if (!b && o.isBone && /^(mixamorigHead|Bip001[-_ ]?Head)$/i.test(o.name)) b = o; });
   m.v.root.updateMatrixWorld(true);
+  if (!b && m.def && m.def.style && m.def.style.model === 'zumrut_orumcek') m.v.root.traverse((o) => { if (!b && o.isBone && /^FangL/.test(o.name)) b = o; });   // örümcek: zehir dişlerinden çıkar
   if (b) { b.getWorldPosition(_mouthV); if (/^Bip001/i.test(b.name)) { _mouthV.x += Math.sin(m.v.root.rotation.y) * 0.45; _mouthV.z += Math.cos(m.v.root.rotation.y) * 0.45; } return { x: _mouthV.x, y: _mouthV.y - groundH(_mouthV.x, _mouthV.z), z: _mouthV.z }; }
   return { x: m.v.root.position.x, y: (m.height || 2) * 0.75, z: m.v.root.position.z };
 }
@@ -4582,7 +4595,7 @@ export function startGame(sock, opts = {}) {
   if (!meteor) meteor = initMeteor({ socket, fx, scene, camera, renderer, mobs, teleDisc, spikeFx, toast, sfx, hemi, sun, groundH, isTouch: matchMedia('(pointer: coarse)').matches,
     getMapName: () => (currentMap ? currentMap.name : ''), getYaw: () => camYaw });
   socket.on('trCast', (c) => treantCastFx(c));
-  socket.on('trEnrage', ({ id }) => { const m = mobs[id]; if (!m) return; m.rage = true; m.tr = { kind: 'enrage', t0: performance.now(), D: 1400 }; const p = m.v.root.position; sfx.dragonRoar(p); fx.shockwave(p.x, p.z, 10, '#ff3a2a', 0.9); fx.flash(p.x, 3, p.z, '#ff3a2a', 160, 0.5); log('<b>Sistem:</b> Treant öfkelendi! Gözleri kızardı.'); });
+  socket.on('trEnrage', ({ id }) => { const m = mobs[id]; if (!m) return; m.rage = true; m.tr = { kind: 'enrage', t0: performance.now(), D: 1400 }; if (m.def && m.def.style && m.def.style.model === 'zumrut_orumcek' && m.v.roar) m.v.roar(); const p = m.v.root.position; sfx.dragonRoar(p); fx.shockwave(p.x, p.z, 10, '#ff3a2a', 0.9); fx.flash(p.x, 3, p.z, '#ff3a2a', 160, 0.5); log('<b>Sistem:</b> Treant öfkelendi! Gözleri kızardı.'); });
   socket.on('rooted', ({ sec, ice }) => { rootedUntil = performance.now() + sec * 1000; const me = players[myId];
     if (ice) { log('<b>Sistem:</b> Buza yakalandın, kısa süre hareket edemezsin!'); if (me) { const P = me.group.position; fx.shockwave(P.x, P.z, 2.2, '#9fe6ff', 0.6); for (let i = 0; i < 6; i++) spikeFx(P.x + Math.cos(i * 1.047) * 0.9, P.z + Math.sin(i * 1.047) * 0.9, 1.3, 0.2, '#bfeaff', sec * 1000, 0, 0, 0); } return; }
     log('<b>Sistem:</b> Sarmaşıklar seni yakaladı, kısa süre hareket edemezsin!'); if (me) treantVines(me.group.position.x, me.group.position.z, 1.6, sec * 1000); });
@@ -5155,7 +5168,7 @@ function pedFade() {   // ışık sütunu yukarı doğru silinir
   const cv = document.createElement('canvas'); cv.width = 4; cv.height = 64; const cx = cv.getContext('2d'), g = cx.createLinearGradient(0, 64, 0, 0); g.addColorStop(0, '#fff'); g.addColorStop(1, '#000'); cx.fillStyle = g; cx.fillRect(0, 0, 4, 64);
   return (pedFade.t = new THREE.CanvasTexture(cv));
 }
-const PED_COL = { savasci: '#ff9a2a', ninja: '#ff3030', imparatorice: '#ffe08a', daelithra: '#ff3a6a', paladin: '#ffd25a', saman: '#4aff6a', sura: '#b46bff', okcu: '#ff7a2a', elf: '#9a5cff' };
+const PED_COL = { diken_kralice: '#ff2a55', savasci: '#ff9a2a', ninja: '#ff3030', imparatorice: '#ffe08a', daelithra: '#ff3a6a', paladin: '#ffd25a', saman: '#4aff6a', sura: '#b46bff', okcu: '#ff7a2a', elf: '#9a5cff' };
 function runeTex() {
   if (runeTex.t) return runeTex.t;
   const cv = document.createElement('canvas'); cv.width = cv.height = 256; const x = cv.getContext('2d'), c = 128;

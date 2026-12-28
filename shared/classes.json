@@ -115,5 +115,16 @@
     "color": "#e8c25a",
     "startWeapon": "sword0",
     "base": "savasci"
+  },
+  "diken_kralice": {
+    "name": "Diken Kraliçesi",
+    "desc": "Dikenli tacı ve kızıl kristalli asasıyla karanlığın kraliçesi. Büyücü becerileriyle gökten yıldırım indirir, düşmanları zincirleme çarpar.",
+    "hp": 155,
+    "mp": 145,
+    "atk": 0.88,
+    "def": 3,
+    "color": "#ff2a55",
+    "startWeapon": "staff0",
+    "base": "saman"
   }
 }

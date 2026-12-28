@@ -26,7 +26,7 @@ const HORSE_QUEST = { level: 25, mob: 'vkurt', count: 20 };
 // balık tutarken takılanlar: balıklar, istiridye, yapraklar, efsun nesneleri ve nadiren pet sandığı
 const FISH_TABLE = [['b_hamsi', 34], ['b_sazan', 22], ['b_alabalik', 13], ['b_levrek', 8], ['b_yayin', 3], ['istiridye', 4], ['b_cizme', 5],
   ['yaprak_mor', 4], ['yaprak_mavi', 3], ['yaprak_kirmizi', 2], ['efsun', 2.5], ['efsun_degis', 2], ['pet_yumurta', 2.5]];
-const PET_BOX = [['pet_fantazi_tilki', 8], ['pet_limon_civciv', 8], ['pet_mavi_ejder', 3], ['pet_yumurta_ejder', 5], ['pet_kristal_ejder', 2], ['pet_koloss', 2], ['pet_leopar', 3], ['pet_lunagaron', 2], ['pet_saman', 2]];
+const PET_BOX = [['pet_fantazi_tilki', 8], ['pet_limon_civciv', 8], ['pet_mavi_ejder', 3], ['pet_yumurta_ejder', 5], ['pet_kristal_ejder', 2], ['pet_koloss', 2], ['pet_leopar', 3], ['pet_lunagaron', 2], ['pet_saman', 2], ['pet_savasati', 2], ['pet_yarasa', 2]];
 
 const HERBS = ['ot_zumrut', 'ot_altin', 'ot_alev', 'ot_kaya', 'ot_kan', 'ot_bulut'];
 const PEARLS = [['inci_beyaz', 70], ['inci_mavi', 25], ['inci_kirmizi', 5]];
@@ -191,7 +191,7 @@ function createWorld(io) {
     if (p.quests.kit70 >= 2) return;
     if (p.level < R.START_LEVEL) { p.level = R.START_LEVEL; p.exp = 0; }
     const kit = R.startKit(p.class);
-    { const w = kit.equip.weapon, wd = w && R.ITEMS[w[0]]; if (wd && wd.skin && p.skin !== wd.skin && p.class !== wd.skin) w[0] = 'kristal_kilic'; }   // asa yalnız İmparatoriçe'ye; diğerleri kılıçla başlar
+    { const w = kit.equip.weapon, wd = w && R.ITEMS[w[0]]; if (wd && !R.skinOk(wd, p)) w[0] = 'kristal_kilic'; else if (wd && p.skin === 'diken_kralice' && R.ITEMS.diken_asa) w[0] = 'diken_asa'; }   // asa yalnız İmparatoriçe ve Diken Kraliçesi'ne; diğerleri kılıçla başlar
     const room = () => p.inventory.length < R.invSize(p);
     const again = p.quests.kit70 === 1;    // ilk setini almış: aynı eşyalar +9'a çıkar, eksikler (ayakkabı) eklenir
     for (const [slot, [key, up]] of Object.entries(kit.equip)) {
@@ -790,7 +790,7 @@ function createWorld(io) {
       const def = R.ITEMS[item.key];
       if (!def || !R.EQUIP_SLOTS.includes(def.slot)) return;
       if (!p.gm && def.classes && !def.classes.includes(p.class)) { notice(p, `${def.name} senin sınıfına uygun değil.`); return; }
-      if (!p.gm && def.skin && p.skin !== def.skin && p.class !== def.skin) { notice(p, `${def.name} yalnızca Uçurum İmparatoriçesi içindir.`); return; }
+      if (!p.gm && !R.skinOk(def, p)) { notice(p, `${def.name} yalnızca ${def.type === 'staff' ? 'Uçurum İmparatoriçesi ve Diken Kraliçesi' : 'Uçurum İmparatoriçesi'} içindir.`); return; }
       if (!p.gm && p.level < (def.lv || 1)) { notice(p, `${def.name} için en az ${def.lv}. seviye olmalısın.`); return; }
       const old = p.equip[def.slot];
       p.inventory.splice(idx, 1);
@@ -873,7 +873,7 @@ function createWorld(io) {
         return;
       }
       if (it.key === 'sandik_kanat') {
-        const wing = roll([['kanat_kugu', 22], ['kanat_isik', 16], ['kanat_ibris', 8], ['kanat_karanlik', 6], ['kanat_melek', 4], ['kanat_mavi_ejder', 4], ['kanat_altin_anka', 4], ['kanat_beyaz_melek', 4]].filter(([k]) => R.ITEMS[k]));
+        const wing = roll([['kanat_kugu', 22], ['kanat_isik', 16], ['kanat_ibris', 8], ['kanat_karanlik', 6], ['kanat_melek', 4], ['kanat_mavi_ejder', 4], ['kanat_altin_anka', 4], ['kanat_beyaz_melek', 4], ['kanat_mor_simsek', 4], ['kanat_kizil_tutulma', 4]].filter(([k]) => R.ITEMS[k]));
         consume(it);
         if (!addItem(p, wing, 1)) { addItem(p, 'sandik_kanat', 1); notice(p, 'Envanterin dolu!'); sendInv(p); return; }
         notice(p, `Kanat Sandığından ${R.ITEMS[wing].name} çıktı!`);

@@ -94,15 +94,15 @@ const BONUS_TYPES = {
 for (const c of CLASS_KEYS_BONUS()) BONUS_TYPES['vs_' + c] = { name: CLS_NAMES[c] + ' Karşı Güç', unit: '%', grades: pct(3, 6, 9, 12, 15), slots: [] };
 // yaratık türleri ve elementleri (Metin2'deki hayvan / şeytan / mistik / ork / ölümsüz ayrımı)
 const MOB_RACE = {
-  hayvan: ['kobra', 'kkaplan', 'kertyavru', 'sisorumcek', 'golgekurt', 'kayaakrep', 'kumakrep', 'colkurt', 'kurbaga', 'karkurt', 'buzayi', 'mastodont', 'atesbocek', 'korkurt', 'lb_ates', 'lb_sirtlan', 'kb_leopar', 'kb_mamut', 'col_kurbaga', 'col_kaplumbaga', 'yeti'],
+  hayvan: ['zumrut_orumcek', 'kobra', 'kkaplan', 'kertyavru', 'sisorumcek', 'golgekurt', 'kayaakrep', 'kumakrep', 'colkurt', 'kurbaga', 'karkurt', 'buzayi', 'mastodont', 'atesbocek', 'korkurt', 'lb_ates', 'lb_sirtlan', 'kb_leopar', 'kb_mamut', 'col_kurbaga', 'col_kaplumbaga', 'yeti'],
   olumsuz: ['mumya', 'karasovalye', 'iskelet', 'hayalet', 'karaasker', 'karakomutan', 'ayazruhu'],
   seytan: ['iblismuhafiz', 'alevib', 'ej_demon', 'zej_golge', 'ej_cadi', 'buyucu', 'hiclik', 'gargoyl', 'dunyaboss'],
-  mistik: ['tasgolem', 'camur', 'kristalgolem', 'lavgolem', 'kb_golem', 'zkralice', 'kb_buz', 'gencejder', 'ejdermuhafiz', 'ejderbuyucu'],
+  mistik: ['ayaz_muhafizi', 'tasgolem', 'camur', 'kristalgolem', 'lavgolem', 'kb_golem', 'zkralice', 'kb_buz', 'gencejder', 'ejdermuhafiz', 'ejderbuyucu'],
   ork: ['haydut', 'lb_uzayli'],
 };
 const MOB_ELEM = {
   ates: ['kertyavru', 'atesbocek', 'lavgolem', 'korkurt', 'alevib', 'lb_ates', 'dunyaboss', 'ej_demon', 'iblismuhafiz', 'gencejder'],
-  ruzgar: ['karkurt', 'buzayi', 'yeti', 'kb_buz', 'kb_leopar', 'kb_mamut', 'kb_golem', 'kristalgolem', 'sisorumcek'],
+  ruzgar: ['ayaz_muhafizi', 'karkurt', 'buzayi', 'yeti', 'kb_buz', 'kb_leopar', 'kb_mamut', 'kb_golem', 'kristalgolem', 'sisorumcek'],
   simsek: ['ejdermuhafiz', 'gargoyl', 'lb_uzayli', 'karakomutan'],
   buyu: ['buyucu', 'ejderbuyucu', 'hayalet', 'hiclik', 'ej_cadi', 'zej_golge', 'ayazruhu', 'zkralice'],
 };
@@ -219,7 +219,7 @@ const PET_SKILLS = {
   pet_kabak: ['exp', 'Hasat Bereketi', 3, 6, 10],
   pet_limon_civciv: ['hpregen', 'Limon Ferahlığı', 3, 6, 10], pet_emberkit: ['drop', 'Köz Kokusu', 3, 6, 10],
   pet_mavi_ejder: ['avgdef', 'Mavi Pullar', 2, 4, 7], pet_efsane_ejder: ['skill', 'Efsane Nefesi', 3, 6, 10],
-  pet_yumurta_ejder: ['exp', 'Yumurta Bereketi', 3, 6, 10], pet_kristal_ejder: ['avgdmg', 'Kristal Yankısı', 2, 4, 7], pet_koloss: ['avgdmg', 'Karanlık Hışım', 2, 4, 7], pet_leopar: ['atkspeed', 'Kar Çevikliği', 3, 6, 10], pet_fennec: ['dodge', 'Çöl Çevikliği', 3, 6, 9], pet_lunagaron: ['avgdmg', 'Ay Pençesi', 2, 4, 7], pet_saman: ['mp', 'Orman Bereketi', 3, 6, 10],
+  pet_yumurta_ejder: ['exp', 'Yumurta Bereketi', 3, 6, 10], pet_kristal_ejder: ['avgdmg', 'Kristal Yankısı', 2, 4, 7], pet_koloss: ['avgdmg', 'Karanlık Hışım', 2, 4, 7], pet_leopar: ['atkspeed', 'Kar Çevikliği', 3, 6, 10], pet_fennec: ['dodge', 'Çöl Çevikliği', 3, 6, 9], pet_lunagaron: ['avgdmg', 'Ay Pençesi', 2, 4, 7], pet_saman: ['mp', 'Orman Bereketi', 3, 6, 10], pet_savasati: ['avgdmg', 'Kor Hücumu', 2, 4, 7], pet_yarasa: ['atkspeed', 'Fırtına Çığlığı', 3, 6, 10],
 };
 const PET_SKILL_TEXT = { monster: 'Canavarlara karşı güç %', drop: 'Eşya düşme şansı %', dodge: 'Kaçınma %', avgdef: 'Ort. savunma %', skill: 'Beceri hasarı %', avgdmg: 'Ort. hasar %', atkspeed: 'Saldırı hızı %', hpregen: 'Can yenileme %', exp: 'Tecrübe %', yang: 'Yang bonusu %' };
 const petExpFor = (lv) => 100 + lv * lv * 40;
@@ -390,6 +390,9 @@ const EVOLVE_PEARLS = 5;       // herhangi renkten 5 inci (balıklardan çıkar)
 const PEARL_KEYS = ['inci_beyaz', 'inci_mavi', 'inci_kirmizi'];
 function evolveCost(def) { return Math.round((def.lv || 1) * 12000); }
 // başlangıç seti: Sv. 70 karakterin kuşandığı ve çantasındakiler
+// asalar: eşyadaki skin (İmparatoriçe) ya da öbür asa kullanan görünüm karakterleri
+const STAFF_SKINS = ['imparatorice', 'diken_kralice'];
+const skinOk = (def, p) => !def.skin || p.skin === def.skin || p.class === def.skin || (def.type === 'staff' && STAFF_SKINS.includes(def.skin) && STAFF_SKINS.includes(p.skin));
 function startKit(cls) {
   // her sınıf farklı bir silahla başlar (+9)
   const START_WEAPON = { savasci: 'kristal_kilic', ninja: 'magma_hancer', sura: 'ayaz_balta', saman: 'kok_asa', okcu: 'kor_pala', elf: 'kok_ruh_kilic' };
@@ -446,7 +449,7 @@ function setTune(t) {
 }
 const skillLabel = (lv) => (lv > 17 ? 'M' + (lv - 17) : String(lv));
 
-module.exports = { WING_STAGES, wingEvo, wingMul, TF_LEVEL, TF_RAGE, TF_BASE_SEC, TF_FORMS, tfOn, get EXP_GAIN_MUL() { return TUNE.expGainMul; }, get EVOLVE_CHANCE() { return TUNE.evolveChance; }, get STAT_PER_LEVEL() { return TUNE.statPerLevel; }, TUNE, TUNE_DEFAULT, setTune, LEAF_N, EVOLVE_PEARLS, PEARL_KEYS, START_LEVEL, EVOLVE_LEAVES, evolveCost, startKit, STONE_TYPES, STONE_SPECIALS, CLASS_KEYS, fixKey, fixItems, fixEquip,
+module.exports = { skinOk, WING_STAGES, wingEvo, wingMul, TF_LEVEL, TF_RAGE, TF_BASE_SEC, TF_FORMS, tfOn, get EXP_GAIN_MUL() { return TUNE.expGainMul; }, get EVOLVE_CHANCE() { return TUNE.evolveChance; }, get STAT_PER_LEVEL() { return TUNE.statPerLevel; }, TUNE, TUNE_DEFAULT, setTune, LEAF_N, EVOLVE_PEARLS, PEARL_KEYS, START_LEVEL, EVOLVE_LEAVES, evolveCost, startKit, STONE_TYPES, STONE_SPECIALS, CLASS_KEYS, fixKey, fixItems, fixEquip,
   ITEMS, CLASSES, MOBS, MAPS, SKILLS, MAX_LEVEL, INV_SIZE, invSize, EQUIP_SLOTS, GEAR_SLOTS, BASE_SPEED, MELEE_RANGE, SKILL_UNLOCK, SKILL_MAX,
   BONUS_TYPES, weaponTypeOf, raceOf, elemOf, bonusPool, PET_MAX, PET_STAGES, PET_QUALITY, PET_SKILLS, petExpFor, petLv, petEvo, petInfo, rollPetQuality, MAX_UP_PLUS, maxUpOf, setInfo, setBonusAt, rollBonus, maxBonus, MAX_UP, LEAVES, leafNeed, UP_CHANCE, STONE_UP_CHANCE, STONE_ADD_CHANCE, SOCKETS, upgradeCost, stoneUpCost, upBonus, expForLevel, STAT_KEYS, STAT_MAX, BASE_STATS, MAIN_STAT, statValues, statPointsFree, statBonus, skillMul, classOf, skillsOf, skillPoints, totals, maxHp, maxMp, defense, attackPower,
   speedMul, attackCooldown, playerDamage, mobDamage, expGain, skillLabel,

@@ -220,7 +220,7 @@ def main():
     print('ayrılan üçgen:', int(bad.sum()))
     T = T[~bad]
 
-    if a.dump: np.savez(a.dump, P=P, T=T, top=top, TW=TW, deform=np.array(deform), J=np.array([J[n] for n in NAMES]), names=np.array(NAMES))
+    if a.dump: np.savez(a.dump, P=P, T=T, top=top, TW=TW, deform=np.array(deform), J=np.array([J[n] for n in NAMES]), names=np.array(NAMES), used=used)
     write(a.dst, P, N, U, T, img, mat, J, top, TW, deform)
 
 

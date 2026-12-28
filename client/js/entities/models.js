@@ -77,6 +77,10 @@ export const MOB_MODELS = {
   chaos: { kind: 'skel', size: 5.5, clips: { idle: 'Idle', walk: 'Idle', run: 'Idle', atk: ['Attack 1', 'Attack 2', 'Attack 3'] } },   // Chaos (FFXII); 4 klip: Idle + 3 saldırı
   humanity: { kind: 'skel', size: 9.0, clips: { idle: 'Btl_Std01', walk: 'Btl_Walk01', run: 'Btl_Run01', atk: ['Btl_Atk01', 'Btl_Atk02', 'Btl_Atk03', 'Btl_Atk04', 'Btl_Skl01', 'Btl_Skl02', 'Btl_Skl03', 'Btl_Skl04', 'Btl_Skl05', 'Btl_Skl06', 'Btl_Skl07', 'Btl_Skl08'], hit: 'Dmg_Hit01', die: 'Dmg_Die01', roar: 'Btl_Int01' }, walkRate: 1.0 },   // Humanity (Mir4 Kara Ejder; boss, tüm klipler)
   orman_samani: { kind: 'skel', size: 2.0, clips: { idle: 'Idle', walk: 'Walk', run: 'Walk', atk: 'Attack' }, walkRate: 1.0 },   // Orman Şamanı (evcil)
+  zumrut_orumcek: { kind: 'skel', size: 2.9, clips: { idle: 'Idle', walk: 'Walk', run: 'Run', atk: ['Atk', 'Spit'], hit: 'Hit', die: 'Death', roar: 'Roar' }, walkRate: 1.25 },   // Zümrüt Zehir Örümceği (Boss Vadisi): tools/spiderrig.py iskeleti ve klipleri
+  firtina_yarasa: { kind: 'skel', size: 1.9, fixScale: 1.75, clips: { idle: 'Idle', walk: 'Fly', run: 'Fly', atk: 'Attack' }, walkRate: 1.1 },   // Fırtına Yarasası (evcil; Stormfang Bat): tools/batrig.py iskeleti ve klipleri
+  kor_savasati: { kind: 'quad', size: 1.9, legTop: 0.36, head: 0.2, tail: 0.13, tailFirst: true, tailCurve: [[-0.01, 0.09], [0.06, 0.09], [0.17, 0.1], [0.23, 0.118], [0.3, 0.13]], legGap: [0.36, 0.62], freq: 9, amp: 0.4 },   // Kor Savaş Atı (evcil; Emberbound Warhorse)
+  ayaz_muhafizi: { kind: 'coil', size: 4.6, lunge: 0.35 },   // Ayaz Muhafızı (Boss Vadisi; Frostbound Warden): tek parça, pelerin/asa yırtılmasın diye bütün gövde süzülür ve atılır
   lunagaron: { kind: 'skel', size: 1.3, clips: { idle: 'Pose', walk: 'Pose' }, freezeIdle: true, walkRate: 1.0 },   // Lunagaron (Monster Hunter; evcil)
   mantis: { kind: 'skel', size: 6.0, clips: { idle: 'C8', walk: 'C6', run: 'C6', atk: ['C3', 'C4'], hit: 'C7', roar: 'C0' }, walkRate: 1.0 },   // Gölge Alev Mantisi (boss)
   bahamut: { kind: 'skel', size: 7.0, clips: { idle: 'idle', walk: 'Fly', run: 'Fly', atk: 'attack' }, walkRate: 1.0 },   // Bahamut (FFX, kırmızı; boss)
@@ -160,15 +164,24 @@ export function rig(geo, spec) {
     const mx = midX(bb.min.y + 0.6 * (legTopY - bb.min.y));
     const sum = [0, 0, 0, 0, 0], cnt = [0, 0, 0, 0, 0];
     const headZ = bb.max.z - spec.head * L, tailZ = bb.min.z + (spec.tail || 0) * L;
+    // tailCurve: yere sarkan kuyruk arka ayakla karışmasın diye kuyruk sınırı yüksekliğe göre değişir ([yükseklik oranı, boy oranı])
+    const tailAt = (i) => {
+      const c = spec.tailCurve; if (!c) return tailZ;
+      const f = (y(i) - bb.min.y) / H; if (f <= c[0][0]) return -Infinity;
+      let k = 1; while (k < c.length - 1 && f > c[k][0]) k++;
+      return bb.min.z + L * (c[k - 1][1] + (c[k][1] - c[k - 1][1]) * clamp01((f - c[k - 1][0]) / (c[k][0] - c[k - 1][0])));
+    };
+    // legGap: ön ve arka bacak arasında sarkan örtü/üzengi bacakla gerilmesin
+    const gap = (i, front) => { const g = spec.legGap; if (!g) return 1; const f = (z(i) - bb.min.z) / L; return front ? clamp01((f - g[1]) / 0.05) : clamp01((g[0] - f) / 0.05); };
     for (let i = 0; i < n; i++) {
-      if (spec.tailFirst && z(i) < tailZ) {
+      if (spec.tailFirst && z(i) < tailAt(i)) {
         // yerde kıvrılan kuyruk bacak sanılmasın
         part[i] = 8; w[i] = clamp01((tailZ - z(i)) / (0.12 * L));
       } else if (y(i) < legTopY) {
         const front = z(i) > mz, left = x(i) > mx;
         const p = front ? (left ? 1 : 2) : (left ? 3 : 4);
         if (spec.kind === 'sit' && !front) continue;   // oturan köpeğin arka bacakları kıvrık, oynamaz
-        part[i] = p; w[i] = clamp01((legTopY - y(i)) / (0.2 * H)) * seam(x(i) - mx);
+        part[i] = p; w[i] = clamp01((legTopY - y(i)) / (0.2 * H)) * (spec.legGap ? Math.max(seam(x(i) - mx), clamp01((0.3 * H - (y(i) - bb.min.y)) / (0.08 * H))) : seam(x(i) - mx)) * gap(i, front);
         sum[p] += z(i); cnt[p]++;
       } else if (z(i) > headZ) {
         part[i] = 7; w[i] = clamp01((z(i) - headZ) / (0.12 * L));
@@ -547,14 +560,14 @@ export function attachMobModel(v, def) {
       const k = spec.size / sz.y; m.scale.setScalar(k); m.position.set(-ct.x * k, -bb.min.y * k, -ct.z * k);
       const pivot = new THREE.Group(); pivot.position.y = 0.25 * spec.size; m.position.y -= pivot.position.y;   // gövdenin altından öne eğilir
       pivot.add(m); const holder = new THREE.Group(); holder.add(pivot); v.root.add(holder);
-      let ph = Math.random() * 20, lunge = 0;
+      let ph = Math.random() * 20, lunge = 0; const LG = spec.lunge ?? 1;   // LG: öne atılma miktarı
       v.update = (t, moving, atk) => {
         ph += 0.016; const br = Math.sin(ph * 1.8);
         lunge += ((atk > 0.02 ? 1 : 0) - lunge) * 0.25;
-        pivot.rotation.x = lunge * (0.5 + atk * 0.5) * 0.7 - 0.05 + br * 0.015;
+        pivot.rotation.x = lunge * (0.5 + atk * 0.5) * 0.7 * LG - 0.05 + br * 0.015;
         pivot.rotation.z = Math.sin(ph * 0.9) * 0.05 + (moving ? Math.sin(ph * 6) * 0.06 : 0);
         pivot.scale.set(1 + br * 0.012, 1 + br * 0.02, 1 + lunge * 0.12);
-        holder.position.z = lunge * atk * 0.5 * spec.size;
+        holder.position.z = lunge * atk * 0.5 * spec.size * LG;
       };
     }).catch((e) => console.warn('Yaratık modeli yüklenemedi:', name, e));
     return;
@@ -627,6 +640,7 @@ export function attachMountModel(v, kind = 'at') {
 // grip: tutma yerinin yüksekliği (modelin boyuna oranı); len: oyundaki toplam boy (m)
 export const ITEM_MODELS = {
   lav_kilic: { grip: 0.13, len: 1.2 },
+  diken_asa: { grip: 0.42, len: 1.65, center: true },   // Diken Kraliçesi'nin kendi asası (tools/charmeshy.py)
   daelithra_kilic: { grip: 0.1, len: 1.5, center: true },
   buz_balta: { grip: 0.2, len: 1.05 },
   katana: { grip: 0.13, len: 1.15, center: true },

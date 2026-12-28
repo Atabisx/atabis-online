@@ -1,0 +1,6 @@
+{"_not": "Diken Kraliçesi (Neon Thorn Empress; yürüyüş pozunda, sağ eli asayı tutuyor). tools/charmeshy.py --shift sonrası değil, meshypet çıktısındaki konumlar. Karakterin solu +x, yüzü +z.",
+ "Hips": [0.13, 1.0, 0.07], "Spine": [0.13, 1.08, 0.08], "Spine1": [0.13, 1.19, 0.09], "Spine2": [0.12, 1.31, 0.06], "Neck": [0.115, 1.49, 0.02], "Head": [0.11, 1.57, 0.01], "HeadTop_End": [0.11, 1.79, 0.0],
+ "LeftShoulder": [0.17, 1.46, 0.0], "LeftArm": [0.25, 1.43, -0.03], "LeftForeArm": [0.29, 1.2, -0.02], "LeftHand": [0.335, 1.0, 0.02], "LeftHandMiddle1": [0.35, 0.92, 0.05],
+ "RightShoulder": [0.05, 1.46, 0.05], "RightArm": [-0.02, 1.43, 0.07], "RightForeArm": [-0.06, 1.19, 0.13], "RightHand": [-0.115, 1.28, 0.29], "RightHandMiddle1": [-0.125, 1.31, 0.36],
+ "LeftUpLeg": [0.21, 0.95, 0.01], "LeftLeg": [0.155, 0.52, -0.02], "LeftFoot": [0.17, 0.19, -0.04], "LeftToeBase": [0.19, 0.11, 0.04],
+ "RightUpLeg": [0.05, 0.95, 0.13], "RightLeg": [0.155, 0.52, 0.25], "RightFoot": [0.175, 0.19, 0.28], "RightToeBase": [0.19, 0.1, 0.35]}
