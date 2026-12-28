@@ -276,6 +276,9 @@ function stoneGeometry(shape, rr) {
 let auraTex = null, coreTex = null; const coreV = new THREE.Vector3();
 // Taş Ocağı madenleri (kullanıcının 6 taşı; tools/bottles.py): dosya, kıvılcım renkleri
 const MINERALS = [{ f: 'yakut', c: ['#ff3040', '#ff9aa0'] }, { f: 'elmas', c: ['#dff2ff', '#ffffff'] }, { f: 'gumus', c: ['#c8d0d8', '#f0f4f8'] }, { f: 'altin', c: ['#ffb020', '#ffe08a'] }, { f: 'zumrut', c: ['#20d070', '#a0ffc8'] }, { f: 'lapis', c: ['#3050ff', '#ffd880'] }];
+// Metin türü -> model, boy (tools/eggstone.py). Listede olmayan ad obsidyen yumurtayı alır
+const METIN_MODEL = (() => { const Z = ['metin_zumrut', 3.8], K = ['metin_kor', 3.5], O = ['metin_yumurta', 3.8], R = ['metin_kizil', 3.1];
+  return { 'Keder': Z, 'Sertlik': Z, 'Savaş': K, 'Açgözlülük': K, 'Pung-Ma': K, 'Gölge': O, 'Düşüş': O, 'Ölüm': Z, 'Şeytan': R, 'Katliam': R }; })();
 function createStone(s) {
   if (stones[s.id]) return;
   const plain = s.kind === 'tas';      // Taş Ocağı'ndaki sıradan taş: rünsüz, ışıksız, daha küçük
@@ -300,10 +303,10 @@ function createStone(s) {
       inner.add(h);
     }).catch(() => {});
   }
-  if (!s.kind) {   // metin taşı: kullanıcının Obsidyen Kor Yumurtası; lav çatlakları nabız atar, kırılınca içinden ejderha çıkar
-    const ry = rr() * Math.PI * 2;
-    loadModel('models/mobs/metin_yumurta.glb').then((src) => {
-      const m = src.clone(true), bb = new THREE.Box3().setFromObject(m), k = 3.8 / Math.max(1e-3, bb.max.y - bb.min.y);
+  if (!s.kind) {   // metin taşı: kullanıcının dört taşı (METIN_MODEL); çatlakları nabız atar, kırılınca içinden ejderha çıkar
+    const ry = rr() * Math.PI * 2, [mf, mh] = METIN_MODEL[(/(\S+) Metini/.exec(s.name || '') || [])[1]] || METIN_MODEL['Gölge'];
+    loadModel(`models/mobs/${mf}.glb`).then((src) => {
+      const m = src.clone(true), bb = new THREE.Box3().setFromObject(m), k = mh / Math.max(1e-3, bb.max.y - bb.min.y);
       m.scale.setScalar(k); m.position.set(-(bb.min.x + bb.max.x) / 2 * k, -bb.min.y * k - 0.14, -(bb.min.z + bb.max.z) / 2 * k);
       const h = new THREE.Group(), st = stones[s.id]; h.add(m); h.rotation.set((rr() - 0.5) * 0.1, ry, (rr() - 0.5) * 0.1);
       h.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.material = o.material.clone(); if (st) { st.mat = o.material; st.egg = true; } } });

@@ -2622,3 +2622,7 @@ Sunucu etkinliği: geri sayım → meteor düşüşü → parçalanma → krater
 
 ### 9.374 Metin taşları: Obsidyen Kor Yumurtası
 - Bütün metin taşları kullanıcının Obsidian Ember Egg modeliyle görünür (`mobs/metin_yumurta.glb`, 10.000 üçgen, `tools/eggstone.py`): lav çatlakları nabız atar, vurulunca parlar, kırılınca çatlaklar akkorlaşıp içinden ejderha çıkar. Taşın türü yazısından ve yerdeki ışık halkasının renginden anlaşılır; can, ad ve ganimet aynı. Ateş, Kabak ve Yılbaşı Metini kendi modelini korur; model yüklenemezse eski rünlü taş görünür.
+
+### 9.375 Dört ayrı metin taşı
+- Metin türleri artık kullanıcının dört taşıyla görünür (`METIN_MODEL`, game.js): **Zümrüt Orman Yumurtası** `metin_zumrut` (Keder, Sertlik, Ölüm), **Kor Taşı** `metin_kor` (Savaş, Açgözlülük, Pung-Ma), **Obsidyen** `metin_yumurta` (Gölge, Düşüş), **Kızıl Kor Yumurtası** `metin_kizil` (Şeytan, Katliam). Her biri 10.000 üçgen, 0,6-0,8 MB; ad, can ve ganimet aynı.
+- `tools/eggstone.py --isik lav|kor|yesil|kendi`: hangi renklerin parlayacağı.
