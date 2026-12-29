@@ -2670,3 +2670,8 @@ Sunucu etkinliği: geri sayım → meteor düşüşü → parçalanma → krater
 ### 9.386 Kızıl Gece Elbisesi ve süslenen Gölge Elfi becerileri
 - **Kızıl Gece Elbisesi** `zirh_gece` (Sv. 86, Crimson Nocturne; zırh yuvası, metin taşından, bütün sınıflar). `tools/armorwear.py` `gece`: `cuff` eteğe yapışık kol fırfırını kesip kola verir ve boşluğu arka kırmaların kopyasıyla kapatır, `bel` korseyi genişletir.
 - Gölge Elfi becerilerine üç model eklendi (`client/models/fx/`): `ruzgar_kesik` (`windSlash`; pençe, çiçek, anka), `simsek_patlama` (`burstStar`; çiçek ve balta), `altin_muhur` (`goldenSigil`; anka). Hasar ve süreler değişmedi.
+
+### 9.387 Gölge Elfi'ne özgün dört yeni beceri
+- 9.384'teki beceriler kaldırıldı (verilen puanlar girişte iade edilir). Yenileri: **Vakum Girdabı** `g_girdap` (her ara vuruşta ortaya çeker), **Kan Orkidesi** `g_orkide` (ilk vuruştan hapseder, hasarın %12'si can olur), **Gölge İnfazı** `g_infaz` (7 kritik vuruş; canı %35 altındaki yaratığa x1,5), **Altın Hüküm** `g_hukum` (altı balta + ışık sütunu, yakma).
+- Sunucuda yeni beceri özellikleri (`zone.js` `useSkill`): `pull` (boss çekilmez), `trap` (sersemletme her vuruşta), `execute` (düşük cana çarpan).
+- Efektler `fx.js` `golgeGirdap/golgeOrkide/golgeInfaz/golgeHukum`; altı model de `client/models/fx/`. Hareketler `MOVES.g_*` ve `gorkide/ginfaz/ghukum` duruşları.

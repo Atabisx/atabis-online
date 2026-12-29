@@ -1155,14 +1155,14 @@ SKILLS['paladin'] = [
 
 # Gölge Elfi: kullanıcının pençe, çiçek ve balta modelleriyle yapılan 4 özel beceri (client/js/fx.js g_*)
 SKILLS['elf_golge'] = [
-    sk('g_pence', 'Cehennem Pençesi', 'Önüne art arda iki alevli pençe savurur; üçüncüde sıçrayıp yere dev bir pençe izi kazır. Vurduklarını yakar.', 'front', 24, 3, 8, '#ff6a1a', radius=7, mult=2.8, multLv=0.2, dot={'mult': 0.25, 'multLv': 0.02, 'sec': 4}, combo=2,
-       hits=[[0.4, 0.25], [0.78, 0.25], [1.25, 0.5]]),
-    sk('g_cicek', 'Neon Çiçek', 'Çevresinde topraktan dev bir neon çiçek açar. Taç yapraklar kafes gibi kapanıp düşmanları hapseder, sonra patlayıp yaprak yağdırır.', 'aoe', 42, 5, 14, '#ff2f92', radius=6, mult=3.4, multLv=0.24, stun=1.5, knock=2.5, combo=1,
-       hits=[[0.9, 0.35], [1.5, 0.65]]),
-    sk('g_balta', 'Ejder Baltası', 'Gökte dev bir ejder baltası belirir ve öne iner. Yer yarılır, buz mavisi dikenler fışkırır; düşmanlar sersemler.', 'aoe', 58, 6, 24, '#27e6d2', radius=5.5, ahead=4.5, mult=4.6, multLv=0.3, stun=2, knock=3, combo=2,
-       hits=[[1.0, 0.7], [1.35, 0.3]]),
-    sk('g_anka', 'Anka Dansı', 'Dönerek çevresine alev sarmalları örer, sıçrayıp yere iner; ateşten bir anka kanat açarak göğe yükselir ve her yeri yakar.', 'aoe', 88, 8, 48, '#ff3a10', radius=7.5, mult=6.2, multLv=0.4, stun=1.2, knock=3.5, dot={'mult': 0.35, 'multLv': 0.03, 'sec': 5}, combo=2,
-       hits=[[0.5, 0.15], [0.9, 0.15], [1.3, 0.2], [2.1, 0.5]]),
+    sk('g_girdap', 'Vakum Girdabı', 'Önünde rüzgâr hilallerinden bir girdap açar; düşmanları ortasına çeker, sonra dev çapraz kesikle patlatır.', 'aoe', 28, 3, 9, '#7fd0ff', radius=6, ahead=5, mult=3.2, multLv=0.22, pull=2.2, stun=0.8, combo=2,
+       hits=[[0.4, 0.15], [0.75, 0.15], [1.1, 0.15], [1.5, 0.55]]),
+    sk('g_orkide', 'Kan Orkidesi', 'Düşmanların altında dev bir orkide açar. Yapraklar kapanıp onları hapseder, canlarını emip sana verir, sonunda ezip patlar.', 'aoe', 46, 5, 16, '#ff1f5a', radius=6, ahead=4.5, mult=4.0, multLv=0.27, stun=1.5, trap=True, lifesteal=0.12, combo=1,
+       hits=[[0.6, 0.18], [1.0, 0.18], [1.4, 0.18], [1.9, 0.46]]),
+    sk('g_infaz', 'Gölge İnfazı', 'Gölgeye karışıp kaybolur; altı gölgesi hedefleri sarıp pençeler, kendisi gökten inip bitirir. Her vuruş kritiktir; canı %35 altındaki yaratıklara %50 fazla vurur.', 'aoe', 62, 6, 24, '#8a4bff', radius=5.5, ahead=4, mult=3.4, multLv=0.22, crit=True, execute=1.5, stun=1.2, combo=1,
+       hits=[[0.4, 0.09], [0.55, 0.09], [0.7, 0.09], [0.85, 0.09], [1.0, 0.09], [1.15, 0.09], [1.55, 0.46]]),
+    sk('g_hukum', 'Altın Hüküm', 'Göğe yükselip yere altın mührünü açar. Altı ejder baltası sırayla düşer; son hükümle mühürden ışık sütunu fışkırır ve her şeyi yakar.', 'aoe', 92, 8, 50, '#ffb42a', radius=8, mult=7.2, multLv=0.45, stun=2, dot={'mult': 0.35, 'multLv': 0.03, 'sec': 5}, combo=1,
+       hits=[[0.9, 0.07], [1.1, 0.07], [1.3, 0.07], [1.5, 0.07], [1.7, 0.07], [1.9, 0.07], [2.5, 0.58]]),
 ]
 
 if __name__ == '__main__':

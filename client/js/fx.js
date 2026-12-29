@@ -1919,6 +1919,7 @@ function afterimage(caster, color, dur, x, z, yaw, op = 0.55, y = null) {
     if (o.isMesh || o.isSkinnedMesh) { if (o.geometry) o.geometry.userData.shared = true; const m = new THREE.MeshBasicMaterial({ color: tc(color), ...add(), opacity: op }); o.material = m; mats.push(m); o.castShadow = false; o.receiveShadow = false; o.frustumCulled = false; o.visible = true; }
     else if (o.isSprite || o.isLight || o.isPoints || o.isLine) o.visible = false;
   });
+  g.traverse((o) => { if (o.userData.golgeGizli) o.visible = true; });   // Gölge İnfazı: karakter gizliyken de gölgesi görünür
   scene.add(g);
   addFx(null, dur, (k, dt, e) => { const f = 1 - e.t / dur; for (const m of mats) m.opacity = op * f * f; g.position.y += dt * 0.25; }, { onEnd: () => { scene.remove(g); for (const m of mats) m.dispose(); } });
 }
@@ -2179,9 +2180,9 @@ function skillBody(sk0, ctx, tier) {
   const Q = 1 + Math.min(20, ctx.lv || 1) / 20;      // seviye arttıkça efekt büyür
   masteryFx(tier, f, follow, c, sk.radius);
   try { bladeAnim(sk, c, f, face, follow, T, K, ctx.caster); } catch (e) { /* animasyon hata verirse beceri yine de çalışır */ }
-  if (!/^(d_firtina|f_(dans|ay|ejder|idam)|d_(yer|uclu|diz)|g_(pence|cicek|balta|anka))$/.test(sk.key)) try { styleLayer(sk, c, f, follow, T, K); } catch (e) { /* süs katmanı hata verirse beceri yine de çalışır */ }
-  if (!/^(d_firtina|f_(dans|ay|ejder|idam)|d_(yer|uclu|diz)|g_(pence|cicek|balta|anka))$/.test(sk.key)) try { packLayer(sk, c, f, face, follow, T, K); } catch (e) { console.warn('paket efekti', sk.key, e); }
-  if (!/^(d_firtina|f_(dans|ay|ejder|idam)|d_(yer|uclu|diz)|g_(pence|cicek|balta|anka))$/.test(sk.key)) try { sheetLayer(sk, c, f, face, follow, T, K); } catch (e) { console.warn('sprite efekti', sk.key, e); }
+  if (!/^(d_firtina|f_(dans|ay|ejder|idam)|d_(yer|uclu|diz)|g_(girdap|orkide|infaz|hukum))$/.test(sk.key)) try { styleLayer(sk, c, f, follow, T, K); } catch (e) { /* süs katmanı hata verirse beceri yine de çalışır */ }
+  if (!/^(d_firtina|f_(dans|ay|ejder|idam)|d_(yer|uclu|diz)|g_(girdap|orkide|infaz|hukum))$/.test(sk.key)) try { packLayer(sk, c, f, face, follow, T, K); } catch (e) { console.warn('paket efekti', sk.key, e); }
+  if (!/^(d_firtina|f_(dans|ay|ejder|idam)|d_(yer|uclu|diz)|g_(girdap|orkide|infaz|hukum))$/.test(sk.key)) try { sheetLayer(sk, c, f, face, follow, T, K); } catch (e) { console.warn('sprite efekti', sk.key, e); }
   try { signature(sk, ctx, K, tier); } catch (e) { console.warn('imza efekti', sk.key, e); }
   switch (HOLY.has(sk.key) ? '_holy' : sk.key) {
     case '_holy': break;      // Büyücü: eski kara büyü yerine signature() altın-mavi-beyaz yıldırım çizer
@@ -2666,10 +2667,10 @@ function skillBody(sk0, ctx, tier) {
     case 'f_ay': kizilAy(sk, ctx, f, face, follow, T); break;
     case 'f_ejder': ejderRuhu(sk, ctx, f, face, follow, T); break;
     case 'f_idam': goksellInfaz(sk, ctx, f, face, follow, T); break;
-    case 'g_pence': golgePence(sk, ctx, f, face, follow, T); break;
-    case 'g_cicek': golgeCicek(sk, ctx, f, face, follow, T); break;
-    case 'g_balta': golgeBalta(sk, ctx, f, face, follow, T); break;
-    case 'g_anka': golgeAnka(sk, ctx, f, face, follow, T); break;
+    case 'g_girdap': golgeGirdap(sk, ctx, f, face, follow, T); break;
+    case 'g_orkide': golgeOrkide(sk, ctx, f, face, follow, T); break;
+    case 'g_infaz': golgeInfaz(sk, ctx, f, face, follow, T); break;
+    case 'g_hukum': golgeHukum(sk, ctx, f, face, follow, T); break;
     case 'd_yer': cehennemYer(sk, ctx, f, face, follow, T); break;
     case 'd_uclu': kizilUclu(sk, ctx, f, face, follow, T); break;
     case 'd_diz': ejderDiz(sk, ctx, f, face, follow, T); break;   // Daelithra: Kızıl Fırtına
@@ -3366,7 +3367,7 @@ export const camShake = (a, d, x, z) => shakeCam(a, d, x, z);
 export { flash, later, fireColumn, blastDome, meshFx, spriteAnim, vfxGeo };
 
 // ======================================================================================
-// GÖLGE ELFİ BECERİLERİ: g_pence (Cehennem Pençesi), g_cicek (Neon Çiçek), g_balta (Ejder Baltası), g_anka (Anka Dansı)
+// GÖLGE ELFİ BECERİLERİ: g_girdap (Vakum Girdabı), g_orkide (Kan Orkidesi), g_infaz (Gölge İnfazı), g_hukum (Altın Hüküm)
 // İlk üçü kullanıcının Meshy modellerini kullanır (client/models/fx/, tools/meshypet.py --efekt). Zamanlar game.js MOVES.g_* ve sunucu sk.hits ile aynı.
 // ======================================================================================
 const _fxModels = {};
@@ -3399,11 +3400,10 @@ function ghostMat(M, rim, o = {}) {
     vertexShader: GHOST_VS, fragmentShader: GHOST_FS, transparent: true, side: THREE.DoubleSide });
 }
 const FIREH = ['#ff4a10', '#ffb030', '#ff2a08'], NEON = ['#ff2f92', '#ff9ad0', '#c21cff'], EJD = ['#27e6d2', '#bffcf4', '#0f8f9a'];
-// ---------------------------------------------------------------- 1. CEHENNEM PENÇESİ: çapraz iki pençe, sonra yere kazınan dev pençe
 function clawFx(x, z, dir, o) {   // dikey pençe izi: yırtılarak belirir, ileri uçar, yanarak silinir
   const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = dir;
   const tilt = new THREE.Group(); tilt.position.y = o.y; tilt.rotation.z = o.roll || 0; tilt.rotation.x = o.flat ? Math.PI / 2 : -0.12; g.add(tilt); let mat = null;
-  fxModel('cehennem_pence', (M) => { mat = ghostMat(M, '#ff8a20', { gain: 2.1, wipe: 0 }); const m = new THREE.Mesh(M.geo, mat); m.position.y = -0.95; m.renderOrder = 5; tilt.add(m); });
+  fxModel('cehennem_pence', (M) => { mat = ghostMat(M, o.rim || '#ff8a20', { gain: o.tint ? 3 : 2.1, wipe: 0, tint: o.tint, tintK: 0.9 }); const m = new THREE.Mesh(M.geo, mat); m.position.y = -0.95; m.renderOrder = 5; tilt.add(m); });
   const dx = Math.sin(dir), dz = Math.cos(dir), s = o.size / 1.9, dur = o.dur || 0.62;
   addFx(g, dur, (k, dt, e) => {
     const t = e.t, go = sm3(c01((t - 0.1) / (dur - 0.1)));
@@ -3411,7 +3411,7 @@ function clawFx(x, z, dir, o) {   // dikey pençe izi: yırtılarak belirir, ile
     g.position.x = x + dx * o.dist * go; g.position.z = z + dz * o.dist * go;
     if (mat) { const u = mat.uniforms; u.uT.value = t; u.uWipe.value = c01(t / 0.13); u.uErase.value = c01((t - dur * 0.5) / (dur * 0.5)); }
     for (let j = 0; j < qn(3); j++) { const a = rnd(-0.5, 0.5) * o.size, b = o.flat ? 0.15 : o.y + rnd(-0.4, 0.4) * o.size, w = o.flat ? rnd(-0.5, 0.5) * o.size : 0;
-      emit(g.position.x + dz * a + dx * w, Math.max(0.1, b), g.position.z - dx * a + dz * w, { vx: dx * rnd(-3, 1), vz: dz * rnd(-3, 1), vy: rnd(0.8, 3), color: FIREH[j % 3], size: rnd(0.18, 0.42), life: rnd(0.3, 0.6), drag: 2 }); }
+      emit(g.position.x + dz * a + dx * w, Math.max(0.1, b), g.position.z - dx * a + dz * w, { vx: dx * rnd(-3, 1), vz: dz * rnd(-3, 1), vy: rnd(0.8, 3), color: (o.cols || FIREH)[j % 3], size: rnd(0.18, 0.42), life: rnd(0.3, 0.6), drag: 2 }); }
   });
 }
 // rüzgâr kesiği: yatay hilal, dışbükey yüzü ileri; dönerek büyür, uçar, yanarak silinir (modelde hilal -x'e bakar)
@@ -3444,57 +3444,6 @@ function goldenSigil(follow, f, size, height, o) {
     if (Math.random() < FXQ) { const a = Math.random() * 6.283, r = size * rnd(0.7, 1); emit(g.position.x + Math.cos(a) * r, g.position.y + 0.1, g.position.z + Math.sin(a) * r, { vy: rnd(1.5, 4), color: Math.random() < 0.5 ? '#ffc84a' : '#fff0b8', size: rnd(0.12, 0.26), life: rnd(0.5, 1), drag: 0.8 }); }
   }, { onEnd: () => { if (mat) mat.dispose(); } });
 }
-function golgePence(sk, ctx, f, face, follow, T) {
-  const cp = follow || f, caster = ctx.caster, R = sk.radius, near = T.slice(0, 7), dx = Math.sin(face), dz = Math.cos(face), at = (d) => ({ x: cp.x + dx * d, z: cp.z + dz * d });
-  swordFire(caster, 1.4, '#ff5a14', 1.0); charge(follow, null, '#ff6a1a', 0.3, qn(18)); flash(cp.x, 1.2, cp.z, '#ff6a1a', 60, 0.4);
-  const swipe = (mirror) => {
-    const p = at(1.5); clawFx(p.x, p.z, face, { size: 3.3, y: 1.65, dist: R * 0.7, mirror });
-    windSlash(p.x, p.z, face, { size: 3.6, y: 1.05, dist: R * 0.95, roll: mirror ? 0.35 : -0.35 });
-    flash(p.x, 1.5, p.z, '#ff7a20', 90, 0.35); burst(p.x, 1.4, p.z, FIREH, qn(22), 8, { size: 0.26, life: 0.5, up: 1 }); shakeCam(0.22, 0.18, p.x, p.z);
-    afterimage(caster, '#ff5a20', 0.4, cp.x, cp.z, caster && caster.group ? caster.group.rotation.y : face, 0.35);
-    later(() => { for (const t of near) { hitFeel(t, cp, FIREH, 0.8); flames(t.x, t.z, FIREH, qn(6), { r: 0.5 }); } }, 90);
-  };
-  later(() => swipe(false), 400); later(() => swipe(true), 780);
-  later(() => {   // dev pençe yere iner: yanan üç yarık
-    const c = at(R * 0.55); clawFx(c.x, c.z, face, { size: R * 1.25, y: 0.22, dist: 0, flat: true, dur: 1.7 });
-    const p = at(1.6); clawFx(p.x, p.z, face, { size: 4.6, y: 2.2, dist: R * 0.85, dur: 0.75 });
-    for (const a of [-0.55, 0, 0.55]) windSlash(cp.x, cp.z, face + a, { size: 4.4, y: 0.9, dist: R * 1.1, dur: 0.7 });
-    shockwave(c.x, c.z, R * 0.9, '#ff6a1a', 0.6); shockwave(c.x, c.z, R * 0.55, '#ffd080', 0.4); groundSlam(c.x, c.z, '#ff7a2a', R * 0.45, 1.1); groundGlow(c.x, c.z, R * 0.6, 1.4);
-    fireBurst(c.x, 0.6, c.z, 46, 10); embers(c.x, 0.2, c.z, 26, R * 0.5, 5); shakeCam(0.6, 0.45, c.x, c.z);
-    for (let i = -1; i <= 1; i++) for (let j = 0; j < 4; j++) later(() => { const a = (j / 3 - 0.5) * R * 0.95, b = i * R * 0.22 + a * 0.5; flames(c.x + dx * a + dz * b, c.z + dz * a - dx * b, FIREH, qn(7), { r: 0.4, power: 1.2 }); }, j * 45);
-    for (const t of near) { critBlast(t, FIREH, 0.9); impact(t, '#ff6a1a', 1.2); }
-  }, 1250);
-}
-// ---------------------------------------------------------------- 2. NEON ÇİÇEK: topraktan açar, kafes gibi kapanır, patlayarak yaprak yağdırır
-function golgeCicek(sk, ctx, f, face, follow, T) {
-  const cp = follow || f, R = sk.radius, C = { x: cp.x, z: cp.z }, near = T.slice(0, 8), S = Math.min(R, 6.4) * 1.05 / 0.95;
-  magicCircle(C.x, C.z, R, NEON[0], 1.7, { spin: 1.6, alpha: 0.9 }); magicCircle(C.x, C.z, R * 0.6, NEON[2], 1.6, { spin: -3, alpha: 0.9 });
-  charge(follow, null, NEON[0], 0.4, qn(24)); flash(C.x, 1, C.z, NEON[0], 80, 0.6);
-  const g = new THREE.Group(); g.position.set(C.x, 0, C.z); g.rotation.y = face; let mat = null;
-  fxModel('neon_cicek', (M) => { mat = ghostMat(M, NEON[0], { gain: 1.9, h: 0.81 }); const m = new THREE.Mesh(M.geo, mat); m.renderOrder = 4; g.add(m); });
-  const did = [0, 0];
-  addFx(g, 2.15, (k, dt, e) => {
-    const t = e.t, up = sm3(c01((t - 0.12) / 0.5)), shut = sm3(c01((t - 0.72) / 0.2)), open = sm3(c01((t - 1.5) / 0.22)), old = c01((t - 1.55) / 0.55);
-    // toprağın altından yükselir, geri yatıp açılır; 0.9'da içeri kapanır; 1.5'te savrularak açılır
-    g.scale.set(S * (0.55 + 0.45 * up) * (1 + 0.25 * open), S * Math.max(0.01, up) * 0.92, S * (0.55 + 0.45 * up) * (1 + 0.25 * open));
-    g.rotation.y = face + 0.5 * up + 1.1 * shut + 1.6 * open;
-    if (mat) { const u = mat.uniforms; u.uT.value = t; u.uBend.value = -0.42 * up * (1 - shut) + 0.45 * shut * (1 - open) - 0.7 * open; u.uGain.value = 1.9 + 1.6 * c01((t - 1.0) / 0.5) * (1 - open) + 0.25 * Math.sin(t * 22); u.uErase.value = old; }
-    if (t > 0.15 && t < 1.5) for (let j = 0; j < qn(3); j++) { const a = Math.random() * 6.283, r = R * (0.9 - 0.45 * shut) * rnd(0.6, 1.05); emit(C.x + Math.cos(a) * r, rnd(0.1, 0.5), C.z + Math.sin(a) * r, { vx: -Math.sin(a) * 2.5, vz: Math.cos(a) * 2.5, vy: rnd(1.5, 4), color: NEON[j % 3], size: rnd(0.14, 0.3), life: rnd(0.5, 0.9), drag: 1 }); }
-    if (!did[0] && t >= 0.9) {
-      did[0] = 1; shockwave(C.x, C.z, R, NEON[0], 0.4); flash(C.x, 2, C.z, NEON[0], 110, 0.4); shakeCam(0.35, 0.25, C.x, C.z);
-      for (const q of near) { hitFeel(q, C, NEON, 1); flurry(q, NEON, 5); }
-      for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283; lightning({ x: C.x + Math.cos(a) * R, y: 0.3, z: C.z + Math.sin(a) * R }, { x: C.x, y: R * 0.62, z: C.z }, i % 2 ? NEON[0] : NEON[1], 0.35); }
-    }
-    if (!did[1] && t >= 1.5) {
-      did[1] = 1; blastDome(C.x, C.z, R, NEON[0]); shockwave(C.x, C.z, R * 1.25, NEON[0], 0.75); shockwave(C.x, C.z, R * 0.8, '#ffffff', 0.45); groundSlam(C.x, C.z, NEON[0], R * 0.6, 1);
-      flash(C.x, 2, C.z, '#ffffff', 130, 0.4); flash(C.x, 1.5, C.z, NEON[0], 130, 0.9); burst(C.x, 1.4, C.z, NEON, qn(70), 13, { size: 0.3, life: 0.9, up: 2 }); pillar(C.x, C.z, NEON[0], 9, 0.7, { r: 1.1 });
-      burstStar(C.x, C.z, Math.min(R, 7) * 1.15, { tint: '#ff5ad0', tintK: 0.45, rim: '#ff4ad0', dur: 1.2 });
-      for (let i = 0; i < 6; i++) windSlash(C.x, C.z, face + i / 6 * 6.283, { size: 3.2, y: 1.1, dist: R * 1.1, dur: 0.75, roll: i % 2 ? 0.4 : -0.4, tint: '#ff3ab4', tintK: 0.92, gain: 2.6, rim: '#ff5ac0' });
-      petalRain(C.x, C.z, R, 26); shakeCam(0.75, 0.5, C.x, C.z);
-      for (const q of near) { critBlast(q, NEON, 1); impact(q, NEON[0], 1.2); }
-    }
-  }, { onEnd: () => { if (mat) mat.dispose(); } });
-}
 let _petalGeo = null;
 function petalRain(x, z, R, n0) {   // savrulup süzülerek inen neon yapraklar
   if (!_petalGeo) { const s = new THREE.Shape(); s.moveTo(0, -0.5); s.quadraticCurveTo(0.34, -0.05, 0.06, 0.5); s.quadraticCurveTo(-0.3, 0.05, 0, -0.5); _petalGeo = new THREE.ShapeGeometry(s, 5); _petalGeo.userData = { shared: true }; }
@@ -3504,84 +3453,98 @@ function petalRain(x, z, R, n0) {   // savrulup süzülerek inen neon yapraklar
   addFx(g, 2.0, (k, dt, e) => { L.forEach((p, i) => { const dr = Math.exp(-2.2 * dt); p.vx *= dr; p.vz *= dr; p.vy = Math.max(-1.5, p.vy - 13 * dt); p.x += p.vx * dt + Math.sin(e.t * 4 + p.r) * dt * 0.6; p.y = Math.max(0.06, p.y + p.vy * dt); p.z += p.vz * dt; const sp = p.y > 0.07 ? 1 : 0; p.r += p.w * dt * sp;
     d.position.set(p.x, p.y, p.z); d.rotation.set(p.r, p.r * 0.7, p.r * 0.4); d.scale.setScalar(p.s); d.updateMatrix(); im.setMatrixAt(i, d.matrix); }); im.instanceMatrix.needsUpdate = true; mat.opacity = c01((1 - k) / 0.35); }, { onEnd: () => im.dispose() });
 }
-// ---------------------------------------------------------------- 3. EJDER BALTASI: gökte beliren dev ruh baltası arkadan savrulup öne iner
-function golgeBalta(sk, ctx, f, face, follow, T) {
-  const cp = follow || f, caster = ctx.caster, R = sk.radius, dx = Math.sin(face), dz = Math.cos(face), A = sk.ahead || 4.5, H = { x: cp.x + dx * A, z: cp.z + dz * A }, near = T.slice(0, 7), s = (A + 1.2) / 1.9;
-  magicCircle(H.x, H.z, R * 0.85, EJD[0], 1.15, { spin: 2.4, alpha: 0.85 }); magicCircle(cp.x, cp.z, 1.9, EJD[0], 1.1, { follow, spin: -4, alpha: 0.9 }); charge(follow, null, EJD[0], 0.5, qn(26)); flash(cp.x, 2.4, cp.z, EJD[0], 90, 0.7);
-  const g = new THREE.Group(); g.position.set(cp.x, 0, cp.z); g.rotation.y = face; const roll = new THREE.Group(), piv = new THREE.Group(); roll.add(piv); g.add(roll); let mat = null;   // roll: balta sağ omuzdan çapraz iner, ağzı kameraya görünür
-  fxModel('ejder_balta', (M) => { mat = ghostMat(M, EJD[0], { gain: 1.9, wipe: 0 }); const m = new THREE.Mesh(M.geo, mat); m.rotation.y = Math.PI / 2; m.scale.set(s, s, s * 1.3); m.renderOrder = 5; piv.add(m); });
-  const rib = makeRibbon(EJD[0], EJD[1], qn(30) + 6, 0.32), P0 = new THREE.Vector3(), P1 = new THREE.Vector3(); let hit = false;
-  addFx(g, 2.1, (k, dt, e) => {
-    const t = e.t, back = sm3(c01((t - 0.1) / 0.55)), w = c01((t - 0.72) / 0.28), sw = w * w * w, rec = Math.exp(-7 * Math.max(0, t - 1)) * Math.sin(Math.max(0, t - 1) * 26) * 0.05;
-    piv.position.y = 1.35 + 0.5 * back * (1 - sw); piv.rotation.x = -0.75 * back + sw * (0.75 + 1.62) - rec; piv.scale.setScalar(0.68 + 0.32 * sw); roll.rotation.z = -0.5 * back;   // eksi: arkaya yatık, artı: öne iner
-    if (mat) { const u = mat.uniforms; u.uT.value = t; u.uWipe.value = c01((t - 0.08) / 0.45); u.uGain.value = 1.9 + 1.8 * c01((t - 0.5) / 0.3) * (1 - c01((t - 1.05) / 0.4)); u.uErase.value = c01((t - 1.45) / 0.6); }
-    g.updateMatrixWorld(true);
-    P0.set(0, 1.35 * s, 0); piv.localToWorld(P0); P1.set(0, 1.85 * s, 0.35 * s); piv.localToWorld(P1);
-    if (t > 0.7 && t < 1.02) rib.push(P0.clone(), P1.clone(), null); rib.update(dt);
-    if (t < 1.0) for (let j = 0; j < qn(2); j++) emit(P1.x + rnd(-0.5, 0.5), P1.y + rnd(-0.5, 0.5), P1.z + rnd(-0.5, 0.5), { vy: rnd(-0.4, 1), color: EJD[j % 2], size: rnd(0.16, 0.34), life: rnd(0.4, 0.8), drag: 1.5 });
-    if (!hit && t >= 1.0) {
-      hit = true;
-      flash(H.x, 1.6, H.z, '#ffffff', 170, 0.35); flash(H.x, 1.2, H.z, EJD[0], 150, 1.0); blastDome(H.x, H.z, R * 0.85, EJD[0]); groundSlam(H.x, H.z, EJD[0], R * 0.7, 1.5);
-      shockwave(H.x, H.z, R * 1.15, EJD[0], 0.7); shockwave(H.x, H.z, R * 0.6, '#ffffff', 0.4); burst(H.x, 0.6, H.z, EJD, qn(60), 12, { size: 0.3, life: 0.8, up: 3, gravity: 6 }); shakeCam(1.0, 0.6, H.x, H.z);
-      for (const q of near) { critBlast(q, EJD, 1.1); impact(q, EJD[0], 1.3); }
-      later(() => { spikes(H.x, H.z, EJD[0], qn(14), R * 0.8, { rock: '#0e3a40', glow: 1.1, h: 1.5, dur: 1.2 }); shockwave(H.x, H.z, R * 1.3, EJD[0], 0.6); shakeCam(0.4, 0.3, H.x, H.z); for (const q of near) hitFeel(q, H, EJD, 1); }, 350);
-      burstStar(H.x, H.z, Math.min(R, 7.5) * 1.2, { dir: face, dur: 1.5, spin: 0.25 }); later(() => burstStar(H.x, H.z, Math.min(R, 7) * 0.62, { dir: face, stand: true, y: 1.9, dur: 0.6, spin: 1.4 }), 30);
-      for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283 + 0.3; lightning({ x: H.x, y: 0.2, z: H.z }, { x: H.x + Math.cos(a) * R, y: 0.15, z: H.z + Math.sin(a) * R }, i % 2 ? EJD[0] : EJD[1], 0.45); }
+// ---------------------------------------------------------------- 1. VAKUM GİRDABI: rüzgâr hilalleri düşmanları ortaya çeker, dev çapraz kesikle içe patlar
+const WIND = ['#7fd0ff', '#e8f8ff', '#3f8dff'];
+function golgeGirdap(sk, ctx, f, face, follow, T) {
+  const cp = follow || f, caster = ctx.caster, R = sk.radius, A = sk.ahead || 5, dx = Math.sin(face), dz = Math.cos(face), C = { x: cp.x + dx * A, z: cp.z + dz * A }, near = T.slice(0, 8);
+  swordFire(caster, 1.6, WIND[0], 1); magicCircle(C.x, C.z, R, WIND[0], 1.6, { spin: -5, alpha: 0.7 }); charge(follow, null, WIND[0], 0.3, qn(16));
+  windSlash(cp.x, cp.z, face, { size: 3.4, y: 1.1, dist: A, dur: 0.4, roll: 0.3 });   // girdabı açan ilk kesik
+  // üst üste dönen hilaller: aşağıda dar, yukarıda geniş; zamanla ortaya sıkışır
+  const g = new THREE.Group(); g.position.set(C.x, 0, C.z); let mats = []; const L = [], N = FXQ > 0.55 ? 9 : 6;
+  fxModel('ruzgar_kesik', (M) => { for (let i = 0; i < N; i++) { const mat = ghostMat(M, WIND[0], { gain: 2.0 }), piv = new THREE.Group(), h = new THREE.Group(), m = new THREE.Mesh(M.geo, mat); m.position.y = -0.92; m.renderOrder = 5; h.rotateX(-Math.PI / 2); h.add(m); piv.add(h); g.add(piv); mats.push(mat); L.push({ piv, h, u: i / (N - 1), a: i * 2.4 }); } });
+  let did = 0;
+  addFx(g, 1.72, (k, dt, e) => { const t = e.t, on = sm3(c01((t - 0.2) / 0.35)), sq = sm3(c01((t - 0.9) / 0.55)), end = c01((t - 1.46) / 0.24);
+    for (let i = 0; i < L.length; i++) { const q = L[i], rad = R * (0.32 + 0.5 * q.u) * (1.15 - 0.72 * sq) * on, s = rad * 1.12 / 0.92; q.piv.rotation.y = -(t * (7 + 7 * sq) + q.a); q.piv.position.y = 0.3 + q.u * (3.4 + 2.2 * sq); q.h.scale.set(s, s, s * 1.4 + 0.01); q.piv.rotation.z = 0.16 * Math.sin(t * 6 + i);
+      const u = mats[i].uniforms; u.uT.value = t; u.uErase.value = Math.max(1 - c01((t - 0.15 - q.u * 0.2) / 0.25), end); }
+    if (t > 0.25 && t < 1.45) for (let j = 0; j < qn(5); j++) { const a = Math.random() * 6.283, d = R * rnd(0.7, 1.15); emit(C.x + Math.cos(a) * d, rnd(0.1, 1.6), C.z + Math.sin(a) * d, { vx: -Math.cos(a) * 9 - Math.sin(a) * 6, vz: -Math.sin(a) * 9 + Math.cos(a) * 6, vy: rnd(0.5, 2.5), color: WIND[j % 3], size: rnd(0.12, 0.3), life: rnd(0.35, 0.6), drag: 0.6 }); }
+    if (did < 3 && t >= [0.4, 0.75, 1.1][did]) { did++; shockwave(C.x, C.z, R * (1.1 - did * 0.2), WIND[0], 0.35); shakeCam(0.18, 0.18, C.x, C.z); for (const q of near) hitFeel(q, C, WIND, 0.8); }
+    if (did === 3 && t >= 1.5) { did = 4;
+      for (const rl of [0.85, -0.85]) windSlash(C.x - dx * 1.5, C.z - dz * 1.5, face, { size: R * 1.25, y: 1.9, dist: 3.4, dur: 0.75, roll: rl, gain: 2.6 });
+      for (let i = 0; i < 6; i++) windSlash(C.x, C.z, face + i / 6 * 6.283 + 0.5, { size: 2.8, y: 0.9, dist: R * 1.1, dur: 0.6 });
+      burstStar(C.x, C.z, Math.min(R, 7) * 1.05, { tint: '#8fd4ff', tintK: 0.5, rim: '#7fd0ff', dur: 1.0 }); blastDome(C.x, C.z, R * 0.8, WIND[0]); shockwave(C.x, C.z, R * 1.3, '#ffffff', 0.55); flash(C.x, 1.6, C.z, '#dff4ff', 160, 0.45); burst(C.x, 1.2, C.z, WIND, qn(50), 13, { size: 0.26, life: 0.7, up: 2 }); shakeCam(0.75, 0.45, C.x, C.z);
+      for (const q of near) { critBlast(q, WIND, 1); impact(q, WIND[0], 1.2); } }
+  }, { onEnd: () => mats.forEach((m) => m.dispose()) });
+}
+// ---------------------------------------------------------------- 2. KAN ORKİDESİ: düşmanların altında açar, kapanıp hapseder, canlarını elfe akıtır, tomurcuk olup ezer
+const BLOOD = ['#ff1f5a', '#ff8ab0', '#b0103a'];
+function soulThread(from, to, delay) {   // düşmandan elfe kıvrılarak akan can küresi
+  const P0 = { x: from.x + rnd(-0.4, 0.4), y: rnd(0.8, 1.6), z: from.z + rnd(-0.4, 0.4) }, side = rnd(-2, 2), hi = rnd(1, 2.4); let arrived = false;
+  addFx(null, delay + 0.5, (k, dt, e) => { const u = c01((e.t - delay) / 0.45); if (e.t < delay) return; const w = u * u, c = Math.sin(Math.PI * u), lx = to.x - P0.x, lz = to.z - P0.z, d = Math.hypot(lx, lz) || 1;
+    for (let j = 0; j < 2; j++) emit(P0.x + lx * w - lz / d * side * c + rnd(-0.06, 0.06), P0.y + (1.1 - P0.y) * w + hi * c, P0.z + lz * w + lx / d * side * c + rnd(-0.06, 0.06), { color: j ? '#ffd0dc' : BLOOD[0], size: j ? 0.2 : 0.42, life: 0.28, drag: 1 });
+    if (u >= 1 && !arrived) { arrived = true; flash(to.x, 1.2, to.z, BLOOD[0], 30, 0.2); burst(to.x, 1.2, to.z, ['#ff7a9a', '#ffd0dc'], qn(5), 2.5, { size: 0.18, life: 0.4, up: 1 }); } });
+}
+function golgeOrkide(sk, ctx, f, face, follow, T) {
+  const cp = follow || f, R = sk.radius, A = sk.ahead || 4.5, C = { x: cp.x + Math.sin(face) * A, z: cp.z + Math.cos(face) * A }, near = T.slice(0, 8), S = Math.min(R, 6.4) * 1.05 / 0.95;
+  magicCircle(C.x, C.z, R, BLOOD[0], 2.1, { spin: 1.4, alpha: 0.9 }); magicCircle(cp.x, cp.z, 1.7, BLOOD[0], 2.0, { follow, spin: -3, alpha: 0.8 }); charge(follow, null, BLOOD[0], 0.35, qn(18)); flash(C.x, 1, C.z, BLOOD[0], 80, 0.6);
+  const g = new THREE.Group(); g.position.set(C.x, 0, C.z); let mat = null, did = 0;
+  fxModel('neon_cicek', (M) => { mat = ghostMat(M, BLOOD[0], { gain: 1.8, h: 0.81 }); const m = new THREE.Mesh(M.geo, mat); m.renderOrder = 4; g.add(m); });
+  addFx(g, 2.45, (k, dt, e) => {
+    const t = e.t, up = sm3(c01((t - 0.08) / 0.35)), shut = sm3(c01((t - 0.46) / 0.16)), bud = sm3(c01((t - 1.5) / 0.38)), pop = sm3(c01((t - 1.9) / 0.16)), beat = Math.max(0, Math.sin((t - 0.6) * Math.PI / 0.4)) * shut * (1 - bud), w = S * (0.6 + 0.4 * up) * (1 - 0.05 * beat - 0.42 * bud * (1 - pop) + 0.25 * pop);
+    g.scale.set(w, S * Math.max(0.01, up) * (0.95 + 0.12 * beat + 0.3 * bud * (1 - pop)), w); g.rotation.y = face + 0.6 * up + 0.8 * shut + 5 * bud;
+    if (mat) { const u = mat.uniforms; u.uT.value = t; u.uBend.value = -0.45 * up * (1 - shut) + (0.45 + 0.3 * bud) * shut * (1 - pop) - 0.8 * pop; u.uGain.value = 1.7 + 1.1 * beat + 1.8 * bud * (1 - pop); u.uErase.value = c01((t - 1.93) / 0.5); }
+    if (t > 0.5 && t < 1.9) for (let j = 0; j < qn(3); j++) { const a = Math.random() * 6.283, d = R * 0.55 * Math.random(); emit(C.x + Math.cos(a) * d, rnd(0.1, 0.6), C.z + Math.sin(a) * d, { vy: rnd(1.5, 4), color: BLOOD[j % 3], size: rnd(0.12, 0.28), life: rnd(0.4, 0.8), drag: 1 }); }
+    if (did < 3 && t >= [0.6, 1.0, 1.4][did]) {
+      if (!did) { shakeCam(0.4, 0.28, C.x, C.z); shockwave(C.x, C.z, R, BLOOD[0], 0.4); } did++;
+      flash(C.x, 1.6, C.z, BLOOD[0], 90, 0.3); shockwave(C.x, C.z, R * 0.55, BLOOD[1], 0.35);
+      const src = near.length ? near.slice(0, 5) : [C]; src.forEach((q, i) => { if (near.length) { hitFeel(q, C, BLOOD, 0.9); } soulThread(q, cp, i * 0.04); soulThread(q, cp, 0.1 + i * 0.04); });
     }
-  }, { onEnd: () => { rib.dispose(); if (mat) mat.dispose(); } });
+    if (did === 3 && t >= 1.9) { did = 4;
+      burstStar(C.x, C.z, Math.min(R, 7) * 1.1, { tint: '#ff2a66', tintK: 0.7, rim: '#ff3a70', dur: 1.2 }); blastDome(C.x, C.z, R, BLOOD[0]); shockwave(C.x, C.z, R * 1.25, BLOOD[0], 0.7); shockwave(C.x, C.z, R * 0.7, '#ffffff', 0.4); flash(C.x, 2, C.z, '#ffffff', 140, 0.35); flash(C.x, 1.5, C.z, BLOOD[0], 140, 0.9);
+      burst(C.x, 1.6, C.z, BLOOD, qn(64), 13, { size: 0.3, life: 0.9, up: 2 }); petalRain(C.x, C.z, R, 28); groundSlam(C.x, C.z, BLOOD[0], R * 0.55, 1); shakeCam(0.8, 0.5, C.x, C.z);
+      for (const q of near) { critBlast(q, BLOOD, 1.1); impact(q, BLOOD[0], 1.3); soulThread(q, cp, 0.05); } }
+  }, { onEnd: () => { if (mat) mat.dispose(); } });
 }
-// ---------------------------------------------------------------- 4. ANKA DANSI: dönerek alev sarmalı örer, sonunda ateş anka kanat açıp patlar
-function golgeAnka(sk, ctx, f, face, follow, T) {
-  const cp = follow || f, caster = ctx.caster, R = sk.radius, near = T.slice(0, 9), GOLD = '#ffb030', RED = '#ff3a10';
-  magicCircle(cp.x, cp.z, R, RED, 2.3, { follow, spin: 2, alpha: 0.8 }); magicCircle(cp.x, cp.z, R * 0.5, GOLD, 2.2, { follow, spin: -4, alpha: 0.9 });
-  charge(follow, null, GOLD, 0.35, qn(26)); swordFire(caster, 2.0, RED, 1.1);
-  goldenSigil(follow, f, Math.min(R, 8) * 0.68, 8, { rise: 2.08, dur: 3.2 });
-  const ribs = [0, 1, 2].map((i) => makeRibbon(i === 1 ? '#ff7a10' : RED, i === 1 ? '#ffc040' : '#ff8a20', qn(34) + 6, 0.5)), beats = [0.5, 0.9, 1.3], did = [0, 0, 0, 0];
-  const A = new THREE.Vector3(), B = new THREE.Vector3();
-  addFx(null, 2.7, (k, dt, e) => {
-    const t = e.t, c = follow || f, gy = groundFn(c.x, c.z);
-    ribs.forEach((r, i) => {   // üç alev kurdelesi karakteri sararak genişler
-      if (t > 0.12 && t < 2.05) { const u = c01((t - 0.12) / 1.9), a = t * 8.5 + i * 2.094, rr = 1.3 + 2.4 * sm3(u) + 0.3 * Math.sin(t * 5 + i), y = gy + 0.5 + 1.0 * (1 + Math.sin(t * 3.2 + i * 2.1)) * (0.5 + u);
-        A.set(c.x + Math.sin(a) * rr, y - 0.1, c.z + Math.cos(a) * rr); B.set(c.x + Math.sin(a) * (rr + 0.3), y + 0.3 + 0.25 * u, c.z + Math.cos(a) * (rr + 0.3)); r.push(A.clone(), B.clone(), c);
-        if (Math.random() < FXQ) emit(B.x, B.y, B.z, { vy: rnd(0.8, 2.2), color: FIREH[i], size: rnd(0.2, 0.42), life: rnd(0.35, 0.7), drag: 1.5 }); }
-      r.update(dt); });
-    beats.forEach((ts, i) => { if (did[i] || t < ts) return; did[i] = 1;   // her dönüşte çevreye alev hilalleri
-      const n = 3 + i; for (let j = 0; j < n; j++) crescentWave(c.x, c.z, face + j / n * 6.283 + i * 0.5, j % 2 ? GOLD : RED, { r: 1.7 + i * 0.3, dist: R, speed: 15, tilt: (j % 2 ? 0.5 : -0.5), y: 1.0 });
-      for (let j = 0; j < 2; j++) windSlash(c.x, c.z, face + i * 1.05 + j * Math.PI, { size: 3.4, y: 1.0, dist: R, roll: j ? 0.3 : -0.3, tint: '#ff8a18', tintK: 0.92, gain: 2.6, rim: '#ffb040' });
-      shockwave(c.x, c.z, R * (0.6 + i * 0.15), RED, 0.5); flash(c.x, 1.4, c.z, RED, 80, 0.35); shakeCam(0.25, 0.2, c.x, c.z);
-      for (const q of near) { hitFeel(q, c, FIREH, 0.8); flames(q.x, q.z, FIREH, qn(6), { r: 0.5 }); } });
-    if (!did[3] && t >= 2.1) { did[3] = 1;
-      phoenix(c.x, c.z, face, Math.min(5.2, R * 0.6)); blastDome(c.x, c.z, R, RED); groundSlam(c.x, c.z, '#ff7a2a', R * 0.7, 1.4);
-      shockwave(c.x, c.z, R * 1.2, RED, 0.8); shockwave(c.x, c.z, R * 0.8, '#ffe0a0', 0.5); flash(c.x, 2.4, c.z, '#ffffff', 170, 0.4); flash(c.x, 2, c.z, '#ff7a20', 150, 1.2); groundGlow(c.x, c.z, R * 0.8, 1.5);
-      fireBurst(c.x, 1, c.z, 80, 14); embers(c.x, 0.3, c.z, 44, R * 0.7, 6); shakeCam(1.1, 0.7, c.x, c.z);
-      for (const q of near) { critBlast(q, FIREH, 1.1); impact(q, RED, 1.4); } }
-  }, { onEnd: () => ribs.forEach((r) => r.dispose()) });
+// ---------------------------------------------------------------- 3. GÖLGE İNFAZI: elf kaybolur, altı gölgesi hedefi sarıp pençeler; kendisi gökten inip bitirir
+const SHADE = ['#8a4bff', '#d0b0ff', '#4a1fb0'];
+function golgeInfaz(sk, ctx, f, face, follow, T) {
+  const cp = follow || f, caster = ctx.caster, R = sk.radius, A = sk.ahead || 4, C = { x: cp.x + Math.sin(face) * A, z: cp.z + Math.cos(face) * A }, near = T.slice(0, 8), yaw0 = caster && caster.group ? caster.group.rotation.y : face, body = caster && caster.model, beats = [0.4, 0.55, 0.7, 0.85, 1.0, 1.15];
+  charge(follow, null, SHADE[0], 0.22, qn(18)); magicCircle(C.x, C.z, R, SHADE[0], 1.6, { spin: 3, alpha: 0.85 }); afterimage(caster, SHADE[0], 0.7, cp.x, cp.z, yaw0, 0.5);
+  const smoke = (x, z, n) => { for (let j = 0; j < qn(n); j++) { const a = Math.random() * 6.283; emit(x + Math.cos(a) * 0.3, rnd(0.2, 1.8), z + Math.sin(a) * 0.3, { vx: Math.cos(a) * rnd(1, 3.5), vz: Math.sin(a) * rnd(1, 3.5), vy: rnd(0.2, 2), color: SHADE[j % 3], size: rnd(0.25, 0.55), life: rnd(0.35, 0.7), drag: 3 }); } };
+  const show = (v) => { if (body) { body.visible = v; body.userData.golgeGizli = !v; } };
+  let did = 0, gone = false, back = false;
+  addFx(null, 1.75, (k, dt, e) => { const t = e.t;
+    if (!gone && t >= 0.25) { gone = true; show(false); smoke(cp.x, cp.z, 22); }
+    if (did < 6 && t >= beats[did]) { const i = did++, a = face + Math.PI + [0, 2, 4, 1, 3, 5][i] * 1.0472, rr = Math.min(R, 6) * 0.72, x = C.x + Math.sin(a) * rr, z = C.z + Math.cos(a) * rr, dir = a + Math.PI;
+      afterimage(caster, i % 2 ? '#6a28e8' : '#3f14b8', 0.8, x, z, yaw0 + (dir - face), 0.75); smoke(x, z, 8);
+      clawFx(x + Math.sin(dir) * 1.0, z + Math.cos(dir) * 1.0, dir, { size: 3.1, y: 1.6, dist: rr * 1.1, mirror: i % 2 === 1, dur: 0.5, tint: '#9a5cff', rim: '#b98aff', cols: SHADE });
+      flash(C.x, 1.4, C.z, SHADE[0], 70, 0.2); shakeCam(0.2, 0.14, C.x, C.z); for (const q of near) hitFeel(q, { x, z }, SHADE, 0.8); }
+    if (!back && t >= 1.28) { back = true; show(true); smoke(cp.x, cp.z, 10); }
+    if (did === 6 && t >= 1.55) { did = 7;
+      burstStar(C.x, C.z, Math.min(R, 7) * 1.25, { dur: 1.35 }); burstStar(C.x, C.z, Math.min(R, 7) * 0.7, { dir: face, stand: true, y: 1.9, dur: 0.6, spin: 1.6 });
+      clawFx(C.x, C.z, face, { size: R * 1.2, y: 0.24, dist: 0, flat: true, dur: 1.4, tint: '#a060ff', rim: '#c8a0ff', cols: SHADE });
+      for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283; lightning({ x: C.x, y: 0.4, z: C.z }, { x: C.x + Math.cos(a) * R, y: 0.15, z: C.z + Math.sin(a) * R }, SHADE[i % 2], 0.45); }
+      lightning({ x: C.x, y: 11, z: C.z }, { x: C.x, y: 0.1, z: C.z }, '#e8dcff', 0.4); blastDome(C.x, C.z, R, SHADE[0]); shockwave(C.x, C.z, R * 1.3, SHADE[0], 0.7); shockwave(C.x, C.z, R * 0.7, '#ffffff', 0.4); groundSlam(C.x, C.z, SHADE[0], R * 0.65, 1.4); flash(C.x, 1.8, C.z, '#ffffff', 160, 0.35); flash(C.x, 1.4, C.z, SHADE[0], 150, 0.9); burst(C.x, 0.8, C.z, SHADE, qn(56), 13, { size: 0.3, life: 0.8, up: 3 }); shakeCam(1.0, 0.6, C.x, C.z);
+      for (const q of near) { critBlast(q, SHADE, 1.2); impact(q, SHADE[0], 1.4); } }
+  }, { onEnd: () => show(true) });
 }
-// ateş tüyü (anka): kökte altın, ortada turuncu, uçta kızıl; ucu gürültüyle yanar (beyaza patlamasın diye normal karışım)
-function featherMat(o = {}) {
-  return new THREE.ShaderMaterial({ uniforms: { uT: { value: 0 }, uA: { value: 1 }, uHot: { value: o.hot || 0 } }, vertexShader: FIRE_VS,
-    fragmentShader: 'uniform float uT; uniform float uA; uniform float uHot; varying vec2 vUv; varying vec3 vP;' +
-      'float h2(vec2 p){ return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5); } float n2(vec2 x){ vec2 i=floor(x), f=fract(x); f=f*f*(3.0-2.0*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y); }' +
-      'void main(){ float v=vUv.y, n=n2(vec2(vUv.x*3.0,v*6.0-uT*4.0))*0.6+n2(vec2(vUv.x*7.0,v*13.0-uT*7.0))*0.4; float e=1.12-v*0.75+n*0.55-abs(vUv.x-0.5)*0.5*n; float a=smoothstep(0.62,0.78,e)*uA; if(a<0.02) discard;' +
-      ' float q=clamp(v*1.15-n*0.35-uHot,0.0,1.0); vec3 c=mix(vec3(1.0,0.42,0.03),vec3(0.95,0.13,0.01),smoothstep(0.05,0.4,q)); c=mix(c,vec3(0.45,0.008,0.01),smoothstep(0.4,0.9,q)); c*=0.75+0.35*n; c+=vec3(1.0,0.55,0.12)*pow(1.0-abs(vUv.x-0.5)*2.0,6.0)*0.35*(1.0-v);' +
-      ' gl_FragColor=vec4(c*1.25,a);\n#include <colorspace_fragment>\n}', transparent: true, side: THREE.DoubleSide, depthWrite: false });
-}
-function phoenix(x, z, face, S) {   // ateşten anka: iki kat tüylü kanatlar, boyun, baş, gaga, ibik ve üç uzun kuyruk tüyü; kanat çırpıp göğe yükselir
-  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = face; const inner = new THREE.Group(); g.add(inner);
-  const mA = featherMat(), mB = featherMat({ hot: 0.2 }), wings = [], N = FXQ > 0.55 ? 10 : 7;
-  const put = (par, L, W, m, px, py, pz, rz, bend = 0) => { const f = flameBlade(L, W, m, bend), a = f.geometry.attributes; for (let i = 0; i < a.position.count; i++) { const v = a.uv.getY(i), w = (0.3 + 0.7 * Math.sin(Math.PI * Math.min(1, v * 1.25 + 0.1))) * (v < 0.7 ? 1 : (1 - v) / 0.3); a.position.setX(i, (a.uv.getX(i) - 0.5) * W * Math.max(0, w)); } f.position.set(px, py, pz); f.rotation.z = rz; par.add(f); return f; };
-  for (const sd of [1, -1]) { const w = new THREE.Group(); w.position.set(sd * S * 0.06, S * 0.1, 0);
-    for (let i = 0; i < N; i++) { const u = i / (N - 1), bx = sd * S * 0.46 * u, by = S * 0.2 * Math.sin(u * 2.2);   // u: 0 omuz, 1 kanat ucu
-      put(w, S * (0.42 + 0.42 * u), S * 0.17, mA, bx, by, 0.02 * i, -sd * (2.75 - 1.75 * u), -0.1);
-      put(w, S * (0.2 + 0.16 * u), S * 0.13, mB, bx, by + S * 0.02, -0.06, -sd * (2.6 - 1.6 * u), -0.05); }
-    inner.add(w); wings.push([w, sd]); }
-  for (const ry of [0, Math.PI / 2]) { const b = put(inner, S * 0.5, S * 0.26, mB, 0, -S * 0.2, 0, 0); b.rotation.y = ry; const b2 = put(inner, S * 0.34, S * 0.2, mB, 0, S * 0.02, 0, Math.PI); b2.rotation.y = ry; }
-  const gold = new THREE.MeshBasicMaterial({ color: '#ff9a1a', transparent: true }), hd = new THREE.Mesh(new THREE.SphereGeometry(S * 0.05, 12, 8), gold), bk = new THREE.Mesh(new THREE.ConeGeometry(S * 0.025, S * 0.11, 8), gold);
-  hd.position.set(0, S * 0.3, S * 0.05); bk.position.set(0, S * 0.29, S * 0.13); bk.rotation.x = Math.PI / 2; inner.add(hd, bk);
-  for (let i = -1; i <= 1; i++) { put(inner, S * 0.18, S * 0.05, mB, 0, S * 0.32, 0, -i * 0.45, -0.4); put(inner, S * (0.85 - 0.12 * Math.abs(i)), S * 0.11, mA, 0, -S * 0.12, -0.05, Math.PI + i * 0.3, -0.25); }
-  addFx(g, 1.7, (k, dt, e) => { const t = e.t, o = sm3(c01(t / 0.3)), al = c01((1.7 - t) / 0.45); mA.uniforms.uT.value = mB.uniforms.uT.value = t; mA.uniforms.uA.value = mB.uniforms.uA.value = gold.opacity = al;
-    inner.position.y = 1.6 + S * 0.35 + 2.0 * sm3(c01((t - 0.25) / 1.4)); inner.scale.setScalar(0.2 + 0.8 * o); inner.rotation.x = 0.2;
-    for (const [w, sd] of wings) { w.rotation.z = sd * (0.32 * Math.sin(t * 8 - 0.8) * o - 0.9 * (1 - o)); w.rotation.y = sd * -0.2 * Math.sin(t * 8); }
-    for (let j = 0; j < qn(3); j++) { const s = rnd(-1, 1); emit(x + Math.cos(face) * s * S * 0.8, inner.position.y + rnd(-0.6, 0.8), z - Math.sin(face) * s * S * 0.8, { vy: rnd(-2, -0.3), color: FIREH[j % 3], size: rnd(0.16, 0.34), life: rnd(0.4, 0.9), drag: 1 }); }
-  }, { onEnd: () => { mA.dispose(); mB.dispose(); gold.dispose(); } });
+// ---------------------------------------------------------------- 4. ALTIN HÜKÜM: yerde altın mühür, gökte altı ejder baltası; sırayla düşer, sonunda ışık sütunu
+function golgeHukum(sk, ctx, f, face, follow, T) {
+  const cp = follow || f, C = { x: cp.x, z: cp.z }, R = sk.radius, near = T.slice(0, 9), GOLD = ['#ffb42a', '#fff0b8', '#ff7a10'], falls = [0.9, 1.1, 1.3, 1.5, 1.7, 1.9], END = 2.5, s = 5.2 / 1.9, RR = Math.min(R, 9) * 0.62;
+  magicCircle(C.x, C.z, R, GOLD[0], 3.0, { spin: 0.8, alpha: 0.7 }); charge(follow, null, GOLD[0], 0.5, qn(30)); flash(C.x, 2, C.z, GOLD[0], 110, 0.8);
+  goldenSigil(null, C, Math.min(R, 9) * 0.8, 9.5, { rise: END - 0.02, dur: 3.7 });
+  const g = new THREE.Group(); g.position.set(C.x, 0, C.z); const mats = [], L = [];
+  fxModel('ejder_balta', (M) => { for (let i = 0; i < 6; i++) { const mat = ghostMat(M, EJD[0], { gain: 1.9 }), piv = new THREE.Group(), m = new THREE.Mesh(M.geo, mat); m.rotation.z = Math.PI; m.position.y = 1.9; m.renderOrder = 5; piv.add(m); piv.scale.set(s, s, s * 1.4); g.add(piv); mats.push(mat); L.push(piv); } });   // baş aşağı: ağzı yere bakar
+  const did = [0, 0, 0, 0, 0, 0, 0];
+  addFx(g, 3.2, (k, dt, e) => { const t = e.t;
+    for (let i = 0; i < 6; i++) { const u0 = c01((t - 0.15 - i * 0.06) / 0.4), fl = c01((t - falls[i] + 0.2) / 0.2), a0 = face + i * 1.0472 + 0.52, a = a0 + (1 - fl) * 0 + Math.max(0, falls[i] - 0.2 - t) * -1.1, x = Math.sin(a) * RR, z = Math.cos(a) * RR, hit = t >= falls[i], P = L[i];
+      if (P) { P.position.set(x, 4.6 + 0.25 * Math.sin(t * 5 + i) * (1 - fl) + 1.2 * Math.sin(Math.PI * Math.min(1, fl * 1.4)) * (1 - fl) - (4.6 + 1.0) * fl * fl * fl, z); P.rotation.y = a; const u = mats[i].uniforms; u.uT.value = t; u.uWipe.value = u0; u.uGain.value = 1.7 + (hit ? 2.4 * Math.exp(-6 * (t - falls[i])) : 0.8 * fl) + (t > 2.2 ? 1.6 * c01((t - 2.2) / 0.3) : 0); u.uErase.value = c01((t - END - 0.02) / 0.45); }
+      if (!hit && t > 0.3) { if (Math.random() < FXQ * 0.8) emit(C.x + x + rnd(-0.4, 0.4), 4.8 + rnd(-0.3, 1), C.z + z + rnd(-0.4, 0.4), { vy: rnd(-1.5, 0), color: i % 2 ? GOLD[0] : EJD[0], size: rnd(0.14, 0.3), life: rnd(0.4, 0.8), drag: 1 }); }
+      if (hit && !did[i]) { did[i] = 1; const X = C.x + x, Z = C.z + z; shockwave(X, Z, R * 0.42, EJD[0], 0.45); groundSlam(X, Z, EJD[0], 1.8, 0.9); flash(X, 1.2, Z, EJD[0], 90, 0.35); burst(X, 0.4, Z, EJD, qn(16), 8, { size: 0.24, life: 0.55, up: 3, gravity: 6 }); shakeCam(0.4, 0.22, X, Z);
+        const j = (i + 5) % 6, b = face + j * 1.0472 + 0.52; if (i) lightning({ x: X, y: 1.6, z: Z }, { x: C.x + Math.sin(b) * RR, y: 1.6, z: C.z + Math.cos(b) * RR }, i % 2 ? GOLD[0] : EJD[0], 0.5);   // baltalar şimşekle birbirine bağlanır
+        for (const q of near) hitFeel(q, { x: X, z: Z }, EJD, 0.8); } }
+    if (!did[6] && t >= END) { did[6] = 1;
+      for (let i = 0; i < 6; i++) { const a = face + i * 1.0472 + 0.52; lightning({ x: C.x + Math.sin(a) * RR, y: 2.4, z: C.z + Math.cos(a) * RR }, { x: C.x, y: 3, z: C.z }, i % 2 ? GOLD[0] : '#ffffff', 0.45); windSlash(C.x, C.z, a, { size: 4, y: 1.1, dist: R * 1.05, dur: 0.8, roll: i % 2 ? 0.4 : -0.4, tint: '#ff9a18', tintK: 0.92, gain: 2.8, rim: '#ffc050' }); }
+      burstStar(C.x, C.z, Math.min(R, 9) * 1.15, { tint: '#ff8a08', tintK: 0.96, rim: '#ffb42a', dur: 1.5 }); blastDome(C.x, C.z, R, GOLD[0]); shockwave(C.x, C.z, R * 1.3, GOLD[0], 0.85); shockwave(C.x, C.z, R * 0.8, '#ffffff', 0.5); groundSlam(C.x, C.z, GOLD[0], R * 0.7, 1.6); flash(C.x, 3, C.z, '#ffffff', 190, 0.4); flash(C.x, 2, C.z, GOLD[0], 170, 1.2); groundGlow(C.x, C.z, R * 0.85, 1.5); fireBurst(C.x, 1, C.z, 70, 14); embers(C.x, 0.3, C.z, 40, R * 0.7, 6); shakeCam(1.25, 0.75, C.x, C.z);
+      for (const q of near) { critBlast(q, GOLD, 1.2); impact(q, GOLD[0], 1.5); } }
+  }, { onEnd: () => mats.forEach((m) => m.dispose()) });
 }

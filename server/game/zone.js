@@ -530,7 +530,7 @@ class Zone {
       if (mpsteal && this.hooks.mana) this.hooks.mana(p, Math.round(dmg * mpsteal / 100));
       if (kind === 'mob') {
         // sersemletme / dondurma: yaratık kısa süre kıpırdayamaz (boss'larda yarı süre)
-        if (sk.stun && last && this.mobs.has(t.id)) {
+        if (sk.stun && (last || sk.trap) && this.mobs.has(t.id)) {   // trap: ilk vuruştan itibaren hapseder (Kan Orkidesi)
           const sec = sk.stun * (t.d.boss ? 0.5 : 1);
           t.stunUntil = Date.now() + sec * 1000;
           this.emit('mobStun', { id: t.id, sec, kind: sk.freeze ? 'freeze' : 'stun' });
@@ -544,7 +544,11 @@ class Zone {
           const dx = t.x - p.x, dz = t.z - p.z, d = Math.hypot(dx, dz) || 1;
           t.x = this.clampX(t.x + dx / d * sk.knock); t.z = this.clampX(t.z + dz / d * sk.knock);
         }
-        this.damageMob(t, p, dmg, crit);
+        if (sk.pull && !last && !t.d.boss && this.mobs.has(t.id)) {   // Vakum Girdabı: her ara vuruşta alanın ortasına çeker
+          const c = this.skillCenter(p, sk), dx = c.x - t.x, dz = c.z - t.z, d = Math.hypot(dx, dz), go = Math.min(sk.pull, d - 0.8);
+          if (go > 0) { t.x = this.clampX(t.x + dx / d * go); t.z = this.clampX(t.z + dz / d * go); }
+        }
+        this.damageMob(t, p, sk.execute && t.hp < t.max * 0.35 ? Math.round(dmg * sk.execute) : dmg, crit);   // execute: canı %35'in altındakine fazla hasar
         this.procEffects(p, t, dmg);
       } else this.damageStone(t, p, dmg, crit);
     }
