@@ -652,6 +652,7 @@ export const ITEM_MODELS = {
   daelithra_kilic: { grip: 0.1, len: 1.5, center: true },
   golge_hancer: { grip: 0.24, len: 0.62, center: false },   // Gölge Elf'in kendi eğri hançeri (tools/posechar.py --weapon)
   // Elemental Warlord Arsenal (tools/cephane.py + bottles.py)
+  kan_yasi: { grip: 0.13, len: 1.35, center: true }, tutulma_kilic: { grip: 0.1, len: 1.4, center: true },   // Bloodmourne, Eclipse Thornblade (tools/meshypet.py --roll)
   firtina_kizil: { grip: 0.13, len: 1.25, center: true },
   firtina_golge: { grip: 0.13, len: 1.25, center: true },
   firtina_altin: { grip: 0.13, len: 1.25, center: true },
@@ -720,7 +721,7 @@ export const ITEM_MODELS = {
   zirh_kemik: { armor: true, fit: 0.6, y: 0 }, zirh_paladin: { armor: true, fit: 0.6, y: 0 }, zirh_altin_pul: { armor: true, fit: 0.6, y: 0 },
   zirh_kizil_pul: { armor: true, fit: 0.6, y: 0 }, zirh_agir_plaka: { armor: true, fit: 0.75, y: 0 }, kostum_usak: { armor: true, fit: 0.7, y: 0 }, kostum_forma: { armor: true, fit: 0.7, y: 0 }, kostum_tisort: { armor: true, fit: 0.7, y: 0 }, kostum_suikast: { armor: true, fit: 0.75, y: 0 }, kostum_forma_mavi: { armor: true, fit: 0.7, y: 0 },
   zirh_ejderderi: { armor: true, fit: 0.6, y: 0 },
-  zirh_fang: { armor: true, fit: 0.75, y: 0 }, zirh_nobetci: { armor: true, fit: 0.75, y: 0 }, zirh_simsek: { armor: true, fit: 0.75, y: 0 }, zirh_azur: { armor: true, fit: 0.75, y: 0 }, zirh_lav: { armor: true, fit: 0.7, y: 0 }, zirh_hacli: { armor: true, fit: 0.75, y: 0 }, zirh_buyucu: { armor: true, fit: 0.75, y: 0 }, zirh_kizilhac: { armor: true, fit: 0.75, y: 0 }, zirh_kanli: { armor: true, fit: 0.75, y: 0 }, zirh_alev: { armor: true, fit: 0.75, y: 0 },   // tools/armorwear.py
+  zirh_fang: { armor: true, fit: 0.75, y: 0 }, zirh_nobetci: { armor: true, fit: 0.75, y: 0 }, zirh_simsek: { armor: true, fit: 0.75, y: 0 }, zirh_azur: { armor: true, fit: 0.75, y: 0 }, zirh_lav: { armor: true, fit: 0.7, y: 0 }, zirh_hacli: { armor: true, fit: 0.75, y: 0 }, zirh_buyucu: { armor: true, fit: 0.75, y: 0 }, zirh_kizilhac: { armor: true, fit: 0.75, y: 0 }, zirh_kanli: { armor: true, fit: 0.75, y: 0 }, zirh_alev: { armor: true, fit: 0.75, y: 0 }, zirh_samuray: { armor: true, fit: 0.75, y: 0 },   // tools/armorwear.py
   zirh_yildiz: { armor: true, fit: 0.75, y: 0 }, zirh_auric: { armor: true, fit: 0.75, y: 0 }, zirh_altin_paladin: { armor: true, fit: 0.75, y: 0 }, zirh_ejderplaka: { armor: true, fit: 0.75, y: 0 },
   // kullanıcının silah takımları (Ayaz Sv. 80, Magma Sv. 90) ve Ejderarması Savaş Çekici (Sv. 100)
   ayaz_kilic: { grip: 0.1, len: 1.15, center: true }, magma_kilic: { grip: 0.1, len: 1.15, center: true },

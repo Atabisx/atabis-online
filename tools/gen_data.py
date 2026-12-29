@@ -354,7 +354,8 @@ def build_items():
                       # bütün parçaları karaktere oturan takımlar (tools/armorwear.py)
                       ('zirh_fang', 'Gölge Diş Zırhı', 75, '#8f8fc8'), ('zirh_nobetci', 'Kızıl Nöbetçi Zırhı', 80, '#8a2a34'), ('zirh_simsek', 'Mor Şimşek Zırhı', 85, '#8a4dff'),
                       ('zirh_azur', 'Mavi Alev Zırhı', 90, '#2f8dff'), ('zirh_lav', 'Lav Lordu Zırhı', 95, '#ff6a1f'),
-                      ('zirh_hacli', 'Kara Haçlı Paltosu', 78, '#5a4a30'), ('zirh_buyucu', 'Gök Büyücüsü Pelerini', 83, '#2fa8e0'), ('zirh_kizilhac', 'Kızıl Haçlı Zırhı', 88, '#d8304a'), ('zirh_kanli', 'Kan Şövalyesi Zırhı', 98, '#c0201f'), ('zirh_alev', 'Alev Savaşçısı Zırhı', 93, '#ff5a2a')]
+                      ('zirh_hacli', 'Kara Haçlı Paltosu', 78, '#5a4a30'), ('zirh_buyucu', 'Gök Büyücüsü Pelerini', 83, '#2fa8e0'), ('zirh_kizilhac', 'Kızıl Haçlı Zırhı', 88, '#d8304a'), ('zirh_kanli', 'Kan Şövalyesi Zırhı', 98, '#c0201f'), ('zirh_alev', 'Alev Savaşçısı Zırhı', 93, '#ff5a2a'),
+                      ('zirh_samuray', 'Kara Samuray Zırhı', 97, '#5a5cff')]
     for key, name, lv, color in SPECIAL_ARMORS:
         i = (lv - 1) / 7.0   # bu seviyedeki sıradan zırh kademesi
         items[key] = {'name': name, 'slot': 'armor', 'lv': lv, 'rarity': 2, 'color': color, 'price': lv * 20000, 'model': key,   # fiyat sadece NPC'ye satış için (dükkânda yok)
@@ -385,6 +386,7 @@ def build_items():
     FK = ['savasci', 'sura', 'ninja', 'okcu', 'saman', 'elf']
     SPECIAL_WEAPONS += [('firtina_kizil', 'Kızıl Fırtına Kılıcı', 'sword', FK, 75, '#ff3a3a', 238), ('firtina_golge', 'Gölge Fırtına Kılıcı', 'sword', FK, 85, '#ff3a8a', 288), ('firtina_altin', 'Altın Fırtına Kılıcı', 'sword', FK, 95, '#ffc23a', 350),
                         ('firtina_balta_alaca', 'Alaca Fırtına Baltası', 'sword', ['savasci', 'sura'], 80, '#c88aff', 274), ('firtina_balta_altin', 'Altın Fırtına Baltası', 'sword', ['savasci', 'sura'], 90, '#ffc23a', 328), ('firtina_balta_mor', 'Mor Fırtına Baltası', 'sword', ['savasci', 'sura'], 99, '#a03aff', 382)]
+    SPECIAL_WEAPONS += [('kan_yasi', 'Kan Yası Kılıcı', 'sword', FK, 98, '#ff2a4a', 368), ('tutulma_kilic', 'Tutulma Diken Kılıcı', 'sword', FK, 92, '#7a4dff', 334)]
     SPECIAL_WEAPONS.append(('ejder_cekic', 'Ejderarması Savaş Çekici', 'sword', ['savasci', 'sura', 'elf'], 100, '#b06bff', 385))
     CLS_TR = {'savasci': 'Şövalye', 'sura': 'Lanetli', 'ninja': 'Suikastçı', 'okcu': 'Fatih', 'saman': 'Büyücü', 'elf': 'Solgun Elf Suikastçısı', 'imparatorice': 'Uçurum İmparatoriçesi', 'daelithra': 'Daelithra'}
     for key, name, wtype, classes, lv, color, atk in SPECIAL_WEAPONS:

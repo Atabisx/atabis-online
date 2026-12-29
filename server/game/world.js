@@ -222,6 +222,18 @@ function createWorld(io) {
     // Bulut Mührü artık hediye edilmez (yalnız oyundan kazanılır)
     p.quests.sky1 = 1;
   }
+  // kişiye özel hediyeler: adı yazan oyuncuya girişte bir kez çantaya konur (yer yoksa kalanı sonraki girişte gelir)
+  const HEDIYELER = { dfrlll: ['zirh_samuray', 'kan_yasi', 'tutulma_kilic'] };
+  function giveNamedGifts(p) {
+    const list = HEDIYELER[String(p.name).toLocaleLowerCase('tr-TR')]; if (!list) return [];
+    p.quests = p.quests || {};
+    const done = p.quests.hediye || (p.quests.hediye = {}), got = [];
+    for (const key of list) {
+      if (done[key] || !R.ITEMS[key] || p.inventory.length >= R.invSize(p)) continue;
+      p.inventory.push({ uid: p.nextUid++, key }); done[key] = 1; got.push(R.ITEMS[key].name);
+    }
+    return got;
+  }
   function setupGm(p) {
     p.level = R.MAX_LEVEL; p.exp = 0;
     p.quests = p.quests || {};
@@ -702,6 +714,8 @@ function createWorld(io) {
     if (p.gm) setupGm(p);
     else startKit(p);
     giveSkyGifts(p);
+    const hediye = giveNamedGifts(p);
+    if (hediye.length) setTimeout(() => { if (players[socket.id] === p) notice(p, `Hediyen çantanda: ${hediye.join(', ')}`); }, 4000);
     recalc(p);
     if (!p.hp || p.hp <= 0) p.hp = p.maxHp;
     if (p.mp == null) p.mp = p.maxMp;

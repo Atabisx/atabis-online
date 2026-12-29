@@ -2662,3 +2662,7 @@ Sunucu etkinliği: geri sayım → meteor düşüşü → parçalanma → krater
 - Gölge Elfi artık Suikastçı becerilerini değil kendi dört becerisini kullanır (`skills.json` `elf_golge`, kaynak `tools/gen_data.py`): **Cehennem Pençesi** `g_pence`, **Neon Çiçek** `g_cicek`, **Ejder Baltası** `g_balta`, **Anka Dansı** `g_anka`. Eski becerilere verilen puanlar girişte kendiliğinden iade edilir.
 - Modeller: `client/models/fx/` cehennem_pence, neon_cicek, ejder_balta (`tools/meshypet.py --efekt`: yalnız renk dokusu). Anka modelsiz, kodla çizilir (`phoenix`, `featherMat`).
 - Efektler `fx.js` sonunda (`golgePence`, `golgeCicek`, `golgeBalta`, `golgeAnka`); taç yaprakları gölgelendiricide bükülür (`uBend`), modeller yırtılarak belirir (`uWipe`), yanarak silinir (`uErase`). Hareketler `game.js` `MOVES.g_*`, sesler `audio.js` `elfSound`; vuruş anları sunucudaki `hits` ile aynıdır.
+
+### 9.385 Kara Samuray Zırhı, iki kılıç ve kişiye özel hediye
+- **Kara Samuray Zırhı** `zirh_samuray` (Sv. 97, W7 Dark Samurai; `tools/armorwear.py` `samuray`, geniş omuz plakası `sode` ön kolla bükülmez). **Kan Yası Kılıcı** `kan_yasi` (98, Bloodmourne) ve **Tutulma Diken Kılıcı** `tutulma_kilic` (92, Eclipse Thornblade); `tools/meshypet.py --roll` ile dikleştirildi. Metin taşından düşer, bütün sınıflar kullanır.
+- Kişiye özel hediye: `server/game/world.js` `HEDIYELER` tablosundaki ada girişte bir kez verilir (`quests.hediye`). `dfrlll` bu üç eşyayı alır.
