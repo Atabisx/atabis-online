@@ -3381,21 +3381,21 @@ function fxModel(name, cb) {   // { geo, map }; bir kez iner, sonraki kullanıml
     for (const f of M.q.splice(0)) f(M);
   }, undefined, () => { M.load = false; M.q.length = 0; });
 }
-export function preloadElf() { for (const n of ['cehennem_pence', 'neon_cicek', 'ejder_balta']) fxModel(n, () => {}); }
+export function preloadElf() { for (const n of ['cehennem_pence', 'neon_cicek', 'ejder_balta', 'ruzgar_kesik', 'simsek_patlama', 'altin_muhur']) fxModel(n, () => {}); }
 // uBend: taç yapraklarını kendi köklerinden açar (-) / kapatır (+); uWipe: 0-1 yukarıdan aşağı belirme; uErase: gürültüyle yanarak silinme
 const GHOST_VS = 'uniform float uBend; uniform float uRoot; varying vec2 vUv; varying vec3 vP; varying vec3 vN; varying vec3 vV;' +
   'void main(){ vUv=uv; vP=position; vec3 p=position; vec3 n=normal; if(uBend!=0.0){ float r=length(p.xz)+1e-5; vec2 d=p.xz/r; float c=cos(uBend), s=sin(uBend); float k=smoothstep(uRoot*0.55,uRoot*0.8,r); float q=r-uRoot;' +
   ' float r2=uRoot+q*c-p.y*s, y2=q*s+p.y*c; r=mix(r,r2,k); p=vec3(d.x*r, max(0.0,mix(p.y,y2,k)), d.y*r); }' +
   ' vec4 mv=modelViewMatrix*vec4(p,1.0); vN=normalize(normalMatrix*n); vV=normalize(-mv.xyz); gl_Position=projectionMatrix*mv; }';
-const GHOST_FS = 'uniform sampler2D uMap; uniform float uA; uniform float uGain; uniform float uWipe; uniform float uErase; uniform float uH; uniform float uT; uniform vec3 uRim; varying vec2 vUv; varying vec3 vP; varying vec3 vN; varying vec3 vV;' +
+const GHOST_FS = 'uniform sampler2D uMap; uniform float uTop; uniform float uShade; uniform vec4 uTint; uniform float uA; uniform float uGain; uniform float uWipe; uniform float uErase; uniform float uH; uniform float uT; uniform vec3 uRim; varying vec2 vUv; varying vec3 vP; varying vec3 vN; varying vec3 vV;' +
   'float h3(vec3 p){ p=fract(p*0.3183099+0.1); p*=17.0; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }' +
   'float n3(vec3 x){ vec3 i=floor(x); vec3 f=fract(x); f=f*f*(3.0-2.0*f); return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z); }' +
-  'void main(){ float n=n3(vP*7.0+vec3(0.0,-uT*1.5,0.0)); float w=uWipe*1.25-(1.0-vP.y/uH)-n*0.12; if(w<0.0) discard; float e=n*0.85+0.1-uErase; if(e<0.0) discard;' +
-  ' vec3 c=texture2D(uMap,vUv).rgb; float fr=pow(1.0-abs(dot(normalize(vN),normalize(vV))),2.0);' +
+  'void main(){ if(vP.y>uTop) discard; float n=n3(vP*7.0+vec3(0.0,-uT*1.5,0.0)); float w=uWipe*1.25-(1.0-vP.y/uH)-n*0.12; if(w<0.0) discard; float e=n*0.85+0.1-uErase; if(e<0.0) discard;' +
+  ' vec3 c=texture2D(uMap,vUv).rgb; c=mix(c,uTint.rgb*pow(dot(c,vec3(0.3,0.5,0.2)),0.7),uTint.a); c*=mix(1.0,0.35+0.65*abs(vN.y*0.6+vN.x*0.5+vN.z*0.6),uShade); float fr=pow(1.0-abs(dot(normalize(vN),normalize(vV))),2.0);' +
   ' c=c*uGain+c*c*uGain*0.8+uRim*fr*0.9; c+=uRim*(1.0-smoothstep(0.0,0.1,w))*2.2*step(uWipe,0.99); c+=uRim*(1.0-smoothstep(0.0,0.12,e))*2.6*step(0.001,uErase);' +
   ' gl_FragColor=vec4(c,uA);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}';
 function ghostMat(M, rim, o = {}) {
-  return new THREE.ShaderMaterial({ uniforms: { uMap: { value: M.map }, uA: { value: 1 }, uGain: { value: o.gain || 1.4 }, uWipe: { value: o.wipe == null ? 1 : o.wipe }, uErase: { value: 0 }, uH: { value: o.h || 1.9 }, uT: { value: 0 }, uBend: { value: 0 }, uRoot: { value: 0.88 }, uRim: { value: new THREE.Color(tc(rim)) } },
+  return new THREE.ShaderMaterial({ uniforms: { uMap: { value: M.map }, uTop: { value: 99 }, uShade: { value: o.shade || 0 }, uTint: { value: o.tint ? new THREE.Vector4(...new THREE.Color(o.tint).toArray(), o.tintK || 0.8) : new THREE.Vector4(1, 1, 1, 0) }, uA: { value: 1 }, uGain: { value: o.gain || 1.4 }, uWipe: { value: o.wipe == null ? 1 : o.wipe }, uErase: { value: 0 }, uH: { value: o.h || 1.9 }, uT: { value: 0 }, uBend: { value: 0 }, uRoot: { value: 0.88 }, uRim: { value: new THREE.Color(tc(rim)) } },
     vertexShader: GHOST_VS, fragmentShader: GHOST_FS, transparent: true, side: THREE.DoubleSide });
 }
 const FIREH = ['#ff4a10', '#ffb030', '#ff2a08'], NEON = ['#ff2f92', '#ff9ad0', '#c21cff'], EJD = ['#27e6d2', '#bffcf4', '#0f8f9a'];
@@ -3414,11 +3414,42 @@ function clawFx(x, z, dir, o) {   // dikey pençe izi: yırtılarak belirir, ile
       emit(g.position.x + dz * a + dx * w, Math.max(0.1, b), g.position.z - dx * a + dz * w, { vx: dx * rnd(-3, 1), vz: dz * rnd(-3, 1), vy: rnd(0.8, 3), color: FIREH[j % 3], size: rnd(0.18, 0.42), life: rnd(0.3, 0.6), drag: 2 }); }
   });
 }
+// rüzgâr kesiği: yatay hilal, dışbükey yüzü ileri; dönerek büyür, uçar, yanarak silinir (modelde hilal -x'e bakar)
+function windSlash(x, z, dir, o) {
+  const g = new THREE.Group(), t0 = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = dir; t0.position.y = o.y || 1.1; t0.rotation.z = o.roll || 0; g.add(t0); let mat = null;
+  fxModel('ruzgar_kesik', (M) => { mat = ghostMat(M, o.rim || '#7fd0ff', { gain: o.gain || 1.9, tint: o.tint, tintK: o.tintK }); const h = new THREE.Group(), m = new THREE.Mesh(M.geo, mat); m.position.y = -0.92; m.renderOrder = 6; h.rotateY(Math.PI / 2); h.rotateX(-Math.PI / 2); h.add(m); t0.add(h); });
+  const dx = Math.sin(dir), dz = Math.cos(dir), s = o.size / 1.84, dur = o.dur || 0.55;
+  addFx(g, dur, (k, dt, e) => { const t = e.t, go = 1 - Math.pow(1 - k, 1.8), a = c01(t / 0.1); t0.scale.set(s * (0.55 + 0.45 * a + 0.25 * k), s * 1.6, s * (0.55 + 0.45 * a)); g.position.x = x + dx * o.dist * go; g.position.z = z + dz * o.dist * go;
+    if (mat) { mat.uniforms.uT.value = t; mat.uniforms.uErase.value = c01((k - 0.5) / 0.5); mat.uniforms.uA.value = 0.95; }
+    for (let j = 0; j < qn(2); j++) { const b = rnd(-0.45, 0.45) * o.size; emit(g.position.x + dz * b, (o.y || 1.1) + rnd(-0.2, 0.2), g.position.z - dx * b, { vx: -dx * rnd(0, 3), vz: -dz * rnd(0, 3), vy: rnd(0, 1.2), color: o.tint || (j % 2 ? '#e8f6ff' : '#5fb0ff'), size: rnd(0.12, 0.28), life: rnd(0.25, 0.5), drag: 2 }); }
+  }, { onEnd: () => { if (mat) mat.dispose(); } });
+}
+// şimşek patlaması: yere serilen (ya da havada dikilen) dallı yıldız; bir anda açılır, titrer, uçlardan yanarak söner
+function burstStar(x, z, size, o = {}) {
+  const g = new THREE.Group(), t0 = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = o.dir || 0; t0.position.y = o.y || 0.16; t0.rotation.x = o.stand ? -0.25 : -Math.PI / 2; g.add(t0); let mat = null;
+  fxModel('simsek_patlama', (M) => { mat = ghostMat(M, o.rim || '#6a5cff', { gain: 2.2, tint: o.tint, tintK: o.tintK }); const m = new THREE.Mesh(M.geo, mat); m.position.y = -0.92; m.renderOrder = o.stand ? 6 : 3; t0.add(m); });
+  const s = size * 2 / 1.9, dur = o.dur || 1.1;
+  addFx(g, dur, (k, dt, e) => { const t = e.t, a = 1 - Math.pow(1 - c01(t / 0.16), 3), f = 1 + 0.03 * Math.sin(t * 60) * (1 - k); t0.scale.set(s * a * f, s * a * f, s * (o.stand ? 1 : 2.2)); t0.rotation.z = (o.spin || 0.5) * t;
+    if (mat) { const u = mat.uniforms; u.uT.value = t * 2; u.uGain.value = 2.2 + 2.2 * Math.exp(-t * 7) + 0.4 * Math.sin(t * 45) * (1 - k); u.uErase.value = c01((k - 0.35) / 0.65); }
+  }, { onEnd: () => { if (mat) mat.dispose(); } });
+}
+// altın mühür: önce yalnız yerdeki çark döner, 'rise' anında ışık sütunu ve üst taç göğe fışkırır
+function goldenSigil(follow, f, size, height, o) {
+  const g = new THREE.Group(), c0 = follow || f; g.position.set(c0.x, 0, c0.z); let mat = null;
+  fxModel('altin_muhur', (M) => { mat = ghostMat(M, '#ff8a10', { gain: 0.6, tint: '#ff9a08', tintK: 0.96, shade: 1 }); const m = new THREE.Mesh(M.geo, mat); m.renderOrder = 4; g.add(m); });
+  addFx(g, o.dur, (k, dt, e) => { const t = e.t, c = follow || f, on = sm3(c01(t / 0.35)), up = sm3(c01((t - o.rise) / 0.28)), s = size / 0.86;
+    if (t < o.rise + 0.05) { g.position.x = c.x; g.position.z = c.z; g.position.y = groundFn(c.x, c.z) + 0.05; }
+    g.scale.set(s * on, height / 1.9 * (0.35 + 0.65 * up), s * on); g.rotation.y += dt * (1.2 + 3 * on - 2.5 * up);
+    if (mat) { const u = mat.uniforms; u.uT.value = t; u.uTop.value = 0.17 + 1.8 * up; u.uGain.value = 0.6 + 0.9 * up * Math.exp(-4 * Math.max(0, t - o.rise)) + 0.08 * Math.sin(t * 14); u.uErase.value = c01((t - (o.dur - 0.6)) / 0.6); }
+    if (Math.random() < FXQ) { const a = Math.random() * 6.283, r = size * rnd(0.7, 1); emit(g.position.x + Math.cos(a) * r, g.position.y + 0.1, g.position.z + Math.sin(a) * r, { vy: rnd(1.5, 4), color: Math.random() < 0.5 ? '#ffc84a' : '#fff0b8', size: rnd(0.12, 0.26), life: rnd(0.5, 1), drag: 0.8 }); }
+  }, { onEnd: () => { if (mat) mat.dispose(); } });
+}
 function golgePence(sk, ctx, f, face, follow, T) {
   const cp = follow || f, caster = ctx.caster, R = sk.radius, near = T.slice(0, 7), dx = Math.sin(face), dz = Math.cos(face), at = (d) => ({ x: cp.x + dx * d, z: cp.z + dz * d });
   swordFire(caster, 1.4, '#ff5a14', 1.0); charge(follow, null, '#ff6a1a', 0.3, qn(18)); flash(cp.x, 1.2, cp.z, '#ff6a1a', 60, 0.4);
   const swipe = (mirror) => {
     const p = at(1.5); clawFx(p.x, p.z, face, { size: 3.3, y: 1.65, dist: R * 0.7, mirror });
+    windSlash(p.x, p.z, face, { size: 3.6, y: 1.05, dist: R * 0.95, roll: mirror ? 0.35 : -0.35 });
     flash(p.x, 1.5, p.z, '#ff7a20', 90, 0.35); burst(p.x, 1.4, p.z, FIREH, qn(22), 8, { size: 0.26, life: 0.5, up: 1 }); shakeCam(0.22, 0.18, p.x, p.z);
     afterimage(caster, '#ff5a20', 0.4, cp.x, cp.z, caster && caster.group ? caster.group.rotation.y : face, 0.35);
     later(() => { for (const t of near) { hitFeel(t, cp, FIREH, 0.8); flames(t.x, t.z, FIREH, qn(6), { r: 0.5 }); } }, 90);
@@ -3427,6 +3458,7 @@ function golgePence(sk, ctx, f, face, follow, T) {
   later(() => {   // dev pençe yere iner: yanan üç yarık
     const c = at(R * 0.55); clawFx(c.x, c.z, face, { size: R * 1.25, y: 0.22, dist: 0, flat: true, dur: 1.7 });
     const p = at(1.6); clawFx(p.x, p.z, face, { size: 4.6, y: 2.2, dist: R * 0.85, dur: 0.75 });
+    for (const a of [-0.55, 0, 0.55]) windSlash(cp.x, cp.z, face + a, { size: 4.4, y: 0.9, dist: R * 1.1, dur: 0.7 });
     shockwave(c.x, c.z, R * 0.9, '#ff6a1a', 0.6); shockwave(c.x, c.z, R * 0.55, '#ffd080', 0.4); groundSlam(c.x, c.z, '#ff7a2a', R * 0.45, 1.1); groundGlow(c.x, c.z, R * 0.6, 1.4);
     fireBurst(c.x, 0.6, c.z, 46, 10); embers(c.x, 0.2, c.z, 26, R * 0.5, 5); shakeCam(0.6, 0.45, c.x, c.z);
     for (let i = -1; i <= 1; i++) for (let j = 0; j < 4; j++) later(() => { const a = (j / 3 - 0.5) * R * 0.95, b = i * R * 0.22 + a * 0.5; flames(c.x + dx * a + dz * b, c.z + dz * a - dx * b, FIREH, qn(7), { r: 0.4, power: 1.2 }); }, j * 45);
@@ -3456,6 +3488,8 @@ function golgeCicek(sk, ctx, f, face, follow, T) {
     if (!did[1] && t >= 1.5) {
       did[1] = 1; blastDome(C.x, C.z, R, NEON[0]); shockwave(C.x, C.z, R * 1.25, NEON[0], 0.75); shockwave(C.x, C.z, R * 0.8, '#ffffff', 0.45); groundSlam(C.x, C.z, NEON[0], R * 0.6, 1);
       flash(C.x, 2, C.z, '#ffffff', 130, 0.4); flash(C.x, 1.5, C.z, NEON[0], 130, 0.9); burst(C.x, 1.4, C.z, NEON, qn(70), 13, { size: 0.3, life: 0.9, up: 2 }); pillar(C.x, C.z, NEON[0], 9, 0.7, { r: 1.1 });
+      burstStar(C.x, C.z, Math.min(R, 7) * 1.15, { tint: '#ff5ad0', tintK: 0.45, rim: '#ff4ad0', dur: 1.2 });
+      for (let i = 0; i < 6; i++) windSlash(C.x, C.z, face + i / 6 * 6.283, { size: 3.2, y: 1.1, dist: R * 1.1, dur: 0.75, roll: i % 2 ? 0.4 : -0.4, tint: '#ff3ab4', tintK: 0.92, gain: 2.6, rim: '#ff5ac0' });
       petalRain(C.x, C.z, R, 26); shakeCam(0.75, 0.5, C.x, C.z);
       for (const q of near) { critBlast(q, NEON, 1); impact(q, NEON[0], 1.2); }
     }
@@ -3491,6 +3525,7 @@ function golgeBalta(sk, ctx, f, face, follow, T) {
       shockwave(H.x, H.z, R * 1.15, EJD[0], 0.7); shockwave(H.x, H.z, R * 0.6, '#ffffff', 0.4); burst(H.x, 0.6, H.z, EJD, qn(60), 12, { size: 0.3, life: 0.8, up: 3, gravity: 6 }); shakeCam(1.0, 0.6, H.x, H.z);
       for (const q of near) { critBlast(q, EJD, 1.1); impact(q, EJD[0], 1.3); }
       later(() => { spikes(H.x, H.z, EJD[0], qn(14), R * 0.8, { rock: '#0e3a40', glow: 1.1, h: 1.5, dur: 1.2 }); shockwave(H.x, H.z, R * 1.3, EJD[0], 0.6); shakeCam(0.4, 0.3, H.x, H.z); for (const q of near) hitFeel(q, H, EJD, 1); }, 350);
+      burstStar(H.x, H.z, Math.min(R, 7.5) * 1.2, { dir: face, dur: 1.5, spin: 0.25 }); later(() => burstStar(H.x, H.z, Math.min(R, 7) * 0.62, { dir: face, stand: true, y: 1.9, dur: 0.6, spin: 1.4 }), 30);
       for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283 + 0.3; lightning({ x: H.x, y: 0.2, z: H.z }, { x: H.x + Math.cos(a) * R, y: 0.15, z: H.z + Math.sin(a) * R }, i % 2 ? EJD[0] : EJD[1], 0.45); }
     }
   }, { onEnd: () => { rib.dispose(); if (mat) mat.dispose(); } });
@@ -3500,6 +3535,7 @@ function golgeAnka(sk, ctx, f, face, follow, T) {
   const cp = follow || f, caster = ctx.caster, R = sk.radius, near = T.slice(0, 9), GOLD = '#ffb030', RED = '#ff3a10';
   magicCircle(cp.x, cp.z, R, RED, 2.3, { follow, spin: 2, alpha: 0.8 }); magicCircle(cp.x, cp.z, R * 0.5, GOLD, 2.2, { follow, spin: -4, alpha: 0.9 });
   charge(follow, null, GOLD, 0.35, qn(26)); swordFire(caster, 2.0, RED, 1.1);
+  goldenSigil(follow, f, Math.min(R, 8) * 0.68, 8, { rise: 2.08, dur: 3.2 });
   const ribs = [0, 1, 2].map((i) => makeRibbon(i === 1 ? '#ff7a10' : RED, i === 1 ? '#ffc040' : '#ff8a20', qn(34) + 6, 0.5)), beats = [0.5, 0.9, 1.3], did = [0, 0, 0, 0];
   const A = new THREE.Vector3(), B = new THREE.Vector3();
   addFx(null, 2.7, (k, dt, e) => {
@@ -3511,6 +3547,7 @@ function golgeAnka(sk, ctx, f, face, follow, T) {
       r.update(dt); });
     beats.forEach((ts, i) => { if (did[i] || t < ts) return; did[i] = 1;   // her dönüşte çevreye alev hilalleri
       const n = 3 + i; for (let j = 0; j < n; j++) crescentWave(c.x, c.z, face + j / n * 6.283 + i * 0.5, j % 2 ? GOLD : RED, { r: 1.7 + i * 0.3, dist: R, speed: 15, tilt: (j % 2 ? 0.5 : -0.5), y: 1.0 });
+      for (let j = 0; j < 2; j++) windSlash(c.x, c.z, face + i * 1.05 + j * Math.PI, { size: 3.4, y: 1.0, dist: R, roll: j ? 0.3 : -0.3, tint: '#ff8a18', tintK: 0.92, gain: 2.6, rim: '#ffb040' });
       shockwave(c.x, c.z, R * (0.6 + i * 0.15), RED, 0.5); flash(c.x, 1.4, c.z, RED, 80, 0.35); shakeCam(0.25, 0.2, c.x, c.z);
       for (const q of near) { hitFeel(q, c, FIREH, 0.8); flames(q.x, q.z, FIREH, qn(6), { r: 0.5 }); } });
     if (!did[3] && t >= 2.1) { did[3] = 1;

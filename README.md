@@ -2666,3 +2666,7 @@ Sunucu etkinliği: geri sayım → meteor düşüşü → parçalanma → krater
 ### 9.385 Kara Samuray Zırhı, iki kılıç ve kişiye özel hediye
 - **Kara Samuray Zırhı** `zirh_samuray` (Sv. 97, W7 Dark Samurai; `tools/armorwear.py` `samuray`, geniş omuz plakası `sode` ön kolla bükülmez). **Kan Yası Kılıcı** `kan_yasi` (98, Bloodmourne) ve **Tutulma Diken Kılıcı** `tutulma_kilic` (92, Eclipse Thornblade); `tools/meshypet.py --roll` ile dikleştirildi. Metin taşından düşer, bütün sınıflar kullanır.
 - Kişiye özel hediye: `server/game/world.js` `HEDIYELER` tablosundaki ada girişte bir kez verilir (`quests.hediye`). `dfrlll` bu üç eşyayı alır.
+
+### 9.386 Kızıl Gece Elbisesi ve süslenen Gölge Elfi becerileri
+- **Kızıl Gece Elbisesi** `zirh_gece` (Sv. 86, Crimson Nocturne; zırh yuvası, metin taşından, bütün sınıflar). `tools/armorwear.py` `gece`: `cuff` eteğe yapışık kol fırfırını kesip kola verir ve boşluğu arka kırmaların kopyasıyla kapatır, `bel` korseyi genişletir.
+- Gölge Elfi becerilerine üç model eklendi (`client/models/fx/`): `ruzgar_kesik` (`windSlash`; pençe, çiçek, anka), `simsek_patlama` (`burstStar`; çiçek ve balta), `altin_muhur` (`goldenSigil`; anka). Hasar ve süreler değişmedi.
