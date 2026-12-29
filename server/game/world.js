@@ -193,7 +193,7 @@ function createWorld(io) {
     if (p.quests.kit70 >= 2) return;
     if (p.level < R.START_LEVEL) { p.level = R.START_LEVEL; p.exp = 0; }
     const kit = R.startKit(p.class);
-    { const w = kit.equip.weapon, wd = w && R.ITEMS[w[0]]; if (wd && !R.skinOk(wd, p)) w[0] = 'kristal_kilic'; else if (wd && p.skin === 'diken_kralice' && R.ITEMS.diken_asa) w[0] = 'diken_asa'; else if (wd && p.skin === 'elf_golge' && R.ITEMS.golge_hancer) w[0] = 'golge_hancer'; }   // asa yalnız İmparatoriçe ve Diken Kraliçesi'ne; diğerleri kılıçla başlar
+    { const w = kit.equip.weapon, wd = w && R.ITEMS[w[0]]; if (wd && !R.skinOk(wd, p)) w[0] = 'kristal_kilic'; else if (wd && p.skin === 'diken_kralice' && R.ITEMS.diken_asa) w[0] = 'diken_asa'; else if (wd && p.skin === 'elf_golge' && R.ITEMS.golge_hancer) w[0] = 'golge_hancer'; else if (wd && p.skin === 'nurcan' && R.ITEMS.nurcan_kilic) w[0] = 'nurcan_kilic'; }   // asa yalnız İmparatoriçe ve Diken Kraliçesi'ne; diğerleri kılıçla başlar
     const room = () => p.inventory.length < R.invSize(p);
     const again = p.quests.kit70 === 1;    // ilk setini almış: aynı eşyalar +9'a çıkar, eksikler (ayakkabı) eklenir
     for (const [slot, [key, up]] of Object.entries(kit.equip)) {

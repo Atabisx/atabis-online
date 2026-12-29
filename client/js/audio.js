@@ -411,6 +411,17 @@ function fireSound(key, v) {
     whoosh(1.62, 7000, 0.3); boom(1.7, 100, 0.7); roar(1.7, 0.9, 0.25, 500, 5000);
   }
 }
+// Nurcan becerileri
+function roseSound(key, v) {
+  const crack = (t, vol = 0.3) => { for (let i = 0; i < 4; i++) noise({ t: t + i * 0.035 + Math.random() * 0.015, dur: 0.05, vol: vol * v, f0: 2600 - i * 350, f1: 500, q: 5 }); tone({ type: 'sawtooth', f0: 70, f1: 150, t, dur: 0.25, vol: 0.1 * v, filter: 600 }); };
+  const whip = (t, vol = 0.4) => { noise({ t: t - 0.16, dur: 0.16, vol: vol * 0.5 * v, type: 'bandpass', f0: 600, f1: 4500, q: 2 }); noise({ t, dur: 0.07, vol: vol * v, type: 'highpass', f0: 9000, f1: 2500, q: 1 }); };
+  const boom = (t, f0 = 100, vol = 0.6) => { tone({ type: 'sine', f0, f1: 25, t, dur: 1.2, vol: vol * v }); noise({ t, dur: 0.9, vol: 0.4 * v, f0: 3200, f1: 80, q: 1 }); };
+  const bell = (t, n, vol = 0.1, d = 1.4) => { tone({ type: 'sine', f0: NOTE(n), t, dur: d, vol: vol * v }); tone({ type: 'triangle', f0: NOTE(n + 12), t, dur: d * 0.5, vol: vol * 0.3 * v }); };
+  if (key === 'r_diken') { for (let i = 0; i < 7; i++) crack(0.24 + i * 0.09, 0.22 + i * 0.02); [57, 60, 63].forEach((n, i) => bell(0.05 + i * 0.12, n, 0.08)); boom(1.15, 95, 0.7); crack(1.15, 0.4); }
+  else if (key === 'r_kirbac') { [0.25, 0.4, 0.6, 0.8, 1.0].forEach((t) => whip(t, 0.32)); noise({ t: 0.15, dur: 1.0, vol: 0.16 * v, type: 'bandpass', f0: 300, f1: 1200, q: 2 }); whip(1.28, 0.5); boom(1.3, 90, 0.75); crack(1.3, 0.35); }
+  else if (key === 'r_gul') { [57, 60, 64, 69, 72].forEach((n, i) => bell(0.1 + i * 0.12, n, 0.09)); [0.6, 1.0, 1.4].forEach((t) => { tone({ type: 'sine', f0: 75, f1: 40, t, dur: 0.28, vol: 0.5 * v }); tone({ type: 'sine', f0: 60, f1: 35, t: t + 0.14, dur: 0.22, vol: 0.3 * v }); }); crack(0.3, 0.2); tone({ type: 'sawtooth', f0: 100, f1: 460, t: 1.55, dur: 0.35, vol: 0.09 * v, filter: 1600 }); boom(1.9, 105, 0.75); [76, 81, 84].forEach((n, i) => bell(1.93 + i * 0.07, n, 0.09, 1.6)); }
+  else { for (let i = 0; i < 9; i++) crack(0.2 + i * 0.07, 0.18); [45, 52, 57, 60, 64, 69].forEach((n, i) => bell(0.1 + i * 0.22, n, 0.1, 2.4)); [0.9, 1.3, 1.7, 2.1].forEach((t, i) => { boom(t, 80 + i * 8, 0.35); whip(t, 0.22); }); tone({ type: 'sawtooth', f0: 70, f1: 560, t: 1.8, dur: 0.7, vol: 0.1 * v, filter: 2000 }); boom(2.5, 66, 1.0); crack(2.5, 0.45); [69, 72, 76, 81, 84].forEach((n, i) => bell(2.53 + i * 0.06, n, 0.11, 2.4)); }
+}
 // Gölge Elfi becerileri
 function elfSound(key, v) {
   const rip = (t, vol = 0.32) => { noise({ t: t - 0.04, dur: 0.16, vol: vol * v, type: 'highpass', f0: 9000, f1: 1500, q: 1 }); for (let i = 0; i < 3; i++) noise({ t: t + i * 0.03, dur: 0.09, vol: vol * 0.7 * v, f0: 5000 - i * 900, f1: 700, q: 4 }); };
@@ -463,6 +474,7 @@ export function skill(sk, pos) {
   if (sk.target !== 'self' && sk.target !== 'heal') play(pick('qi', 3), 0.42 * v, 0.06, sk.target === 'aoe' ? 0.85 : 1);   // Qi katmanı: asıl beceri sesinin üstüne
   if (sk.key === 'd_firtina') { stormSound(v); return; }
   if (/^f_(dans|ay|ejder|idam)$/.test(sk.key)) { warriorSound(sk.key, v); return; }
+  if (/^r_(diken|kirbac|gul|bahce)$/.test(sk.key)) { roseSound(sk.key, v); return; }
   if (/^g_(girdap|orkide|infaz|hukum)$/.test(sk.key)) { elfSound(sk.key, v); return; }
   if (/^d_(yer|uclu|diz)$/.test(sk.key)) { fireSound(sk.key, v); return; }
   if (sk.key[0] === 'i' && bladeSound(sk.key, v)) return;

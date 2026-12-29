@@ -673,6 +673,7 @@ const CHAR_MODELS = {
   imparatorice: { url: 'models/chars/imparatorice.glb', k: 0.235 },   // Uçurum İmparatoriçesi: Büyücü sınıfının görünümü                    // Boşluk Hükümdarı (mor portal halkalı, dikenli siyah zırhlı kral; kılıcı kesildi)
   paladin: { url: 'models/chars/paladin.glb', k: 1.0 },   // Paladin (Stylized Paladin): Şövalye tabanlı görünüm; tools/fbx2glb.py(DUMP) + prims2atlas.py + glbrig.py (tools/rig/paladin.json)
   diken_kralice: { url: 'models/chars/diken_kralice.glb', k: 1.0, noParts: true, headUp: 25 },   // Diken Kraliçesi (Neon Thorn Empress): Büyücü tabanlı görünüm; tools/charmeshy.py (tools/rig/diken_kralice.json). noParts: elbisesinin üstüne zırh plakası takılmaz; headUp: baş kaç derece doğrultulur (yere bakmasın)
+  nurcan: { url: 'models/chars/nurcan.glb', k: 1.0, noParts: true, headUp: 6 },   // Nurcan (Dark Thorn Queen Ultra): kendi becerileri r_*; tools/charmeshy.py (tools/rig/nurcan.json)
   elf_golge: { url: 'models/chars/elf_golge.glb', k: 1.0, noParts: true, headUp: 18 },   // Gölge Elfi (Elf Assassin): Suikastçı tabanlı görünüm; tools/posechar.py (tools/rig/elf_golge.json)
   daelithra: { url: 'models/chars/daelithra.glb', k: 1.05 },   // Daelithra (şeytan kız): Suikastçı tabanlı görünüm; tools/objatlas2glb.py + glbrig.py (tools/rig/daelithra.json)
   elf: { url: 'models/chars/elf.glb', k: 1.0 },                // Solgun Elf Suikastçısı: boss/yaratık modeli (mobs/solgun_elf.glb) tools/glbrig.py ile iskeletlendi (tools/rig/elf_suikastci.json)
@@ -2024,6 +2025,11 @@ const MOVES = {
     return { yaw: t > 0.8 && t < 1.6 ? 0.6 * Math.sin((t - 0.8) * Math.PI / 0.8) : 0, y, pitch: 0, fwd: 0 };
   } },
   // Gölge Elfi (fx.js g_* ve sunucu hits ile aynı zamanlama)
+  // Nurcan (fx.js r_* ve sunucu hits ile aynı zamanlama)
+  r_diken: { dur: 1.7, cast: 'rdiken', fn: (t) => ({ yaw: 0, y: 0.25 * Math.sin(Math.PI * clamp01(t / 0.3)) + 0.5 * Math.sin(Math.PI * clamp01((t - 0.8) / 0.35)), pitch: 0.18 * Math.sin(Math.PI * clamp01((t - 1.0) / 0.5)), fwd: 0.3 * _sm(t / 0.3) * (1 - _sm((t - 1.35) / 0.3)) }) },
+  r_kirbac: { dur: 1.75, combos: [[0.08, 0], [0.32, 1], [0.6, 2]], fn: (t) => ({ yaw: Math.PI * 2 * (_sm((t - 0.1) / 0.5) + _sm((t - 0.6) / 0.6)), y: 0.8 * Math.sin(Math.PI * clamp01((t - 0.9) / 0.4)) - 0.2 * Math.sin(Math.PI * clamp01((t - 1.3) / 0.3)), pitch: 0, fwd: 0 }) },
+  r_gul: { dur: 2.2, cast: 'gorkide', fn: (t) => ({ yaw: 0, y: 0.35 * _sm((t - 0.1) / 0.4) * (1 - _sm((t - 1.85) / 0.2)) + 0.04 * Math.sin(t * 6), pitch: 0, fwd: -0.35 * _sm((t - 1.45) / 0.35) * (1 - _sm((t - 1.95) / 0.2)) }) },
+  r_bahce: { dur: 3.0, cast: 'ghukum', fn: (t) => ({ yaw: 0, y: 3.2 * _sm((t - 0.4) / 0.8) * (1 - Math.pow(clamp01((t - 2.25) / 0.25), 2)) + 0.08 * Math.sin(t * 5) * _sm((t - 0.8) / 0.3) * (1 - _sm((t - 2.1) / 0.2)) - 0.25 * Math.sin(Math.PI * clamp01((t - 2.5) / 0.4)), pitch: 0, fwd: 0 }) },
   g_girdap: { dur: 1.9, combos: [[0.06, 0], [0.7, 2]], fn: (t) => ({ yaw: Math.PI * 2 * _sm((t - 0.2) / 0.55), y: 0.9 * Math.sin(Math.PI * clamp01((t - 1.05) / 0.45)) - 0.15 * Math.sin(Math.PI * clamp01((t - 1.5) / 0.3)), pitch: 0.25 * Math.sin(Math.PI * clamp01((t - 1.3) / 0.4)), fwd: 0.5 * _sm(t / 0.3) - 0.4 * _sm((t - 0.5) / 0.5) + 0.7 * _sm((t - 1.2) / 0.3) - 0.8 * _sm((t - 1.6) / 0.28) }) },
   g_orkide: { dur: 2.2, cast: 'gorkide', fn: (t) => ({ yaw: 0, y: 0.35 * _sm((t - 0.1) / 0.4) * (1 - _sm((t - 1.85) / 0.2)) + 0.04 * Math.sin(t * 6), pitch: 0, fwd: -0.35 * _sm((t - 1.45) / 0.35) * (1 - _sm((t - 1.95) / 0.2)) }) },
   g_infaz: { dur: 1.95, cast: 'ginfaz', fn: (t) => {   // 0.25-1.28 görünmez; havada belirir, 1.55'te ortaya iner, geri sıçrar
@@ -2531,6 +2537,10 @@ function applyCast(p, dt) {
     const on = seg(TS, 0.1, 0.4) * (1 - seg(TS, 1.72, 1.9)), pl = seg(TS, 1.72, 1.9) * (1 - seg(TS, 2.0, 2.25)), be = TS > 0.6 && TS < 1.6 ? Math.max(0, Math.sin((TS - 0.6) * Math.PI / 0.4)) : 0;
     rotWorld(p.bones.arm, _r, 1.5 * on + 0.7 * pl); rotWorld(p.bones.fore, _r, 0.25 * be * on + 1.7 * pl); rotWorld(p.bones.armL, _f, 0.7 * on + 0.4 * pl); rotWorld(p.bones.armL, _r, -0.4 * on);
     rotWorld(p.bones.spine, _r, -0.1 * on + 0.15 * be * on + 0.22 * pl);
+  } else if (p.castKind === 'rdiken') {   // Diken Yolu: iki el yerden yukarı çekilir (sarmaşıklar çıkar), sonunda göğe kalkar
+    const lo = seg(TS, 0.02, 0.18) * (1 - seg(TS, 0.22, 0.42)), up = seg(TS, 0.24, 0.5) * (1 - seg(TS, 0.85, 1.0)), hi = seg(TS, 0.95, 1.15) * (1 - seg(TS, 1.4, 1.75));
+    rotWorld(p.bones.arm, _r, 0.5 * lo + 1.55 * up + 2.4 * hi); rotWorld(p.bones.armL, _r, 0.5 * lo + 1.55 * up + 2.4 * hi); rotWorld(p.bones.arm, _f, -0.35 * up - 0.4 * hi); rotWorld(p.bones.armL, _f, 0.35 * up + 0.4 * hi); rotWorld(p.bones.fore, _r, 0.3 * up); rotWorld(p.bones.foreL, _r, 0.3 * up);
+    rotWorld(p.bones.spine, _r, -0.35 * lo + 0.08 * up + 0.2 * hi); rotWorld(p.bones.neck, _r, 0.25 * lo);
   } else if (p.castKind === 'ginfaz') {   // Gölge İnfazı: havada iki el başın üstünde, inişte sert darbe
     const up = seg(TS, 1.0, 1.25) * (1 - seg(TS, 1.46, 1.54)), dn = seg(TS, 1.46, 1.56) * (1 - seg(TS, 1.75, 2.0)), cr = seg(TS, 0.02, 0.2) * (1 - seg(TS, 0.8, 1.0));
     rotWorld(p.bones.arm, _r, 2.7 * up + 1.0 * dn + 0.9 * cr); rotWorld(p.bones.armL, _r, 2.5 * up + 0.9 * dn + 0.9 * cr); rotWorld(p.bones.fore, _r, 0.35 * up + 1.2 * cr); rotWorld(p.bones.foreL, _r, 0.35 * up + 1.2 * cr);
@@ -3585,6 +3595,10 @@ const SKILL_ICONS = {
   f_ay: '<path d="M16 3a9 9 0 1 0 5 13 7 7 0 0 1-5-13z"/><path d="m4 20 4-4"/>',
   f_ejder: '<path d="M4 18c4 1 6-3 8-5s5-1 8-5"/><path d="m16 5 4 3-1 4"/><path d="M4 12c3 0 4-2 6-3"/>',
   f_idam: '<path d="m12 2 2 5-2 4-2-4z"/><path d="m5 9 2 4-3 2z"/><path d="m19 9-2 4 3 2z"/><path d="M12 13v9"/>',
+  r_diken: '<path d="M4 21c0-7 4-8 4-13 0-3 2-5 5-5"/><path d="M12 21c0-5 3-7 3-11s2-5 5-5"/><path d="M8 12L4 10M7 15l4 1M15 13l-3-2M14 16l4 1"/>',
+  r_kirbac: '<path d="M4 20c9 1 16-4 16-10 0-5-5-7-9-6-4 1-5 6-1 7 3 1 5-1 4-3"/><path d="M8 20l-1-3M14 18l2 2M19 13l3 0M18 6l2-2"/>',
+  r_gul: '<path d="M12 13c-4 0-6-3-5-7 2 0 3 1 5 1s3-1 5-1c1 4-1 7-5 7z"/><path d="M12 10c-2 0-2-2 0-3 2 1 2 3 0 3z"/><path d="M12 13v9M12 18c-3 0-4-1-5-3M12 20c3 0 4-1 5-3"/>',
+  r_bahce: '<path d="M4 22C2 12 6 4 12 3c6 1 10 9 8 19"/><path d="M8 22c-1-7 1-12 4-14 3 2 5 7 4 14"/><circle cx="12" cy="16" r="2.5"/><path d="M4 12L1 11M20 12l3-1M7 6L5 4M17 6l2-2"/>',
   g_girdap: '<path d="M3 5c6-3 13-2 18 1"/><path d="M5 10c4-2 10-2 14 0"/><path d="M8 14.5c2-1 6-1 8 0"/><path d="M10 18.5c1-.6 3-.6 4 0"/><path d="M12 21v1"/>',
   g_orkide: '<path d="M12 21c-5-3-6-9 0-17 6 8 5 14 0 17z"/><path d="M12 21C6 21 3 16 3 11c3 0 5 1 6 3"/><path d="M12 21c6 0 9-5 9-10-3 0-5 1-6 3"/><path d="M12 10v5"/>',
   g_infaz: '<path d="M4 3c5 5 9 10 12 18"/><path d="M9 3c4 4 7 8 9 14"/><path d="M14 3c3 3 5 6 6 10"/><circle cx="6" cy="18" r="2.5"/>',
@@ -5196,7 +5210,7 @@ export async function lobbyShowChar(c) {
   lobbyFlourish(true);
 }
 // seçilen karakter gösteri yapar (Metin2 gibi): ışık sütununda belirir, selam, vuruşlar, sınıfına özel beceriler; durunca kendi kendine devam eder
-const LOBBY_SKILLS = { elf_golge: [3, 0, 1, 2], paladin: [0, 1, 2, 3], daelithra: [3, 0, 1, 2], savasci: [1, 0, 3], ninja: [2, 0, 1], sura: [2, 0, 3], saman: [2, 1, 3], okcu: [2, 0, 3], elf: [0, 1, 2, 3], imparatorice: [0, 2, 1, 3] };
+const LOBBY_SKILLS = { nurcan: [3, 0, 2, 1], elf_golge: [3, 0, 1, 2], paladin: [0, 1, 2, 3], daelithra: [3, 0, 1, 2], savasci: [1, 0, 3], ninja: [2, 0, 1], sura: [2, 0, 3], saman: [2, 1, 3], okcu: [2, 0, 3], elf: [0, 1, 2, 3], imparatorice: [0, 2, 1, 3] };
 function lobbyFlourish(appear) {
   const o = lobby.char; if (!o) return;
   const lk = (o.look && o.look.skin) || o.cls, list = SKILLS[lk] || SKILLS[o.cls] || [], order = LOBBY_SKILLS[lk] || LOBBY_SKILLS[o.cls] || [1, 0];
@@ -5248,7 +5262,7 @@ function pedFade() {   // ışık sütunu yukarı doğru silinir
   const cv = document.createElement('canvas'); cv.width = 4; cv.height = 64; const cx = cv.getContext('2d'), g = cx.createLinearGradient(0, 64, 0, 0); g.addColorStop(0, '#fff'); g.addColorStop(1, '#000'); cx.fillStyle = g; cx.fillRect(0, 0, 4, 64);
   return (pedFade.t = new THREE.CanvasTexture(cv));
 }
-const PED_COL = { diken_kralice: '#ff2a55', elf_golge: '#e0c890', savasci: '#ff9a2a', ninja: '#ff3030', imparatorice: '#ffe08a', daelithra: '#ff3a6a', paladin: '#ffd25a', saman: '#4aff6a', sura: '#b46bff', okcu: '#ff7a2a', elf: '#9a5cff' };
+const PED_COL = { nurcan: '#ff1f3a', diken_kralice: '#ff2a55', elf_golge: '#e0c890', savasci: '#ff9a2a', ninja: '#ff3030', imparatorice: '#ffe08a', daelithra: '#ff3a6a', paladin: '#ffd25a', saman: '#4aff6a', sura: '#b46bff', okcu: '#ff7a2a', elf: '#9a5cff' };
 function runeTex() {
   if (runeTex.t) return runeTex.t;
   const cv = document.createElement('canvas'); cv.width = cv.height = 256; const x = cv.getContext('2d'), c = 128;

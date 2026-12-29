@@ -2180,9 +2180,9 @@ function skillBody(sk0, ctx, tier) {
   const Q = 1 + Math.min(20, ctx.lv || 1) / 20;      // seviye arttıkça efekt büyür
   masteryFx(tier, f, follow, c, sk.radius);
   try { bladeAnim(sk, c, f, face, follow, T, K, ctx.caster); } catch (e) { /* animasyon hata verirse beceri yine de çalışır */ }
-  if (!/^(d_firtina|f_(dans|ay|ejder|idam)|d_(yer|uclu|diz)|g_(girdap|orkide|infaz|hukum))$/.test(sk.key)) try { styleLayer(sk, c, f, follow, T, K); } catch (e) { /* süs katmanı hata verirse beceri yine de çalışır */ }
-  if (!/^(d_firtina|f_(dans|ay|ejder|idam)|d_(yer|uclu|diz)|g_(girdap|orkide|infaz|hukum))$/.test(sk.key)) try { packLayer(sk, c, f, face, follow, T, K); } catch (e) { console.warn('paket efekti', sk.key, e); }
-  if (!/^(d_firtina|f_(dans|ay|ejder|idam)|d_(yer|uclu|diz)|g_(girdap|orkide|infaz|hukum))$/.test(sk.key)) try { sheetLayer(sk, c, f, face, follow, T, K); } catch (e) { console.warn('sprite efekti', sk.key, e); }
+  if (!/^(d_firtina|f_(dans|ay|ejder|idam)|d_(yer|uclu|diz)|g_(girdap|orkide|infaz|hukum)|r_(diken|kirbac|gul|bahce))$/.test(sk.key)) try { styleLayer(sk, c, f, follow, T, K); } catch (e) { /* süs katmanı hata verirse beceri yine de çalışır */ }
+  if (!/^(d_firtina|f_(dans|ay|ejder|idam)|d_(yer|uclu|diz)|g_(girdap|orkide|infaz|hukum)|r_(diken|kirbac|gul|bahce))$/.test(sk.key)) try { packLayer(sk, c, f, face, follow, T, K); } catch (e) { console.warn('paket efekti', sk.key, e); }
+  if (!/^(d_firtina|f_(dans|ay|ejder|idam)|d_(yer|uclu|diz)|g_(girdap|orkide|infaz|hukum)|r_(diken|kirbac|gul|bahce))$/.test(sk.key)) try { sheetLayer(sk, c, f, face, follow, T, K); } catch (e) { console.warn('sprite efekti', sk.key, e); }
   try { signature(sk, ctx, K, tier); } catch (e) { console.warn('imza efekti', sk.key, e); }
   switch (HOLY.has(sk.key) ? '_holy' : sk.key) {
     case '_holy': break;      // Büyücü: eski kara büyü yerine signature() altın-mavi-beyaz yıldırım çizer
@@ -2667,6 +2667,10 @@ function skillBody(sk0, ctx, tier) {
     case 'f_ay': kizilAy(sk, ctx, f, face, follow, T); break;
     case 'f_ejder': ejderRuhu(sk, ctx, f, face, follow, T); break;
     case 'f_idam': goksellInfaz(sk, ctx, f, face, follow, T); break;
+    case 'r_diken': nurcanDiken(sk, ctx, f, face, follow, T); break;
+    case 'r_kirbac': nurcanKirbac(sk, ctx, f, face, follow, T); break;
+    case 'r_gul': nurcanGul(sk, ctx, f, face, follow, T); break;
+    case 'r_bahce': nurcanBahce(sk, ctx, f, face, follow, T); break;
     case 'g_girdap': golgeGirdap(sk, ctx, f, face, follow, T); break;
     case 'g_orkide': golgeOrkide(sk, ctx, f, face, follow, T); break;
     case 'g_infaz': golgeInfaz(sk, ctx, f, face, follow, T); break;
@@ -3445,10 +3449,10 @@ function goldenSigil(follow, f, size, height, o) {
   }, { onEnd: () => { if (mat) mat.dispose(); } });
 }
 let _petalGeo = null;
-function petalRain(x, z, R, n0) {   // savrulup süzülerek inen neon yapraklar
+function petalRain(x, z, R, n0, cols = NEON) {   // savrulup süzülerek inen neon yapraklar
   if (!_petalGeo) { const s = new THREE.Shape(); s.moveTo(0, -0.5); s.quadraticCurveTo(0.34, -0.05, 0.06, 0.5); s.quadraticCurveTo(-0.3, 0.05, 0, -0.5); _petalGeo = new THREE.ShapeGeometry(s, 5); _petalGeo.userData = { shared: true }; }
   const n = qn(n0), mat = new THREE.MeshBasicMaterial({ transparent: true, side: THREE.DoubleSide, depthWrite: false }), im = new THREE.InstancedMesh(_petalGeo, mat, n), L = [], d = new THREE.Object3D(); im.frustumCulled = false;
-  for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = rnd(0.5, 1.15) * R * 1.6; L.push({ x: 0, y: 1.2, z: 0, vx: Math.cos(a) * v, vy: rnd(4, 8.5), vz: Math.sin(a) * v, s: rnd(0.35, 0.8), r: rnd(0, 6), w: rnd(3, 8) }); im.setColorAt(i, new THREE.Color(tc(NEON[i % 3])).multiplyScalar(1.3)); }
+  for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = rnd(0.5, 1.15) * R * 1.6; L.push({ x: 0, y: 1.2, z: 0, vx: Math.cos(a) * v, vy: rnd(4, 8.5), vz: Math.sin(a) * v, s: rnd(0.35, 0.8), r: rnd(0, 6), w: rnd(3, 8) }); im.setColorAt(i, new THREE.Color(tc(cols[i % 3])).multiplyScalar(1.3)); }
   const g = new THREE.Group(); g.position.set(x, 0, z); g.add(im);
   addFx(g, 2.0, (k, dt, e) => { L.forEach((p, i) => { const dr = Math.exp(-2.2 * dt); p.vx *= dr; p.vz *= dr; p.vy = Math.max(-1.5, p.vy - 13 * dt); p.x += p.vx * dt + Math.sin(e.t * 4 + p.r) * dt * 0.6; p.y = Math.max(0.06, p.y + p.vy * dt); p.z += p.vz * dt; const sp = p.y > 0.07 ? 1 : 0; p.r += p.w * dt * sp;
     d.position.set(p.x, p.y, p.z); d.rotation.set(p.r, p.r * 0.7, p.r * 0.4); d.scale.setScalar(p.s); d.updateMatrix(); im.setMatrixAt(i, d.matrix); }); im.instanceMatrix.needsUpdate = true; mat.opacity = c01((1 - k) / 0.35); }, { onEnd: () => im.dispose() });
@@ -3547,4 +3551,129 @@ function golgeHukum(sk, ctx, f, face, follow, T) {
       burstStar(C.x, C.z, Math.min(R, 9) * 1.15, { tint: '#ff8a08', tintK: 0.96, rim: '#ffb42a', dur: 1.5 }); blastDome(C.x, C.z, R, GOLD[0]); shockwave(C.x, C.z, R * 1.3, GOLD[0], 0.85); shockwave(C.x, C.z, R * 0.8, '#ffffff', 0.5); groundSlam(C.x, C.z, GOLD[0], R * 0.7, 1.6); flash(C.x, 3, C.z, '#ffffff', 190, 0.4); flash(C.x, 2, C.z, GOLD[0], 170, 1.2); groundGlow(C.x, C.z, R * 0.85, 1.5); fireBurst(C.x, 1, C.z, 70, 14); embers(C.x, 0.3, C.z, 40, R * 0.7, 6); shakeCam(1.25, 0.75, C.x, C.z);
       for (const q of near) { critBlast(q, GOLD, 1.2); impact(q, GOLD[0], 1.5); } }
   }, { onEnd: () => mats.forEach((m) => m.dispose()) });
+}
+
+// ======================================================================================
+// NURCAN BECERİLERİ: r_diken (Diken Yolu), r_kirbac (Dikenli Kırbaç), r_gul (Kanlı Gül), r_bahce (Kraliçenin Bahçesi)
+// Dikenli sarmaşıklar ve güller modelsizdir, kodla kurulur (vineGeo, roseGeo). Zamanlar game.js MOVES.r_* ve sunucu sk.hits ile aynı.
+// ======================================================================================
+const ROSE = ['#ff1f3a', '#ff8a98', '#a00020'], PETALS = ['#d00828', '#ff4058', '#7a0014'];
+// sarmaşık: gövde + dikenler; aC gövde ekseni, aL kökten uca 0-1, aT diken mi. uGrow ile kökten uca uzar, uç hep ince kalır
+const VINE_PTS = {
+  kavis: [[0, -0.3, 0], [0.12, 0.7, -0.05], [-0.1, 1.5, 0.2], [0.1, 2.1, 0.75], [0, 2.25, 1.4], [0, 1.8, 1.95]],
+  duz: [[0, -0.3, 0], [0.18, 0.6, 0.1], [-0.16, 1.3, 0.05], [0.14, 2.0, -0.1], [-0.05, 2.7, 0.08], [0, 3.3, 0]],
+  kafes: [[0, -0.4, 0], [0.25, 0.9, -0.35], [-0.2, 2.1, -0.35], [0.2, 3.3, 0.1], [-0.1, 4.2, 0.95], [0.05, 4.6, 2.0], [0, 4.3, 2.7]],
+  kirbac: Array.from({ length: 13 }, (_, i) => { const a = i / 12 * 5.0, r = 0.12 + 0.88 * Math.pow(i / 12, 0.8); return [Math.cos(a) * r, 0.05 * Math.sin(i * 1.7), Math.sin(a) * r]; }),
+};
+const _vineGeo = {};
+function vineGeo(kind) {
+  if (_vineGeo[kind]) return _vineGeo[kind];
+  const flat = kind === 'kirbac', c = new THREE.CatmullRomCurve3(VINE_PTS[kind].map((p) => new THREE.Vector3(...p))), N = flat ? 60 : 30, SD = 6, r0 = flat ? 0.028 : 0.15, fr = c.computeFrenetFrames(N, false), pos = [], nor = [], ce = [], al = [], at = [], ix = [], v = new THREE.Vector3();
+  const rad = (u) => r0 * (1 - 0.75 * u);
+  for (let i = 0; i <= N; i++) { const u = i / N, o = c.getPointAt(u); for (let j = 0; j < SD; j++) { const a = j / SD * 6.283 + u * 9; v.copy(fr.normals[i]).multiplyScalar(Math.cos(a)).addScaledVector(fr.binormals[i], Math.sin(a)); const k = rad(u) * (j % 2 ? 1.15 : 0.85); pos.push(o.x + v.x * k, o.y + v.y * k, o.z + v.z * k); nor.push(v.x, v.y, v.z); ce.push(o.x, o.y, o.z); al.push(u); at.push(0); } }
+  for (let i = 0; i < N; i++) for (let j = 0; j < SD; j++) { const a = i * SD + j, b = i * SD + (j + 1) % SD; ix.push(a, b, a + SD, b, b + SD, a + SD); }
+  const M = flat ? 46 : 24, tg = new THREE.Vector3(), s1 = new THREE.Vector3(), s2 = new THREE.Vector3();
+  for (let i = 0; i < M; i++) {   // kökü geniş, ucu geriye kıvrık dikenler
+    const u = 0.06 + 0.9 * i / M, o = c.getPointAt(u), fi = Math.round(u * N), a = i * 2.4; c.getTangentAt(u, tg); v.copy(fr.normals[fi]).multiplyScalar(Math.cos(a)).addScaledVector(fr.binormals[fi], Math.sin(a)); s1.copy(tg); s2.crossVectors(tg, v);
+    const R = rad(u), h = R * (2.6 + (i % 3) * 0.7), w = R * 0.75, b0 = pos.length / 3;
+    for (const [x, y] of [[1, 0], [0, 1], [-1.4, 0], [0, -1]]) { pos.push(o.x + v.x * R * 0.7 + s1.x * x * w + s2.x * y * w * 0.6, o.y + v.y * R * 0.7 + s1.y * x * w + s2.y * y * w * 0.6, o.z + v.z * R * 0.7 + s1.z * x * w + s2.z * y * w * 0.6); nor.push(v.x * 0.3 + s1.x * x + s2.x * y, v.y * 0.3 + s1.y * x + s2.y * y, v.z * 0.3 + s1.z * x + s2.z * y); ce.push(o.x, o.y, o.z); al.push(u); at.push(0.15); }
+    pos.push(o.x + v.x * h + tg.x * w * 1.6, o.y + v.y * h + tg.y * w * 1.6, o.z + v.z * h + tg.z * w * 1.6); nor.push(v.x, v.y, v.z); ce.push(o.x, o.y, o.z); al.push(u); at.push(1);
+    for (let j = 0; j < 4; j++) ix.push(b0 + j, b0 + (j + 1) % 4, b0 + 4);
+  }
+  const g = new THREE.BufferGeometry(); for (const [n, a, k] of [['position', pos, 3], ['normal', nor, 3], ['aC', ce, 3], ['aL', al, 1], ['aT', at, 1]]) g.setAttribute(n, new THREE.Float32BufferAttribute(a, k)); g.setIndex(ix); g.userData.shared = true;
+  return (_vineGeo[kind] = g);
+}
+function vineMat() {
+  return new THREE.ShaderMaterial({ uniforms: { uT: { value: 0 }, uGrow: { value: 0 }, uErase: { value: 0 }, uHeat: { value: 0 } }, transparent: true, side: THREE.DoubleSide,
+    vertexShader: 'attribute vec3 aC; attribute float aL; attribute float aT; uniform float uGrow; uniform float uT; varying float vL; varying float vT; varying vec3 vN; varying vec3 vV; varying vec3 vP;' +
+      'void main(){ float g=clamp((uGrow-aL)*5.0,0.0,1.0); vL=aL; vT=aT; vP=position; vec3 p=aC+(position-aC)*g; p+=vec3(sin(uT*3.0+aL*7.0),0.0,cos(uT*2.6+aL*6.0))*0.05*aL; vec4 mv=modelViewMatrix*vec4(p,1.0); vN=normalize(normalMatrix*normal); vV=normalize(-mv.xyz); gl_Position=projectionMatrix*mv; }',
+    fragmentShader: 'uniform float uT; uniform float uErase; uniform float uHeat; uniform float uGrow; varying float vL; varying float vT; varying vec3 vN; varying vec3 vV; varying vec3 vP;' +
+      'float h3(vec3 p){ return fract(sin(dot(floor(p),vec3(12.9,78.2,37.7)))*43758.5); }' +
+      'void main(){ if(vL>uGrow) discard; float e=h3(vP*9.0)*0.7+0.2-uErase+0.1*vL; if(e<0.0) discard; vec3 n=normalize(vN); float l=0.35+0.65*max(0.0,n.y*0.7+0.3+n.x*0.25); float fr=pow(1.0-abs(dot(n,normalize(vV))),2.5);' +
+      ' vec3 c=mix(vec3(0.045,0.018,0.022),vec3(0.13,0.03,0.035),h3(vP*vec3(14.0,30.0,14.0)))*l*1.6; float p=pow(0.5+0.5*sin(vL*26.0-uT*9.0),6.0); c+=vec3(1.0,0.03,0.06)*p*(0.35+uHeat)*(1.0-vT); c=mix(c,vec3(0.85,0.03,0.06)*(0.6+0.6*l),vT*vT); c+=vec3(1.0,0.06,0.1)*fr*(0.35+uHeat); c+=vec3(1.0,0.2,0.1)*(1.0-smoothstep(0.0,0.08,e))*step(0.001,uErase);' +
+      ' gl_FragColor=vec4(c,1.0);\n#include <colorspace_fragment>\n}' });
+}
+// tek sarmaşık: t0'da topraktan fırlar, 'hold' sn kalır, geri çekilir
+function vine(kind, x, z, rot, s, t0, hold, o = {}) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rot; const mat = vineMat(), t1 = new THREE.Group(), m = new THREE.Mesh(vineGeo(kind), mat); t1.add(m); g.add(t1); m.frustumCulled = false; m.scale.set(s * (o.mirror ? -1 : 1), s * (o.sy || 1), s); let up = false; const gr = o.grow || 0.2;
+  addFx(g, t0 + hold + 0.4, (k, dt, e) => { const t = e.t - t0; g.visible = t > 0; if (t <= 0) return; const a = 1 - Math.pow(1 - c01(t / gr), 2), b = c01((t - hold) / 0.4), u = mat.uniforms; u.uT.value = e.t; u.uGrow.value = a * 1.25; u.uErase.value = b; u.uHeat.value = Math.exp(-t * 5) + (o.heat ? o.heat(e.t) : 0); t1.rotation.x = (o.tilt || 0) * a; if (o.update) o.update(g, t1, e.t);
+    if (!up) { up = true; if (!o.quiet) { shockwave(x, z, 1.1 * s, ROSE[2], 0.35); burst(x, 0.3, z, ['#3a1a14', ROSE[0]], qn(6), 5, { size: 0.2, life: 0.5, up: 3, gravity: 8 }); } } }, { onEnd: () => mat.dispose() });
+  return g;
+}
+// gül: 5 kat taç yaprağı; uOpen 0 tomurcuk, 1 tam açık
+let _roseGeo = null;
+function roseGeo() {
+  if (_roseGeo) return _roseGeo; const uv = [], dl = [], ix = [], NU = 4, NV = 6; let n = 0;
+  [3, 4, 5, 6, 8].forEach((c, L) => { for (let i = 0; i < c; i++) { const d = i / c * 6.283 + L * 1.1; for (let v = 0; v <= NV; v++) for (let u = 0; u <= NU; u++) { uv.push(u / NU * 2 - 1, v / NV); dl.push(d, L / 4); }
+    for (let v = 0; v < NV; v++) for (let u = 0; u < NU; u++) { const a = n + v * (NU + 1) + u; ix.push(a, a + 1, a + NU + 1, a + 1, a + NU + 2, a + NU + 1); } n += (NU + 1) * (NV + 1); } });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('aUV', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('aDL', new THREE.Float32BufferAttribute(dl, 2)); g.setIndex(ix); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.4, 0), 1.5); g.userData.shared = true; return (_roseGeo = g);
+}
+function roseMesh() {
+  const mat = new THREE.ShaderMaterial({ uniforms: { uOpen: { value: 0 }, uT: { value: 0 }, uErase: { value: 0 }, uGlow: { value: 0 } }, transparent: true, side: THREE.DoubleSide,
+    vertexShader: 'attribute vec2 aUV; attribute vec2 aDL; uniform float uOpen; uniform float uT; varying vec2 vU; varying float vLay; varying vec3 vW;' +
+      'void main(){ float u=aUV.x, v=aUV.y, L=aDL.y; float o=clamp(uOpen*1.35-(1.0-L)*0.35,0.0,1.25); float len=0.42+0.62*L; float t=mix(0.02+0.10*L,0.12+0.92*L,o), cu=mix(-0.22,0.10+0.55*L,o); float a=t+v*cu+0.03*sin(uT*4.0+aDL.x*3.0)*L; float w=len*(0.62-0.12*o)*pow(max(0.0,sin(3.1416*(0.10+0.78*v))),0.7);' +
+      ' float r=0.02+0.07*L+len*v*sin(a)-u*u*w*mix(0.55,0.28,o); float y=len*v*cos(a)+u*u*w*0.18*o+0.03*L*sin(u*7.0+aDL.x*5.0)*v*v; float c=cos(aDL.x), s=sin(aDL.x); vec3 p=vec3(s*r+c*u*w,y,c*r-s*u*w); vU=vec2(u,v); vLay=L; vec4 mv=modelViewMatrix*vec4(p,1.0); vW=mv.xyz; gl_Position=projectionMatrix*mv; }',
+    fragmentShader: 'uniform float uErase; uniform float uGlow; varying vec2 vU; varying float vLay; varying vec3 vW; float h2(vec2 p){ return fract(sin(dot(floor(p),vec2(41.3,289.1)))*43758.5); }' +
+      'void main(){ float e=1.05-vU.y*0.5-uErase*1.5+h2(vU*7.0+vLay*9.0)*0.35; if(e<0.0||(uErase>0.99)) discard; vec3 n=normalize(cross(dFdx(vW),dFdy(vW))); float l=0.45+0.55*abs(n.y*0.6+n.z*0.6+n.x*0.2); float ed=smoothstep(0.72,1.0,max(vU.y,abs(vU.x)*0.9));' +
+      ' vec3 c=mix(vec3(0.10,0.0,0.008),vec3(0.46,0.004,0.02),smoothstep(0.05,0.9,vU.y)); c=c*l*l*1.6+vec3(0.8,0.05,0.07)*ed*0.3; c*=1.0+uGlow*0.5; c+=vec3(1.0,0.05,0.05)*uGlow*l*0.28*pow(1.0-vU.y,1.5); c+=vec3(1.0,0.35,0.15)*(1.0-smoothstep(0.0,0.12,e))*step(0.001,uErase); gl_FragColor=vec4(c,1.0);\n#include <colorspace_fragment>\n}' });
+  const m = new THREE.Mesh(roseGeo(), mat); m.frustumCulled = false; return { m, mat };
+}
+function petalStorm(c, R, n, up = 3) { for (let j = 0; j < qn(n); j++) { const a = Math.random() * 6.283, r = R * rnd(0.35, 1); emit(c.x + Math.cos(a) * r, rnd(0.2, 2.4), c.z + Math.sin(a) * r, { vx: -Math.sin(a) * 7, vz: Math.cos(a) * 7, vy: rnd(0.4, up), color: ROSE[j % 3], size: rnd(0.14, 0.32), life: rnd(0.45, 0.85), drag: 0.8 }); } }
+// ---------------------------------------------------------------- 1. DİKEN YOLU: yeri yararak ilerleyen dikenli sarmaşıklar, sonunda diken patlaması
+function nurcanDiken(sk, ctx, f, face, follow, T) {
+  const cp = follow || f, P = { x: cp.x, z: cp.z }, R = sk.radius, A = sk.ahead || 5, dx = Math.sin(face), dz = Math.cos(face), C = { x: P.x + dx * A, z: P.z + dz * A }, near = T.slice(0, 8), N = FXQ > 0.55 ? 10 : 7, far = A + R * 0.8;
+  magicCircle(P.x, P.z, 1.8, ROSE[0], 1.0, { spin: 4, alpha: 0.9 }); charge(follow, null, ROSE[0], 0.28, qn(18)); magicCircle(C.x, C.z, R, ROSE[2], 1.6, { spin: 1.5, alpha: 0.7 });
+  for (let i = 0; i < N; i++) { const u = i / (N - 1), d = 1.3 + (far - 1.3) * u, sd = i % 2 ? 1 : -1, w = sd * (0.6 + 0.9 * u); vine('kavis', P.x + dx * d + dz * w, P.z + dz * d - dx * w, face - sd * (0.9 + 0.5 * Math.random()), 0.8 + 0.5 * u, 0.24 + u * 0.55, 1.35 - u * 0.4, { mirror: sd < 0 }); }
+  later(() => { shakeCam(0.3, 0.6, P.x, P.z); flash(P.x + dx * 2, 1, P.z + dz * 2, ROSE[0], 90, 0.4); }, 250);
+  [450, 750].forEach((ms) => later(() => { for (const q of near) { hitFeel(q, P, BLOOD, 0.9); burst(q.x, 1, q.z, BLOOD, qn(8), 5, { size: 0.2, life: 0.5, up: 1 }); } shockwave(C.x, C.z, R * 0.7, ROSE[0], 0.35); }, ms));
+  later(() => {
+    for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283; vine('duz', C.x + Math.sin(a) * R * 0.22, C.z + Math.cos(a) * R * 0.22, a, 1.0 + (i % 3) * 0.2, 0, 0.55, { tilt: 0.75, grow: 0.12, quiet: true }); }
+    burstStar(C.x, C.z, Math.min(R, 7) * 1.05, { tint: '#ff1030', tintK: 0.92, rim: '#ff3048', dur: 1.0 }); blastDome(C.x, C.z, R * 0.85, ROSE[0]); shockwave(C.x, C.z, R * 1.2, ROSE[0], 0.6); groundSlam(C.x, C.z, ROSE[0], R * 0.55, 1.3); flash(C.x, 1.6, C.z, '#ffd0d0', 140, 0.35); flash(C.x, 1.3, C.z, ROSE[0], 130, 0.8); burst(C.x, 0.7, C.z, ROSE, qn(46), 12, { size: 0.28, life: 0.7, up: 3 }); petalRain(C.x, C.z, R * 0.8, 14, PETALS); shakeCam(0.75, 0.45, C.x, C.z);
+    for (const q of near) { critBlast(q, BLOOD, 1); impact(q, ROSE[0], 1.2); }
+  }, 1150);
+}
+// ---------------------------------------------------------------- 2. DİKENLİ KIRBAÇ: iki dev sarmaşık çevrede döner, düşmanları kendine çeker, dikenler dışa fışkırır
+function nurcanKirbac(sk, ctx, f, face, follow, T) {
+  const cp = follow || f, caster = ctx.caster, R = sk.radius, near = T.slice(0, 9); let did = 0;
+  swordFire(caster, 1.5, ROSE[0], 1); magicCircle(cp.x, cp.z, R, ROSE[0], 1.6, { follow, spin: -4, alpha: 0.8 }); charge(follow, null, ROSE[0], 0.25, qn(18));
+  const g = new THREE.Group(), L = [0, 1, 2].slice(0, FXQ > 0.55 ? 3 : 2).map((i) => { const mat = vineMat(), m = new THREE.Mesh(vineGeo('kirbac'), mat); m.frustumCulled = false; g.add(m); return { m, mat, i }; });
+  addFx(g, 1.6, (k, dt, e) => { const t = e.t, c = follow || f, gr = 1 - Math.pow(1 - c01((t - 0.1) / 0.3), 2), pull = sm3(c01((t - 0.95) / 0.33)); g.position.set(c.x, groundFn(c.x, c.z), c.z);
+    L.forEach((q) => { const s = R * (1 - 0.72 * pull) * (q.i === 2 ? 0.7 : 1); q.m.rotation.set(0.12 * Math.sin(t * 7 + q.i * 2), t * (q.i === 2 ? -10 : 8.5) + q.i * Math.PI + face, 0.12 * Math.cos(t * 6 + q.i)); q.m.position.y = 0.8 + q.i * 0.45; q.m.scale.set(s, s, s); const u = q.mat.uniforms; u.uT.value = t; u.uGrow.value = gr * 1.25; u.uHeat.value = 0.4 + pull; u.uErase.value = c01((t - 1.28) / 0.3); });
+    petalStorm(c, R * (1 - 0.6 * pull), 5);
+    if (did < 2 && t >= [0.4, 0.8][did]) { did++; shockwave(c.x, c.z, R, ROSE[0], 0.4); shakeCam(0.28, 0.2, c.x, c.z); flash(c.x, 1.3, c.z, ROSE[0], 80, 0.3); for (let i = 0; i < 3; i++) crescentWave(c.x, c.z, face + i * 2.094 + did, i % 2 ? ROSE[1] : ROSE[0], { r: 2, dist: R * 0.7, speed: 14, y: 1 }); for (const q of near) { hitFeel(q, c, BLOOD, 0.9); soulThread(q, c, 0); } }
+    if (did === 2 && t >= 1.3) { did = 3;
+      for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283 + 0.2; vine('duz', c.x + Math.sin(a) * 1.5, c.z + Math.cos(a) * 1.5, a, R * 0.2 + (i % 2) * 0.25, 0, 0.6, { tilt: 0.95, grow: 0.14, quiet: true }); }
+      blastDome(c.x, c.z, R, ROSE[0]); shockwave(c.x, c.z, R * 1.25, ROSE[0], 0.65); shockwave(c.x, c.z, R * 0.7, '#ffffff', 0.4); groundSlam(c.x, c.z, ROSE[0], R * 0.6, 1.3); flash(c.x, 1.6, c.z, '#ffd8d8', 150, 0.35); flash(c.x, 1.4, c.z, ROSE[0], 140, 0.8); burst(c.x, 0.8, c.z, ROSE, qn(54), 14, { size: 0.28, life: 0.75, up: 2 }); petalRain(c.x, c.z, R * 0.9, 22, PETALS); shakeCam(0.85, 0.5, c.x, c.z);
+      for (const q of near) { critBlast(q, BLOOD, 1.1); impact(q, ROSE[0], 1.3); } }
+  }, { onEnd: () => L.forEach((q) => q.mat.dispose()) });
+}
+// ---------------------------------------------------------------- 3. KANLI GÜL: düşmanların altında dev gül açar, sarmaşıklar bağlar, can emer, yaprak yağmuruyla patlar
+function nurcanGul(sk, ctx, f, face, follow, T) {
+  const cp = follow || f, R = sk.radius, A = sk.ahead || 4.5, C = { x: cp.x + Math.sin(face) * A, z: cp.z + Math.cos(face) * A }, near = T.slice(0, 8), S = Math.min(R, 7) * 0.72, { m, mat } = roseMesh(), g = new THREE.Group(); g.position.set(C.x, 0, C.z); g.add(m); let did = 0;
+  magicCircle(C.x, C.z, R, ROSE[0], 2.2, { spin: 1.2, alpha: 0.85 }); magicCircle(cp.x, cp.z, 1.7, ROSE[0], 2.0, { follow, spin: -3, alpha: 0.8 }); charge(follow, null, ROSE[0], 0.35, qn(18)); flash(C.x, 1, C.z, ROSE[0], 80, 0.6);
+  for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283 + 0.3; vine('kafes', C.x + Math.sin(a) * R * 0.86, C.z + Math.cos(a) * R * 0.86, a + Math.PI, R * 0.13, 0.22 + i * 0.05, 1.6, { mirror: i % 2, quiet: i % 2 }); }
+  addFx(g, 2.5, (k, dt, e) => { const t = e.t, up = sm3(c01((t - 0.1) / 0.35)), op = sm3(c01((t - 0.35) / 0.45)), beat = t > 0.6 && t < 1.7 ? Math.max(0, Math.sin((t - 0.6) * Math.PI / 0.4)) : 0, sq = sm3(c01((t - 1.55) / 0.3)), pop = sm3(c01((t - 1.88) / 0.14)), s = S * (0.15 + 0.85 * up) * (1 + 0.07 * beat - 0.16 * sq * (1 - pop) + 0.45 * pop);
+    m.scale.set(s, s * (0.9 + 0.25 * sq * (1 - pop)), s); m.position.y = 0.05 - S * 0.5 * (1 - up); m.rotation.y = face + 0.7 * op + 2.6 * sq; const u = mat.uniforms; u.uT.value = t; u.uOpen.value = op * (1 - 0.8 * sq) + pop * 1.0; u.uGlow.value = 0.15 + 0.5 * beat + 1.3 * sq * (1 - pop) + 0.6 * pop; u.uErase.value = c01((t - 1.95) / 0.45);
+    if (t > 0.5 && t < 1.9) petalStorm(C, R * 0.9, 4);
+    if (did < 3 && t >= [0.6, 1.0, 1.4][did]) { if (!did) shakeCam(0.4, 0.28, C.x, C.z); did++; flash(C.x, 1.6, C.z, ROSE[0], 90, 0.3); shockwave(C.x, C.z, R * 0.8, ROSE[1], 0.35); (near.length ? near.slice(0, 5) : [C]).forEach((q, i) => { if (near.length) hitFeel(q, C, BLOOD, 0.9); soulThread(q, cp, i * 0.04); soulThread(q, cp, 0.1 + i * 0.04); }); }
+    if (did === 3 && t >= 1.9) { did = 4; blastDome(C.x, C.z, R, ROSE[0]); burstStar(C.x, C.z, Math.min(R, 7) * 1.1, { tint: '#ff1838', tintK: 0.9, rim: '#ff4058', dur: 1.2 }); shockwave(C.x, C.z, R * 1.3, ROSE[0], 0.7); shockwave(C.x, C.z, R * 0.7, '#ffffff', 0.4); groundSlam(C.x, C.z, ROSE[0], R * 0.6, 1.2); flash(C.x, 2, C.z, '#ffffff', 140, 0.35); flash(C.x, 1.5, C.z, ROSE[0], 150, 0.9); burst(C.x, 1.6, C.z, ROSE, qn(60), 13, { size: 0.3, life: 0.9, up: 3 }); petalRain(C.x, C.z, R, 40, PETALS); shakeCam(0.85, 0.5, C.x, C.z); for (const q of near) { critBlast(q, BLOOD, 1.1); impact(q, ROSE[0], 1.3); soulThread(q, cp, 0.05); } }
+  }, { onEnd: () => mat.dispose() });
+}
+// ---------------------------------------------------------------- 4. KRALİÇENİN BAHÇESİ: dikenli kafes yükselir, güller açar, Nurcan dev gülün üstünde yükselir; bahçe çöker
+function nurcanBahce(sk, ctx, f, face, follow, T) {
+  const cp = follow || f, C = { x: cp.x, z: cp.z }, R = sk.radius, near = T.slice(0, 9), RR = Math.min(R, 10), N = FXQ > 0.55 ? 12 : 8, ticks = [0.9, 1.3, 1.7, 2.1], END = 2.5; let did = 0;
+  magicCircle(C.x, C.z, R, ROSE[0], 3.0, { spin: 0.9, alpha: 0.9 }); magicCircle(C.x, C.z, R * 0.55, ROSE[1], 2.8, { spin: -2, alpha: 0.7 }); charge(follow, null, ROSE[0], 0.5, qn(30)); flash(C.x, 2, C.z, ROSE[0], 110, 0.8);
+  for (let i = 0; i < N; i++) { const a = i / N * 6.283 + face, x = C.x + Math.sin(a) * RR * 0.95, z = C.z + Math.cos(a) * RR * 0.95;   // kafes: içe kıvrılır, hükümde ortaya kapanır
+    vine('kafes', x, z, a + Math.PI, RR * 0.17, 0.2 + i * 0.05, 2.65 - i * 0.05, { mirror: i % 2, grow: 0.5, quiet: i % 3, heat: (t) => c01((t - 2.1) / 0.4) * 0.9, update: (g, t1, t) => { t1.rotation.x = 0.55 * sm3(c01((t - 2.3) / 0.2)) - 0.12 * sm3(c01((t - 1.9) / 0.4)); } }); }
+  const small = []; for (let i = 0; i < 6; i++) { const a = face + i / 6 * 6.283 + 0.5, r = roseMesh(), g = new THREE.Group(); g.position.set(C.x + Math.sin(a) * RR * 0.6, 0, C.z + Math.cos(a) * RR * 0.6); g.add(r.m); const t0 = 0.55 + i * 0.22;
+    addFx(g, 3.0, (k, dt, e) => { const t = e.t - t0, up = sm3(c01(t / 0.3)), op = sm3(c01((t - 0.12) / 0.4)), s = RR * 0.2 * up; r.m.visible = t > 0; r.m.scale.setScalar(Math.max(0.001, s)); r.m.rotation.y = op * 1.2 + i; const u = r.mat.uniforms; u.uT.value = e.t; u.uOpen.value = op; u.uGlow.value = 0.2 + 0.9 * Math.exp(-Math.max(0, t) * 4) + c01((e.t - 2.2) / 0.3) * 0.8; u.uErase.value = c01((e.t - END) / 0.45); }, { onEnd: () => r.mat.dispose() }); }
+  const big = roseMesh(), g = new THREE.Group(); g.position.set(C.x, 0, C.z); g.add(big.m);
+  addFx(g, 3.5, (k, dt, e) => { const t = e.t, up = sm3(c01((t - 0.4) / 0.6)), op = sm3(c01((t - 0.8) / 1.0)), pop = sm3(c01((t - END + 0.04) / 0.22)), s = RR * (0.36 * up + 0.5 * pop); big.m.scale.set(s, s * (1 - 0.35 * pop), s); big.m.rotation.y = face + 1.2 * op + 1.5 * pop; const u = big.mat.uniforms; u.uT.value = t; u.uOpen.value = op * 0.9 + 0.1 * pop; u.uGlow.value = 0.15 + 0.12 * Math.sin(t * 9) + 1.4 * c01((t - 2.1) / 0.4) * (1 - 0.6 * pop); u.uErase.value = c01((t - 2.85) / 0.6);
+    if (t > 0.5 && t < 2.5) petalStorm(C, RR, 7, 5);
+    if (did < 4 && t >= ticks[did]) { did++; shockwave(C.x, C.z, R * (0.6 + did * 0.1), ROSE[0], 0.45); flash(C.x, 1.6, C.z, ROSE[0], 100, 0.35); shakeCam(0.32, 0.25, C.x, C.z); near.forEach((q, i) => { hitFeel(q, C, BLOOD, 0.9); if (i < 5) { vine('duz', q.x, q.z, i * 1.7, 0.7, 0, 0.3, { quiet: true, grow: 0.12 }); if (did % 2) soulThread(q, cp, 0); } }); }
+    if (did === 4 && t >= END) { did = 5;
+      for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; vine('duz', C.x + Math.sin(a) * RR * 0.3, C.z + Math.cos(a) * RR * 0.3, a, RR * 0.2, 0, 0.65, { tilt: 0.85, grow: 0.15, quiet: true }); }
+      burstStar(C.x, C.z, RR * 1.2, { tint: '#ff1030', tintK: 0.92, rim: '#ff5060', dur: 1.4 }); blastDome(C.x, C.z, R, ROSE[0]); pillar(C.x, C.z, ROSE[0], 12, 0.9, { r: 1.8 }); shockwave(C.x, C.z, R * 1.35, ROSE[0], 0.85); shockwave(C.x, C.z, R * 0.85, '#ffffff', 0.5); groundSlam(C.x, C.z, ROSE[0], R * 0.7, 1.6); flash(C.x, 3, C.z, '#ffffff', 190, 0.4); flash(C.x, 2, C.z, ROSE[0], 180, 1.2); burst(C.x, 1.4, C.z, ROSE, qn(80), 16, { size: 0.32, life: 1, up: 4 }); petalRain(C.x, C.z, R * 0.7, 40, PETALS); petalRain(C.x, C.z, R * 1.1, 30, PETALS); shakeCam(1.25, 0.75, C.x, C.z);
+      for (const q of near) { critBlast(q, BLOOD, 1.2); impact(q, ROSE[0], 1.5); } }
+  }, { onEnd: () => big.mat.dispose() });
 }

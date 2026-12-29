@@ -2675,3 +2675,7 @@ Sunucu etkinliği: geri sayım → meteor düşüşü → parçalanma → krater
 - 9.384'teki beceriler kaldırıldı (verilen puanlar girişte iade edilir). Yenileri: **Vakum Girdabı** `g_girdap` (her ara vuruşta ortaya çeker), **Kan Orkidesi** `g_orkide` (ilk vuruştan hapseder, hasarın %12'si can olur), **Gölge İnfazı** `g_infaz` (7 kritik vuruş; canı %35 altındaki yaratığa x1,5), **Altın Hüküm** `g_hukum` (altı balta + ışık sütunu, yakma).
 - Sunucuda yeni beceri özellikleri (`zone.js` `useSkill`): `pull` (boss çekilmez), `trap` (sersemletme her vuruşta), `execute` (düşük cana çarpan).
 - Efektler `fx.js` `golgeGirdap/golgeOrkide/golgeInfaz/golgeHukum`; altı model de `client/models/fx/`. Hareketler `MOVES.g_*` ve `gorkide/ginfaz/ghukum` duruşları.
+
+### 9.388 Yeni karakter: Nurcan
+- **Nurcan** (`nurcan`, taban sınıf `sura`; Dark Thorn Queen Ultra). `tools/charmeshy.py` + `tools/rig/nurcan.json`: `_rad`/`_kol` dikenli kollukları kola bağlar, `_duz` adım atmış bacakları eteğinden ayırıp dik duruşa çevirir, `_etek` eteğin bacağı izleme payıdır. Başlangıç silahı **Diken Tacı Kılıcı** `nurcan_kilic` (Kan Yası modeli). Zırhlar görünüşünü değiştirmez (`noParts`).
+- Kendi dört becerisi: **Diken Yolu** `r_diken` (kanama), **Dikenli Kırbaç** `r_kirbac` (kendine çeker), **Kanlı Gül** `r_gul` (hapseder, %14 can emer), **Kraliçenin Bahçesi** `r_bahce`. Sarmaşık ve güller kodla çizilir (`fx.js` `vineGeo`, `roseGeo`).

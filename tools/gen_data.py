@@ -514,6 +514,8 @@ def build_items():
     items['diken_asa'].pop('stoneDrop', None)
     items['golge_hancer'] = {**items['magma_hancer'], 'name': 'Gölge Hançeri', 'color': '#e0c890', 'model': 'golge_hancer', 'desc': "Gölge Elfi'nin iki eğri hançeri. Başlangıçta verilir. +9'da Yılan Hançeri olur. Her yükseltme 5'er Mor, Yeşil ve Kırmızı Yaprak ister."}
     items['golge_hancer'].pop('stoneDrop', None)
+    items['nurcan_kilic'] = {**items['kristal_kilic'], 'name': 'Diken Tacı Kılıcı', 'color': '#ff1f3a', 'model': 'kan_yasi', 'desc': "Nurcan'ın kan kızılı kristalli kara kılıcı. Başlangıçta verilir. Her yükseltme 5'er Mor, Yeşil ve Kırmızı Yaprak ister."}
+    items['nurcan_kilic'].pop('stoneDrop', None)
     for k in ('maymun_asa', 'magma_kilic', 'ayaz_gurz', 'buz_balta', 'magma_gurz', 'magma_buyukkilic', 'celik_kilic', 'ayaz_hancer'):
         items.pop(k, None); items.pop(k + '_L', None)
     for k, v in items.items():
@@ -1163,6 +1165,18 @@ SKILLS['elf_golge'] = [
        hits=[[0.4, 0.09], [0.55, 0.09], [0.7, 0.09], [0.85, 0.09], [1.0, 0.09], [1.15, 0.09], [1.55, 0.46]]),
     sk('g_hukum', 'Altın Hüküm', 'Göğe yükselip yere altın mührünü açar. Altı ejder baltası sırayla düşer; son hükümle mühürden ışık sütunu fışkırır ve her şeyi yakar.', 'aoe', 92, 8, 50, '#ffb42a', radius=8, mult=7.2, multLv=0.45, stun=2, dot={'mult': 0.35, 'multLv': 0.03, 'sec': 5}, combo=1,
        hits=[[0.9, 0.07], [1.1, 0.07], [1.3, 0.07], [1.5, 0.07], [1.7, 0.07], [1.9, 0.07], [2.5, 0.58]]),
+]
+
+# Nurcan: gül ve diken becerileri (client/js/fx.js r_*)
+SKILLS['nurcan'] = [
+    sk('r_diken', 'Diken Yolu', 'Önünde yeri yararak dikenli sarmaşıklar fışkırtır; yolun sonunda dikenler patlar. Yaralar kanamaya devam eder.', 'aoe', 28, 3, 8, '#ff1f3a', radius=5.5, ahead=5, mult=3.1, multLv=0.22, dot={'mult': 0.3, 'multLv': 0.03, 'sec': 5}, combo=1,
+       hits=[[0.45, 0.25], [0.75, 0.2], [1.15, 0.55]]),
+    sk('r_kirbac', 'Dikenli Kırbaç', 'Dev dikenli sarmaşıkları çevresinde döndürür; düşmanları kendine çeker, sonra dikenleri dört yana fışkırtır.', 'aoe', 40, 4, 13, '#ff4058', radius=7, mult=3.6, multLv=0.25, pull=2.6, stun=1, combo=2,
+       hits=[[0.4, 0.2], [0.8, 0.2], [1.3, 0.6]]),
+    sk('r_gul', 'Kanlı Gül', 'Düşmanların altında dev bir gül açar; sarmaşıklar onları hapseder, gül canlarını emip sana verir, sonunda yaprak yağmuruyla patlar.', 'aoe', 55, 5, 20, '#d00828', radius=6, ahead=4.5, mult=4.3, multLv=0.29, stun=1.5, trap=True, lifesteal=0.14, combo=1,
+       hits=[[0.6, 0.17], [1.0, 0.17], [1.4, 0.17], [1.9, 0.49]]),
+    sk('r_bahce', 'Kraliçenin Bahçesi', 'Çevresini dikenli bir kafesle sarar, güller açtırır ve dev bir gülün üstünde yükselir. Sonunda bütün bahçe düşmanların üstüne kapanır.', 'aoe', 95, 8, 50, '#ff1f3a', radius=8.5, mult=7.2, multLv=0.45, stun=2, lifesteal=0.05, dot={'mult': 0.35, 'multLv': 0.03, 'sec': 5}, combo=1,
+       hits=[[0.9, 0.1], [1.3, 0.1], [1.7, 0.1], [2.1, 0.1], [2.5, 0.6]]),
 ]
 
 if __name__ == '__main__':

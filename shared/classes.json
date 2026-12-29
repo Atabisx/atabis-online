@@ -139,5 +139,16 @@
     "color": "#c9b27a",
     "startWeapon": "sword0",
     "base": "ninja"
+  },
+  "nurcan": {
+    "name": "Nurcan",
+    "desc": "Dikenli taçlı kızıl kraliçe. Sarmaşıkları kırbaç gibi savurur, dev güller açtırır ve düşmanın canını emer.",
+    "hp": 185,
+    "mp": 110,
+    "atk": 1.0,
+    "def": 4,
+    "color": "#d00828",
+    "startWeapon": "sword0",
+    "base": "sura"
   }
 }
