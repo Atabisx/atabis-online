@@ -658,7 +658,10 @@ export const ITEM_MODELS = {
   ikiz_katana: { grip: 0.1, len: 1.45, center: true },   // İkiz Ruh Katanası (tools/zirhayir.py)
   diken_asa: { grip: 0.42, len: 1.65, center: true },   // Diken Kraliçesi'nin kendi asası (tools/charmeshy.py)
   daelithra_kilic: { grip: 0.1, len: 1.5, center: true },
-  golge_hancer: { grip: 0.24, len: 0.62, center: false },   // Gölge Elf'in kendi eğri hançeri (tools/posechar.py --weapon)
+  // Suikastçı zinciri (kullanıcının beş silahı, çift elde; tools/meshypet.py --roll). ox/oz: sapın model ortasına göre kayması (boya oranı)
+  excalibur: { grip: 0.18, len: 0.95, center: true }, zumrut_gece: { grip: 0.2, len: 0.85, center: true, ox: 0.028, oz: -0.03 },
+  yilan_dis: { grip: 0.19, len: 0.9, center: true, ox: -0.035 }, zumrut_kiyamet: { grip: 0.2, len: 0.9, center: true, ox: 0.006 },
+  kizil_cehennem: { grip: 0.125, len: 1.0, center: true, oz: -0.021 },
   // Elemental Warlord Arsenal (tools/cephane.py + bottles.py)
   kan_yasi: { grip: 0.13, len: 1.35, center: true }, tutulma_kilic: { grip: 0.1, len: 1.4, center: true },   // Bloodmourne, Eclipse Thornblade (tools/meshypet.py --roll)
   firtina_kizil: { grip: 0.13, len: 1.25, center: true },
@@ -737,12 +740,11 @@ export const ITEM_MODELS = {
   ayaz_balta: { grip: 0.18, len: 1.2, center: true }, magma_balta: { grip: 0.18, len: 1.2, center: true },
   kemik_balta: { grip: 0.3, len: 1.35, center: true },   // Kemik Savaş Baltası (balta zincirinin sonu)
   ayaz_gurz: { grip: 0.12, len: 1.05, center: true }, magma_gurz: { grip: 0.12, len: 1.05, center: true },
-  buz_katana: { grip: 0.14, len: 1.25, center: true }, kan_kilic: { grip: 0.1, len: 1.4, center: true }, fantezi_hancer: { grip: 0.46, len: 0.8, center: true },
+  kan_kilic: { grip: 0.1, len: 1.4, center: true },
   stilize_mizrak: { grip: 0.3, len: 1.9, center: true }, celik_kilic: { grip: 0.1, len: 1.15, center: true },   // kullanıcının yeni silahları (zincir sonları)
-  dikenli_hancer: { grip: 0.2, len: 0.75, center: true }, yesim_pala: { grip: 0.25, len: 1.25, center: true }, orkide_hancer: { grip: 0.2, len: 0.8, center: true },   // kullanıcının yeni hançeri (Suikastçı/Elf zincir sonu) ve kılıcı (Işık Kılıcı'ndan sonra)
-  yilan_hancer: { grip: 0.14, len: 0.6, center: true }, isik_kilic: { grip: 0.1, len: 1.2, center: true },   // kullanıcının Yılan Hançeri ve Işık Kılıcı (zincir sonları)
+  yesim_pala: { grip: 0.25, len: 1.25, center: true },   // kullanıcının kılıcı (Işık Kılıcı'ndan sonra)
+  isik_kilic: { grip: 0.1, len: 1.2, center: true },   // kullanıcının Işık Kılıcı
   muhafiz_kalkan: { armor: true, height: 0.62, y: 0 }, altin_kalkan: { armor: true, height: 0.62, y: 0 }, ahtapot_kalkan: { armor: true, height: 0.62, y: 0 },
-  ayaz_hancer: { grip: 0.14, len: 0.6, center: true }, magma_hancer: { grip: 0.14, len: 0.6, center: true },
   ayaz_yay: { grip: 0.5, len: 1.25, center: true }, magma_yay: { grip: 0.5, len: 1.25, center: true },
   // kullanıcının yeni silahları: Kök Asa Sv. 70, Kızıl Kılıç Sv. 75, Alev Kılıcı Sv. 95, Ejder Buz Asası Sv. 100
   zumrut_asa: { grip: 0.3, len: 1.5, center: true }, maymun_asa: { grip: 0.3, len: 1.55, center: true }, kristal_kilic: { grip: 0.1, len: 1.15, center: true },
@@ -873,7 +875,7 @@ export function itemModel(key, fallback, lod = false) {
       m.scale.multiplyScalar(k);
       // tutma yeri elin içine gelsin (yedek kılıçta sap -0.05'te)
       m.position.y = -(box.min.y + spec.grip * h) * k - 0.04;
-      if (spec.center) { m.position.x = -(box.min.x + box.max.x) / 2 * k; m.position.z = -(box.min.z + box.max.z) / 2 * k; }
+      if (spec.center) { m.position.x = -((box.min.x + box.max.x) / 2 + (spec.ox || 0) * h) * k; m.position.z = -((box.min.z + box.max.z) / 2 + (spec.oz || 0) * h) * k; }
     }
     g.add(m);
     done();

@@ -448,7 +448,7 @@ def build_items():
     SW5 = ['savasci', 'sura', 'ninja', 'okcu', 'saman', 'elf']
     EVO_WEAPON_CHAINS = [
         ('sword', SW5, '#c9d1d9', [('gumus_kilic', 'Gümüş Kılıç', 40, 140), ('kivrik_kilic', 'Kıvrık Kılıç', 55, 195), ('alev_kilic', 'Alev Kılıcı', 70, 260), ('kanatli_kilic', 'Kanatlı Kılıç', 85, 335), ('zumrut_dalga_b', 'Zümrüt Dalga Kılıcı', 95, 385), ('isik_kilic', 'Işık Kılıcı', 99, 440), ('yesim_pala', 'Yeşim Pala', 100, 475)]),
-        ('sword', ['ninja', 'imparatorice'], '#8a7dff', [('magma_hancer', 'Magma Hançeri', 70, 270), ('yilan_hancer', 'Yılan Hançeri', 99, 430), ('fantezi_hancer', 'Kızıl Çift Uçlu Hançer', 100, 445), ('buz_katana', 'Buz Katana', 100, 460), ('dikenli_hancer', 'Dikenli Gölge Hançeri', 100, 485), ('orkide_hancer', 'Mor Orkide Hançeri', 100, 505)]),
+        ('sword', ['ninja', 'imparatorice'], '#8a7dff', [('excalibur', 'Excalibur', 70, 270), ('zumrut_gece', 'Zümrüt Gece Hançeri', 99, 430), ('yilan_dis', 'Zümrüt Dişli Yılan Hançeri', 100, 460), ('zumrut_kiyamet', 'Zümrüt Kıyamet Hançeri', 100, 490), ('kizil_cehennem', 'Kızıl Cehennem Hançeri', 100, 520)]),
         ('staff', ['saman'], '#5fd35a', [('kok_asa', 'Kök Asa', 35, 135), ('buz_mizrak', 'Ayaz Üçlü Mızrak Asası', 50, 185), ('ejderbuz_asa', 'Ejder Buz Asası', 65, 245), ('zumrut_asa', 'Zümrüt Küre Asası', 80, 310), ('magma_asa', 'Magma Asası', 95, 380), ('buzlu_asa', 'Buzlu Kristal Asa', 100, 440), ('mistik_asa', 'Mistik Kristal Asa', 100, 480)]),
         ('sword', ['savasci', 'sura', 'elf'], '#e8b54a', [('ayaz_balta', 'Ayaz Baltası', 50, 195), ('kor_pala_agir', 'Kor Pala', 88, 350), ('ejder_cekic', 'Ejderarması Savaş Çekici', 95, 385), ('magma_balta', 'Magma Baltası', 100, 420), ('kan_kilic', 'Kan Büyük Kılıcı', 100, 470), ('obsidyen_kilic', 'Obsidyen Diş Kılıcı', 100, 500), ('kemik_balta', 'Kemik Savaş Baltası', 100, 530)]),
         ('sword', SW5 + ['daelithra'], '#ff8fc0', [('kizil_kilic', 'Kızıl Kılıç', 75, 290), ('orman_kilic_b', 'Orman Kılıcı', 100, 440), ('mavi_kristal_b', 'Mavi Kristal Kılıç', 100, 465)]),
@@ -482,7 +482,7 @@ def build_items():
         if k in items:
             items[k].pop('stoneDrop', None); items[k].pop('evolve', None)
             items[k]['desc'] = 'Zincirden kaldırıldı; evrilmez.'
-    for k in ('magma_hancer', 'yilan_hancer', 'fantezi_hancer', 'buz_katana', 'dikenli_hancer', 'orkide_hancer'):   # Suikastçı hançerleri çift elde taşınır
+    for k in ('excalibur', 'zumrut_gece', 'yilan_dis', 'zumrut_kiyamet', 'kizil_cehennem'):   # Suikastçı zinciri çift elde taşınır (9.399: kullanıcının beş silahı, eskileri kalktı)
         if k in items: items[k]['dual'] = True
     # evrim zinciri: kademe i (+9) -> kademe i+1 (+0); efsanevi (_L) olanlar efsanevi olana
     for k, v in list(items.items()):
@@ -512,15 +512,14 @@ def build_items():
     # Diken Asası: Diken Kraliçesi'nin kendi asası (başlangıç silahı); Kök Asa ile aynı zincirden evrimleşir
     items['diken_asa'] = {**items['kok_asa'], 'name': 'Diken Asası', 'color': '#ff2a55', 'atk': 140, 'model': 'diken_asa', 'desc': "Diken Kraliçesi'nin kızıl kristalli dikenli asası. Başlangıçta verilir. +9'da Ayaz Üçlü Mızrak Asası olur. Her yükseltme 5'er Mor, Yeşil ve Kırmızı Yaprak ister."}
     items['diken_asa'].pop('stoneDrop', None)
-    items['golge_hancer'] = {**items['magma_hancer'], 'name': 'Gölge Hançeri', 'color': '#e0c890', 'model': 'golge_hancer', 'desc': "Gölge Elfi'nin iki eğri hançeri. Başlangıçta verilir. +9'da Yılan Hançeri olur. Her yükseltme 5'er Mor, Yeşil ve Kırmızı Yaprak ister."}
-    items['golge_hancer'].pop('stoneDrop', None)
+    for k, c in (('excalibur', '#ffd98a'), ('zumrut_gece', '#4fffc8'), ('yilan_dis', '#6fe05a'), ('zumrut_kiyamet', '#a6ff3a'), ('kizil_cehennem', '#ff3a2a')): items[k]['color'] = c
     items['nurcan_kilic'] = {**items['kristal_kilic'], 'name': 'Diken Tacı Kılıcı', 'color': '#ff1f3a', 'model': 'kan_yasi', 'desc': "Nurcan'ın kan kızılı kristalli kara kılıcı. Başlangıçta verilir. Her yükseltme 5'er Mor, Yeşil ve Kırmızı Yaprak ister."}
     items['nurcan_kilic'].pop('stoneDrop', None)
     items['menekse_asa'] = {**items['kristal_kilic'], 'name': 'Fırtına Kılıcı', 'color': '#9a5cff', 'model': 'ametist_kilic', 'desc': "Fırtına Ecesi'nin şimşek yüklü ametist kılıcı. Başlangıçta verilir. Her yükseltme 5'er Mor, Yeşil ve Kırmızı Yaprak ister."}   # anahtar eski (asaydı)
     items['menekse_asa'].pop('stoneDrop', None)
     items['hilal_asa'] = {**items['kristal_kilic'], 'name': 'Hilal Kılıcı', 'color': '#8fb8ff', 'model': 'gece_tasi_kilic', 'desc': "Ay Kılıççısı'nın ay ışığı saçan gece taşı kılıcı. Başlangıçta verilir. Her yükseltme 5'er Mor, Yeşil ve Kırmızı Yaprak ister."}   # anahtar eski (asaydı): çantadaki kopyalar kendiliğinden kılıç olur
     items['hilal_asa'].pop('stoneDrop', None)
-    for k in ('maymun_asa', 'magma_kilic', 'ayaz_gurz', 'buz_balta', 'magma_gurz', 'magma_buyukkilic', 'celik_kilic', 'ayaz_hancer'):
+    for k in ('maymun_asa', 'magma_kilic', 'ayaz_gurz', 'buz_balta', 'magma_gurz', 'magma_buyukkilic', 'celik_kilic', 'ayaz_hancer', 'magma_hancer', 'golge_hancer', 'yilan_hancer', 'fantezi_hancer', 'dikenli_hancer', 'orkide_hancer', 'buz_katana'):
         items.pop(k, None); items.pop(k + '_L', None)
     for k, v in items.items():
         if v.get('slot') == 'shoes': v.pop('evolve', None); v.pop('evolved', None)

@@ -1415,7 +1415,7 @@ function applyLook(p, look) {
     p.staffSpec = w && w.type === 'staff' ? { tip: sp ? sp.len * (1 - sp.grip) - 0.04 : (w.len || 1.5) - 0.3, col: w.color, big: w.model === 'sihirli_asa' } : null; p.isStaff = !!p.staffSpec; }
   { const up9 = ((p.look && p.look.up && p.look.up.weapon) || 0) >= 9, sp2 = w && w.model && ITEM_MODELS[w.model];   // +9 silah: Sihirli Asa'daki gibi ucunda dönen ışık noktaları, parıltı ve akan kıvılcımlar
     p.plusSpecL = null; p.plusSpec = up9 && w && w.type !== 'staff' && w.type !== 'bow' ? { tip: sp2 ? sp2.len * (1 - sp2.grip) - 0.04 : (w.len || 1.0) - 0.2, col: (p.weaponAura && p.weaponAura.color) || w.color || '#bfe4ff', big: true } : null; }
-  if (w && (w.dual || /Hançer/i.test(w.name || '')) && calib.swordL) { const l = weaponMesh(w); attach(p, calib.swordL, l); l.visible = !p.rod; p.wMeshL = l; }   // Kızıl Çift Uçlu Hançer iki elde
+  if (w && (w.dual || /Hançer/i.test(w.name || '')) && calib.swordL) { const l = weaponMesh(w); attach(p, calib.swordL, l); l.visible = !p.rod; p.wMeshL = l; }   // Suikastçı silahları iki elde
   const cos = null;   // kostümler kaldırıldı: takılı olsa da görünmez
   if (p.custom) {
     // giyilebilir kostüm/zırh karakterin üstünde görünür (kostüm zırhı örter); öbür kostümler kıyafeti boyar
@@ -3030,7 +3030,7 @@ const ICON_POSE = { pet: { ry: 0.45, rx: 0.06 }, weapon: { rz: -0.8, ry: 0.35 },
   bracelet: { ry: 0.3 }, earring: { ry: 0.4 }, necklace: { ry: 0.25, rx: 0.1 }, wings: { ry: 0.25, rx: 0.15 }, potion: { ry: 0.3, rx: 0.1, light: 2.6, zoom: 1.15 }, fish: { ry: 0.5 }, gem: { rx: 0.5 }, use: { ry: 0.5, rx: 0.15 }, stone: { rx: 0.4, ry: 0.3 }, material: { rx: 0.3, ry: 0.4 } };
 const KRISTAL_RUH = /^ruh_(yasam|cehennem|kale|azur|mavi_prizma|elmas|bosluk|buzul|altin_prizma)/;   // kullanıcının kristal modelleri: kendi dokusuyla ışır
 const KOYU_ZIRH = /^zirh_(fang|nobetci|simsek|azur|lav|hacli|buyucu|kizilhac|kanli|alev|samuray|gece|ikiz)$/;   // koyu dokulu zırhlar simgede aydınlatılır
-const iconPose = (d) => (/^ruh_elmas/.test(d.model || '') ? { ry: 0.3, rx: 0.55, light: 1.3, zoom: 1.5 } : KRISTAL_RUH.test(d.model || '') ? { ry: 0.3, rx: 0.08, light: 1.3, zoom: 1.25 } : d.model === 'iksir_mucevher_kalp' ? { ...ICON_POSE.potion, light: 0.95 } : /^iksir_/.test(d.model || '') ? ICON_POSE.potion : KOYU_ZIRH.test(d.model || '') ? { ...ICON_POSE.armor, light: d.model === 'zirh_hacli' ? 6 : 2.8 } : /^(firtina_|kan_yasi|tutulma_kilic|ikiz_katana)/.test(d.model || '') ? { ...ICON_POSE.weapon, light: 2.6 } : ICON_POSE[d.slot]);   // siyah metal şişe fazla ışıkta grileşir
+const iconPose = (d) => (/^ruh_elmas/.test(d.model || '') ? { ry: 0.3, rx: 0.55, light: 1.3, zoom: 1.5 } : KRISTAL_RUH.test(d.model || '') ? { ry: 0.3, rx: 0.08, light: 1.3, zoom: 1.25 } : d.model === 'iksir_mucevher_kalp' ? { ...ICON_POSE.potion, light: 0.95 } : /^iksir_/.test(d.model || '') ? ICON_POSE.potion : KOYU_ZIRH.test(d.model || '') ? { ...ICON_POSE.armor, light: d.model === 'zirh_hacli' ? 6 : 2.8 } : /^(firtina_|kan_yasi|tutulma_kilic|ikiz_katana|excalibur|zumrut_gece|yilan_dis|zumrut_kiyamet|kizil_cehennem)/.test(d.model || '') ? { ...ICON_POSE.weapon, light: 2.6 } : ICON_POSE[d.slot]);   // siyah metal şişe fazla ışıkta grileşir
 function itemIcon(key, def, size = 26, slot) {
   if (def && key) {
     const b = iconBuilder(key, def);

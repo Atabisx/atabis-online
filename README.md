@@ -2680,6 +2680,11 @@ Sunucu etkinliği: geri sayım → meteor düşüşü → parçalanma → krater
 - **Nurcan** (`nurcan`, taban sınıf `sura`; Dark Thorn Queen Ultra). `tools/charmeshy.py` + `tools/rig/nurcan.json`: `_rad`/`_kol` dikenli kollukları kola bağlar, `_duz` adım atmış bacakları eteğinden ayırıp dik duruşa çevirir, `_etek` eteğin bacağı izleme payıdır. Başlangıç silahı **Diken Tacı Kılıcı** `nurcan_kilic` (Kan Yası modeli). Zırhlar görünüşünü değiştirmez (`noParts`).
 - Kendi dört becerisi: **Diken Yolu** `r_diken` (kanama), **Dikenli Kırbaç** `r_kirbac` (kendine çeker), **Kanlı Gül** `r_gul` (hapseder, %14 can emer), **Kraliçenin Bahçesi** `r_bahce`. Sarmaşık ve güller kodla çizilir (`fx.js` `vineGeo`, `roseGeo`).
 
+### 9.399 Suikastçı silah zinciri yenilendi
+- Eski altı hançer, Gölge Hançeri ve Buz Katana kalktı. Yeni zincir kullanıcının beş modeli, çift elde: **Excalibur** (Sv. 70, 270; metin taşından düşer, Suikastçı ve Gölge Elfi bununla başlar) → **Zümrüt Gece Hançeri** `zumrut_gece` (99, 430) → **Zümrüt Dişli Yılan Hançeri** `yilan_dis` (100, 460) → **Zümrüt Kıyamet Hançeri** `zumrut_kiyamet` (100, 490) → **Kızıl Cehennem Hançeri** `kizil_cehennem` (100, 520).
+- Eldeki eskiler girişte dengi yeni silaha döner (`rules.js` `OLD_KEYS`); artısı, efsunu ve taşları kalır, saldırısı düşmez. "Hançer Savunması" çift silahların hepsine işler.
+- Model: `tools/meshypet.py --roll` + `tools/isilti.py` (parlak desenler kendi ışığını verir); `ITEM_MODELS` `ox/oz` eğri sapı avuca oturtur. Tanıtım sitesinde Dönüşümler bölümü güncellendi.
+
 ### 9.398 Kızıl Enginlik (yeni harita)
 - Harita 35 (kullanıcının Crimson Expanse modeli, Sv. 70, ~152 m): kanyonla çevrili kum ovası, metal harabeler, direkli disk yapı. 1,98 milyon üçgen → yakın 1 milyon + uzak 250 bin, 36 parça; dokular 4096. Işınlayıcı ile girilir; kuzey geçidindeki portal Atabis Köyü'ne çıkar.
 - 14 Kum Kertenkelesi, 14 Benekli Sırtlan, 2 Ateş Akrebi.
