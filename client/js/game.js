@@ -277,8 +277,8 @@ let auraTex = null, coreTex = null; const coreV = new THREE.Vector3();
 // Taş Ocağı madenleri (kullanıcının 6 taşı; tools/bottles.py): dosya, kıvılcım renkleri
 const MINERALS = [{ f: 'yakut', c: ['#ff3040', '#ff9aa0'] }, { f: 'elmas', c: ['#dff2ff', '#ffffff'] }, { f: 'gumus', c: ['#c8d0d8', '#f0f4f8'] }, { f: 'altin', c: ['#ffb020', '#ffe08a'] }, { f: 'zumrut', c: ['#20d070', '#a0ffc8'] }, { f: 'lapis', c: ['#3050ff', '#ffd880'] }];
 // Metin türü -> model, boy, renk (tools/eggstone.py; renk: kasırga, yerdeki halka ve kıvılcımlar taşın kendi renginde). Listede olmayan ad obsidyen yumurtayı alır
-const METIN_MODEL = (() => { const Z = ['metin_zumrut', 3.8, '#4dff2e'], K = ['metin_kor', 3.5, '#ff6a24'], O = ['metin_yumurta', 3.8, '#9a5cff'], R = ['metin_kizil', 3.1, '#ff2418'], V = ['metin_volkan', 3.8, '#ffa21a'];
-  return { 'Keder': Z, 'Sertlik': Z, 'Savaş': K, 'Açgözlülük': V, 'Pung-Ma': K, 'Gölge': O, 'Düşüş': O, 'Ölüm': Z, 'Şeytan': V, 'Katliam': R }; })();
+const METIN_MODEL = (() => { const Z = ['metin_zumrut', 3.8, '#4dff2e'], K = ['metin_kor', 3.5, '#ff6a24'], O = ['metin_yumurta', 3.8, '#9a5cff'], R = ['metin_kizil', 3.1, '#ff2418'], V = ['metin_volkan', 3.8, '#ffa21a'], C = ['metin_kozmik', 4.6, '#7a6cff', 0.85];   // C: Kozmik Kristal (sivri dibi toprağa gömülü: 4. değer)
+  return { 'Keder': Z, 'Sertlik': Z, 'Savaş': K, 'Açgözlülük': V, 'Pung-Ma': C, 'Gölge': O, 'Düşüş': C, 'Ölüm': Z, 'Şeytan': V, 'Katliam': R }; })();
 const metinModel = (s) => METIN_MODEL[(/(\S+) Metini/.exec(s.name || '') || [])[1]] || METIN_MODEL['Gölge'];
 // Enerji kasırgası: kullanıcının Tornado Vortex modeli (props/kasirga.glb, tools/vortex.py); taşı sarıp üstünde yükselir, iki kat farklı hızda döner
 function addVortex(id, color) {
@@ -333,10 +333,10 @@ function createStone(s) {
     }).catch(() => {});
   }
   if (!s.kind) {   // metin taşı: kullanıcının beş taşı (METIN_MODEL); çatlakları nabız atar, kırılınca içinden ejderha çıkar
-    const ry = rr() * Math.PI * 2, [mf, mh] = metinModel(s);
+    const ry = rr() * Math.PI * 2, [mf, mh, , mb = 0.14] = metinModel(s);
     loadModel(`models/mobs/${mf}.glb`).then((src) => {
       const m = src.clone(true), bb = new THREE.Box3().setFromObject(m), k = mh / Math.max(1e-3, bb.max.y - bb.min.y);
-      m.scale.setScalar(k); m.position.set(-(bb.min.x + bb.max.x) / 2 * k, -bb.min.y * k - 0.14, -(bb.min.z + bb.max.z) / 2 * k);
+      m.scale.setScalar(k); m.position.set(-(bb.min.x + bb.max.x) / 2 * k, -bb.min.y * k - mb, -(bb.min.z + bb.max.z) / 2 * k);
       const h = new THREE.Group(), st = stones[s.id]; h.add(m); h.rotation.set((rr() - 0.5) * 0.1, ry, (rr() - 0.5) * 0.1);
       h.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.material = o.material.clone(); if (st) { st.mat = o.material; st.egg = true; } } });
       inner.remove(body); inner.add(h);
@@ -4133,10 +4133,16 @@ function treantCastFx(c) {
   const m = mobs[c.id]; if (m) m.tr = { kind: c.kind, t0: performance.now(), D: c.delay };
   const pos = m ? m.v.root.position : { x: c.x, z: c.z };
   const sm = m && m.def && m.def.style && m.def.style.model;
-  if (c.kind === 'punch' && m && !m.v.treantFists && !(m.def.style && m.def.style.fireSlam) && sm !== 'orumcek' && sm !== 'mantar' && sm !== 'zumrut_orumcek' && sm !== 'kurt_orumcek' && sm !== 'fildisi_tarantula' && sm !== 'ates_akrebi' && sm !== 'dev_domuz' && (makeSlamRig(m.v.root) || makeSlamRig(m.v.root, true))) { slamStrike(c, m, pos); return; }
+  if (c.kind === 'punch' && m && !m.v.treantFists && !(m.def.style && m.def.style.fireSlam) && sm !== 'orumcek' && sm !== 'mantar' && sm !== 'zumrut_orumcek' && sm !== 'kurt_orumcek' && sm !== 'fildisi_tarantula' && sm !== 'ates_akrebi' && sm !== 'dev_domuz' && sm !== 'kafatasi_lord' && sm !== 'gece_lord' && (makeSlamRig(m.v.root) || makeSlamRig(m.v.root, true))) { slamStrike(c, m, pos); return; }
   if ((sm === 'mantar' || sm === 'zumrut_orumcek' || sm === 'kurt_orumcek' || sm === 'fildisi_tarantula') && c.th === 'poison') { poisonCast(c, m, pos); return; }
   if (sm === 'dragona' && c.kind !== 'punch') { poisonCast(c, m, pos); return; }   // Dragona: yumruk eliyle, diğer yetenekler ağzından zehir
   if (sm === 'orumcek' && c.kind === 'punch') { clawStrike(c, m, pos); return; }
+  if (c.kind === 'punch' && (sm === 'kafatasi_lord' || sm === 'gece_lord')) {   // Savaş lordları kılıçla vurur; kılıç klipte 0,55 sn'de iner
+    const col = sm === 'gece_lord' ? '#7a3aff' : '#ff5a2a', col2 = sm === 'gece_lord' ? '#b08aff' : '#ffb08a';
+    setTimeout(() => { if (mobs[c.id]) m.atkT = 1.0; }, Math.max(0, c.delay - 560));
+    teleDisc(c.x, c.z, c.r, c.delay, () => { fx.groundSlam(c.x, c.z, col, c.r, 1.7); fx.shockwave(c.x, c.z, c.r2, col2, 0.8); fx.camShake(0.9, 0.5, c.x, c.z); sfx.hit('stone', true, { x: c.x, z: c.z }); });
+    teleRing(c.x, c.z, c.r2, c.delay, col2); return;
+  }
   if (c.kind === 'punch' && (sm === 'ates_akrebi' || sm === 'dev_domuz')) {   // Ateş Akrebi kuyruğuyla/kıskacıyla, Dev Domuz dişiyle/ön ayaklarıyla vurur; darbe klipte yere indiği anda iner
     const ak = sm === 'ates_akrebi';
     setTimeout(() => { if (mobs[c.id]) m.atkT = 1.0; }, Math.max(0, c.delay - 560));

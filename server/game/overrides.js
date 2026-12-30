@@ -53,7 +53,7 @@ const FIELDS = {
   },
   maps: {
     name: (v) => String(v).slice(0, 40), minLevel: (v) => Math.round(num(v, 1, 200)), stones: (v) => Math.round(num(v, 0, 60)),
-    bosses: (v) => { if (!Array.isArray(v) || v.length > 12) throw new Error('Boss listesi geçersiz.'); return v.map((k) => { if (!MOBS[k]) throw new Error('Böyle bir yaratık yok: ' + k); return String(k); }); },
+    bosses: (v) => { if (!Array.isArray(v) || v.length > 16) throw new Error('Boss listesi geçersiz.'); return v.map((k) => { if (!MOBS[k]) throw new Error('Böyle bir yaratık yok: ' + k); return String(k); }); },
     shop: (v) => {
       if (!v || typeof v !== 'object') throw new Error('Dükkân listesi geçersiz.');
       const out = {};

@@ -681,7 +681,8 @@ LEVEL_MAPS = {
         ('lb_sirtlan', 'Sırtlan Reisi Kahkaha', 87, 'wolf', '#c9a36a', 2.6, {'model': 'sirtlan', 'aura': '#ffb347', 'hitR': 2.6, 'n': 3}),
         ('lb_uzayli', 'Uzaylı Avcı', 88, 'humanoid', '#7fd1a8', 2.4, {'model': 'uzayli', 'aura': '#7fffd4', 'hitR': 3.0, 'n': 3})]),
 }
-ALLOWED_BOSSES = {'dev_domuz', 'ates_akrebi', 'fildisi_tarantula', 'kurt_orumcek', 'ayaz_muhafizi', 'zumrut_orumcek', 'chaos', 'humanity', 'cehennem_kurdu', 'mantis', 'bahamut', 'valak', 'b2at', 'b1ates', 'b2alev', 'b2iblis', 'daelithra', 'dragona', 'sakura_ejder', 'galiark', 'gulyabani', 'kobra', 'hiclik', 'ejdermuhafiz', 'noel_boss', 'lb_uzayli', 'lb_sirtlan', 'lb_ates', 'zej_golge', 'zkralice', 'dunyaboss', 'b2golem', 'b2treant', 'b2magma', 'b2cerberus', 'b2kurbaga', 'b2mantar', 'b2orumcek'}   # oyunda kalan tüm boss'lar
+BV_SPOTS = [[103,103],[103,-53],[-53,103],[25,13],[25,93],[33,-55],[89,37],[69,-15],[45,53],[65,89],[105,1],[69,-55]]   # Boss Vadisi'nin 12 eski boss noktası
+ALLOWED_BOSSES = {'kafatasi_lord', 'gece_lord', 'dev_domuz', 'ates_akrebi', 'fildisi_tarantula', 'kurt_orumcek', 'ayaz_muhafizi', 'zumrut_orumcek', 'chaos', 'humanity', 'cehennem_kurdu', 'mantis', 'bahamut', 'valak', 'b2at', 'b1ates', 'b2alev', 'b2iblis', 'daelithra', 'dragona', 'sakura_ejder', 'galiark', 'gulyabani', 'kobra', 'hiclik', 'ejdermuhafiz', 'noel_boss', 'lb_uzayli', 'lb_sirtlan', 'lb_ates', 'zej_golge', 'zkralice', 'dunyaboss', 'b2golem', 'b2treant', 'b2magma', 'b2cerberus', 'b2kurbaga', 'b2mantar', 'b2orumcek'}   # oyunda kalan tüm boss'lar
 KEEP_BOSSES = {'zkralice', 'dunyaboss'}   # olay sistemleri buna bağlı: zindan ve dünya boss'u
 # metin haritalarının dev boss'ları: para ve level kasılır (her harita farklı, 3'er tane, çok büyük)
 GIANT_BOSSES = {
@@ -1249,8 +1250,11 @@ if __name__ == '__main__':
     aa = json.loads(json.dumps(zo)); aa.update({'name': 'Ateş Akrebi', 'lv': 80, 'hp': int(am['hp'] * .8), 'atk': int(am['atk'] * .85), 'exp': int(am['exp'] * .85), 'color': '#ff7a2a', 'speed': 5.2, 'range': 4.6, 'hitR': 3.0, 'respawn': 90, 'style': {'model': 'ates_akrebi', 'aura': '#ff7a2a'}, 'bossCfg': {'theme': 'fire', 'rooted': False, 'fw': 3.0, 'dmg': 0.6}}); mobs['ates_akrebi'] = aa
     for m in maps:
         if m['name'] == 'Volkan Metin Ovası': m['bosses'] = ['ates_akrebi'] * 2
+    # Boss Vadisi girişinin iki savaş lordu (kullanıcının Skullbound Warlord ve Nightforged Warlord modelleri): kılıçla vurur
+    kl = json.loads(json.dumps(zo)); kl.update({'name': 'Kafatası Savaş Lordu', 'lv': 88, 'hp': int(am['hp'] * 1.2), 'exp': int(am['exp'] * 1.2), 'shape': 'humanoid', 'color': '#c8b89a', 'speed': 5.2, 'range': 4.6, 'hitR': 2.6, 'style': {'model': 'kafatasi_lord', 'aura': '#ff5a2a'}, 'bossCfg': {'theme': 'claw', 'rooted': False, 'fw': 3.2, 'dmg': 0.75}}); mobs['kafatasi_lord'] = kl
+    gl = json.loads(json.dumps(zo)); gl.update({'name': 'Gece Zırhlı Savaş Lordu', 'lv': 91, 'hp': int(am['hp'] * 1.4), 'exp': int(am['exp'] * 1.4), 'shape': 'humanoid', 'color': '#3a3550', 'speed': 5.0, 'range': 4.8, 'hitR': 2.8, 'style': {'model': 'gece_lord', 'aura': '#8a5cff'}, 'bossCfg': {'theme': 'dark', 'rooted': False, 'dash': True, 'fw': 3.4, 'dmg': 0.75}}); mobs['gece_lord'] = gl
     for m in maps:
-        if m['name'] == 'Boss Vadisi': m.pop('fixedMobs', None); m['bosses'] = ['dev_domuz', 'ayaz_muhafizi', 'zumrut_orumcek', 'kurt_orumcek'] * 3   # üçer tane (panel sınırı 12), dönüşümlü dağılır
+        if m['name'] == 'Boss Vadisi': m.pop('fixedMobs', None); m['bosses'] = ['kafatasi_lord', 'gece_lord'] + ['dev_domuz', 'ayaz_muhafizi', 'zumrut_orumcek', 'kurt_orumcek'] * 3; m['bossSpots'] = [[-34, 17], [-34, 33]] + BV_SPOTS   # ilk ikisi girişte, yolun iki yanında; kalanlar üçer tane, eski yerlerinde
     # Boss Vadisi süsü: Ametist Kristal Ağaçlar (düz yerlerde; yol, giriş ve boss noktalarından uzak)
     AMETIST = [[-15.4,-18.7,0],[74.5,108.8,2.4],[11.6,57.8,4.8],[83.9,-24.8,0.92],[-47.9,90.6,3.32],[32.3,-44.8,5.72],[107.9,66.5,1.84],[36.5,0.9,4.24],[-48.9,44.6,0.36],[54.4,71.6,2.76],[-54.6,-24.9,5.16],[-6.2,-57.3,1.28],[-12.5,108,3.68],[77.7,41.6,6.08],[-20.4,65.6,2.2],[0.3,9.9,4.6],[-36.3,5.9,0.72],[42.3,101.5,3.12],[-36,-50.9,5.52],[65.8,9.2,1.64],[41.8,38.5,4.04],[53.2,-23,0.16]]
     for m in maps:

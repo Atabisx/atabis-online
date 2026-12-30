@@ -78,6 +78,8 @@ export const MOB_MODELS = {
   humanity: { kind: 'skel', size: 9.0, clips: { idle: 'Btl_Std01', walk: 'Btl_Walk01', run: 'Btl_Run01', atk: ['Btl_Atk01', 'Btl_Atk02', 'Btl_Atk03', 'Btl_Atk04', 'Btl_Skl01', 'Btl_Skl02', 'Btl_Skl03', 'Btl_Skl04', 'Btl_Skl05', 'Btl_Skl06', 'Btl_Skl07', 'Btl_Skl08'], hit: 'Dmg_Hit01', die: 'Dmg_Die01', roar: 'Btl_Int01' }, walkRate: 1.0 },   // Humanity (Mir4 Kara Ejder; boss, tüm klipler)
   orman_samani: { kind: 'skel', size: 2.0, clips: { idle: 'Idle', walk: 'Walk', run: 'Walk', atk: 'Attack' }, walkRate: 1.0 },   // Orman Şamanı (evcil)
   fildisi_tarantula: { kind: 'skel', size: 4.2, clips: { idle: 'Idle', walk: 'Walk', run: 'Run', atk: ['Atk', 'Spit'], hit: 'Hit', die: 'Death', roar: 'Roar' }, walkRate: 1.1 },   // Fildişi Tarantula (Dağ Konağı Köyü): tools/spiderrig.py --fang
+  kafatasi_lord: { kind: 'skel', size: 4.0, clips: { idle: 'Idle', walk: 'Walk', run: 'Run', atk: ['Atk', 'Atk2'], hit: 'Hit', die: 'Death', roar: 'Roar' }, walkRate: 1.0, atkMax: 1.6 },   // Kafatası Savaş Lordu (Boss Vadisi girişi): tools/bossmeshy.py
+  gece_lord: { kind: 'skel', size: 4.4, clips: { idle: 'Idle', walk: 'Walk', run: 'Run', atk: ['Atk', 'Atk2'], hit: 'Hit', die: 'Death', roar: 'Roar' }, walkRate: 1.0, atkMax: 1.6 },   // Gece Zırhlı Savaş Lordu (Boss Vadisi girişi): tools/bossmeshy.py
   dev_domuz: { kind: 'skel', size: 3.4, clips: { idle: 'Idle', walk: 'Walk', run: 'Run', atk: ['Atk', 'Atk2'], hit: 'Hit', die: 'Death', roar: 'Roar' }, walkRate: 1.1 },   // Dev Yaban Domuzu (Boss Vadisi): tools/beastrig.py --kind domuz
   ates_akrebi: { kind: 'skel', size: 3.0, clips: { idle: 'Idle', walk: 'Walk', run: 'Run', atk: ['Atk', 'Atk2'], hit: 'Hit', die: 'Death', roar: 'Roar' }, walkRate: 1.1 },   // Ateş Akrebi (Volkan Metin Ovası): tools/beastrig.py --kind akrep
   kurt_orumcek: { kind: 'skel', size: 3.4, clips: { idle: 'Idle', walk: 'Walk', run: 'Run', atk: ['Atk', 'Spit'], hit: 'Hit', die: 'Death', roar: 'Roar' }, walkRate: 1.2 },   // Dev Kurt Örümceği (Boss Vadisi): tools/spiderrig.py --wolf
@@ -494,7 +496,7 @@ export function skelInstance(gltf, spec) {
     if (spec.hover) model.position.y = baseY + spec.hover * spec.size * (0.35 + 0.08 * Math.sin(tt * 2.2));
     if (!C.atk) holder.position.z = (atk || 0) * 0.18 * spec.size;
     if (!dead) {
-      if (atk > 0 && lastAtk === 0 && C.atk) { if (chop) chopT = 0; else once(C.atk, 0.9); }
+      if (atk > 0 && lastAtk === 0 && C.atk) { if (chop) chopT = 0; else once(C.atk, spec.atkMax || 0.9); }
       lastAtk = atk > 0 ? atk : 0;
       if (oneShot && (!oneShot.isRunning() || oneShot.time >= oneShot.getClip().duration - 0.05)) oneShot = null;
       // uzun süre boşta kalınca ara sıra böğürür
