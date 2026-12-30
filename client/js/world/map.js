@@ -1249,6 +1249,8 @@ function banner(X, Z, rnd) {
 
 // kullanıcının getirdiği dokulu süs modelleri: boy (m), çarpışma yarıçapı oranı (0: içinden geçilir), boy oynaması
 const MODEL_PROPS = {
+  aci_kayasi: { h: 27, r: 0.29, v: 0, sink: 0.35 },   // Acılar Kayası (Lanetli Metin Harabesi): yüzlü dev kaya, eteğinde ve tepesinde tapınak
+  kafatasi_ayna: { h: 3.6, r: 0.24, v: 0, sink: 0.05 },   // Lanetli Ayna (Zindan Portalı'nın iki yanı)
   ametist_agac: { h: 8.5, r: 0.13, v: 0.4, sink: 0.35, glow: 'kristal' },   // Ametist Kristal Ağaç (Boss Vadisi): kristalleri yavaşça parlayıp söner
   col_agac1: { h: 3.2, r: 0.05, v: 0.3 }, col_agac2: { h: 3.8, r: 0.05, v: 0.3 }, col_agac3: { h: 4.0, r: 0.05, v: 0.3 }, col_agac4: { h: 2.7, r: 0.06, v: 0.3 },   // Kum Denizi: kuru çöl ağaçları
   koy_evi: { h: 7.5, r: 0.5, v: 0 },

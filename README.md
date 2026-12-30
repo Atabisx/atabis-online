@@ -2680,6 +2680,11 @@ Sunucu etkinliği: geri sayım → meteor düşüşü → parçalanma → krater
 - **Nurcan** (`nurcan`, taban sınıf `sura`; Dark Thorn Queen Ultra). `tools/charmeshy.py` + `tools/rig/nurcan.json`: `_rad`/`_kol` dikenli kollukları kola bağlar, `_duz` adım atmış bacakları eteğinden ayırıp dik duruşa çevirir, `_etek` eteğin bacağı izleme payıdır. Başlangıç silahı **Diken Tacı Kılıcı** `nurcan_kilic` (Kan Yası modeli). Zırhlar görünüşünü değiştirmez (`noParts`).
 - Kendi dört becerisi: **Diken Yolu** `r_diken` (kanama), **Dikenli Kırbaç** `r_kirbac` (kendine çeker), **Kanlı Gül** `r_gul` (hapseder, %14 can emer), **Kraliçenin Bahçesi** `r_bahce`. Sarmaşık ve güller kodla çizilir (`fx.js` `vineGeo`, `roseGeo`).
 
+### 9.396 Yeşil Kaya Golemi, Soytarı Örümcek, Acılar Kayası ve Lanetli Aynalar
+- **Yeşil Kaya Golemi** (`kaya_golem`, 89) ve **Soytarı Örümcek** (`soytari_orumcek`, 95) Boss Vadisi girişinde; öteki beşi gibi yalnız kendi vuruş animasyonuyla (`yalniz`). Haritada 19 boss var.
+- Golemin bekleme, yürüme, koşma, vuruş ve ölümü Meshy'nin; örümceğin üst gövdesi Meshy'nin (Walking, Running, Triple Combo'nun ilk pençesi), bacakları kodla (`tools/rig/klip.html`, uçlar yere basılı). Ham modelde sol ön bacağın kemiği yoktu, `tools/soytari.py` ekler. Paketleme `tools/bossmeshy.py paketle … yesil`.
+- **Acılar Kayası** (`props/aci_kayasi.glb`, SkullRock and temple; 1,79 milyon üçgenden 60 bine): Lanetli Metin Harabesi'nde, 27 m. **Lanetli Ayna** (`props/kafatasi_ayna.glb`, Crimson Skull): Atabis Köyü'nde Zindan Portalı'nın iki yanında.
+
 ### 9.395 Savaş Sanatları: bütün karakterlere on ortak beceri (ikon, hareket, efekt, ses)
 - Her beceri ayrı modül: `client/js/beceri/<ad>.js` → `{ key, sure, hareket, poz, efekt, ses }`; ortak gölgelendirici, duman, kaya, silah izi, yıldırım `ortak.js`; liste `index.js`. fx.js (`sanatOyna`), game.js (`MOVES`, `applyCast`) ve audio.js buradan okur.
 - Veri: `tools/gen_data.py` `SKILLS['sanat']`. Açılış seviyesi `lv`; puanı sınıf puanından ayrıdır (`rules.js sanatPoints`: 10. seviyeden başlayarak seviye başına 2). Sınıf becerileri ve puanları değişmedi.

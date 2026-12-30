@@ -4173,7 +4173,7 @@ function treantCastFx(c) {
   const pos = m ? m.v.root.position : { x: c.x, z: c.z };
   const sm = m && m.def && m.def.style && m.def.style.model;
   if (c.yalniz) {   // Boss Vadisi girişinin beş bossu: yalnız kendi vuruş animasyonu; inişte küçük toz ve ses
-    setTimeout(() => { const q = mobs[c.id]; if (q) q.atkT = 1.0; }, Math.max(0, c.delay - (sm === 'kurt_lord' ? 380 : 560)));
+    setTimeout(() => { const q = mobs[c.id]; if (q) q.atkT = 1.0; }, Math.max(0, c.delay - ({ kurt_lord: 380, kaya_golem: 590, soytari_orumcek: 520 }[sm] || 560)));
     setTimeout(() => { if (!mobs[c.id]) return; fx.smokePuff(c.x, c.z, '#6a5a4a', 8); fx.camShake(0.3, 0.2, c.x, c.z); sfx.hit('stone', true, { x: c.x, z: c.z }); }, c.delay); return;
   }
   if (c.kind === 'punch' && m && !m.v.treantFists && !(m.def.style && m.def.style.fireSlam) && sm !== 'orumcek' && sm !== 'mantar' && sm !== 'zumrut_orumcek' && sm !== 'kurt_orumcek' && sm !== 'fildisi_tarantula' && sm !== 'ates_akrebi' && sm !== 'dev_domuz' && (makeSlamRig(m.v.root) || makeSlamRig(m.v.root, true))) { slamStrike(c, m, pos); return; }

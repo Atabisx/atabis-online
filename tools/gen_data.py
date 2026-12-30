@@ -686,7 +686,7 @@ LEVEL_MAPS = {
         ('lb_uzayli', 'Uzaylı Avcı', 88, 'humanoid', '#7fd1a8', 2.4, {'model': 'uzayli', 'aura': '#7fffd4', 'hitR': 3.0, 'n': 3})]),
 }
 BV_SPOTS = [[103,103],[103,-53],[-53,103],[25,13],[25,93],[33,-55],[89,37],[69,-15],[45,53],[65,89],[105,1],[69,-55]]   # Boss Vadisi'nin 12 eski boss noktası
-ALLOWED_BOSSES = {'kurt_lord', 'iblis_lord', 'mantar_dev', 'kafatasi_lord', 'gece_lord', 'dev_domuz', 'ates_akrebi', 'fildisi_tarantula', 'kurt_orumcek', 'ayaz_muhafizi', 'zumrut_orumcek', 'chaos', 'humanity', 'cehennem_kurdu', 'mantis', 'bahamut', 'valak', 'b2at', 'b1ates', 'b2alev', 'b2iblis', 'daelithra', 'dragona', 'sakura_ejder', 'galiark', 'gulyabani', 'kobra', 'hiclik', 'ejdermuhafiz', 'noel_boss', 'lb_uzayli', 'lb_sirtlan', 'lb_ates', 'zej_golge', 'zkralice', 'dunyaboss', 'b2golem', 'b2treant', 'b2magma', 'b2cerberus', 'b2kurbaga', 'b2mantar', 'b2orumcek'}   # oyunda kalan tüm boss'lar
+ALLOWED_BOSSES = {'kaya_golem', 'soytari_orumcek', 'kurt_lord', 'iblis_lord', 'mantar_dev', 'kafatasi_lord', 'gece_lord', 'dev_domuz', 'ates_akrebi', 'fildisi_tarantula', 'kurt_orumcek', 'ayaz_muhafizi', 'zumrut_orumcek', 'chaos', 'humanity', 'cehennem_kurdu', 'mantis', 'bahamut', 'valak', 'b2at', 'b1ates', 'b2alev', 'b2iblis', 'daelithra', 'dragona', 'sakura_ejder', 'galiark', 'gulyabani', 'kobra', 'hiclik', 'ejdermuhafiz', 'noel_boss', 'lb_uzayli', 'lb_sirtlan', 'lb_ates', 'zej_golge', 'zkralice', 'dunyaboss', 'b2golem', 'b2treant', 'b2magma', 'b2cerberus', 'b2kurbaga', 'b2mantar', 'b2orumcek'}   # oyunda kalan tüm boss'lar
 KEEP_BOSSES = {'zkralice', 'dunyaboss'}   # olay sistemleri buna bağlı: zindan ve dünya boss'u
 # metin haritalarının dev boss'ları: para ve level kasılır (her harita farklı, 3'er tane, çok büyük)
 GIANT_BOSSES = {
@@ -1299,11 +1299,15 @@ if __name__ == '__main__':
     il = json.loads(json.dumps(zo)); il.update({'name': 'Karanlık İblis Lordu', 'lv': 94, 'hp': int(am['hp'] * 1.6), 'exp': int(am['exp'] * 1.6), 'shape': 'humanoid', 'color': '#2a2438', 'speed': 5.4, 'range': 5.0, 'hitR': 3.0, 'style': {'model': 'iblis_lord', 'aura': '#c02aff'}, 'bossCfg': {'yalniz': True, 'fw': 3.6, 'dmg': 0.8}}); mobs['iblis_lord'] = il
     od = json.loads(json.dumps(zo)); od.update({'name': 'Mantarlı Orman Devi', 'lv': 85, 'hp': int(am['hp'] * 1.3), 'exp': int(am['exp'] * 1.2), 'shape': 'humanoid', 'color': '#6a6a3a', 'speed': 4.4, 'range': 5.0, 'hitR': 3.0, 'style': {'model': 'mantar_dev', 'aura': '#8aff5a'}, 'bossCfg': {'yalniz': True, 'fw': 3.4, 'dmg': 0.75}}); mobs['mantar_dev'] = od
     kw = json.loads(json.dumps(zo)); kw.update({'name': 'Bozkurt Savaş Lordu', 'lv': 92, 'hp': int(am['hp'] * 1.5), 'exp': int(am['exp'] * 1.5), 'shape': 'humanoid', 'color': '#7a90a0', 'speed': 6.2, 'range': 4.8, 'hitR': 2.8, 'style': {'model': 'kurt_lord', 'aura': '#ff8a2a'}, 'bossCfg': {'yalniz': True, 'fw': 3.2, 'dmg': 0.8}}); mobs['kurt_lord'] = kw
+    # Yeşil Kaya Golemi (Verdant Crag Golem) ve Soytarı Örümcek (Mechanical Jester Spider): girişin son çifti, kendi vuruş animasyonlarıyla
+    kg = json.loads(json.dumps(zo)); kg.update({'name': 'Yeşil Kaya Golemi', 'lv': 89, 'hp': int(am['hp'] * 1.7), 'exp': int(am['exp'] * 1.4), 'shape': 'humanoid', 'color': '#7a8070', 'speed': 4.4, 'range': 5.0, 'hitR': 3.0, 'style': {'model': 'kaya_golem', 'aura': '#9aff3a'}, 'bossCfg': {'yalniz': True, 'fw': 3.4, 'dmg': 0.8}}); mobs['kaya_golem'] = kg
+    sj = json.loads(json.dumps(zo)); sj.update({'name': 'Soytarı Örümcek', 'lv': 95, 'hp': int(am['hp'] * 1.6), 'exp': int(am['exp'] * 1.7), 'shape': 'frog', 'color': '#a02a2a', 'speed': 6.0, 'range': 5.2, 'hitR': 3.4, 'style': {'model': 'soytari_orumcek', 'aura': '#ff3a3a'}, 'bossCfg': {'yalniz': True, 'fw': 3.6, 'dmg': 0.85}}); mobs['soytari_orumcek'] = sj
     for m in maps:
-        if m['name'] == 'Boss Vadisi': m.pop('fixedMobs', None); m['bosses'] = ['kafatasi_lord', 'gece_lord', 'iblis_lord', 'mantar_dev', 'kurt_lord'] + ['dev_domuz', 'ayaz_muhafizi', 'zumrut_orumcek', 'kurt_orumcek'] * 3; m['bossSpots'] = [[-34, 17], [-34, 33], [-19, 18], [-19, 32], [-4, 19]] + BV_SPOTS   # ilk beşi girişte, yolun iki yanında; kalanlar üçer tane, eski yerlerinde
+        if m['name'] == 'Boss Vadisi': m.pop('fixedMobs', None); m['bosses'] = ['kafatasi_lord', 'gece_lord', 'iblis_lord', 'mantar_dev', 'kurt_lord', 'kaya_golem', 'soytari_orumcek'] + ['dev_domuz', 'ayaz_muhafizi', 'zumrut_orumcek', 'kurt_orumcek'] * 3; m['bossSpots'] = [[-34, 17], [-34, 33], [-19, 18], [-19, 32], [-4, 19], [-4, 31], [11, 28.5]] + BV_SPOTS   # ilk yedisi girişte, yolun iki yanında; kalanlar üçer tane, eski yerlerinde
     # Boss Vadisi süsü: Ametist Kristal Ağaçlar (düz yerlerde; yol, giriş ve boss noktalarından uzak)
     AMETIST = [[-15.4,-18.7,0],[74.5,108.8,2.4],[11.6,57.8,4.8],[83.9,-24.8,0.92],[-47.9,90.6,3.32],[32.3,-44.8,5.72],[107.9,66.5,1.84],[36.5,0.9,4.24],[-48.9,44.6,0.36],[54.4,71.6,2.76],[-54.6,-24.9,5.16],[-6.2,-57.3,1.28],[-12.5,108,3.68],[77.7,41.6,6.08],[-20.4,65.6,2.2],[0.3,9.9,4.6],[-36.3,5.9,0.72],[42.3,101.5,3.12],[-36,-50.9,5.52],[65.8,9.2,1.64],[41.8,38.5,4.04],[53.2,-23,0.16]]
     for m in maps:
+        if m['name'] == 'Lanetli Metin Harabesi': m['decor'] = [['aci_kayasi', 44, -16, -0.1]]; m['keepOut'] = [[31, -30, 57, -2]]; m['noSpawn'] = [[44, -16, 13]]   # Acılar Kayası (SkullRock and temple): yolun kuzeyindeki düzlükte dev kaya
         if m['name'] == 'Boss Vadisi': m['decor'] = [['ametist_agac', x, z, r] for x, z, r in AMETIST]
     for m in maps:   # izin verilmeyen boss'lar her haritadan kalktı
         bs = m.get('bosses') or []
@@ -1397,6 +1401,7 @@ if __name__ == '__main__':
     # Dağ Konağı, Atabis Köyü'nde: güney yolunun ucunda, kapısı meydana bakar (hafif sürüm: tools/mapmeshy.py --far 70000 --tex 2048)
     maps[0]['building'] = {'file': 'dag_konagi_koy', 'base': 28, 'scale': 19, 'x': 24, 'z': 64.5, 'back': True}
     maps[0]['keepOut'] = [[4, 42.5, 45, 88]]; maps[0]['tpGate'] = [33.5, 42.6, -0.35, -0.94]   # ışınlanma portalı yolu kapatmasın
+    maps[0]['decor'] = (maps[0].get('decor') or []) + [['kafatasi_ayna', 18.4, -7.2, 0.3], ['kafatasi_ayna', 31.6, -7.2, -0.3]]   # Lanetli Aynalar (Crimson Skull in an Ornate Frame): Zindan Portalı'nın iki yanında
     maps[0]['dungeonGate'] = [25, -9, 0]; maps[0]['npcList'] = [{'kind': 'dungeon', 'name': 'Zindan Bekçisi', 'x': 27.6, 'z': 0.4}]
     for name, data in (('items.json', items), ('mobs.json', mobs), ('maps.json', maps), ('skills.json', SKILLS)):
         with open(os.path.join(ROOT, name), 'w', encoding='utf8') as f:
