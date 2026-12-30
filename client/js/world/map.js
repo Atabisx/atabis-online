@@ -6,7 +6,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { loadModel } from '../entities/models.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { MapStreamer, loadManifest, setTexLow } from './mapstream.js';
-import { groundMaterial, bakeAO, farGround, buildHorizon, softRoad, buildScatter, zoneDecal, moodFor as envMood } from './env.js';
+import { groundMaterial, tileGroundMaterial, bakeAO, farGround, buildHorizon, softRoad, buildScatter, zoneDecal, moodFor as envMood } from './env.js';
 import { groundTex, cobbleTex, plasterTex, woodTex, roofTex, stoneTex, boxGeo, planeGeo, texMat } from './textures.js';
 
 const S = 2.5;
@@ -2292,7 +2292,7 @@ export function loadMap(scene, def) {
     for (let i = 0; i < P.count; i++) P.setZ(i, groundH(mid + P.getX(i), mid - P.getY(i)));
     groundGeo.computeVertexNormals();
     // gerçekçi zemin: tepelerde açık, vadilerde koyu, dik yamaçlarda kaya rengi, geniş renk lekeleri
-    const N = groundGeo.attributes.normal, col = new Float32Array(P.count * 3), rock = new THREE.Color(th.snow ? '#b8c4cc' : '#7d7568');
+    const N = groundGeo.attributes.normal, col = new Float32Array(P.count * 3), rock = new THREE.Color(th.snow ? '#b8c4cc' : def.zemin ? '#b0a4a0' : '#7d7568');
     let hmax = 0.5; for (let i = 0; i < P.count; i++) hmax = Math.max(hmax, P.getZ(i));
     const base = new THREE.Color(1, 1, 1), tmp = new THREE.Color();
     for (let i = 0; i < P.count; i++) {
@@ -2307,7 +2307,7 @@ export function loadMap(scene, def) {
     groundGeo.setAttribute('color', new THREE.BufferAttribute(col, 3));
   }
   const ao = { tex: null, cx: mid, cz: mid, size: gsize };
-  const ground = new THREE.Mesh(groundGeo, groundMaterial(groundTex(th.ground, th.ground2, !!th.snow), th, !!HM, ao));
+  const ground = new THREE.Mesh(groundGeo, def.zemin ? tileGroundMaterial(def.zemin, !!HM, ao, MQ === 0) : groundMaterial(groundTex(th.ground, th.ground2, !!th.snow), th, !!HM, ao));
   ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true;
   add(ground, mid, 0, mid, false);
   // geçitleri birbirine bağlayan ana yol: toprak doku

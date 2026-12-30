@@ -2680,6 +2680,10 @@ Sunucu etkinliği: geri sayım → meteor düşüşü → parçalanma → krater
 - **Nurcan** (`nurcan`, taban sınıf `sura`; Dark Thorn Queen Ultra). `tools/charmeshy.py` + `tools/rig/nurcan.json`: `_rad`/`_kol` dikenli kollukları kola bağlar, `_duz` adım atmış bacakları eteğinden ayırıp dik duruşa çevirir, `_etek` eteğin bacağı izleme payıdır. Başlangıç silahı **Diken Tacı Kılıcı** `nurcan_kilic` (Kan Yası modeli). Zırhlar görünüşünü değiştirmez (`noParts`).
 - Kendi dört becerisi: **Diken Yolu** `r_diken` (kanama), **Dikenli Kırbaç** `r_kirbac` (kendine çeker), **Kanlı Gül** `r_gul` (hapseder, %14 can emer), **Kraliçenin Bahçesi** `r_bahce`. Sarmaşık ve güller kodla çizilir (`fx.js` `vineGeo`, `roseGeo`).
 
+### 9.397 Boss Vadisi zemini: Kızıl Harabe
+- Boss Vadisi'nin zemini kullanıcının **Crimson Ruins** karosu. Model (584 bin üçgen, 37 MB) sahneye konmaz: üstten renk, kabartma ve pürüz dokusuna çekilir (`tools/zemin/ust.html` + `zemin.py` → `client/img/zemin/`; telefonda yaklaşık 0,5 MB).
+- `env.js` `tileGroundMaterial`: 13 m'lik karolar bütün araziye döşenir, her biri rastgele çeyrek tur döner. Başka haritaya vermek için `gen_data.py`'de `m['zemin'] = 'kizil_harabe'`. Tepeler, yükseklikler ve çarpışma değişmedi; toprak yol kalktı, çakıl seyreldi.
+
 ### 9.396 Yeşil Kaya Golemi, Soytarı Örümcek, Acılar Kayası ve Lanetli Aynalar
 - **Yeşil Kaya Golemi** (`kaya_golem`, 89) ve **Soytarı Örümcek** (`soytari_orumcek`, 95) Boss Vadisi girişinde; öteki beşi gibi yalnız kendi vuruş animasyonuyla (`yalniz`). Haritada 19 boss var.
 - Golemin bekleme, yürüme, koşma, vuruş ve ölümü Meshy'nin; örümceğin üst gövdesi Meshy'nin (Walking, Running, Triple Combo'nun ilk pençesi), bacakları kodla (`tools/rig/klip.html`, uçlar yere basılı). Ham modelde sol ön bacağın kemiği yoktu, `tools/soytari.py` ekler. Paketleme `tools/bossmeshy.py paketle … yesil`.
