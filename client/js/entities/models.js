@@ -661,6 +661,8 @@ export const ITEM_MODELS = {
   // Suikastçı zinciri (kullanıcının beş silahı, çift elde; tools/meshypet.py --roll). ox/oz: sapın model ortasına göre kayması (boya oranı)
   excalibur: { grip: 0.18, len: 0.95, center: true }, zumrut_gece: { grip: 0.2, len: 0.85, center: true, ox: 0.028, oz: -0.03 },
   yilan_dis: { grip: 0.19, len: 0.9, center: true, ox: -0.035 }, zumrut_kiyamet: { grip: 0.2, len: 0.9, center: true, ox: 0.006 },
+  // Kılıç zinciri (9.400): Alev Palası, Ruh Biçen, Eter Fırtınası
+  alev_pala: { grip: 0.2, len: 1.2, center: true, ox: -0.122 }, ruh_bicen: { grip: 0.13, len: 1.35, center: true }, eter_firtina: { grip: 0.13, len: 1.4, center: true },
   kizil_cehennem: { grip: 0.125, len: 1.0, center: true, oz: -0.021 },
   // Elemental Warlord Arsenal (tools/cephane.py + bottles.py)
   kan_yasi: { grip: 0.13, len: 1.35, center: true }, tutulma_kilic: { grip: 0.1, len: 1.4, center: true },   // Bloodmourne, Eclipse Thornblade (tools/meshypet.py --roll)
@@ -741,23 +743,16 @@ export const ITEM_MODELS = {
   kemik_balta: { grip: 0.3, len: 1.35, center: true },   // Kemik Savaş Baltası (balta zincirinin sonu)
   ayaz_gurz: { grip: 0.12, len: 1.05, center: true }, magma_gurz: { grip: 0.12, len: 1.05, center: true },
   kan_kilic: { grip: 0.1, len: 1.4, center: true },
-  stilize_mizrak: { grip: 0.3, len: 1.9, center: true }, celik_kilic: { grip: 0.1, len: 1.15, center: true },   // kullanıcının yeni silahları (zincir sonları)
-  yesim_pala: { grip: 0.25, len: 1.25, center: true },   // kullanıcının kılıcı (Işık Kılıcı'ndan sonra)
+  celik_kilic: { grip: 0.1, len: 1.15, center: true },   // kullanıcının yeni silahları (zincir sonları)
   isik_kilic: { grip: 0.1, len: 1.2, center: true },   // kullanıcının Işık Kılıcı
   muhafiz_kalkan: { armor: true, height: 0.62, y: 0 }, altin_kalkan: { armor: true, height: 0.62, y: 0 }, ahtapot_kalkan: { armor: true, height: 0.62, y: 0 },
   ayaz_yay: { grip: 0.5, len: 1.25, center: true }, magma_yay: { grip: 0.5, len: 1.25, center: true },
   // kullanıcının yeni silahları: Kök Asa Sv. 70, Kızıl Kılıç Sv. 75, Alev Kılıcı Sv. 95, Ejder Buz Asası Sv. 100
   zumrut_asa: { grip: 0.3, len: 1.5, center: true }, maymun_asa: { grip: 0.3, len: 1.55, center: true }, kristal_kilic: { grip: 0.1, len: 1.15, center: true },
-  // asses_de_aramas paketi: 10 dokulu kılıç (2 zincir) ve Ayaz Üçlü Mızrak Asası
-  kok_ruh_kilic: { grip: 0.1, len: 1.2, center: true },
-  mavi_kristal_kilic: { grip: 0.1, len: 1.15, center: true },
+  // asses_de_aramas paketinden kalanlar ve asalar
   zumrut_dalga_kilic: { grip: 0.1, len: 1.2, center: true },
-  mor_gul_kilic: { grip: 0.1, len: 1.2, center: true },
-  yosun_kadim_kilic: { grip: 0.1, len: 1.2, center: true },
   kor_pala: { grip: 0.1, len: 1.1, center: true },
-  orman_hanceri: { grip: 0.1, len: 1.15, center: true },
   gece_tasi_kilic: { grip: 0.1, len: 1.15, center: true },
-  altin_sarmasik_kilic: { grip: 0.1, len: 1.15, center: true },
   ametist_kilic: { grip: 0.1, len: 1.1, center: true },
   buz_mizrak: { grip: 0.3, len: 1.7, center: true }, mistik_asa: { grip: 0.3, len: 1.6, center: true }, buzlu_asa: { grip: 0.3, len: 1.6, center: true },
   kok_asa: { grip: 0.3, len: 1.5, center: true }, ejderbuz_asa: { grip: 0.3, len: 1.6, center: true },

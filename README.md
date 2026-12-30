@@ -2680,6 +2680,10 @@ Sunucu etkinliği: geri sayım → meteor düşüşü → parçalanma → krater
 - **Nurcan** (`nurcan`, taban sınıf `sura`; Dark Thorn Queen Ultra). `tools/charmeshy.py` + `tools/rig/nurcan.json`: `_rad`/`_kol` dikenli kollukları kola bağlar, `_duz` adım atmış bacakları eteğinden ayırıp dik duruşa çevirir, `_etek` eteğin bacağı izleme payıdır. Başlangıç silahı **Diken Tacı Kılıcı** `nurcan_kilic` (Kan Yası modeli). Zırhlar görünüşünü değiştirmez (`noParts`).
 - Kendi dört becerisi: **Diken Yolu** `r_diken` (kanama), **Dikenli Kırbaç** `r_kirbac` (kendine çeker), **Kanlı Gül** `r_gul` (hapseder, %14 can emer), **Kraliçenin Bahçesi** `r_bahce`. Sarmaşık ve güller kodla çizilir (`fx.js` `vineGeo`, `roseGeo`).
 
+### 9.400 Kılıç zinciri yenilendi
+- Dört eski kılıç zinciri (Gümüş, Kızıl, Kök Ruh, Kor Pala) kalktı. Yerine tek zincir: **Alev Palası** `alev_pala` (Sv. 70, 295; metin taşından düşer, Okçu ve Elf bununla başlar) → **Ruh Biçen Kılıç** `ruh_bicen` (99, 440) → **Eter Fırtınası Kılıcı** `eter_firtina` (100, 500). Eskisi gibi kılıç kullanan bütün sınıflar ve Daelithra. Balta ve asa zincirleri değişmedi.
+- Eldeki eski zincir kılıçları girişte yenisine döner (`OLD_KEYS`): saldırısı 295'e kadar olanlar Alev Palası, 440'a kadar olanlar Ruh Biçen, zincir sonları Eter Fırtınası. Artı, efsun ve taş kalır.
+
 ### 9.399 Suikastçı silah zinciri yenilendi
 - Eski altı hançer, Gölge Hançeri ve Buz Katana kalktı. Yeni zincir kullanıcının beş modeli, çift elde: **Excalibur** (Sv. 70, 270; metin taşından düşer, Suikastçı ve Gölge Elfi bununla başlar) → **Zümrüt Gece Hançeri** `zumrut_gece` (99, 430) → **Zümrüt Dişli Yılan Hançeri** `yilan_dis` (100, 460) → **Zümrüt Kıyamet Hançeri** `zumrut_kiyamet` (100, 490) → **Kızıl Cehennem Hançeri** `kizil_cehennem` (100, 520).
 - Eldeki eskiler girişte dengi yeni silaha döner (`rules.js` `OLD_KEYS`); artısı, efsunu ve taşları kalır, saldırısı düşmez. "Hançer Savunması" çift silahların hepsine işler.
