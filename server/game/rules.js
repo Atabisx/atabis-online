@@ -94,7 +94,7 @@ const BONUS_TYPES = {
 for (const c of CLASS_KEYS_BONUS()) BONUS_TYPES['vs_' + c] = { name: CLS_NAMES[c] + ' Karşı Güç', unit: '%', grades: pct(3, 6, 9, 12, 15), slots: [] };
 // yaratık türleri ve elementleri (Metin2'deki hayvan / şeytan / mistik / ork / ölümsüz ayrımı)
 const MOB_RACE = {
-  hayvan: ['dev_domuz', 'ates_akrebi', 'fildisi_tarantula', 'kurt_orumcek', 'zumrut_orumcek', 'kobra', 'kkaplan', 'kertyavru', 'sisorumcek', 'golgekurt', 'kayaakrep', 'kumakrep', 'colkurt', 'kurbaga', 'karkurt', 'buzayi', 'mastodont', 'atesbocek', 'korkurt', 'lb_ates', 'lb_sirtlan', 'kb_leopar', 'kb_mamut', 'col_kurbaga', 'col_kaplumbaga', 'yeti'],
+  hayvan: ['kurt_lord', 'dev_domuz', 'ates_akrebi', 'fildisi_tarantula', 'kurt_orumcek', 'zumrut_orumcek', 'kobra', 'kkaplan', 'kertyavru', 'sisorumcek', 'golgekurt', 'kayaakrep', 'kumakrep', 'colkurt', 'kurbaga', 'karkurt', 'buzayi', 'mastodont', 'atesbocek', 'korkurt', 'lb_ates', 'lb_sirtlan', 'kb_leopar', 'kb_mamut', 'col_kurbaga', 'col_kaplumbaga', 'yeti'],
   olumsuz: ['mumya', 'karasovalye', 'iskelet', 'hayalet', 'karaasker', 'karakomutan', 'ayazruhu'],
   seytan: ['iblis_lord', 'iblismuhafiz', 'alevib', 'ej_demon', 'zej_golge', 'ej_cadi', 'buyucu', 'hiclik', 'gargoyl', 'dunyaboss'],
   mistik: ['mantar_dev', 'kafatasi_lord', 'gece_lord', 'ayaz_muhafizi', 'tasgolem', 'camur', 'kristalgolem', 'lavgolem', 'kb_golem', 'zkralice', 'kb_buz', 'gencejder', 'ejdermuhafiz', 'ejderbuyucu'],
@@ -391,7 +391,7 @@ const PEARL_KEYS = ['inci_beyaz', 'inci_mavi', 'inci_kirmizi'];
 function evolveCost(def) { return Math.round((def.lv || 1) * 12000); }
 // başlangıç seti: Sv. 70 karakterin kuşandığı ve çantasındakiler
 // asalar: eşyadaki skin (İmparatoriçe) ya da öbür asa kullanan görünüm karakterleri
-const STAFF_SKINS = ['imparatorice', 'diken_kralice'];
+const STAFF_SKINS = ['imparatorice', 'diken_kralice', 'orman_ecesi', 'ay_buyucusu'];
 const skinOk = (def, p) => !def.skin || p.skin === def.skin || p.class === def.skin || (def.type === 'staff' && STAFF_SKINS.includes(def.skin) && STAFF_SKINS.includes(p.skin));
 function startKit(cls) {
   // her sınıf farklı bir silahla başlar (+9)

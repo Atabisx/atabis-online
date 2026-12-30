@@ -355,7 +355,7 @@ def build_items():
                       ('zirh_fang', 'Gölge Diş Zırhı', 75, '#8f8fc8'), ('zirh_nobetci', 'Kızıl Nöbetçi Zırhı', 80, '#8a2a34'), ('zirh_simsek', 'Mor Şimşek Zırhı', 85, '#8a4dff'),
                       ('zirh_azur', 'Mavi Alev Zırhı', 90, '#2f8dff'), ('zirh_lav', 'Lav Lordu Zırhı', 95, '#ff6a1f'),
                       ('zirh_hacli', 'Kara Haçlı Paltosu', 78, '#5a4a30'), ('zirh_buyucu', 'Gök Büyücüsü Pelerini', 83, '#2fa8e0'), ('zirh_kizilhac', 'Kızıl Haçlı Zırhı', 88, '#d8304a'), ('zirh_kanli', 'Kan Şövalyesi Zırhı', 98, '#c0201f'), ('zirh_alev', 'Alev Savaşçısı Zırhı', 93, '#ff5a2a'),
-                      ('zirh_samuray', 'Kara Samuray Zırhı', 97, '#5a5cff'), ('zirh_gece', 'Kızıl Gece Elbisesi', 86, '#a01020')]
+                      ('zirh_samuray', 'Kara Samuray Zırhı', 97, '#5a5cff'), ('zirh_gece', 'Kızıl Gece Elbisesi', 86, '#a01020'), ('zirh_ikiz', 'İkiz Ruh Zırhı', 99, '#c02a5a')]
     for key, name, lv, color in SPECIAL_ARMORS:
         i = (lv - 1) / 7.0   # bu seviyedeki sıradan zırh kademesi
         items[key] = {'name': name, 'slot': 'armor', 'lv': lv, 'rarity': 2, 'color': color, 'price': lv * 20000, 'model': key,   # fiyat sadece NPC'ye satış için (dükkânda yok)
@@ -386,7 +386,7 @@ def build_items():
     FK = ['savasci', 'sura', 'ninja', 'okcu', 'saman', 'elf']
     SPECIAL_WEAPONS += [('firtina_kizil', 'Kızıl Fırtına Kılıcı', 'sword', FK, 75, '#ff3a3a', 238), ('firtina_golge', 'Gölge Fırtına Kılıcı', 'sword', FK, 85, '#ff3a8a', 288), ('firtina_altin', 'Altın Fırtına Kılıcı', 'sword', FK, 95, '#ffc23a', 350),
                         ('firtina_balta_alaca', 'Alaca Fırtına Baltası', 'sword', ['savasci', 'sura'], 80, '#c88aff', 274), ('firtina_balta_altin', 'Altın Fırtına Baltası', 'sword', ['savasci', 'sura'], 90, '#ffc23a', 328), ('firtina_balta_mor', 'Mor Fırtına Baltası', 'sword', ['savasci', 'sura'], 99, '#a03aff', 382)]
-    SPECIAL_WEAPONS += [('kan_yasi', 'Kan Yası Kılıcı', 'sword', FK, 98, '#ff2a4a', 368), ('tutulma_kilic', 'Tutulma Diken Kılıcı', 'sword', FK, 92, '#7a4dff', 334)]
+    SPECIAL_WEAPONS += [('kan_yasi', 'Kan Yası Kılıcı', 'sword', FK, 98, '#ff2a4a', 368), ('tutulma_kilic', 'Tutulma Diken Kılıcı', 'sword', FK, 92, '#7a4dff', 334), ('ikiz_katana', 'İkiz Ruh Katanası', 'sword', FK, 99, '#ff3a5a', 378)]
     SPECIAL_WEAPONS.append(('ejder_cekic', 'Ejderarması Savaş Çekici', 'sword', ['savasci', 'sura', 'elf'], 100, '#b06bff', 385))
     CLS_TR = {'savasci': 'Şövalye', 'sura': 'Lanetli', 'ninja': 'Suikastçı', 'okcu': 'Fatih', 'saman': 'Büyücü', 'elf': 'Solgun Elf Suikastçısı', 'imparatorice': 'Uçurum İmparatoriçesi', 'daelithra': 'Daelithra'}
     for key, name, wtype, classes, lv, color, atk in SPECIAL_WEAPONS:
@@ -516,6 +516,8 @@ def build_items():
     items['golge_hancer'].pop('stoneDrop', None)
     items['nurcan_kilic'] = {**items['kristal_kilic'], 'name': 'Diken Tacı Kılıcı', 'color': '#ff1f3a', 'model': 'kan_yasi', 'desc': "Nurcan'ın kan kızılı kristalli kara kılıcı. Başlangıçta verilir. Her yükseltme 5'er Mor, Yeşil ve Kırmızı Yaprak ister."}
     items['nurcan_kilic'].pop('stoneDrop', None)
+    items['menekse_asa'] = {**items['diken_asa'], 'name': 'Menekşe Dal Asası', 'color': '#a05cff', 'model': 'menekse_asa', 'desc': "Orman Ecesi'nin mor kristalli, yapraklı dal asası. Başlangıçta verilir. Her yükseltme 5'er Mor, Yeşil ve Kırmızı Yaprak ister."}
+    items['hilal_asa'] = {**items['diken_asa'], 'name': 'Hilal Asası', 'color': '#8fb8ff', 'model': 'sihirli_asa', 'desc': "Ay Büyücüsü'nün ay ışığı saçan asası. Başlangıçta verilir. Her yükseltme 5'er Mor, Yeşil ve Kırmızı Yaprak ister."}
     for k in ('maymun_asa', 'magma_kilic', 'ayaz_gurz', 'buz_balta', 'magma_gurz', 'magma_buyukkilic', 'celik_kilic', 'ayaz_hancer'):
         items.pop(k, None); items.pop(k + '_L', None)
     for k, v in items.items():
@@ -682,7 +684,7 @@ LEVEL_MAPS = {
         ('lb_uzayli', 'Uzaylı Avcı', 88, 'humanoid', '#7fd1a8', 2.4, {'model': 'uzayli', 'aura': '#7fffd4', 'hitR': 3.0, 'n': 3})]),
 }
 BV_SPOTS = [[103,103],[103,-53],[-53,103],[25,13],[25,93],[33,-55],[89,37],[69,-15],[45,53],[65,89],[105,1],[69,-55]]   # Boss Vadisi'nin 12 eski boss noktası
-ALLOWED_BOSSES = {'iblis_lord', 'mantar_dev', 'kafatasi_lord', 'gece_lord', 'dev_domuz', 'ates_akrebi', 'fildisi_tarantula', 'kurt_orumcek', 'ayaz_muhafizi', 'zumrut_orumcek', 'chaos', 'humanity', 'cehennem_kurdu', 'mantis', 'bahamut', 'valak', 'b2at', 'b1ates', 'b2alev', 'b2iblis', 'daelithra', 'dragona', 'sakura_ejder', 'galiark', 'gulyabani', 'kobra', 'hiclik', 'ejdermuhafiz', 'noel_boss', 'lb_uzayli', 'lb_sirtlan', 'lb_ates', 'zej_golge', 'zkralice', 'dunyaboss', 'b2golem', 'b2treant', 'b2magma', 'b2cerberus', 'b2kurbaga', 'b2mantar', 'b2orumcek'}   # oyunda kalan tüm boss'lar
+ALLOWED_BOSSES = {'kurt_lord', 'iblis_lord', 'mantar_dev', 'kafatasi_lord', 'gece_lord', 'dev_domuz', 'ates_akrebi', 'fildisi_tarantula', 'kurt_orumcek', 'ayaz_muhafizi', 'zumrut_orumcek', 'chaos', 'humanity', 'cehennem_kurdu', 'mantis', 'bahamut', 'valak', 'b2at', 'b1ates', 'b2alev', 'b2iblis', 'daelithra', 'dragona', 'sakura_ejder', 'galiark', 'gulyabani', 'kobra', 'hiclik', 'ejdermuhafiz', 'noel_boss', 'lb_uzayli', 'lb_sirtlan', 'lb_ates', 'zej_golge', 'zkralice', 'dunyaboss', 'b2golem', 'b2treant', 'b2magma', 'b2cerberus', 'b2kurbaga', 'b2mantar', 'b2orumcek'}   # oyunda kalan tüm boss'lar
 KEEP_BOSSES = {'zkralice', 'dunyaboss'}   # olay sistemleri buna bağlı: zindan ve dünya boss'u
 # metin haritalarının dev boss'ları: para ve level kasılır (her harita farklı, 3'er tane, çok büyük)
 GIANT_BOSSES = {
@@ -1180,6 +1182,30 @@ SKILLS['nurcan'] = [
        hits=[[0.9, 0.1], [1.3, 0.1], [1.7, 0.1], [2.1, 0.1], [2.5, 0.6]]),
 ]
 
+# Orman Ecesi: doğa, zehir ve can emme becerileri (client/js/fx.js v_*)
+SKILLS['orman_ecesi'] = [
+    sk('v_sarmasik', 'Menekşe Sarmaşığı', 'Önünde menekşeli sarmaşıklar fışkırtır; düşmanları yerine bağlar, sonra mor dikenlerle patlar ve zehirler.', 'aoe', 28, 3, 8, '#a05cff', radius=5.5, ahead=5, mult=3.0, multLv=0.21, stun=1, trap=True, dot={'mult': 0.3, 'multLv': 0.03, 'sec': 5}, combo=1,
+       hits=[[0.45, 0.2], [0.8, 0.2], [1.2, 0.6]]),
+    sk('v_spor', 'Zehirli Sporlar', 'Düşmanların arasında parlayan mantarlar bitirir. Mantarlar sırayla patlar, ortadaki dev mantar herkesi uzun süre zehirler.', 'aoe', 40, 4, 13, '#7dff3a', radius=6.5, ahead=5, mult=3.3, multLv=0.23, dot={'mult': 0.5, 'multLv': 0.05, 'sec': 8}, combo=1,
+       hits=[[0.5, 0.17], [0.85, 0.17], [1.2, 0.17], [1.6, 0.49]]),
+    sk('v_nefes', 'Ormanın Nefesi', 'Çevresinde yaprak kasırgası döner. Her esişte düşmanların canını çeker ve kendini iyileştirir.', 'aoe', 52, 5, 20, '#5fe07a', radius=7, mult=3.6, multLv=0.25, lifesteal=0.2, stun=0.8, combo=1,
+       hits=[[0.5, 0.18], [0.9, 0.18], [1.3, 0.18], [1.8, 0.46]]),
+    sk('v_kadim', 'Kadim Menekşe Ağacı', 'Yerden dev bir kristal ağaç yükseltir. Kökler düşmanları tutar, dallardan mor şimşek iner, sonunda ağaç patlayıp yaprak yağdırır.', 'aoe', 95, 8, 50, '#a05cff', radius=8.5, ahead=3, mult=7.2, multLv=0.45, stun=2, trap=True, lifesteal=0.05, dot={'mult': 0.35, 'multLv': 0.03, 'sec': 5}, combo=1,
+       hits=[[0.9, 0.1], [1.3, 0.1], [1.7, 0.1], [2.1, 0.1], [2.5, 0.6]]),
+]
+
+# Ay Büyücüsü: ay, yıldız ve simya becerileri (client/js/fx.js y_*)
+SKILLS['ay_buyucusu'] = [
+    sk('y_hilal', 'Ay Hilali', 'Arkasında dolunay belirir; iki hızlı hilal savurur, üçüncüsü dev bir ay kesiği olup patlar.', 'aoe', 26, 3, 7, '#8fb8ff', radius=5.5, ahead=5, mult=3.1, multLv=0.22, knock=2.5, combo=1,
+       hits=[[0.4, 0.22], [0.7, 0.22], [1.05, 0.56]]),
+    sk('y_iksir', 'Simya Bombası', 'Belindeki üç iksiri fırlatır: kırmızı yakar, mavi dondurur, yeşil zehirler. Sonra üçü birleşip büyük bir patlama yapar.', 'aoe', 42, 4, 13, '#c05cff', radius=6.5, ahead=5, mult=3.7, multLv=0.25, stun=1, freeze=True, dot={'mult': 0.4, 'multLv': 0.04, 'sec': 6}, combo=1,
+       hits=[[0.6, 0.18], [0.85, 0.18], [1.1, 0.18], [1.5, 0.46]]),
+    sk('y_yildiz', 'Yıldız Yağmuru', 'Gökten yıldızlar yağdırır; en sonda dev bir altın yıldız düşüp her yeri sarsar.', 'aoe', 58, 5, 20, '#ffe08a', radius=7, ahead=4.5, mult=4.4, multLv=0.3, stun=1, combo=1,
+       hits=[[0.6, 0.13], [0.9, 0.13], [1.2, 0.13], [1.5, 0.13], [1.95, 0.48]]),
+    sk('y_tutulma', 'Ay Tutulması', 'Dolunayı gökyüzüne kaldırır ve karartır. Ay ışığı düşmanları tek tek vurur, sonra kara ay yere iner ve her şeyi yutar.', 'aoe', 98, 8, 50, '#7a4dff', radius=8.5, ahead=3, mult=7.4, multLv=0.46, stun=2, crit=True, combo=1,
+       hits=[[0.9, 0.1], [1.3, 0.1], [1.7, 0.1], [2.1, 0.1], [2.6, 0.6]]),
+]
+
 if __name__ == '__main__':
     items = build_items()
     mobs, maps = build(items)
@@ -1255,8 +1281,9 @@ if __name__ == '__main__':
     gl = json.loads(json.dumps(zo)); gl.update({'name': 'Gece Zırhlı Savaş Lordu', 'lv': 91, 'hp': int(am['hp'] * 1.4), 'exp': int(am['exp'] * 1.4), 'shape': 'humanoid', 'color': '#3a3550', 'speed': 5.0, 'range': 4.8, 'hitR': 2.8, 'style': {'model': 'gece_lord', 'aura': '#8a5cff'}, 'bossCfg': {'theme': 'dark', 'rooted': False, 'dash': True, 'fw': 3.4, 'dmg': 0.75}}); mobs['gece_lord'] = gl
     il = json.loads(json.dumps(zo)); il.update({'name': 'Karanlık İblis Lordu', 'lv': 94, 'hp': int(am['hp'] * 1.6), 'exp': int(am['exp'] * 1.6), 'shape': 'humanoid', 'color': '#2a2438', 'speed': 5.4, 'range': 5.0, 'hitR': 3.0, 'style': {'model': 'iblis_lord', 'aura': '#c02aff'}, 'bossCfg': {'theme': 'dark', 'rooted': False, 'dash': True, 'fw': 3.6, 'dmg': 0.8}}); mobs['iblis_lord'] = il
     od = json.loads(json.dumps(zo)); od.update({'name': 'Mantarlı Orman Devi', 'lv': 85, 'hp': int(am['hp'] * 1.3), 'exp': int(am['exp'] * 1.2), 'shape': 'humanoid', 'color': '#6a6a3a', 'speed': 4.4, 'range': 5.0, 'hitR': 3.0, 'style': {'model': 'mantar_dev', 'aura': '#8aff5a'}, 'bossCfg': {'theme': 'wood', 'rooted': False, 'fw': 3.4, 'dmg': 0.75}}); mobs['mantar_dev'] = od
+    kw = json.loads(json.dumps(zo)); kw.update({'name': 'Bozkurt Savaş Lordu', 'lv': 92, 'hp': int(am['hp'] * 1.5), 'exp': int(am['exp'] * 1.5), 'shape': 'humanoid', 'color': '#7a90a0', 'speed': 6.2, 'range': 4.8, 'hitR': 2.8, 'style': {'model': 'kurt_lord', 'aura': '#ff8a2a'}, 'bossCfg': {'theme': 'dark', 'rooted': False, 'dash': True, 'fw': 3.2, 'dmg': 0.8}}); mobs['kurt_lord'] = kw
     for m in maps:
-        if m['name'] == 'Boss Vadisi': m.pop('fixedMobs', None); m['bosses'] = ['kafatasi_lord', 'gece_lord', 'iblis_lord', 'mantar_dev'] + ['dev_domuz', 'ayaz_muhafizi', 'zumrut_orumcek', 'kurt_orumcek'] * 3; m['bossSpots'] = [[-34, 17], [-34, 33], [-19, 18], [-19, 32]] + BV_SPOTS   # ilk dördü girişte, yolun iki yanında; kalanlar üçer tane, eski yerlerinde
+        if m['name'] == 'Boss Vadisi': m.pop('fixedMobs', None); m['bosses'] = ['kafatasi_lord', 'gece_lord', 'iblis_lord', 'mantar_dev', 'kurt_lord'] + ['dev_domuz', 'ayaz_muhafizi', 'zumrut_orumcek', 'kurt_orumcek'] * 3; m['bossSpots'] = [[-34, 17], [-34, 33], [-19, 18], [-19, 32], [-4, 19]] + BV_SPOTS   # ilk beşi girişte, yolun iki yanında; kalanlar üçer tane, eski yerlerinde
     # Boss Vadisi süsü: Ametist Kristal Ağaçlar (düz yerlerde; yol, giriş ve boss noktalarından uzak)
     AMETIST = [[-15.4,-18.7,0],[74.5,108.8,2.4],[11.6,57.8,4.8],[83.9,-24.8,0.92],[-47.9,90.6,3.32],[32.3,-44.8,5.72],[107.9,66.5,1.84],[36.5,0.9,4.24],[-48.9,44.6,0.36],[54.4,71.6,2.76],[-54.6,-24.9,5.16],[-6.2,-57.3,1.28],[-12.5,108,3.68],[77.7,41.6,6.08],[-20.4,65.6,2.2],[0.3,9.9,4.6],[-36.3,5.9,0.72],[42.3,101.5,3.12],[-36,-50.9,5.52],[65.8,9.2,1.64],[41.8,38.5,4.04],[53.2,-23,0.16]]
     for m in maps:

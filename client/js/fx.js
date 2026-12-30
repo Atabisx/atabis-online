@@ -2667,6 +2667,14 @@ function skillBody(sk0, ctx, tier) {
     case 'f_ay': kizilAy(sk, ctx, f, face, follow, T); break;
     case 'f_ejder': ejderRuhu(sk, ctx, f, face, follow, T); break;
     case 'f_idam': goksellInfaz(sk, ctx, f, face, follow, T); break;
+    case 'v_sarmasik': ormanSarmasik(sk, ctx, f, face, follow, T); break;
+    case 'v_spor': ormanSpor(sk, ctx, f, face, follow, T); break;
+    case 'v_nefes': ormanNefes(sk, ctx, f, face, follow, T); break;
+    case 'v_kadim': ormanKadim(sk, ctx, f, face, follow, T); break;
+    case 'y_hilal': ayHilal(sk, ctx, f, face, follow, T); break;
+    case 'y_iksir': ayIksir(sk, ctx, f, face, follow, T); break;
+    case 'y_yildiz': ayYildiz(sk, ctx, f, face, follow, T); break;
+    case 'y_tutulma': ayTutulma(sk, ctx, f, face, follow, T); break;
     case 'r_diken': nurcanDiken(sk, ctx, f, face, follow, T); break;
     case 'r_kirbac': nurcanKirbac(sk, ctx, f, face, follow, T); break;
     case 'r_gul': nurcanGul(sk, ctx, f, face, follow, T); break;
@@ -3386,6 +3394,7 @@ function fxModel(name, cb) {   // { geo, map }; bir kez iner, sonraki kullanıml
     for (const f of M.q.splice(0)) f(M);
   }, undefined, () => { M.load = false; M.q.length = 0; });
 }
+export function preloadSkin(sk) { for (const n of { elf_golge: ['cehennem_pence', 'neon_cicek', 'ejder_balta', 'ruzgar_kesik', 'simsek_patlama', 'altin_muhur'], orman_ecesi: ['menekse_agac', 'simsek_patlama'], ay_buyucusu: ['ruzgar_kesik', 'simsek_patlama', '../items/iksir_can', '../items/iksir_mana', '../items/iksir_yesil_kristal'] }[sk] || []) fxModel(n, () => {}); }
 export function preloadElf() { for (const n of ['cehennem_pence', 'neon_cicek', 'ejder_balta', 'ruzgar_kesik', 'simsek_patlama', 'altin_muhur']) fxModel(n, () => {}); }
 // uBend: taç yapraklarını kendi köklerinden açar (-) / kapatır (+); uWipe: 0-1 yukarıdan aşağı belirme; uErase: gürültüyle yanarak silinme
 const GHOST_VS = 'uniform float uBend; uniform float uRoot; varying vec2 vUv; varying vec3 vP; varying vec3 vN; varying vec3 vV;' +
@@ -3584,20 +3593,20 @@ function vineGeo(kind) {
   return (_vineGeo[kind] = g);
 }
 function vineMat() {
-  return new THREE.ShaderMaterial({ uniforms: { uT: { value: 0 }, uGrow: { value: 0 }, uErase: { value: 0 }, uHeat: { value: 0 } }, transparent: true, side: THREE.DoubleSide,
+  return new THREE.ShaderMaterial({ uniforms: { uT: { value: 0 }, uGrow: { value: 0 }, uErase: { value: 0 }, uHeat: { value: 0 }, uC: { value: new THREE.Vector3(1, 0.05, 0.08) }, uB: { value: new THREE.Vector3(1, 1, 1) } }, transparent: true, side: THREE.DoubleSide,
     vertexShader: 'attribute vec3 aC; attribute float aL; attribute float aT; uniform float uGrow; uniform float uT; varying float vL; varying float vT; varying vec3 vN; varying vec3 vV; varying vec3 vP;' +
       'void main(){ float g=clamp((uGrow-aL)*5.0,0.0,1.0); vL=aL; vT=aT; vP=position; vec3 p=aC+(position-aC)*g; p+=vec3(sin(uT*3.0+aL*7.0),0.0,cos(uT*2.6+aL*6.0))*0.05*aL; vec4 mv=modelViewMatrix*vec4(p,1.0); vN=normalize(normalMatrix*normal); vV=normalize(-mv.xyz); gl_Position=projectionMatrix*mv; }',
-    fragmentShader: 'uniform float uT; uniform float uErase; uniform float uHeat; uniform float uGrow; varying float vL; varying float vT; varying vec3 vN; varying vec3 vV; varying vec3 vP;' +
+    fragmentShader: 'uniform float uT; uniform float uErase; uniform float uHeat; uniform float uGrow; uniform vec3 uC; uniform vec3 uB; varying float vL; varying float vT; varying vec3 vN; varying vec3 vV; varying vec3 vP;' +
       'float h3(vec3 p){ return fract(sin(dot(floor(p),vec3(12.9,78.2,37.7)))*43758.5); }' +
       'void main(){ if(vL>uGrow) discard; float e=h3(vP*9.0)*0.7+0.2-uErase+0.1*vL; if(e<0.0) discard; vec3 n=normalize(vN); float l=0.35+0.65*max(0.0,n.y*0.7+0.3+n.x*0.25); float fr=pow(1.0-abs(dot(n,normalize(vV))),2.5);' +
-      ' vec3 c=mix(vec3(0.045,0.018,0.022),vec3(0.13,0.03,0.035),h3(vP*vec3(14.0,30.0,14.0)))*l*1.6; float p=pow(0.5+0.5*sin(vL*26.0-uT*9.0),6.0); c+=vec3(1.0,0.03,0.06)*p*(0.35+uHeat)*(1.0-vT); c=mix(c,vec3(0.85,0.03,0.06)*(0.6+0.6*l),vT*vT); c+=vec3(1.0,0.06,0.1)*fr*(0.35+uHeat); c+=vec3(1.0,0.2,0.1)*(1.0-smoothstep(0.0,0.08,e))*step(0.001,uErase);' +
+      ' vec3 c=mix(vec3(0.045,0.018,0.022),vec3(0.13,0.03,0.035),h3(vP*vec3(14.0,30.0,14.0)))*uB*l*1.6; float p=pow(0.5+0.5*sin(vL*26.0-uT*9.0),6.0); c+=uC*p*(0.35+uHeat)*(1.0-vT); c=mix(c,uC*0.85*(0.6+0.6*l),vT*vT); c+=uC*fr*(0.35+uHeat); c+=vec3(1.0,0.2,0.1)*(1.0-smoothstep(0.0,0.08,e))*step(0.001,uErase);' +
       ' gl_FragColor=vec4(c,1.0);\n#include <colorspace_fragment>\n}' });
 }
 // tek sarmaşık: t0'da topraktan fırlar, 'hold' sn kalır, geri çekilir
 function vine(kind, x, z, rot, s, t0, hold, o = {}) {
-  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rot; const mat = vineMat(), t1 = new THREE.Group(), m = new THREE.Mesh(vineGeo(kind), mat); t1.add(m); g.add(t1); m.frustumCulled = false; m.scale.set(s * (o.mirror ? -1 : 1), s * (o.sy || 1), s); let up = false; const gr = o.grow || 0.2;
+  const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rot; const mat = vineMat(), t1 = new THREE.Group(), m = new THREE.Mesh(vineGeo(kind), mat), vc = o.cols || ROSE; if (o.vc) { mat.uniforms.uC.value.set(...o.vc); mat.uniforms.uB.value.set(...(o.vb || [1, 1, 1])); } t1.add(m); g.add(t1); m.frustumCulled = false; m.scale.set(s * (o.mirror ? -1 : 1), s * (o.sy || 1), s); let up = false; const gr = o.grow || 0.2;
   addFx(g, t0 + hold + 0.4, (k, dt, e) => { const t = e.t - t0; g.visible = t > 0; if (t <= 0) return; const a = 1 - Math.pow(1 - c01(t / gr), 2), b = c01((t - hold) / 0.4), u = mat.uniforms; u.uT.value = e.t; u.uGrow.value = a * 1.25; u.uErase.value = b; u.uHeat.value = Math.exp(-t * 5) + (o.heat ? o.heat(e.t) : 0); t1.rotation.x = (o.tilt || 0) * a; if (o.update) o.update(g, t1, e.t);
-    if (!up) { up = true; if (!o.quiet) { shockwave(x, z, 1.1 * s, ROSE[2], 0.35); burst(x, 0.3, z, ['#3a1a14', ROSE[0]], qn(6), 5, { size: 0.2, life: 0.5, up: 3, gravity: 8 }); } } }, { onEnd: () => mat.dispose() });
+    if (!up) { up = true; if (!o.quiet) { shockwave(x, z, 1.1 * s, vc[2], 0.35); burst(x, 0.3, z, ['#3a1a14', vc[0]], qn(6), 5, { size: 0.2, life: 0.5, up: 3, gravity: 8 }); } } }, { onEnd: () => mat.dispose() });
   return g;
 }
 // gül: 5 kat taç yaprağı; uOpen 0 tomurcuk, 1 tam açık
@@ -3677,3 +3686,138 @@ function nurcanBahce(sk, ctx, f, face, follow, T) {
       for (const q of near) { critBlast(q, BLOOD, 1.2); impact(q, ROSE[0], 1.5); } }
   }, { onEnd: () => big.mat.dispose() });
 }
+
+// ======================================================================================
+// ORMAN ECESİ: v_sarmasik (Menekşe Sarmaşığı), v_spor (Zehirli Sporlar), v_nefes (Ormanın Nefesi), v_kadim (Kadim Menekşe Ağacı)
+// AY BÜYÜCÜSÜ: y_hilal (Ay Hilali), y_iksir (Simya Bombası), y_yildiz (Yıldız Yağmuru), y_tutulma (Ay Tutulması)
+// Zamanlar game.js MOVES.v_*/y_* ve sunucu sk.hits ile aynı.
+// ======================================================================================
+const MENEKSE = ['#a05cff', '#e0c0ff', '#5a1fb0'], ZEHIR = ['#7dff3a', '#d8ff9a', '#2f9a1a'], YAPRAK = ['#5fe07a', '#d8ffc0', '#a05cff'], AYC = ['#8fb8ff', '#f0f4ff', '#7a4dff'];
+const VM = { vc: [0.5, 0.16, 1.0], vb: [0.8, 1.7, 0.9], cols: MENEKSE }, VY = { vc: [0.2, 0.9, 0.25], vb: [0.7, 1.9, 0.7], cols: YAPRAK };
+const storm = (c, R, n, cols, up = 3, sp = 7) => { for (let j = 0; j < qn(n); j++) { const a = Math.random() * 6.283, r = R * rnd(0.3, 1); emit(c.x + Math.cos(a) * r, rnd(0.2, 2.6), c.z + Math.sin(a) * r, { vx: -Math.sin(a) * sp, vz: Math.cos(a) * sp, vy: rnd(0.4, up), color: cols[j % 3], size: rnd(0.14, 0.34), life: rnd(0.45, 0.9), drag: 0.8 }); } };
+const bigBlast = (C, R, cols, tint, near, pow = 1) => {   // ortak bitiş patlaması
+  burstStar(C.x, C.z, Math.min(R, 8) * 1.1, { tint, tintK: 0.9, rim: cols[0], dur: 1.1 }); blastDome(C.x, C.z, R * 0.95, cols[0]); shockwave(C.x, C.z, R * 1.3, cols[0], 0.7); shockwave(C.x, C.z, R * 0.7, '#ffffff', 0.4); groundSlam(C.x, C.z, cols[0], R * 0.6, 1.1 + 0.4 * pow);
+  flash(C.x, 1.8, C.z, '#ffffff', 140, 0.35); flash(C.x, 1.4, C.z, cols[0], 130 + 40 * pow, 0.9); burst(C.x, 1, C.z, cols, qn(50 + 24 * pow), 13, { size: 0.3, life: 0.85, up: 3 }); shakeCam(0.6 + 0.4 * pow, 0.4 + 0.2 * pow, C.x, C.z); for (const q of near) { critBlast(q, cols, 1 + 0.2 * pow); impact(q, cols[0], 1.2 + 0.2 * pow); } };
+const at2 = (cp, face, A) => ({ x: cp.x + Math.sin(face) * A, z: cp.z + Math.cos(face) * A });
+// parlayan mantar: beyaz sap, benekli şapka; köşe renkleriyle boyanır
+let _mushGeo = null;
+function mushGeo() {
+  if (_mushGeo) return _mushGeo;
+  const pts = [[0.001, 0], [0.13, 0], [0.09, 0.25], [0.08, 0.6], [0.1, 0.72], [0.42, 0.66], [0.5, 0.72], [0.46, 0.88], [0.32, 1.02], [0.14, 1.1], [0.001, 1.12]].map((p) => new THREE.Vector2(...p)), g = new THREE.LatheGeometry(pts, 28), P = g.attributes.position, N = g.attributes.normal, col = [];
+  const spots = Array.from({ length: 11 }, (_, i) => { const a = i * 2.4, r = 0.08 + 0.36 * ((i * 0.37) % 1); return [Math.cos(a) * r, Math.sin(a) * r, 0.045 + 0.03 * ((i * 0.61) % 1)]; });
+  for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), cap = y > 0.67, l = 0.45 + 0.55 * Math.max(0, N.getY(i) * 0.7 + 0.3 + N.getX(i) * 0.25); let c = cap ? (y < 0.73 ? [0.75, 1, 0.4] : [0.22, 0.62, 0.08]) : [0.85, 0.95, 0.7]; if (cap && y > 0.74 && spots.some((s) => Math.hypot(x - s[0], z - s[1]) < s[2] * 1.5)) c = [1, 1, 0.75]; col.push(c[0] * l, c[1] * l, c[2] * l); }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.userData.shared = true; return (_mushGeo = g);
+}
+function mushroom(x, z, s, t0, pop, R) {   // topraktan çıkar, şişer, spor bulutuyla patlar
+  const mat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, side: THREE.DoubleSide }), m = new THREE.Mesh(mushGeo(), mat), g = new THREE.Group(); g.position.set(x, 0, z); g.add(m); m.rotation.z = rnd(-0.15, 0.15); m.rotation.y = rnd(0, 6); let b = false;
+  addFx(g, pop + 0.25, (k, dt, e) => { const t = e.t - t0; g.visible = t > 0; if (t <= 0) return; const u = c01(t / 0.28), up = 1 + 2.2 * Math.pow(u - 1, 3) + 1.2 * Math.pow(u - 1, 2), sw = sm3(c01((e.t - pop + 0.3) / 0.3)), w = 0.04 * Math.sin(e.t * 26) * sw; m.scale.set(s * up * (1 + 0.4 * sw + w), s * up * (1 + 0.12 * sw - w), s * up * (1 + 0.4 * sw + w)); mat.color.setScalar(1 + 1.6 * sw);
+    if (Math.random() < 0.5 * FXQ) emit(x + rnd(-0.4, 0.4) * s, s * rnd(0.6, 1.1), z + rnd(-0.4, 0.4) * s, { vy: rnd(0.5, 1.6), color: ZEHIR[(Math.random() * 3) | 0], size: rnd(0.12, 0.24), life: rnd(0.5, 1), drag: 1 });
+    if (e.t >= pop) { mat.opacity = 0; if (!b) { b = true; burst(x, s * 0.8, z, ZEHIR, qn(18), 6, { size: 0.32, life: 0.8, up: 2 }); shockwave(x, z, R, ZEHIR[0], 0.45); flash(x, 1, z, ZEHIR[0], 70, 0.35); for (let j = 0; j < qn(16); j++) { const a = Math.random() * 6.283, v = rnd(1, 3.2); emit(x, s * 0.7, z, { vx: Math.cos(a) * v, vz: Math.sin(a) * v, vy: rnd(0.2, 1.4), color: ZEHIR[j % 3], size: rnd(0.6, 1.2), life: rnd(0.8, 1.6), drag: 2.4, grow: 0.7 }); } shakeCam(0.25, 0.2, x, z); } } }, { onEnd: () => mat.dispose() });
+}
+function violet(x, z, s, t0, dur) {   // beş yapraklı menekşe (gül geometrisi, mor)
+  const r = roseMesh(), g = new THREE.Group(); g.position.set(x, 0, z); r.m.material.fragmentShader = r.m.material.fragmentShader.replace('vec3(0.10,0.0,0.008),vec3(0.46,0.004,0.02)', 'vec3(0.10,0.02,0.22),vec3(0.36,0.10,0.95)').replace('vec3(0.8,0.05,0.07)', 'vec3(0.75,0.5,1.0)').replace('vec3(1.0,0.05,0.05)', 'vec3(0.6,0.25,1.0)').replace('vec3(1.0,0.35,0.15)', 'vec3(0.7,0.4,1.0)'); g.add(r.m);
+  addFx(g, t0 + dur, (k, dt, e) => { const t = e.t - t0; r.m.visible = t > 0; const up = sm3(c01(t / 0.3)); r.m.scale.setScalar(Math.max(0.001, s * up)); r.m.rotation.y = x + up * 1.5; const u = r.mat.uniforms; u.uT.value = e.t; u.uOpen.value = sm3(c01((t - 0.1) / 0.4)); u.uGlow.value = 0.3 + 0.8 * Math.exp(-Math.max(0, t) * 4); u.uErase.value = c01((t - dur + 0.45) / 0.4); }, { onEnd: () => r.mat.dispose() });
+}
+// ---------------------------------------------------------------- 1. MENEKŞE SARMAŞIĞI
+function ormanSarmasik(sk, ctx, f, face, follow, T) {
+  const cp = follow || f, P = { x: cp.x, z: cp.z }, R = sk.radius, A = sk.ahead || 5, C = at2(P, face, A), near = T.slice(0, 8), dx = Math.sin(face), dz = Math.cos(face), N = FXQ > 0.55 ? 9 : 6, far = A + R * 0.75;
+  magicCircle(P.x, P.z, 1.8, MENEKSE[0], 1.0, { spin: 4, alpha: 0.9 }); charge(follow, null, MENEKSE[0], 0.28, qn(18)); magicCircle(C.x, C.z, R, YAPRAK[0], 1.7, { spin: 1.5, alpha: 0.75 });
+  for (let i = 0; i < N; i++) { const u = i / (N - 1), d = 1.3 + (far - 1.3) * u, sd = i % 2 ? 1 : -1, w = sd * (0.6 + 1.1 * u), x = P.x + dx * d + dz * w, z = P.z + dz * d - dx * w; vine('kavis', x, z, face - sd * (0.9 + 0.5 * Math.random()), 0.8 + 0.5 * u, 0.24 + u * 0.5, 1.4 - u * 0.35, { ...(i % 3 ? VM : VY), mirror: sd < 0 }); violet(x + rnd(-0.5, 0.5), z + rnd(-0.5, 0.5), 0.55 + 0.4 * u, 0.4 + u * 0.5, 1.3 - u * 0.3); }
+  near.slice(0, 4).forEach((q, i) => { for (let j = 0; j < 3; j++) vine('duz', q.x + Math.sin(j * 2.09) * 0.6, q.z + Math.cos(j * 2.09) * 0.6, j * 2.09 + Math.PI, 0.7, 0.5 + i * 0.05, 0.75, { ...VM, tilt: 0.3, quiet: true }); });
+  [450, 800].forEach((ms) => later(() => { for (const q of near) { hitFeel(q, P, MENEKSE, 0.9); burst(q.x, 1, q.z, MENEKSE, qn(8), 5, { size: 0.2, life: 0.5, up: 1 }); } shockwave(C.x, C.z, R * 0.7, MENEKSE[0], 0.35); shakeCam(0.25, 0.2, C.x, C.z); }, ms));
+  later(() => { for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283; vine('duz', C.x + Math.sin(a) * R * 0.22, C.z + Math.cos(a) * R * 0.22, a, 1.0 + (i % 3) * 0.2, 0, 0.55, { ...VM, tilt: 0.75, grow: 0.12, quiet: true }); } bigBlast(C, R, MENEKSE, '#8a3cff', near, 0.6); petalRain(C.x, C.z, R * 0.9, 26, MENEKSE); }, 1200);
+}
+// ---------------------------------------------------------------- 2. ZEHİRLİ SPORLAR
+function ormanSpor(sk, ctx, f, face, follow, T) {
+  const cp = follow || f, R = sk.radius, C = at2(cp, face, sk.ahead || 5), near = T.slice(0, 9), pops = [0.5, 0.85, 1.2, 1.6];
+  magicCircle(C.x, C.z, R, ZEHIR[0], 1.9, { spin: 1.2, alpha: 0.85 }); magicCircle(cp.x, cp.z, 1.7, ZEHIR[0], 1.4, { follow, spin: -3, alpha: 0.8 }); charge(follow, null, ZEHIR[0], 0.3, qn(18));
+  for (let i = 0; i < 9; i++) { const g3 = (i / 3) | 0, a = i * 2.4 + face, r = R * (0.35 + 0.5 * ((i * 0.37) % 1)); mushroom(C.x + Math.sin(a) * r, C.z + Math.cos(a) * r, 0.9 + 0.5 * ((i * 0.53) % 1), 0.08 + i * 0.04, pops[g3], R * 0.4); }
+  mushroom(C.x, C.z, R * 0.42, 0.35, pops[3], R);
+  const g = {}; let did = 0; addFx(null, 2.4, (k, dt, e) => { const t = e.t; if (t > 0.5) storm(C, R, 3, ZEHIR, 1.6, 2.5);
+    if (did < 3 && t >= pops[did]) { did++; for (const q of near) hitFeel(q, C, ZEHIR, 0.8); }
+    if (did === 3 && t >= pops[3]) { did = 4; bigBlast(C, R, ZEHIR, '#4fd01a', near, 0.7); for (let j = 0; j < qn(46); j++) { const a = Math.random() * 6.283, r = R * Math.sqrt(Math.random()); emit(C.x + Math.cos(a) * r, rnd(0.2, 1.6), C.z + Math.sin(a) * r, { vx: Math.cos(a) * 1.2, vz: Math.sin(a) * 1.2, vy: rnd(0.2, 1.2), color: ZEHIR[j % 3], size: rnd(0.8, 1.6), life: rnd(1, 2), drag: 1.6, grow: 0.6 }); } } });
+}
+// ---------------------------------------------------------------- 3. ORMANIN NEFESİ: yaprak kasırgası, düşmanın canı Ece'ye akar
+function ormanNefes(sk, ctx, f, face, follow, T) {
+  const cp = follow || f, R = sk.radius, near = T.slice(0, 9), ticks = [0.5, 0.9, 1.3]; let did = 0;
+  magicCircle(cp.x, cp.z, R, YAPRAK[0], 2.1, { follow, spin: 2, alpha: 0.9 }); magicCircle(cp.x, cp.z, R * 0.5, MENEKSE[0], 2.0, { follow, spin: -4, alpha: 0.8 }); charge(follow, null, YAPRAK[0], 0.35, qn(26));
+  for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283; vine('kafes', cp.x + Math.sin(a) * R * 0.92, cp.z + Math.cos(a) * R * 0.92, a + Math.PI, R * 0.12, 0.15 + i * 0.04, 1.6, { ...(i % 2 ? VY : VM), mirror: i % 2, quiet: i % 2 }); violet(cp.x + Math.sin(a + 0.4) * R * 0.7, cp.z + Math.cos(a + 0.4) * R * 0.7, 0.9, 0.35 + i * 0.05, 1.5); }
+  addFx(null, 2.3, (k, dt, e) => { const t = e.t, c = follow || f; storm(c, R * (0.4 + 0.6 * c01(t)), 8, YAPRAK, 5, 9);
+    for (let j = 0; j < 2; j++) { const a = t * 7 + j * Math.PI, h = (t * 2.2) % 3.6; emit(c.x + Math.cos(a) * 1.3, h, c.z + Math.sin(a) * 1.3, { vy: 0.6, color: YAPRAK[j], size: 0.42, life: 0.55, drag: 1 }); }
+    if (did < 3 && t >= ticks[did]) { did++; shockwave(c.x, c.z, R, YAPRAK[0], 0.45); flash(c.x, 1.6, c.z, YAPRAK[0], 90, 0.35); near.slice(0, 6).forEach((q, i) => { hitFeel(q, c, YAPRAK, 0.8); lifeThread(q, c, i * 0.04); lifeThread(q, c, 0.12 + i * 0.04); }); }
+    if (did === 3 && t >= 1.8) { did = 4; bigBlast(c, R, YAPRAK, '#3fd060', near, 0.8); pillar(c.x, c.z, YAPRAK[0], 9, 0.9, { r: Math.min(1.5, R * 0.21) }); petalRain(c.x, c.z, R, 34, YAPRAK); for (const q of near.slice(0, 6)) lifeThread(q, c, 0.1); } });
+}
+function lifeThread(from, to, delay) {   // yeşil can ipliği
+  const P0 = { x: from.x + rnd(-0.4, 0.4), y: rnd(0.8, 1.6), z: from.z + rnd(-0.4, 0.4) }, side = rnd(-2, 2), hi = rnd(1, 2.4); let done = false;
+  addFx(null, delay + 0.5, (k, dt, e) => { const u = c01((e.t - delay) / 0.45); if (e.t < delay) return; const w = u * u, c = Math.sin(Math.PI * u), lx = to.x - P0.x, lz = to.z - P0.z, d = Math.hypot(lx, lz) || 1; for (let j = 0; j < 2; j++) emit(P0.x + lx * w - lz / d * side * c, P0.y + (1.1 - P0.y) * w + hi * c, P0.z + lz * w + lx / d * side * c, { color: j ? '#eaffd8' : YAPRAK[0], size: j ? 0.2 : 0.42, life: 0.28, drag: 1 }); if (u >= 1 && !done) { done = true; burst(to.x, 1.2, to.z, YAPRAK, qn(5), 2.5, { size: 0.18, life: 0.4, up: 1 }); } });
+}
+// ---------------------------------------------------------------- 4. KADİM MENEKŞE AĞACI: dev kristal ağaç yükselir, kökler sarar, taç yaprakları iner
+function ormanKadim(sk, ctx, f, face, follow, T) {
+  const cp = follow || f, R = sk.radius, C = at2(cp, face, sk.ahead || 3), near = T.slice(0, 9), RR = Math.min(R, 10), ticks = [0.9, 1.3, 1.7, 2.1], END = 2.5; let did = 0;
+  magicCircle(C.x, C.z, R, MENEKSE[0], 3.1, { spin: 0.8, alpha: 0.95 }); magicCircle(C.x, C.z, R * 0.6, YAPRAK[0], 2.9, { spin: -1.8, alpha: 0.7 }); charge(follow, null, MENEKSE[0], 0.5, qn(30)); flash(C.x, 2, C.z, MENEKSE[0], 110, 0.8); screenDim(0.35, 2200, '#0c0420');
+  for (let i = 0; i < (FXQ > 0.55 ? 10 : 7); i++) { const a = i * 0.628 + face; vine('kavis', C.x + Math.sin(a) * RR * 0.5, C.z + Math.cos(a) * RR * 0.5, a, RR * 0.2, 0.3 + i * 0.05, 2.3, { ...(i % 2 ? VM : VY), mirror: i % 2, quiet: i % 3 }); if (i % 2) violet(C.x + Math.sin(a + 0.3) * RR * 0.75, C.z + Math.cos(a + 0.3) * RR * 0.75, 1.1, 0.7 + i * 0.1, 2.2 - i * 0.1); }
+  const g = new THREE.Group(); g.position.set(C.x, 0, C.z); let mat = null; fxModel('menekse_agac', (M) => { mat = ghostMat(M, '#a070ff', { gain: 1.5, shade: 0.7 }); const m = new THREE.Mesh(M.geo, mat); m.renderOrder = 4; g.add(m); });
+  addFx(g, 3.5, (k, dt, e) => { const t = e.t, up = sm3(c01((t - 0.3) / 0.8)), beat = t > 0.9 && t < 2.3 ? Math.max(0, Math.sin((t - 0.9) * Math.PI / 0.4)) : 0, pop = c01((t - END) / 0.2), s = RR * 0.62; g.scale.set(s * (0.35 + 0.65 * up) * (1 + 0.03 * beat + 0.12 * pop), Math.max(0.01, s * up * (1 + 0.04 * beat)), s * (0.35 + 0.65 * up) * (1 + 0.03 * beat + 0.12 * pop)); g.rotation.y = face + 0.25 * up; if (mat) { const u = mat.uniforms; u.uT.value = t; u.uGain.value = 1.3 + 0.9 * beat + 2.2 * c01((t - 2.1) / 0.4) * (1 - pop); u.uErase.value = c01((t - 2.8) / 0.65); }
+    if (t > 0.6 && t < 2.7) { storm(C, RR, 5, MENEKSE, 4, 6); for (let j = 0; j < qn(3); j++) { const a = Math.random() * 6.283, r = RR * Math.random() * 0.8; emit(C.x + Math.cos(a) * r, RR * rnd(0.7, 1.1), C.z + Math.sin(a) * r, { vx: rnd(-0.6, 0.6), vz: rnd(-0.6, 0.6), vy: rnd(-4, -2), color: MENEKSE[j % 3], size: rnd(0.16, 0.34), life: rnd(0.9, 1.5) }); } }
+    if (did < 4 && t >= ticks[did]) { did++; shockwave(C.x, C.z, R * (0.55 + did * 0.12), did % 2 ? MENEKSE[0] : YAPRAK[0], 0.5); flash(C.x, 3, C.z, MENEKSE[0], 110, 0.35); shakeCam(0.35, 0.25, C.x, C.z); near.forEach((q, i) => { hitFeel(q, C, MENEKSE, 0.9); if (i < 5) { lightning({ x: C.x, y: RR * 0.8, z: C.z }, { x: q.x, y: 0.6, z: q.z }, MENEKSE[did % 2], 0.35); vine('duz', q.x, q.z, i * 1.7, 0.75, 0, 0.3, { ...VM, quiet: true, grow: 0.12 }); } }); }
+    if (did === 4 && t >= END) { did = 5; bigBlast(C, R, MENEKSE, '#8a3cff', near, 1.6); pillar(C.x, C.z, MENEKSE[0], 13, 0.9, { r: Math.min(2, R * 0.24) }); petalRain(C.x, C.z, R * 0.7, 46, MENEKSE); petalRain(C.x, C.z, R * 1.1, 34, YAPRAK); }
+  }, { onEnd: () => { if (mat) mat.dispose(); } });
+}
+// ---------------------------------------------------------------- AY BÜYÜCÜSÜ
+// ay: küre gibi gölgelenen, kraterli yuvarlak (kameraya bakar). uE: tutulma (0 dolunay, 1 kara disk + taç)
+function moonDisc() {
+  const mat = new THREE.ShaderMaterial({ uniforms: { uA: { value: 0 }, uE: { value: 0 }, uT: { value: 0 } }, transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: 'varying vec2 vU; void main(){ vU=uv*2.0-1.0; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+    fragmentShader: 'uniform float uA; uniform float uE; uniform float uT; varying vec2 vU; float h(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5); } float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }' +
+      ' float cr(vec2 p){ float s=0.0; for(int k=0;k<3;k++){ float z=2.5*pow(1.9,float(k)); vec2 g=p*z,i=floor(g); for(int a=-1;a<=1;a++) for(int b=-1;b<=1;b++){ vec2 c=i+vec2(a,b); vec2 o=c+vec2(h(c),h(c+7.0)); float r=0.18+0.3*h(c+3.0),d=length(g-o)/r; s+=(smoothstep(1.0,0.85,d)*-0.13*h(c+9.0)*1.6+smoothstep(0.2,0.0,abs(d-1.0))*0.09*h(c+9.0))/float(k+1); } } return s; }' +
+      ' void main(){ float d=length(vU)*1.55; float a=atan(vU.y,vU.x); vec3 c=vec3(0.0); float al=0.0; if(d<1.0){ float z=sqrt(1.0-d*d); vec2 p=vU*1.55/(0.55+0.45*z); float t=0.62+0.3*n(p*2.2+4.0)-0.35*smoothstep(0.45,0.7,n(p*1.4+9.0))+cr(p*0.8+3.0)*0.9; float l=0.25+0.85*max(0.0,dot(vec3(vU*1.55,z),normalize(vec3(-0.4,0.5,0.75)))); vec3 m=t*l*vec3(0.80,0.88,1.12)*1.25; float sh=smoothstep(-0.25,0.05,(uE*2.35-1.2)-vU.x*1.55+0.0); c=mix(m,vec3(0.012,0.006,0.03)+vec3(0.35,0.12,0.7)*pow(d,8.0),sh*step(0.001,uE)); al=smoothstep(1.0,0.975,d); }' +
+      ' float o=max(d-1.0,0.0); float ray=0.6+0.4*n(vec2(a*5.0,uT*1.3))+0.35*n(vec2(a*13.0,uT*2.0+5.0)); vec3 hc=mix(vec3(0.45,0.6,1.0),vec3(0.62,0.32,1.0),uE); float hl=exp(-o*(6.0-2.2*uE))*ray*(0.55+0.75*uE)*step(1.0,d); hl*=smoothstep(1.55,1.1,d); float rim=exp(-abs(d-1.0)*38.0)*(0.4+1.4*uE); c+=hc*hl+mix(hc,vec3(1.0),0.6)*rim; al=max(al,clamp(hl+rim,0.0,1.0)); gl_FragColor=vec4(c,al*uA);\n#include <colorspace_fragment>\n}' });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat); m.renderOrder = 4; m.frustumCulled = false; return { m, mat };
+}
+// ---------------------------------------------------------------- 1. AY HİLALİ
+function ayHilal(sk, ctx, f, face, follow, T) {
+  const cp = follow || f, R = sk.radius, A = sk.ahead || 5, C = at2(cp, face, A), near = T.slice(0, 8);
+  magicCircle(cp.x, cp.z, 2, AYC[0], 1.2, { follow, spin: 4, alpha: 0.9 }); magicCircle(C.x, C.z, R, AYC[2], 1.5, { spin: -2, alpha: 0.7 }); charge(follow, null, AYC[0], 0.3, qn(20)); const mo = moonDisc(); scene.add(mo.m);
+  addFx(null, 1.5, (k, dt, e) => { const t = e.t, c = follow || f, a = sm3(c01(t / 0.25)) * (1 - sm3(c01((t - 1.1) / 0.3))); mo.m.position.set(c.x - Math.sin(face) * 1.2, 4.0, c.z - Math.cos(face) * 1.2); mo.m.scale.setScalar(1.9 * (0.6 + 0.4 * a)); mo.m.quaternion.copy(camera.quaternion); mo.mat.uniforms.uA.value = a; mo.mat.uniforms.uT.value = t; }, { onEnd: () => { scene.remove(mo.m); mo.m.geometry.dispose(); mo.mat.dispose(); } });
+  [[400, 0.45, 0.35], [700, -0.45, -0.35]].forEach(([ms, rl, da], i) => later(() => { windSlash(cp.x, cp.z, face + da * 0.5, { size: 3.6, y: 1.3, dist: A + R * 0.4, dur: 0.6, roll: rl, tint: '#a8c8ff', tintK: 0.7, rim: AYC[0], gain: 2.6 }); crescentWave(cp.x, cp.z, face - da * 0.4, AYC[1], { r: 2, dist: A, speed: 18, y: 1 }); shockwave(cp.x, cp.z, 2.2, AYC[0], 0.35); shakeCam(0.22, 0.16, cp.x, cp.z); for (const q of near) hitFeel(q, cp, AYC, 0.9); }, ms - 60));
+  later(() => { windSlash(cp.x, cp.z, face, { size: Math.min(7, R * 1.25), y: 1.5, dist: A + R * 0.5, dur: 0.85, tint: '#8fb0ff', tintK: 0.75, rim: '#c8b0ff', gain: 3 }); for (let i = 0; i < 6; i++) windSlash(C.x, C.z, face + i * 1.047 + 0.5, { size: 2.6, y: 0.9, dist: R, dur: 0.6, tint: AYC[2], tintK: 0.6, rim: AYC[0] }); bigBlast(C, R, AYC, '#7a9cff', near, 0.5); }, 1050);
+}
+// ---------------------------------------------------------------- 2. SİMYA BOMBASI: kırmızı, mavi, yeşil şişe; üçü birleşip patlar
+function ayIksir(sk, ctx, f, face, follow, T) {
+  const cp = follow || f, R = sk.radius, C = at2(cp, face, sk.ahead || 5), near = T.slice(0, 9), S = [['iksir_can', '#ff3a1a', ['#ff4a1a', '#ffd060', '#c01808'], 0.6], ['iksir_mana', '#3a9aff', ['#4aa8ff', '#e0f4ff', '#1a4ad0'], 0.85], ['iksir_yesil_kristal', '#5fff3a', ZEHIR, 1.1]];
+  magicCircle(C.x, C.z, R, AYC[2], 2.0, { spin: 1.5, alpha: 0.8 }); charge(follow, null, AYC[2], 0.25, qn(14));
+  S.forEach(([key, tint, cols, land], i) => { const a = face + (i - 1) * 2.094, to = { x: C.x + Math.sin(a) * R * 0.42, z: C.z + Math.cos(a) * R * 0.42 }, t0 = land - 0.42, g = new THREE.Group(); let mat = null, hit = false; g.visible = false;
+    fxModel('../items/' + key, (M) => { M.geo.computeBoundingBox(); const b = M.geo.boundingBox, h = b.max.y - b.min.y; mat = ghostMat(M, tint, { gain: 1.8, h: 99 }); const m = new THREE.Mesh(M.geo, mat), s = 1.0 / h; m.scale.setScalar(s); m.position.set(-(b.min.x + b.max.x) / 2 * s, -0.5, -(b.min.z + b.max.z) / 2 * s); g.add(m); });
+    addFx(g, land + 0.05, (k, dt, e) => { const u = c01((e.t - t0) / 0.42); g.visible = e.t > t0 && u < 1; if (!g.visible && !(u >= 1)) return; g.position.set(cp.x + (to.x - cp.x) * u, 1.5 * (1 - u) + 0.2 + 3.4 * Math.sin(Math.PI * u), cp.z + (to.z - cp.z) * u); g.rotation.set(u * 9, 0.6, u * 5); if (mat) mat.uniforms.uT.value = e.t; for (let j = 0; j < 2; j++) emit(g.position.x, g.position.y, g.position.z, { color: cols[j], size: 0.34, life: 0.4, drag: 2 });
+      if (u >= 1 && !hit) { hit = true; const r = R * 0.6; shockwave(to.x, to.z, r, cols[0], 0.5); groundSlam(to.x, to.z, cols[0], r * 0.6, 0.8); flash(to.x, 1, to.z, cols[0], 110, 0.5); burst(to.x, 0.5, to.z, cols, qn(30), 10, { size: 0.3, life: 0.7, up: 4, gravity: 7 }); magicCircle(to.x, to.z, r * 0.8, cols[0], 1.0, { spin: 3, alpha: 0.8 }); shakeCam(0.35, 0.22, to.x, to.z);
+        if (i === 0) { flames(to.x, to.z, cols, qn(26), { r: r * 0.6 }); fireColumn(to.x, to.z, r * 0.45, 0.3, 4, 0.9, { grow: 0.2 }); } else if (i === 1) spikes(to.x, to.z, cols[0], qn(9), r * 0.6, { rock: '#bfe4ff', glow: 1, h: 1.5, dur: 1.0 }); else for (let j = 0; j < qn(18); j++) { const b = Math.random() * 6.283; emit(to.x, 0.6, to.z, { vx: Math.cos(b) * 2.4, vz: Math.sin(b) * 2.4, vy: rnd(0.3, 1.5), color: cols[j % 3], size: rnd(0.7, 1.3), life: rnd(0.8, 1.4), drag: 2.2, grow: 0.7 }); }
+        for (const q of near) hitFeel(q, to, cols, 0.8); } }, { onEnd: () => { if (mat) mat.dispose(); } }); });
+  later(() => { S.forEach(([, tint], i) => { const a = face + (i - 1) * 2.094, b = a + 2.094; lightning({ x: C.x + Math.sin(a) * R * 0.42, y: 0.8, z: C.z + Math.cos(a) * R * 0.42 }, { x: C.x + Math.sin(b) * R * 0.42, y: 0.8, z: C.z + Math.cos(b) * R * 0.42 }, tint, 0.4); }); }, 1280);
+  later(() => { bigBlast(C, R, AYC, '#9a5cff', near, 0.8); S.forEach(([, , cols], i) => { burst(C.x, 1, C.z, cols, qn(26), 14, { size: 0.32, life: 0.9, up: 4, gravity: 5 }); later(() => shockwave(C.x, C.z, R * (0.7 + i * 0.3), cols[0], 0.6), i * 80); }); pillar(C.x, C.z, AYC[2], 9, 0.7, { r: Math.min(1.4, R * 0.21) }); }, 1500);
+}
+// ---------------------------------------------------------------- 3. YILDIZ YAĞMURU
+let _starGeo = null;
+function starGeo() { if (_starGeo) return _starGeo; const s = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 + Math.PI / 2, r = i % 2 ? 0.42 : 1; s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } s.closePath(); _starGeo = new THREE.ExtrudeGeometry(s, { depth: 0.18, bevelEnabled: true, bevelSize: 0.1, bevelThickness: 0.16, bevelSegments: 1 }); _starGeo.center(); _starGeo.userData = { shared: true }; return _starGeo; }
+function fallStar(to, land, s, col, onLand) {   // çapraz düşen yıldız; ardında ışık izi
+  const mat = new THREE.MeshBasicMaterial({ color: tc(col), transparent: true }), core = new THREE.MeshBasicMaterial({ color: '#ffffff' }), g = new THREE.Group(), m = new THREE.Mesh(starGeo(), mat), c = new THREE.Mesh(starGeo(), core); c.scale.setScalar(0.62); c.scale.z = 1.4; g.add(m, c); g.scale.setScalar(s); g.visible = false; let hit = false; const F = 0.45;
+  addFx(g, land + 0.05, (k, dt, e) => { const u = c01((e.t - land + F) / F); g.visible = e.t > land - F && u < 1; if (e.t < land - F) return; const w = u * u * 0.5 + u * 0.5; g.position.set(to.x - 5 * (1 - w), 0.4 + 13 * (1 - w), to.z - 3 * (1 - w)); g.rotation.z += dt * 9; g.rotation.y = 0.5; for (let j = 0; j < 3; j++) emit(g.position.x + rnd(-0.15, 0.15), g.position.y + rnd(-0.15, 0.15), g.position.z, { vx: -2, vy: 5, vz: -1, color: j ? col : '#ffffff', size: s * rnd(0.6, 1.1), life: 0.35, drag: 2 }); if (u >= 1 && !hit) { hit = true; onLand(to); } }, { onEnd: () => { mat.dispose(); core.dispose(); } });
+}
+function ayYildiz(sk, ctx, f, face, follow, T) {
+  const cp = follow || f, R = sk.radius, C = at2(cp, face, sk.ahead || 4.5), near = T.slice(0, 9), GC = ['#ffe08a', '#ffffff', '#8fb8ff'];
+  screenDim(0.3, 1500, '#040820'); magicCircle(C.x, C.z, R, AYC[0], 2.2, { spin: 1, alpha: 0.9 }); magicCircle(C.x, C.z, R * 0.55, GC[0], 2.0, { spin: -2, alpha: 0.8 }); charge(follow, null, AYC[0], 0.35, qn(22));
+  const N = FXQ > 0.55 ? 16 : 10; for (let i = 0; i < N; i++) { const a = i * 2.4, r = R * 0.92 * Math.sqrt((i + 0.5) / N), col = i % 3 ? AYC[i % 2 ? 0 : 2] : GC[0]; fallStar({ x: C.x + Math.cos(a) * r, z: C.z + Math.sin(a) * r }, 0.6 + i / N * 1.0, 0.36 + 0.14 * (i % 3), col, (p) => { shockwave(p.x, p.z, 1.8, col, 0.35); burst(p.x, 0.4, p.z, [col, '#ffffff', AYC[0]], qn(10), 7, { size: 0.24, life: 0.5, up: 3, gravity: 6 }); flash(p.x, 0.8, p.z, col, 45, 0.25); shakeCam(0.14, 0.12, p.x, p.z); }); }
+  [600, 900, 1200, 1500].forEach((ms) => later(() => { for (const q of near) hitFeel(q, C, GC, 0.7); }, ms));
+  fallStar(C, 1.95, Math.min(1.7, R * 0.25), GC[0], () => { bigBlast(C, R, ['#ffe08a', '#ffffff', '#8fb8ff'], '#9ab8ff', near, 1); starFlash(C.x, 1.6, C.z, '#ffffff', 6, 0.35); });
+}
+// ---------------------------------------------------------------- 4. AY TUTULMASI: dolunay yükselir, kararır, kara ışıkla yere iner
+function ayTutulma(sk, ctx, f, face, follow, T) {
+  const cp = follow || f, R = sk.radius, C = at2(cp, face, sk.ahead || 3), near = T.slice(0, 9), RR = Math.min(R, 10), ticks = [0.9, 1.3, 1.7, 2.1], END = 2.6, mo = moonDisc(); scene.add(mo.m); let did = 0;
+  screenDim(0.62, 2700, '#05030f'); magicCircle(C.x, C.z, R, AYC[0], 3.1, { spin: 0.8, alpha: 0.95 }); magicCircle(C.x, C.z, R * 0.6, AYC[2], 2.9, { spin: -2, alpha: 0.9 }); charge(follow, null, AYC[0], 0.5, qn(30));
+  addFx(null, 3.4, (k, dt, e) => { const t = e.t, up = sm3(c01((t - 0.15) / 0.7)), ec = sm3(c01((t - 0.9) / 1.1)), dn = Math.pow(c01((t - 2.3) / 0.3), 2), s = RR * 0.62 * (0.3 + 0.7 * up) * (1 + 0.03 * Math.sin(t * 9) * ec) * (1 - 0.3 * dn), y = RR * (0.25 + 0.72 * up) * (1 - dn) + 0.6 * dn;
+    mo.m.position.set(C.x, y, C.z); mo.m.scale.setScalar(s); mo.m.quaternion.copy(camera.quaternion); const u = mo.mat.uniforms; u.uT.value = t; u.uE.value = Math.max(0.0, ec); u.uA.value = up * (1 - c01((t - END) / 0.12));
+    if (t > 0.5 && t < END) { for (let j = 0; j < qn(6); j++) { const a = Math.random() * 6.283, r = R * rnd(0.6, 1.1); emit(C.x + Math.cos(a) * r, rnd(0.1, 1), C.z + Math.sin(a) * r, { vx: -Math.cos(a) * 3, vz: -Math.sin(a) * 3, vy: rnd(3, 7), color: AYC[j % 3], size: rnd(0.14, 0.34), life: rnd(0.6, 1), drag: 0.6 }); } }
+    if (did < 4 && t >= ticks[did]) { did++; shockwave(C.x, C.z, R * (0.55 + did * 0.12), AYC[did % 2 ? 0 : 2], 0.5); flash(C.x, 4, C.z, AYC[0], 120, 0.35); shakeCam(0.35, 0.25, C.x, C.z); const src = near.length ? near.slice(0, 5) : [C]; src.forEach((q) => { holyPillar(q.x, q.z, Math.min(0.8, R * 0.1), y, 0.5, AYC[did % 2 ? 0 : 2]); if (near.length) hitFeel(q, C, AYC, 0.9); }); }
+    if (did === 4 && t >= END) { did = 5; bigBlast(C, R, ['#7a4dff', '#f0f4ff', '#8fb8ff'], '#6a3cff', near, 1.7); pillar(C.x, C.z, AYC[2], 15, 1.0, { r: Math.min(2.4, R * 0.28) }); for (let i = 0; i < 8; i++) windSlash(C.x, C.z, i * 0.785, { size: 4, y: 1.1, dist: R * 1.1, dur: 0.8, roll: i % 2 ? 0.4 : -0.4, tint: i % 2 ? '#a8c8ff' : '#9a5cff', tintK: 0.8, rim: '#e0d8ff', gain: 2.8 }); for (let i = 0; i < 8; i++) { const a = i * 0.785 + 0.3; lightning({ x: C.x, y: 0.6, z: C.z }, { x: C.x + Math.cos(a) * R, y: 0.2, z: C.z + Math.sin(a) * R }, AYC[i % 2 ? 0 : 2], 0.5); } }
+  }, { onEnd: () => { scene.remove(mo.m); mo.m.geometry.dispose(); mo.mat.dispose(); } });
+}
+// beceri simgelerini çizen tools/ikon/ikon.html için: kodla kurulan parçalar
+export const iconParts = { vineGeo, vineMat, roseMesh, mushGeo, moonDisc, starGeo };

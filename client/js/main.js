@@ -1,5 +1,5 @@
 // Ekran akışı: giriş/kayıt → karakter seçimi/oluşturma → oyun
-import { ready, startGame, modelLoaded, lobbyMode, lobbyShowChar, lobbyLineup, lobbyOnLayout, lobbyRotate, lobbyReplay, loginHero } from './game.js';
+import { ready, startGame, modelLoaded, lobbyMode, lobbyShowChar, lobbyLineup, lobbyOnLayout, lobbyRotate, lobbyReplay, lobbySkill, loginHero } from './game.js';
 import './install.js';
 import { initLogin } from './loginfx.js';
 import { loadingShow, loadingHide } from './loading.js';
@@ -86,6 +86,9 @@ let CLASSES = {};
 let characters = [];
 let selectedChar = null;
 const classesReady = fetch('/shared/classes.json', { cache: 'no-cache' }).then((r) => r.json()).then((j) => { CLASSES = j; });
+let SKILLS = {};
+const skillsReady = fetch('/shared/skills.json', { cache: 'no-cache' }).then((r) => r.json()).then((j) => { SKILLS = j; }).catch(() => {});
+const portre = (k) => `img/portre/${k}.webp`;
 
 async function openCharacters() {
   await classesReady;
@@ -103,8 +106,8 @@ function renderCharacters() {
     const b = document.createElement('button');
     b.className = 'charcard' + (c.id === selectedChar ? ' sel' : '');
     const cl = CLASSES[c.skin || c.class] || {};
-    b.innerHTML = `<i class="cico" style="background:radial-gradient(circle at 40% 30%, #fff8, ${cl.color || '#888'} 60%)"></i><span class="ctext"><b></b><span></span></span>`;
-    b.querySelector('.cico').textContent = String(c.level);
+    b.innerHTML = `<i class="cico" style="background:url(${portre(c.skin || c.class)}) center/cover, radial-gradient(circle at 40% 30%, #fff8, ${cl.color || '#888'} 60%)"><em></em></i><span class="ctext"><b></b><span></span></span>`;
+    b.querySelector('.cico em').textContent = String(c.level);
     b.querySelector('b').textContent = c.name;
     b.querySelector('.ctext span').textContent = `${cl.name || c.class} · Sv. ${c.level}`;
     b.addEventListener('click', () => { selectedChar = c.id; renderCharacters(); });
@@ -189,23 +192,28 @@ $('logoutBtn').addEventListener('click', async () => {
 });
 
 // ---------- karakter oluşturma ----------
-let chosenClass = 'savasci';
+let chosenClass = 'orman_ecesi';
 const EMPIRES = { 1: { name: 'Kızıl Ejder', color: '#e0453a' }, 2: { name: 'Altın Kartal', color: '#e8b54a' }, 3: { name: 'Gök Kurt', color: '#3d8fe0' } };
 let chosenEmpire = 1 + Math.floor(Math.random() * 3);
+const ROL = { savasci: 'Şövalye • Ağır kılıç', ninja: 'Suikastçı • Hançer', imparatorice: 'Büyücü • Çift bıçak ve asa', daelithra: 'Şeytan soyu • Çift kılıç', paladin: 'Kutsal savaşçı • Kılıç', diken_kralice: 'Büyücü • Yıldırım asası', elf_golge: 'Elf • Çift hançer', nurcan: 'Lanetli • Gül ve diken', orman_ecesi: 'Doğa büyücüsü • Dal asası', ay_buyucusu: 'Simyacı • Ay asası' };
+const YENI = new Set(['orman_ecesi', 'ay_buyucusu']);
+let builtList = false;
 function openCreate() {
   const list = $('classList');
-  list.innerHTML = '';
   if (CLASSES[chosenClass] && CLASSES[chosenClass].retired) chosenClass = 'savasci';
-  for (const [key, c] of Object.entries(CLASSES)) {
-    if (c.retired) continue;      // kaldırılan sınıf (Avcı) yeni karakterde seçilemez
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'classbtn' + (key === chosenClass ? ' sel' : '');
-    b.innerHTML = `<i style="background:${c.color}"></i><b></b>`;
-    b.querySelector('b').textContent = c.name;
-    b.addEventListener('click', () => { chosenClass = key; openCreate(); });
-    list.appendChild(b);
+  if (!builtList) {   // kartlar bir kez kurulur: seçimde liste başa sarmaz
+    builtList = true;
+    for (const [key, c] of Object.entries(CLASSES).sort((a, b) => YENI.has(b[0]) - YENI.has(a[0]))) {   // yeniler başta
+      if (c.retired) continue;      // kaldırılan sınıf (Avcı) yeni karakterde seçilemez
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'cs-card'; b.dataset.k = key; b.style.setProperty('--cc', c.color);
+      b.innerHTML = `<img src="${portre(key)}" alt="" width="64" height="64"><span><b></b><small></small></span>${YENI.has(key) ? '<i>YENİ</i>' : ''}`;
+      b.querySelector('b').textContent = c.name; b.querySelector('small').textContent = ROL[key] || '';
+      b.addEventListener('click', () => { chosenClass = key; openCreate(); });
+      list.appendChild(b);
+    }
   }
+  for (const b of list.children) { const on = b.dataset.k === chosenClass; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on); }
   const el = $('empireList'); el.innerHTML = '';
   for (const [k, e] of Object.entries(EMPIRES)) {
     const b = document.createElement('button'); b.type = 'button';
@@ -218,11 +226,24 @@ function openCreate() {
   const cl = CLASSES[chosenClass] || {};
   $('classdesc').textContent = cl.desc || '';
   $('newClassName').textContent = cl.name || '';
-  $('newClassSub').textContent = 'Yeni karakter · Seviye 1';
+  $('newClassSub').textContent = ROL[chosenClass] || '';
+  document.querySelector('#createScreen .cs-right').style.setProperty('--cc', cl.color || '#e8b54a');
+  $('classBars').innerHTML = [['Saldırı', (cl.atk || 1) / STAT_MAX.atk], ['Savunma', (cl.def || 0) / STAT_MAX.def], ['Can', (cl.hp || 0) / STAT_MAX.hp], ['Mana', (cl.mp || 0) / STAT_MAX.mp]].map(([n, v]) => `<span>${n}<em><u style="width:${Math.min(100, v * 100).toFixed(0)}%"></u></em></span>`).join('');
+  const sb = $('classSkills'); sb.innerHTML = '';
+  const key0 = chosenClass; skillsReady.then(() => {
+    if (key0 !== chosenClass) return; sb.innerHTML = '';
+    (SKILLS[chosenClass] || SKILLS[cl.base] || []).forEach((sk, i) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'cs-skill';
+      b.innerHTML = `<img src="img/beceri/${sk.key}.webp" alt="" width="52" height="52"><span><b></b><small></small></span>`;
+      b.querySelector('b').textContent = sk.name; b.querySelector('small').textContent = sk.desc;
+      b.addEventListener('click', () => { for (const o of sb.children) o.classList.toggle('on', o === b); lobbySkill(i); });
+      sb.appendChild(b);
+    });
+  });
   $('createMsg').textContent = '';
   show('createScreen');
   // seçilen sınıf sunakta başlangıç eşyalarıyla görünür
-  lobbyShowChar({ id: 'yeni', class: (CLASSES[chosenClass] || {}).base || chosenClass, skin: (CLASSES[chosenClass] || {}).base ? chosenClass : null, level: 70, equip: { weapon: { key: ((CLASSES[chosenClass] || {}).base || chosenClass) === 'saman' ? (chosenClass === 'diken_kralice' ? 'diken_asa' : 'staff9') : chosenClass === 'elf_golge' ? 'golge_hancer' : chosenClass === 'nurcan' ? 'nurcan_kilic' : 'sword9' }, armor: { key: 'armor9' }, helmet: { key: 'helmet9' }, shield: { key: 'shield9' } } });
+  lobbyShowChar({ id: 'yeni', class: (CLASSES[chosenClass] || {}).base || chosenClass, skin: (CLASSES[chosenClass] || {}).base ? chosenClass : null, level: 70, equip: { weapon: { key: ((CLASSES[chosenClass] || {}).base || chosenClass) === 'saman' ? ({ diken_kralice: 'diken_asa', orman_ecesi: 'menekse_asa', ay_buyucusu: 'hilal_asa' }[chosenClass] || 'staff9') : chosenClass === 'elf_golge' ? 'golge_hancer' : chosenClass === 'nurcan' ? 'nurcan_kilic' : 'sword9' }, armor: { key: 'armor9' }, helmet: { key: 'helmet9' }, shield: { key: 'shield9' } } });
 }
 $('createBack').addEventListener('click', () => { show('charScreen'); renderCharacters(); });
 $('createForm').addEventListener('submit', async (e) => {

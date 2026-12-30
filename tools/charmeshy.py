@@ -16,10 +16,20 @@ g = lambda i, dt, k, s: np.frombuffer(b, dt, A[i]['count'] * s, o + V[A[i]['buff
 P = g(at['POSITION'], 'f4', 3, 3).astype(float); N = g(at['NORMAL'], 'i1', 3, 4).astype(float) / 127; U = g(at['TEXCOORD_0'], 'u2', 2, 2)
 T = g(p['indices'], {5125: 'u4', 5123: 'u2'}[A[p['indices']]['componentType']], 1, 1).reshape(-1, 3).astype(np.int64)
 CFG = json.load(open(a.rig)); J = {k: np.array(v, float) for k, v in CFG.items() if k[0] != '_'}
+if '_bas' in CFG:   # yana dönük baş öne çevrilir (derece); boyunda yumuşak geçiş, omuzlara dökülen saç yerinde kalır
+    y0_, y1_ = CFG['_bas']['y']; w_ = np.clip((P[:, 1] - y0_) / (y1_ - y0_), 0, 1); w_ = w_ * w_ * (3 - 2 * w_) * (np.hypot(P[:, 0] - J['Head'][0], P[:, 2] - J['Head'][2]) < CFG['_bas'].get('r', .2)); t_ = np.radians(CFG['_bas']['yaw']) * w_; c_, s_ = np.cos(t_), np.sin(t_); P, N = P.copy(), N.copy()
+    for Q, k_ in ((P, J['Head']), (N, np.zeros(3))): x_, z_ = Q[:, 0] - k_[0], Q[:, 2] - k_[2]; Q[:, 0], Q[:, 2] = k_[0] + c_ * x_ + s_ * z_, k_[2] - s_ * x_ + c_ * z_
 # ---- asa: eksenine yakın üçgenler ----
 q0, q1 = [np.array(list(map(float, s.split(',')))) for s in a.axis.split(';')]; ax = (q1 - q0) / np.linalg.norm(q1 - q0)
 C = P[T].mean(1); d = np.linalg.norm(np.cross(C - q0, ax), axis=1); y = C[:, 1]
 staff = np.where(np.abs(y - a.grip + 0.012) < 0.043, d < 0.013, d < 0.03) | ((y > 1.42) & (d < 0.2) & (C[:, 2] > 0.17) & (C[:, 0] < -0.04)) | ((y < 0.47) & (d < 0.07) & (C[:, 2] > 0.4))
+if '_asa' in CFG:   # eğri asa: eksen [y, x, z] noktalarıyla; yaprakları vücuttan uzakta (x < yan), başlığı (y > bas) koyu renkle saçtan ayrılır
+    K_ = CFG['_asa']; E_ = np.array(sorted(K_['eksen'])); dd = np.hypot(C[:, 0] - np.interp(y, E_[:, 0], E_[:, 1]), C[:, 2] - np.interp(y, E_[:, 0], E_[:, 2])); e0, e1 = K_['el']
+    im_ = j['images'][j['textures'][j['materials'][0]['pbrMetallicRoughness']['baseColorTexture']['index']]['extensions']['EXT_texture_webp']['source']]; v_ = V[im_['bufferView']]; tx = np.asarray(Image.open(io.BytesIO(b[o + v_['byteOffset']:o + v_['byteOffset'] + v_['byteLength']])).convert('RGB')).mean(2); uv_ = U[T].mean(1) / 65535 * (len(tx) - 1); lum = tx[uv_[:, 1].astype(int), uv_[:, 0].astype(int)]
+    staff = np.where(y < e0, (dd < K_['r']) | ((C[:, 0] < K_['yan']) & (y < e0 - .05)), np.where(y < e1, (dd < .014) | ((dd < .028) & (lum < 105)), (C[:, 0] < K_['bas'][0]) & (C[:, 2] > K_['bas'][1]) & ((lum < 125) | (C[:, 0] < K_['bas'][2]))))
+if '_asa' in CFG:   # kopuk kalan yaprak kırıntıları da asaya gider
+    from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
+    _, q_ = np.unique(P, axis=0, return_inverse=True); t_ = q_.ravel()[T]; b_ = t_[~staff]; n_ = t_.max() + 1; l_ = connected_components(coo_matrix((np.ones(2 * len(b_)), (np.r_[b_[:, 0], b_[:, 1]], np.r_[b_[:, 1], b_[:, 2]])), (n_, n_)), directed=False)[1][t_[:, 0]]; big = np.bincount(l_[~staff]).argmax(); staff = staff | ((l_ != big) & (dd < .16))
 print('asa üçgeni', int(staff.sum()))
 sh = np.array([J['Hips'][0], 0, J['Hips'][2]]); BT = T[~staff]
 def pack(P, N, U, T, texs, skin=None):
@@ -67,7 +77,11 @@ if a.staff:   # asa ekseni +y, tutma yeri başlangıçta
     zz = np.cross(ax, [0, 0, 1.0]); zz /= np.linalg.norm(zz); R = np.stack([zz, -ax, np.cross(zz, -ax)]); og = q0 + ax * (q0[1] - a.grip) / -ax[1]
     st = T[staff]; SP, SN = (P - og) @ R.T, N @ R.T
     k = np.unique(st); k = k[(np.abs(SP[k][:, 1] + 0.12) < 0.03) & (np.hypot(SP[k][:, 0], SP[k][:, 2]) < 0.03)]; rc = SP[k][:, [0, 2]].mean(0); rr = np.median(np.hypot(*(SP[k][:, [0, 2]] - rc).T)); uvm = U[k[0]]   # avucun içinde kalan sap: düz silindirle tamamla
-    th = np.arange(12) * np.pi / 6; ring = np.stack([np.cos(th), 0 * th, np.sin(th)], 1); m0 = len(SP); cy = np.concatenate([ring * rr + [rc[0], yy_, rc[1]] for yy_ in (-0.07, 0.07)])
+    th = np.arange(12) * np.pi / 6; ring = np.stack([np.cos(th), 0 * th, np.sin(th)], 1); m0 = len(SP); 
+    def ort(y_): q_ = SP[np.unique(st)]; q_ = q_[(np.abs(q_[:, 1] - y_) < .02) & (np.hypot(q_[:, 0], q_[:, 2]) < .07)][:, [0, 2]]; c_ = np.median(q_, 0); q_ = q_[np.hypot(*(q_ - c_).T) < .032]; return (q_.min(0) + q_.max(0)) / 2
+    if '_asa' in CFG: rc, r2 = ort(-.08), ort(.085); rr = max(rr, .021)
+    else: r2 = rc
+    cy = np.concatenate([ring * rr + [q_[0], yy_, q_[1]] for yy_, q_ in ((-0.07, rc), (0.07, r2))])
     q = np.arange(12); q1_ = (q + 1) % 12; ct = np.concatenate([np.stack([q, q + 12, q1_], 1), np.stack([q1_, q + 12, q1_ + 12], 1)]) + m0
     st = np.concatenate([st, ct]); save(a.staff, pack(np.concatenate([SP, cy]), np.concatenate([SN, ring, ring]), np.concatenate([U, np.tile(uvm, (24, 1))]), st, (1024, 512)), len(st))
 # ---- ağırlıklar: birleşik konumlarda (dikişler yarık olmasın) ----
@@ -112,6 +126,10 @@ Ad = sparse.coo_matrix((np.ones(len(E) * 2), (np.r_[E[:, 0], E[:, 1]], np.r_[E[:
 nn = kd.query(X, k=8)[1]
 for it in range(14): W = 0.4 * W + 0.4 * (Ad @ W) / dg[:, None] + 0.2 * W[nn].mean(1)
 W[X[:, 1] > J['Head'][1] + 0.05] *= 0; W[X[:, 1] > J['Head'][1] + 0.05, ix['Head']] = 1
+kopuk = np.zeros(len(up), bool); kopuk_y = 0
+if '_kolayir' in CFG:   # eteğe değen el ve ön kol: kesin sınırla kola bağlanır, etekle arasındaki köprü üçgenleri kapanır
+    K_ = CFG['_kolayir']; ks = [K_['yan'] + q for q in ('ForeArm', 'Hand')]; arm_ = [i for k, i in ix.items() if k.endswith(('Arm', 'Hand', 'Middle1')) and k.startswith(K_['yan'])]; e_ = np.min([Edist[:, ix[k]] - r_ for k, r_ in zip(ks, K_['r'])], 0); low_ = X[:, 1] < K_['y']; m = low_ & (e_ < 0) & (X[:, 1] > K_.get('alt', 0)); o_ = low_ & ~m
+    q = np.zeros_like(W); q[:, arm_] = W[:, arm_] + 1e-5 / np.maximum(Edist[:, arm_], .008) ** 3; W[m] = q[m] / q[m].sum(1, keepdims=True); W[np.ix_(o_, arm_)] = 0; z_ = o_ & (W.sum(1) < .3); W[z_] = np.where((S[z_].sum(1) > 0)[:, None], S[z_], W[z_]); W[z_ & (W.sum(1) < .3), ix['Hips']] = 1; W /= W.sum(1, keepdims=True); kopuk[used] = m; kopuk_y = K_['y']
 if '_duz' in CFG:   # adım atmış bacaklar: çizmeler etekten kesin ayrılır, bacaklar dik duruşa çevrilir (etek yerinde kalır), iskelet dik bacağa bağlanır
     ycut, leg = CFG['_duz']['y'], {}
     for sd in ('Left', 'Right'):
@@ -131,6 +149,7 @@ if '_duz' in CFG:   # adım atmış bacaklar: çizmeler etekten kesin ayrılır,
     RR += (1 - tw)[:, None, None] * np.eye(3); up[used] = X + dX; Rv[used] = RR; P = up[pid]; N = np.einsum('nij,nj->ni', Rv[pid], N); N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-6); J = J2
     f_ = np.zeros(len(up), bool); f_[used] = lg; low = np.zeros(len(up), bool); low[used] = X[:, 1] < ycut - .03; q = pid[BT]; n_ = f_[q].sum(1); bad = (n_ > 0) & (n_ < 3) & low[q].all(1); print('bacak-etek köprüsü', int(bad.sum())); BT = BT[~bad]
     lift = up[used][lg][:, 1].min(); print('ayak altı', lift)
+if kopuk.any(): q = pid[BT]; n_ = kopuk[q].sum(1); bad = (n_ > 0) & (n_ < 3) & (up[pid[BT]][:, :, 1].max(1) < kopuk_y - .02); print('el-etek köprüsü', int(bad.sum())); BT = BT[~bad]
 top = np.argsort(-W, 1)[:, :4]; w = np.take_along_axis(W, top, 1); w[w < 0.02] = 0; w /= w.sum(1, keepdims=True); JI = np.array([NM.index(k) for k in deform])[top]
 fullJ = np.zeros((len(up), 4), int); fullW = np.zeros((len(up), 4)); fullW[:, 0] = 1; fullJ[used] = JI; fullW[used] = w
 t = BT

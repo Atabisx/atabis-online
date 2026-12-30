@@ -2680,6 +2680,13 @@ Sunucu etkinliği: geri sayım → meteor düşüşü → parçalanma → krater
 - **Nurcan** (`nurcan`, taban sınıf `sura`; Dark Thorn Queen Ultra). `tools/charmeshy.py` + `tools/rig/nurcan.json`: `_rad`/`_kol` dikenli kollukları kola bağlar, `_duz` adım atmış bacakları eteğinden ayırıp dik duruşa çevirir, `_etek` eteğin bacağı izleme payıdır. Başlangıç silahı **Diken Tacı Kılıcı** `nurcan_kilic` (Kan Yası modeli). Zırhlar görünüşünü değiştirmez (`noParts`).
 - Kendi dört becerisi: **Diken Yolu** `r_diken` (kanama), **Dikenli Kırbaç** `r_kirbac` (kendine çeker), **Kanlı Gül** `r_gul` (hapseder, %14 can emer), **Kraliçenin Bahçesi** `r_bahce`. Sarmaşık ve güller kodla çizilir (`fx.js` `vineGeo`, `roseGeo`).
 
+### 9.391 Orman Ecesi, Ay Büyücüsü, Bozkurt Savaş Lordu, İkiz Ruh takımı, beceri simgeleri ve yeni karakter ekranı
+- **Orman Ecesi** (`orman_ecesi`; Violet Thornwarden) ve **Ay Büyücüsü** (`ay_buyucusu`; Crescentbound Enchantress): taban sınıf `saman`, `tools/charmeshy.py` + `tools/rig/`. Yeni rig seçenekleri: `_asa` (eğri asa), `_bas` (yana dönük başı öne çevirir), `_kolayir` (eteğe yapışık eli ayırır). Becerileri `v_*` ve `y_*` (`fx.js`, `game.js` MOVES, `gen_data.py`). Başlangıç silahları **Menekşe Dal Asası** ve **Hilal Asası**.
+- **İkiz Ruh Zırhı** `zirh_ikiz` ve **İkiz Ruh Katanası** `ikiz_katana` (99. seviye, metin taşından): `tools/zirhayir.py` askıyı ve standı ayırır.
+- **Bozkurt Savaş Lordu** `kurt_lord` (92. seviye) Boss Vadisi girişinde.
+- **Beceri simgeleri:** `tools/ikon/` (3B model + kodla çizilen efekt) → `client/img/beceri/<beceri>.webp`. Yeni beceri eklenince `tarif.js` içine satır eklenir. Aynı araç `--portre` ile karakter portrelerini yazar (`client/img/portre`).
+- **Karakter oluşturma ekranı:** solda portreli liste, ortada 3B karakter, sağda tanıtım, güç çubukları ve beceriler (dokununca karakter gösterir: `lobbySkill`), altta krallık ve ad.
+
 ### 9.390 Boss Vadisi girişine Karanlık İblis Lordu ve Mantarlı Orman Devi
 - **Karanlık İblis Lordu** (`iblis_lord`, 94. seviye) ve **Mantarlı Orman Devi** (`mantar_dev`, 85. seviye) girişte iki savaş lordunun hemen arkasında durur. Boss sınırı 20 oldu, haritada 16 boss var.
 - `tools/bossmeshy.py`: `iblis` boşta duran kopuk kılıcı avuca taşır, `dev` sopanın sapını sağ ele bağlar; `paketle … mor|orman` yalnız parlayan yerleri ışıtır (ham modelde her yer parlaktı).

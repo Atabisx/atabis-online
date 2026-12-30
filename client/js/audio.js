@@ -474,6 +474,8 @@ export function skill(sk, pos) {
   if (sk.target !== 'self' && sk.target !== 'heal') play(pick('qi', 3), 0.42 * v, 0.06, sk.target === 'aoe' ? 0.85 : 1);   // Qi katmanı: asıl beceri sesinin üstüne
   if (sk.key === 'd_firtina') { stormSound(v); return; }
   if (/^f_(dans|ay|ejder|idam)$/.test(sk.key)) { warriorSound(sk.key, v); return; }
+  const es = { v_sarmasik: 'r_diken', v_spor: 'r_gul', v_nefes: 'r_gul', v_kadim: 'r_bahce', y_hilal: 'g_girdap', y_iksir: 'g_infaz', y_yildiz: 'g_orkide', y_tutulma: 'g_hukum' }[sk.key];   // Orman Ecesi ve Ay Büyücüsü
+  if (es) { (es[0] === 'r' ? roseSound : elfSound)(es, v); return; }
   if (/^r_(diken|kirbac|gul|bahce)$/.test(sk.key)) { roseSound(sk.key, v); return; }
   if (/^g_(girdap|orkide|infaz|hukum)$/.test(sk.key)) { elfSound(sk.key, v); return; }
   if (/^d_(yer|uclu|diz)$/.test(sk.key)) { fireSound(sk.key, v); return; }

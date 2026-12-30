@@ -579,24 +579,30 @@ window.__has = function (u) { try { var x = new XMLHttpRequest(); x.open('HEAD',
   <div id="charMsg" class="msg selmsg" role="alert"></div>
 </div>
 
-<!-- ===== karakter oluşturma (seçilen sınıf ortada görünür) ===== -->
+<!-- ===== karakter oluşturma: solda kahramanlar, ortada 3B karakter, sağda tanıtım ve beceriler, altta ad ===== -->
 <div id="createScreen" class="screen lobbyscr">
-  <div class="logo small logo-img" aria-hidden="true"><img src="img/orza2_logo_login.webp" alt=""></div>
-  <form id="createForm" class="slots panel glass createbox">
-    <div class="slotshead">YENİ KARAKTER</div>
-    <div id="classList" class="classes"></div>
-    <div id="classdesc"></div>
-    <div class="slotshead" style="font-size:13px;margin-top:4px">KRALLIK</div>
-    <div id="empireList" class="empires"></div>
-    <label for="charName">Karakter adı</label>
-    <input id="charName" maxlength="14" autocomplete="off" placeholder="Örn. Atabis" required>
-    <div class="row">
-      <button type="button" id="createBack" class="btn alt">Geri</button>
-      <button type="submit" class="btn">Oluştur</button>
+  <button type="button" id="createBack" class="cs-back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Karakterlere Dön</span></button>
+  <div class="logo small logo-img cs-logo" aria-hidden="true"><img src="img/orza2_logo_login.webp" alt=""></div>
+  <section class="cs-panel cs-left" aria-label="Kahramanlar">
+    <h2 class="cs-title"><span>Kahramanlar</span></h2>
+    <div id="classList" class="cs-list"></div>
+  </section>
+  <section class="cs-panel cs-right" aria-live="polite">
+    <h2 class="cs-title"><span id="newClassName"></span></h2>
+    <p id="newClassSub" class="cs-sub"></p>
+    <p id="classdesc" class="cs-desc"></p>
+    <div id="classBars" class="cs-bars"></div>
+    <p class="cs-hint">Becerileri (dokun, karakter göstersin)</p>
+    <div id="classSkills" class="cs-skills"></div>
+  </section>
+  <form id="createForm" class="cs-form">
+    <div id="empireList" class="empires cs-emp" role="group" aria-label="Krallık"></div>
+    <div class="cs-row">
+      <input id="charName" maxlength="14" autocomplete="off" placeholder="Karakter adı" aria-label="Karakter adı" required>
+      <button type="submit" class="btn big cs-go">OLUŞTUR</button>
     </div>
     <div id="createMsg" class="msg" role="alert"></div>
   </form>
-  <div class="selinfo"><b id="newClassName"></b><span id="newClassSub"></span></div>
 </div>
 
 <div id="rotate">Oynamak için telefonunu yan çevir</div>

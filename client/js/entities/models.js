@@ -78,6 +78,7 @@ export const MOB_MODELS = {
   humanity: { kind: 'skel', size: 9.0, clips: { idle: 'Btl_Std01', walk: 'Btl_Walk01', run: 'Btl_Run01', atk: ['Btl_Atk01', 'Btl_Atk02', 'Btl_Atk03', 'Btl_Atk04', 'Btl_Skl01', 'Btl_Skl02', 'Btl_Skl03', 'Btl_Skl04', 'Btl_Skl05', 'Btl_Skl06', 'Btl_Skl07', 'Btl_Skl08'], hit: 'Dmg_Hit01', die: 'Dmg_Die01', roar: 'Btl_Int01' }, walkRate: 1.0 },   // Humanity (Mir4 Kara Ejder; boss, tüm klipler)
   orman_samani: { kind: 'skel', size: 2.0, clips: { idle: 'Idle', walk: 'Walk', run: 'Walk', atk: 'Attack' }, walkRate: 1.0 },   // Orman Şamanı (evcil)
   fildisi_tarantula: { kind: 'skel', size: 4.2, clips: { idle: 'Idle', walk: 'Walk', run: 'Run', atk: ['Atk', 'Spit'], hit: 'Hit', die: 'Death', roar: 'Roar' }, walkRate: 1.1 },   // Fildişi Tarantula (Dağ Konağı Köyü): tools/spiderrig.py --fang
+  kurt_lord: { kind: 'skel', size: 4.5, clips: { idle: 'Idle', walk: 'Walk', run: 'Run', atk: ['Atk', 'Atk2'], hit: 'Hit', die: 'Death', roar: 'Roar' }, walkRate: 1.0, atkMax: 1.6 },   // Bozkurt Savaş Lordu (Boss Vadisi girişi): tools/bossmeshy.py
   iblis_lord: { kind: 'skel', size: 4.7, clips: { idle: 'Idle', walk: 'Walk', run: 'Run', atk: ['Atk', 'Atk2'], hit: 'Hit', die: 'Death', roar: 'Roar' }, walkRate: 1.0, atkMax: 1.75 },   // Karanlık İblis Lordu (Boss Vadisi girişi): tools/bossmeshy.py
   mantar_dev: { kind: 'skel', size: 5.4, clips: { idle: 'Idle', walk: 'Walk', run: 'Run', atk: ['Atk', 'Atk2'], hit: 'Hit', die: 'Death', roar: 'Roar' }, walkRate: 1.0, atkMax: 1.6 },   // Mantarlı Orman Devi (Boss Vadisi girişi): tools/bossmeshy.py
   kafatasi_lord: { kind: 'skel', size: 4.0, clips: { idle: 'Idle', walk: 'Walk', run: 'Run', atk: ['Atk', 'Atk2'], hit: 'Hit', die: 'Death', roar: 'Roar' }, walkRate: 1.0, atkMax: 1.6 },   // Kafatası Savaş Lordu (Boss Vadisi girişi): tools/bossmeshy.py
@@ -652,6 +653,7 @@ export function attachMountModel(v, kind = 'at') {
 // grip: tutma yerinin yüksekliği (modelin boyuna oranı); len: oyundaki toplam boy (m)
 export const ITEM_MODELS = {
   lav_kilic: { grip: 0.13, len: 1.2 },
+  menekse_asa: { grip: 0.45, len: 1.75, center: true }, ikiz_katana: { grip: 0.1, len: 1.45, center: true },   // Orman Ecesi'nin asası (tools/charmeshy.py), İkiz Ruh Katanası (tools/zirhayir.py)
   diken_asa: { grip: 0.42, len: 1.65, center: true },   // Diken Kraliçesi'nin kendi asası (tools/charmeshy.py)
   daelithra_kilic: { grip: 0.1, len: 1.5, center: true },
   golge_hancer: { grip: 0.24, len: 0.62, center: false },   // Gölge Elf'in kendi eğri hançeri (tools/posechar.py --weapon)
@@ -725,7 +727,7 @@ export const ITEM_MODELS = {
   zirh_kemik: { armor: true, fit: 0.6, y: 0 }, zirh_paladin: { armor: true, fit: 0.6, y: 0 }, zirh_altin_pul: { armor: true, fit: 0.6, y: 0 },
   zirh_kizil_pul: { armor: true, fit: 0.6, y: 0 }, zirh_agir_plaka: { armor: true, fit: 0.75, y: 0 }, kostum_usak: { armor: true, fit: 0.7, y: 0 }, kostum_forma: { armor: true, fit: 0.7, y: 0 }, kostum_tisort: { armor: true, fit: 0.7, y: 0 }, kostum_suikast: { armor: true, fit: 0.75, y: 0 }, kostum_forma_mavi: { armor: true, fit: 0.7, y: 0 },
   zirh_ejderderi: { armor: true, fit: 0.6, y: 0 },
-  zirh_fang: { armor: true, fit: 0.75, y: 0 }, zirh_nobetci: { armor: true, fit: 0.75, y: 0 }, zirh_simsek: { armor: true, fit: 0.75, y: 0 }, zirh_azur: { armor: true, fit: 0.75, y: 0 }, zirh_lav: { armor: true, fit: 0.7, y: 0 }, zirh_hacli: { armor: true, fit: 0.75, y: 0 }, zirh_buyucu: { armor: true, fit: 0.75, y: 0 }, zirh_kizilhac: { armor: true, fit: 0.75, y: 0 }, zirh_kanli: { armor: true, fit: 0.75, y: 0 }, zirh_alev: { armor: true, fit: 0.75, y: 0 }, zirh_samuray: { armor: true, fit: 0.75, y: 0 }, zirh_gece: { armor: true, fit: 0.75, y: 0 },   // tools/armorwear.py
+  zirh_fang: { armor: true, fit: 0.75, y: 0 }, zirh_nobetci: { armor: true, fit: 0.75, y: 0 }, zirh_simsek: { armor: true, fit: 0.75, y: 0 }, zirh_azur: { armor: true, fit: 0.75, y: 0 }, zirh_lav: { armor: true, fit: 0.7, y: 0 }, zirh_hacli: { armor: true, fit: 0.75, y: 0 }, zirh_buyucu: { armor: true, fit: 0.75, y: 0 }, zirh_kizilhac: { armor: true, fit: 0.75, y: 0 }, zirh_kanli: { armor: true, fit: 0.75, y: 0 }, zirh_alev: { armor: true, fit: 0.75, y: 0 }, zirh_samuray: { armor: true, fit: 0.75, y: 0 }, zirh_gece: { armor: true, fit: 0.75, y: 0 }, zirh_ikiz: { armor: true, fit: 0.75, y: 0 },   // tools/armorwear.py
   zirh_yildiz: { armor: true, fit: 0.75, y: 0 }, zirh_auric: { armor: true, fit: 0.75, y: 0 }, zirh_altin_paladin: { armor: true, fit: 0.75, y: 0 }, zirh_ejderplaka: { armor: true, fit: 0.75, y: 0 },
   // kullanıcının silah takımları (Ayaz Sv. 80, Magma Sv. 90) ve Ejderarması Savaş Çekici (Sv. 100)
   ayaz_kilic: { grip: 0.1, len: 1.15, center: true }, magma_kilic: { grip: 0.1, len: 1.15, center: true },

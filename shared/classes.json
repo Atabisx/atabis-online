@@ -150,5 +150,27 @@
     "color": "#d00828",
     "startWeapon": "sword0",
     "base": "sura"
+  },
+  "orman_ecesi": {
+    "name": "Orman Ecesi",
+    "desc": "Ormanın ak saçlı ecesi. Menekşe sarmaşıklarıyla sarar, zehirli mantarlar patlatır, düşmanın canını kendine akıtır ve kadim ağacı uyandırır.",
+    "hp": 175,
+    "mp": 140,
+    "atk": 0.94,
+    "def": 4,
+    "color": "#a05cff",
+    "startWeapon": "staff0",
+    "base": "saman"
+  },
+  "ay_buyucusu": {
+    "name": "Ay Büyücüsü",
+    "desc": "Lila saçlı simyacı. Ay hilalleri savurur, üç renk iksir bombası atar, gökten yıldız yağdırır ve ayı karartıp düşmanın üstüne indirir.",
+    "hp": 160,
+    "mp": 150,
+    "atk": 0.98,
+    "def": 3,
+    "color": "#8fb8ff",
+    "startWeapon": "staff0",
+    "base": "saman"
   }
 }

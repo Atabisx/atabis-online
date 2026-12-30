@@ -673,6 +673,8 @@ const CHAR_MODELS = {
   imparatorice: { url: 'models/chars/imparatorice.glb', k: 0.235 },   // Uçurum İmparatoriçesi: Büyücü sınıfının görünümü                    // Boşluk Hükümdarı (mor portal halkalı, dikenli siyah zırhlı kral; kılıcı kesildi)
   paladin: { url: 'models/chars/paladin.glb', k: 1.0 },   // Paladin (Stylized Paladin): Şövalye tabanlı görünüm; tools/fbx2glb.py(DUMP) + prims2atlas.py + glbrig.py (tools/rig/paladin.json)
   diken_kralice: { url: 'models/chars/diken_kralice.glb', k: 1.0, noParts: true, headUp: 25 },   // Diken Kraliçesi (Neon Thorn Empress): Büyücü tabanlı görünüm; tools/charmeshy.py (tools/rig/diken_kralice.json). noParts: elbisesinin üstüne zırh plakası takılmaz; headUp: baş kaç derece doğrultulur (yere bakmasın)
+  orman_ecesi: { url: 'models/chars/orman_ecesi.glb', k: 1.0, noParts: true },   // Orman Ecesi (Violet Thornwarden): becerileri v_*, asası menekse_asa; tools/charmeshy.py (tools/rig/orman_ecesi.json)
+  ay_buyucusu: { url: 'models/chars/ay_buyucusu.glb', k: 1.0, noParts: true },   // Ay Büyücüsü (Crescentbound Enchantress): becerileri y_*; tools/charmeshy.py (tools/rig/ay_buyucusu.json)
   nurcan: { url: 'models/chars/nurcan.glb', k: 1.0, noParts: true, headUp: 6 },   // Nurcan (Dark Thorn Queen Ultra): kendi becerileri r_*; tools/charmeshy.py (tools/rig/nurcan.json)
   elf_golge: { url: 'models/chars/elf_golge.glb', k: 1.0, noParts: true, headUp: 18 },   // Gölge Elfi (Elf Assassin): Suikastçı tabanlı görünüm; tools/posechar.py (tools/rig/elf_golge.json)
   daelithra: { url: 'models/chars/daelithra.glb', k: 1.05 },   // Daelithra (şeytan kız): Suikastçı tabanlı görünüm; tools/objatlas2glb.py + glbrig.py (tools/rig/daelithra.json)
@@ -1564,7 +1566,7 @@ function createPlayer(p) {
     const model = SkeletonUtils.clone(cm ? cm.scene : gltf.scene);
     obj.calib = cm ? cm.calib : calib;
     obj.custom = !!cm; obj.charCfg = cm ? cm.cfg : null; obj.skin = (p.look && p.look.skin) || null;
-    if (obj.skin === 'elf_golge') fx.preloadElf();   // beceri modelleri (pençe, çiçek, balta) önceden iner
+    fx.preloadSkin(obj.skin);   // beceri modelleri (pençe, çiçek, balta) önceden iner
     model.traverse((o) => {
       if (o.isBone) obj.boneMap[o.name] = o;
       if (o.isMesh) {
@@ -2026,6 +2028,15 @@ const MOVES = {
   } },
   // Gölge Elfi (fx.js g_* ve sunucu hits ile aynı zamanlama)
   // Nurcan (fx.js r_* ve sunucu hits ile aynı zamanlama)
+  // Orman Ecesi ve Ay Büyücüsü (fx.js v_* / y_* ve sunucu hits ile aynı zamanlama)
+  v_sarmasik: { dur: 1.75, cast: 'rdiken', fn: (t) => ({ yaw: 0, y: 0.2 * Math.sin(Math.PI * clamp01(t / 0.3)) + 0.4 * Math.sin(Math.PI * clamp01((t - 0.85) / 0.35)), pitch: 0.15 * Math.sin(Math.PI * clamp01((t - 1.05) / 0.5)), fwd: 0 }) },
+  v_spor: { dur: 2.0, cast: 'gorkide', fn: (t) => ({ yaw: 0, y: 0.05 * Math.sin(t * 6), pitch: 0, fwd: -0.3 * _sm((t - 1.35) / 0.25) * (1 - _sm((t - 1.7) / 0.2)) }) },
+  v_nefes: { dur: 2.2, cast: 'rdiken', fn: (t) => ({ yaw: Math.PI * 2 * _sm((t - 0.3) / 1.4), y: 0.9 * _sm((t - 0.1) / 0.5) * (1 - _sm((t - 1.7) / 0.2)) + 0.05 * Math.sin(t * 6), pitch: 0, fwd: 0 }) },
+  v_kadim: { dur: 3.0, cast: 'ghukum', fn: (t) => ({ yaw: 0, y: 1.6 * _sm((t - 0.3) / 0.8) * (1 - Math.pow(clamp01((t - 2.25) / 0.25), 2)) + 0.06 * Math.sin(t * 5), pitch: 0, fwd: -0.6 * _sm((t - 0.2) / 0.6) * (1 - _sm((t - 2.4) / 0.4)) }) },
+  y_hilal: { dur: 1.6, cast: 'gorkide', fn: (t) => ({ yaw: 0.5 * Math.sin(Math.PI * clamp01((t - 0.25) / 0.25)) - 0.5 * Math.sin(Math.PI * clamp01((t - 0.55) / 0.25)) + Math.PI * 2 * _sm((t - 0.72) / 0.32), y: 0.35 * Math.sin(Math.PI * clamp01((t - 0.7) / 0.4)), pitch: 0, fwd: 0 }) },
+  y_iksir: { dur: 1.8, combos: [[0.1, 0], [0.36, 1], [0.62, 2]], fn: (t) => ({ yaw: 0, y: 0.3 * Math.sin(Math.PI * clamp01((t - 0.55) / 0.3)), pitch: 0, fwd: -0.5 * _sm((t - 1.1) / 0.3) * (1 - _sm((t - 1.55) / 0.2)) }) },
+  y_yildiz: { dur: 2.3, cast: 'gorkide', fn: (t) => ({ yaw: 0, y: 0.7 * _sm((t - 0.1) / 0.5) * (1 - _sm((t - 1.85) / 0.2)) + 0.05 * Math.sin(t * 5), pitch: 0, fwd: 0 }) },
+  y_tutulma: { dur: 3.1, cast: 'ghukum', fn: (t) => ({ yaw: 0, y: 2.2 * _sm((t - 0.3) / 0.8) * (1 - Math.pow(clamp01((t - 2.35) / 0.25), 2)) + 0.08 * Math.sin(t * 5), pitch: 0, fwd: -0.8 * _sm((t - 0.2) / 0.6) * (1 - _sm((t - 2.5) / 0.4)) }) },
   r_diken: { dur: 1.7, cast: 'rdiken', fn: (t) => ({ yaw: 0, y: 0.25 * Math.sin(Math.PI * clamp01(t / 0.3)) + 0.5 * Math.sin(Math.PI * clamp01((t - 0.8) / 0.35)), pitch: 0.18 * Math.sin(Math.PI * clamp01((t - 1.0) / 0.5)), fwd: 0.3 * _sm(t / 0.3) * (1 - _sm((t - 1.35) / 0.3)) }) },
   r_kirbac: { dur: 1.75, combos: [[0.08, 0], [0.32, 1], [0.6, 2]], fn: (t) => ({ yaw: Math.PI * 2 * (_sm((t - 0.1) / 0.5) + _sm((t - 0.6) / 0.6)), y: 0.8 * Math.sin(Math.PI * clamp01((t - 0.9) / 0.4)) - 0.2 * Math.sin(Math.PI * clamp01((t - 1.3) / 0.3)), pitch: 0, fwd: 0 }) },
   r_gul: { dur: 2.2, cast: 'gorkide', fn: (t) => ({ yaw: 0, y: 0.35 * _sm((t - 0.1) / 0.4) * (1 - _sm((t - 1.85) / 0.2)) + 0.04 * Math.sin(t * 6), pitch: 0, fwd: -0.35 * _sm((t - 1.45) / 0.35) * (1 - _sm((t - 1.95) / 0.2)) }) },
@@ -3003,8 +3014,8 @@ const MOUNT_ICON_POSE = { ry: -1.05, rx: 0.12 };
 const ICON_POSE = { pet: { ry: 0.45, rx: 0.06 }, weapon: { rz: -0.8, ry: 0.35 }, armor: { ry: 0.45, rx: 0.08 }, helmet: { ry: 0.65, rx: 0.1 }, shield: { ry: 0.35, rx: 0.05 }, shoes: { ry: 0.55, rx: 0.2 },
   bracelet: { ry: 0.3 }, earring: { ry: 0.4 }, necklace: { ry: 0.25, rx: 0.1 }, wings: { ry: 0.25, rx: 0.15 }, potion: { ry: 0.3, rx: 0.1, light: 2.6, zoom: 1.15 }, fish: { ry: 0.5 }, gem: { rx: 0.5 }, use: { ry: 0.5, rx: 0.15 }, stone: { rx: 0.4, ry: 0.3 }, material: { rx: 0.3, ry: 0.4 } };
 const KRISTAL_RUH = /^ruh_(yasam|cehennem|kale|azur|mavi_prizma|elmas|bosluk|buzul|altin_prizma)/;   // kullanıcının kristal modelleri: kendi dokusuyla ışır
-const KOYU_ZIRH = /^zirh_(fang|nobetci|simsek|azur|lav|hacli|buyucu|kizilhac|kanli|alev|samuray|gece)$/;   // koyu dokulu zırhlar simgede aydınlatılır
-const iconPose = (d) => (/^ruh_elmas/.test(d.model || '') ? { ry: 0.3, rx: 0.55, light: 1.3, zoom: 1.5 } : KRISTAL_RUH.test(d.model || '') ? { ry: 0.3, rx: 0.08, light: 1.3, zoom: 1.25 } : d.model === 'iksir_mucevher_kalp' ? { ...ICON_POSE.potion, light: 0.95 } : /^iksir_/.test(d.model || '') ? ICON_POSE.potion : KOYU_ZIRH.test(d.model || '') ? { ...ICON_POSE.armor, light: d.model === 'zirh_hacli' ? 6 : 2.8 } : /^(firtina_|kan_yasi|tutulma_kilic)/.test(d.model || '') ? { ...ICON_POSE.weapon, light: 2.6 } : ICON_POSE[d.slot]);   // siyah metal şişe fazla ışıkta grileşir
+const KOYU_ZIRH = /^zirh_(fang|nobetci|simsek|azur|lav|hacli|buyucu|kizilhac|kanli|alev|samuray|gece|ikiz)$/;   // koyu dokulu zırhlar simgede aydınlatılır
+const iconPose = (d) => (/^ruh_elmas/.test(d.model || '') ? { ry: 0.3, rx: 0.55, light: 1.3, zoom: 1.5 } : KRISTAL_RUH.test(d.model || '') ? { ry: 0.3, rx: 0.08, light: 1.3, zoom: 1.25 } : d.model === 'iksir_mucevher_kalp' ? { ...ICON_POSE.potion, light: 0.95 } : /^iksir_/.test(d.model || '') ? ICON_POSE.potion : KOYU_ZIRH.test(d.model || '') ? { ...ICON_POSE.armor, light: d.model === 'zirh_hacli' ? 6 : 2.8 } : /^(firtina_|kan_yasi|tutulma_kilic|ikiz_katana)/.test(d.model || '') ? { ...ICON_POSE.weapon, light: 2.6 } : ICON_POSE[d.slot]);   // siyah metal şişe fazla ışıkta grileşir
 function itemIcon(key, def, size = 26, slot) {
   if (def && key) {
     const b = iconBuilder(key, def);
@@ -3661,7 +3672,7 @@ function renderSkillbar() {
     const col = skColor(sk, lv);
     const hk = list.indexOf(sk) + 1;
     return `<button class="skb${lv ? ' ready' : ' locked'}${fx.masteryOf(lv) ? ' m' + fx.masteryOf(lv) : ''}" data-sk="${sk.key}" aria-label="${esc(sk.name)}" style="--c:${col};--c2:${lighten(col, 0.45)}">` +
-      `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg>` +
+      `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg><img class="ski" src="img/beceri/${sk.key}.webp" alt="" draggable="false" onerror="this.remove()">` +
       `<span class="cd" id="cd_${sk.key}"></span><span class="cdt" id="cdt_${sk.key}"></span>` +
       `<span class="kb">${hk}</span>` + (lv ? `<span class="lv">${skLabel(lv)}</span><span class="mp">${mp}</span>` : '') + '</button>';
   }).join('') + (pages > 1 ? `<button class="skpage" id="skPage" aria-label="Beceri sayfası">${skPage + 1}/${pages}<small class="kb2">Tab</small></button>` : '');
@@ -3674,7 +3685,7 @@ function renderSkillWin() {
     const lv = skillState.levels[sk.key] || 0;
     const mp = sk.mp + sk.mpLv * Math.max(0, lv - 1);
     const can = myLevel >= skillState.unlock && skillState.points > 0 && lv < 20;
-    return `<div class="sk-row"><span class="badge" style="color:${skColor(sk, lv)}">${lv ? skLabel(lv) : '–'}</span><span class="grow"><b>${esc(sk.name)}</b><br><small>${esc(sk.desc)}</small><br><small>Mana ${mp} · Bekleme ${sk.cd} sn</small></span><button data-up="${sk.key}" ${can ? '' : 'disabled'} aria-label="${esc(sk.name)} seviyesini artır">+</button></div>`;
+    return `<div class="sk-row"><img class="skwi" src="img/beceri/${sk.key}.webp" alt="" width="46" height="46" onerror="this.remove()"><span class="badge" style="color:${skColor(sk, lv)}">${lv ? skLabel(lv) : '–'}</span><span class="grow"><b>${esc(sk.name)}</b><br><small>${esc(sk.desc)}</small><br><small>Mana ${mp} · Bekleme ${sk.cd} sn</small></span><button data-up="${sk.key}" ${can ? '' : 'disabled'} aria-label="${esc(sk.name)} seviyesini artır">+</button></div>`;
   }).join('');
 }
 skillbarEl.addEventListener('pointerdown', (e) => {
@@ -4133,7 +4144,7 @@ function treantCastFx(c) {
   const m = mobs[c.id]; if (m) m.tr = { kind: c.kind, t0: performance.now(), D: c.delay };
   const pos = m ? m.v.root.position : { x: c.x, z: c.z };
   const sm = m && m.def && m.def.style && m.def.style.model;
-  if (c.kind === 'punch' && m && !m.v.treantFists && !(m.def.style && m.def.style.fireSlam) && sm !== 'orumcek' && sm !== 'mantar' && sm !== 'zumrut_orumcek' && sm !== 'kurt_orumcek' && sm !== 'fildisi_tarantula' && sm !== 'ates_akrebi' && sm !== 'dev_domuz' && sm !== 'kafatasi_lord' && sm !== 'gece_lord' && sm !== 'iblis_lord' && sm !== 'mantar_dev' && (makeSlamRig(m.v.root) || makeSlamRig(m.v.root, true))) { slamStrike(c, m, pos); return; }
+  if (c.kind === 'punch' && m && !m.v.treantFists && !(m.def.style && m.def.style.fireSlam) && sm !== 'orumcek' && sm !== 'mantar' && sm !== 'zumrut_orumcek' && sm !== 'kurt_orumcek' && sm !== 'fildisi_tarantula' && sm !== 'ates_akrebi' && sm !== 'dev_domuz' && sm !== 'kafatasi_lord' && sm !== 'gece_lord' && sm !== 'iblis_lord' && sm !== 'mantar_dev' && sm !== 'kurt_lord' && (makeSlamRig(m.v.root) || makeSlamRig(m.v.root, true))) { slamStrike(c, m, pos); return; }
   if ((sm === 'mantar' || sm === 'zumrut_orumcek' || sm === 'kurt_orumcek' || sm === 'fildisi_tarantula') && c.th === 'poison') { poisonCast(c, m, pos); return; }
   if (sm === 'dragona' && c.kind !== 'punch') { poisonCast(c, m, pos); return; }   // Dragona: yumruk eliyle, diğer yetenekler ağzından zehir
   if (sm === 'orumcek' && c.kind === 'punch') { clawStrike(c, m, pos); return; }
@@ -4179,7 +4190,7 @@ function treantCastFx(c) {
     sfx.hit('stone', false, pos);
   }
 }
-const SWORD_BOSS = { kafatasi_lord: ['#ff5a2a', '#ffb08a'], gece_lord: ['#7a3aff', '#b08aff'], iblis_lord: ['#c02aff', '#f08aff'], mantar_dev: ['#7a9a3a', '#c8e07a'] };   // [darbe, dalga] rengi
+const SWORD_BOSS = { kafatasi_lord: ['#ff5a2a', '#ffb08a'], gece_lord: ['#7a3aff', '#b08aff'], iblis_lord: ['#c02aff', '#f08aff'], mantar_dev: ['#7a9a3a', '#c8e07a'], kurt_lord: ['#ff8a2a', '#bfe0ff'] };   // [darbe, dalga] rengi
 const _easeO = (u) => 1 - (1 - u) * (1 - u);
 // ---- Mantar Muhafızı: ağzından yeşil zehir ----
 const POISON = ['#7dff3a', '#9aff5a', '#4fe02a'];
@@ -5099,7 +5110,7 @@ export function lobbyMode(mode) {
   fx.setBright(false);
   scene.fog = new THREE.Fog('#0a0508', 22, 95);
   camera.far = 1700; camera.updateProjectionMatrix();
-  hemi.intensity = 0.35; sun.intensity = 0.45;
+  hemi.intensity = mode === 'select' ? 0.8 : 0.35; sun.intensity = 0.45; if (lobby.st.spot) lobby.st.spot.color.set(mode === 'select' ? '#fff4ea' : '#ffe2b0');   // seçimde renkler doğru görünsün
   sun.position.set(-10, 20, 8); sun.target.position.set(0, 0, 0);
   if (lobby.mode === 'off') lobby.t = 0;
   lobby.mode = mode;
@@ -5217,26 +5228,28 @@ export async function lobbyShowChar(c) {
   lobbyFlourish(true);
 }
 // seçilen karakter gösteri yapar (Metin2 gibi): ışık sütununda belirir, selam, vuruşlar, sınıfına özel beceriler; durunca kendi kendine devam eder
-const LOBBY_SKILLS = { nurcan: [3, 0, 2, 1], elf_golge: [3, 0, 1, 2], paladin: [0, 1, 2, 3], daelithra: [3, 0, 1, 2], savasci: [1, 0, 3], ninja: [2, 0, 1], sura: [2, 0, 3], saman: [2, 1, 3], okcu: [2, 0, 3], elf: [0, 1, 2, 3], imparatorice: [0, 2, 1, 3] };
+const LOBBY_SKILLS = { orman_ecesi: [3, 0, 1, 2], ay_buyucusu: [3, 0, 2, 1], nurcan: [3, 0, 2, 1], elf_golge: [3, 0, 1, 2], paladin: [0, 1, 2, 3], daelithra: [3, 0, 1, 2], savasci: [1, 0, 3], ninja: [2, 0, 1], sura: [2, 0, 3], saman: [2, 1, 3], okcu: [2, 0, 3], elf: [0, 1, 2, 3], imparatorice: [0, 2, 1, 3] };
 function lobbyFlourish(appear) {
   const o = lobby.char; if (!o) return;
   const lk = (o.look && o.look.skin) || o.cls, list = SKILLS[lk] || SKILLS[o.cls] || [], order = LOBBY_SKILLS[lk] || LOBBY_SKILLS[o.cls] || [1, 0];
-  const sk = lobby.lineOn ? (list[0] || list[1]) : (list[order[(lobby.skIdx = ((lobby.skIdx || 0) + (appear ? 0 : 1))) % order.length]] || list[1] || list[0]);
+  const fsk = lobby.forceSk != null ? list[lobby.forceSk] : null; lobby.forceSk = null;
+  const sk = fsk || (lobby.lineOn ? (list[0] || list[1]) : (list[order[(lobby.skIdx = ((lobby.skIdx || 0) + (appear ? 0 : 1))) % order.length]] || list[1] || list[0]));
   const now = lobby.t;
   lobby.show = [];
   lobby.nextShow = now + 99;
   const at = (dt, f) => lobby.show.push([now + dt, f]);
   if (appear) at(0, () => { fx.levelUp(o); sfx.levelUp(); });
-  const hits = o.cls === 'saman' || o.cls === 'okcu' ? 1 : 3;     // şaman ve okçu önce tek hamle yapar
+  const hits = fsk ? 0 : o.cls === 'saman' || o.cls === 'okcu' ? 1 : 3;     // şaman ve okçu önce tek hamle yapar
   for (let k = 0; k < hits; k++) at((appear ? 0.8 : 0.3) + k * 0.42, () => {
     o.swingT = SWING_T; o.combo = k; o.slashT = 0.3;
     sfx.swing(o.cls, o.group.position, k); if (k === hits - 1) sfx.shout(o.cls, true);
   });
-  const tSkill = (appear ? 0.8 : 0.3) + hits * 0.42 + 0.35;
+  const tSkill = fsk ? 0.05 : (appear ? 0.8 : 0.3) + hits * 0.42 + 0.35;
   if (sk) at(tSkill, () => {
+    const lsk = !(sk.radius > 3.2) ? sk : { ...sk, radius: 2.8, ahead: -1.4 };   // kamera yakın: dev efektler küçülür ve karakterin arkasında açılır
     const fa = o.ry - FACE_OFFSET, self = sk.target === 'self' || sk.target === 'heal', px = o.group.position.x, pz = o.group.position.z;
-    const tg = self ? [{ x: px, y: 0.9, z: pz, obj: o }] : [{ x: px + Math.sin(fa) * 3, y: 0.9, z: pz + Math.cos(fa) * 3 }];
-    try { fx.playSkill(sk, { caster: o, from: { x: px, z: pz }, facing: fa, targets: tg, lv: 18 + (lobby.skIdx % 3) * 0.01 }); } catch (e) { console.warn(e); }
+    const tg = self ? [{ x: px, y: 0.9, z: pz, obj: o }] : [{ x: px + Math.sin(fa) * (lsk === sk ? 3 : -1.8), y: 0.9, z: pz + Math.cos(fa) * (lsk === sk ? 3 : -1.8) }];
+    try { fx.playSkill(lsk, { caster: o, from: { x: px, z: pz }, facing: fa, targets: tg, lv: 18 + (lobby.skIdx % 3) * 0.01 }); } catch (e) { console.warn(e); }
     startMove(o, sk);
     sfx.skill(sk, o.group.position);
     lobby.nextShow = lobby.t + 5.5;       // gösteri bitince birkaç saniye bekleyip sıradaki beceriyle tekrar
@@ -5269,7 +5282,7 @@ function pedFade() {   // ışık sütunu yukarı doğru silinir
   const cv = document.createElement('canvas'); cv.width = 4; cv.height = 64; const cx = cv.getContext('2d'), g = cx.createLinearGradient(0, 64, 0, 0); g.addColorStop(0, '#fff'); g.addColorStop(1, '#000'); cx.fillStyle = g; cx.fillRect(0, 0, 4, 64);
   return (pedFade.t = new THREE.CanvasTexture(cv));
 }
-const PED_COL = { nurcan: '#ff1f3a', diken_kralice: '#ff2a55', elf_golge: '#e0c890', savasci: '#ff9a2a', ninja: '#ff3030', imparatorice: '#ffe08a', daelithra: '#ff3a6a', paladin: '#ffd25a', saman: '#4aff6a', sura: '#b46bff', okcu: '#ff7a2a', elf: '#9a5cff' };
+const PED_COL = { orman_ecesi: '#a05cff', ay_buyucusu: '#8fb8ff', nurcan: '#ff1f3a', diken_kralice: '#ff2a55', elf_golge: '#e0c890', savasci: '#ff9a2a', ninja: '#ff3030', imparatorice: '#ffe08a', daelithra: '#ff3a6a', paladin: '#ffd25a', saman: '#4aff6a', sura: '#b46bff', okcu: '#ff7a2a', elf: '#9a5cff' };
 function runeTex() {
   if (runeTex.t) return runeTex.t;
   const cv = document.createElement('canvas'); cv.width = cv.height = 256; const x = cv.getContext('2d'), c = 128;
@@ -5428,6 +5441,7 @@ function lineUpdate(dt) {
   }
 }
 export function lobbyRotate(dx) { lobby.yaw += dx * 0.01; }
+export function lobbySkill(i) { lobby.forceSk = i; lobbyFlourish(false); }   // karakter ekranında dokunulan beceriyi gösterir
 export function lobbyReplay() { lobbyFlourish(false); }
 function lobbyUpdate(dt) {
   lobby.t += dt;
@@ -5452,8 +5466,8 @@ function lobbyUpdate(dt) {
     stageKeep(true);
     // karakter ekranın ortasında; telefon dikeyse biraz daha uzaktan
     const portrait = camera.aspect < 1, far = portrait ? 1.5 : 1;
-    camera.position.set(Math.sin(lobby.t * 0.25) * 0.4, 2.3 * far, 6.6 * far);
-    camera.lookAt(0, portrait ? 0.55 : 1.75, 0);   // dikeyde karakter üst yarıda, liste altta
+    camera.position.set(Math.sin(lobby.t * 0.25) * 0.4, 2.1 * far, 5.3 * far);
+    camera.lookAt(0, portrait ? 0.1 : 1.42, 0);   // dikeyde karakter üst yarıda, liste altta
   }
 }
 
