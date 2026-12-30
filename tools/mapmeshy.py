@@ -10,7 +10,7 @@ from scipy import ndimage
 Image.MAX_IMAGE_PIXELS = None
 ap = argparse.ArgumentParser(); ap.add_argument('src'); ap.add_argument('out'); ap.add_argument('--scale', type=float, default=60); ap.add_argument('--grid', type=int, default=6)
 ap.add_argument('--lod0', type=int, default=1000000); ap.add_argument('--lod1', type=int, default=250000); ap.add_argument('--seed', default='0,18'); ap.add_argument('--cell', type=float, default=0.4)
-ap.add_argument('--step', type=float, default=0.32); ap.add_argument('--clear', type=float, default=1.8); ap.add_argument('--png', default='')
+ap.add_argument('--step', type=float, default=0.32); ap.add_argument('--clear', type=float, default=1.8); ap.add_argument('--png', default=''); ap.add_argument('--wall', action='store_true', help='düz haritada da direk, çubuk gibi ince parçalar engel olur')
 ap.add_argument('--bridge', action='append', default=[], help='x0,z0,y0,x1,z1,y1,en (m): modeldeki korkuluğun kapattığı geçiş')
 ap.add_argument('--far', type=int, default=0, help='uzak hal bütün modelden serbest sadeleşir (çok hafif; köy içindeki yapı için)'); ap.add_argument('--tex', type=int, default=4096); ap.add_argument('--base', type=float, default=None, help='yükseltilmiş arena: çevre arazi modelin bu y düzeyinde, yalnız üstü yürünür'); ap.add_argument('--ground', type=float, default=None, help='modelin y düzeyi: çevre arazi bu düzeyde, modelin boş yerleri de yürünür'); a = ap.parse_args(); here = os.path.dirname(os.path.abspath(__file__))
 b = open(a.src, 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; j = json.loads(b[20:20 + n]); o = 28 + n
@@ -91,10 +91,10 @@ sx, sz = a.seed.split(',')
 subprocess.run([f'{td}/walkgrid', td + '/t', td + '/g', *map(str, (nx, nz, x0, z0, a.cell, sx, sz, a.step, a.clear)), *[x for q in a.bridge for x in q.split(',')]], check=True)
 R = np.fromfile(td + '/g', 'f4').reshape(nx, nz); ok = np.isfinite(R)
 ok2 = ndimage.binary_opening(ndimage.binary_closing(ok, iterations=1), iterations=1)            # tek hücrelik gürültü
-if a.ground is not None or a.base is not None:   # açık yapılar: ince duvar, kafes, korkuluk (yerden 0,45-1,6 m) ve basamaksız yükselti engeldir
+if a.wall or a.ground is not None or a.base is not None:   # açık yapılar: ince duvar, kafes, korkuluk (yerden 0,45-1,6 m) ve basamaksız yükselti engeldir
     v = W[T0]; e1, e2 = v[:, 1] - v[:, 0], v[:, 2] - v[:, 0]; n_ = np.cross(e1, e2); l_ = np.linalg.norm(n_, axis=1); m_ = np.abs(n_[:, 1]) < .6 * l_; v = v[m_]; q_ = np.concatenate([v.mean(1), v.reshape(-1, 3), (v[:, 0] + v[:, 1]) / 2, (v[:, 1] + v[:, 2]) / 2, (v[:, 0] + v[:, 2]) / 2])
     i_ = ((q_[:, 0] - x0) / a.cell).astype(int); j_ = ((q_[:, 2] - z0) / a.cell).astype(int); dy = q_[:, 1] - np.where(ok, R, 1e9)[i_, j_]; hit = (dy > .45) & (dy < 1.6); wall = np.zeros((nx, nz), int); np.add.at(wall, (i_[hit], j_[hit]), 1); jump = np.zeros((nx, nz), bool); R0 = np.where(ok, R, 1e6)
-    for ax in (0, 1):
+    for ax in () if a.wall else (0, 1):
         d_ = np.abs(np.diff(R0, axis=ax)) > .75; jump |= np.pad(d_, [(0, 1), (0, 0)] if ax == 0 else [(0, 0), (0, 1)]) | np.pad(d_, [(1, 0), (0, 0)] if ax == 0 else [(0, 0), (1, 0)])
     ok2 = ok & (wall < 3) & ~jump; gx, gz = x0 + (np.arange(nx) + .5)[:, None] * a.cell, z0 + (np.arange(nz) + .5)[None] * a.cell
     for q in a.bridge:   # merdiven ve kapı: açık bırakılır

@@ -1398,6 +1398,12 @@ if __name__ == '__main__':
                  'bounds': [-14, 64], 'spawns': [], 'bosses': ['sakura_ejder'], 'bossSpots': [[27.5, 29]], 'hunt': [27.5, 31.5, 25], 'stoneDrops': [], 'stones': 0, 'spawn': [25.6, 55.5],
                  'keepOut': [[-12, -18, 62, 68]], 'portals': [{'to': 0, 'x': 27.6, 'z': -4.6}],
                  'model': {'file': 'sakura_tapinak', 'chunks': 'sakura_tapinak/manifest.json', 'scale': 42, 'x': 25, 'z': 25, 'noSkirt': True}})
+    # Kızıl Enginlik (kullanıcının Crimson Expanse modeli): kanyonla çevrili kum ovası, metal harabeler. 1 birim = 80 m (tools/mapmeshy.py --scale 80 --seed 0,17 --clear 2.4 --wall)
+    maps.append({'id': len(maps), 'name': 'Kızıl Enginlik', 'minLevel': 70, 'theme': 'kizil_enginlik', 'village': False, 'tpOk': True, 'noRoad': True, 'tier': 5, 'seed': 6464,
+                 'bounds': [-52, 102], 'spawns': [{'mob': 'kumakrep', 'count': 14}, {'mob': 'colkurt', 'count': 14}], 'bosses': ['ates_akrebi'] * 2, 'bossSpots': [[24, 2], [26, -20]], 'stoneDrops': [], 'stones': 0,
+                 'spawn': [34, 58], 'noSpawn': [[34, 58, 13], [26, -42, 9]], 'keepOut': [[-60, -60, 110, 110]], 'portals': [{'to': 0, 'x': 26, 'z': -42}],
+                 'grid': True, 'tpGate': [42.5, 53, -0.9, 0.4], 'npcList': [{'kind': 'teleport', 'name': 'Işınlayıcı', 'x': 40, 'z': 59}],
+                 'model': {'file': 'kizil_enginlik', 'chunks': 'kizil_enginlik/manifest.json', 'scale': 80, 'x': 25, 'z': 25, 'noSkirt': True}})
     # Dağ Konağı, Atabis Köyü'nde: güney yolunun ucunda, kapısı meydana bakar (hafif sürüm: tools/mapmeshy.py --far 70000 --tex 2048)
     maps[0]['building'] = {'file': 'dag_konagi_koy', 'base': 28, 'scale': 19, 'x': 24, 'z': 64.5, 'back': True}
     maps[0]['keepOut'] = [[4, 42.5, 45, 88]]; maps[0]['tpGate'] = [33.5, 42.6, -0.35, -0.94]   # ışınlanma portalı yolu kapatmasın

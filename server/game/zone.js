@@ -65,6 +65,17 @@ function stoneType(lv) {
   return { name: t[1], rune: t[2], rock: t[3], shape: t[4] };
 }
 
+const GRIDS = {};
+function loadGrid(M) {
+  if (M.file in GRIDS) return GRIDS[M.file];
+  try {
+    const d = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'client', 'models', 'maps', M.file + '.json'), 'utf8'));
+    const b = new Uint8Array(d.nx * d.nz); let v = d.block.start, o = 0;
+    for (const r of d.block.runs) { if (v) b.fill(1, o, o + r); o += r; v = !v; }
+    return GRIDS[M.file] = { b, nx: d.nx, nz: d.nz, cell: d.cell, x0: d.x0 + M.x, z0: d.z0 + M.z };
+  } catch (e) { console.warn('Harita ızgarası okunamadı:', M.file, e.message); return GRIDS[M.file] = null; }
+}
+
 class Zone {
   constructor(io, def, hooks, opts = {}) {
     this.io = io;
@@ -82,6 +93,7 @@ class Zone {
     this.bounds = boundsOf(def);
     this.river = def.river || null;
     this.villageR = def.villageR || 22;
+    this.grid = def.grid ? loadGrid(def.model) : null;   // modelin engel ızgarası: yaratıklar kayaların içinde doğmaz ve gezerken içine girmez
     this.bossSpots = def.bossSpots || bossSpots(this.bounds, Math.max(3, def.bosses.length), this.river);   // model haritalarında araziye göre elle seçilmiş noktalar
     this.stoneSpots = this.makeStoneSpots(Math.max(def.stones ?? 5, def.stoneCount || 0) + 3);
     for (const sp of def.spawns) for (let i = 0; i < sp.count; i++) this.spawnMob(sp.mob, null, sp.zone);
@@ -91,6 +103,11 @@ class Zone {
   }
 
   clampX(v) { return Math.max(this.bounds.min, Math.min(this.bounds.max, v)); }
+  blocked(x, z) {
+    const g = this.grid; if (!g) return false;
+    const i = Math.floor((x - g.x0) / g.cell), j = Math.floor((z - g.z0) / g.cell);
+    return i < 0 || j < 0 || i >= g.nx || j >= g.nz || !!g.b[i * g.nz + j];
+  }
   // nehir bandı (köprü hariç)
   inRiver(x, z, pad = 0) {
     const r = this.river; if (!r) return false;
@@ -133,6 +150,7 @@ class Zone {
   safeFrom(x, z) {
     if (this.def.village && Math.hypot(x - VILLAGE_CENTER.x, z - VILLAGE_CENTER.z) < this.villageR) return false;
     if (this.inRiver(x, z, 3)) return false;
+    if (this.grid) for (let k = 0; k < 9; k++) if (this.blocked(x + (k ? Math.cos(k * 0.785) * 1.4 : 0), z + (k ? Math.sin(k * 0.785) * 1.4 : 0))) return false;
     if (Math.hypot(x - this.def.spawn[0], z - this.def.spawn[1]) < 12) return false;
     for (const b of this.bossSpots) if (Math.hypot(x - b[0], z - b[1]) < 8) return false;
     for (const p of this.def.portals) if (Math.hypot(x - p.x, z - p.z) < 8) return false;
@@ -151,7 +169,7 @@ class Zone {
     }
     // spawnBox: [x0, z0, x1, z1] – yaratıklar haritanın bu bölgesinde doğar (köy hayvanları köprü yakasında)
     const sb = this.def.spawnBox;
-    for (let i = 0; i < 60; i++) {
+    for (let i = 0; i < (this.grid ? 600 : 60); i++) {
       const x = sb ? rand(Math.max(sb[0], this.bounds.min + 5), Math.min(sb[2], this.bounds.max - 5)) : rand(this.bounds.min + 5, this.bounds.max - 5);
       const z = sb ? rand(Math.max(sb[1], this.bounds.min + 5), Math.min(sb[3], this.bounds.max - 5)) : rand(this.bounds.min + 5, this.bounds.max - 5);
       if (this.safeFrom(x, z)) return [x, z];
@@ -675,7 +693,8 @@ class Zone {
         if (len > 0.05) {
           const step = Math.min(len, speed * dt);
           const nx = this.clampX(m.x + dx / len * step), nz = this.clampX(m.z + dz / len * step);
-          if (this.inRiver(nx, nz) && !this.inRiver(m.x, m.z)) { if (m.state === 'chase') m.state = 'return'; m.wx = m.x; m.wz = m.z; }
+          if (m.state === 'idle' && this.grid && this.blocked(nx, nz)) { m.wx = m.x; m.wz = m.z; }   // gezerken kayaya gelince durur
+          else if (this.inRiver(nx, nz) && !this.inRiver(m.x, m.z)) { if (m.state === 'chase') m.state = 'return'; m.wx = m.x; m.wz = m.z; }
           else { m.x = nx; m.z = nz; }
           m.ry = Math.atan2(dx, dz);
           m.moving = true;

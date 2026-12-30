@@ -2680,6 +2680,11 @@ Sunucu etkinliği: geri sayım → meteor düşüşü → parçalanma → krater
 - **Nurcan** (`nurcan`, taban sınıf `sura`; Dark Thorn Queen Ultra). `tools/charmeshy.py` + `tools/rig/nurcan.json`: `_rad`/`_kol` dikenli kollukları kola bağlar, `_duz` adım atmış bacakları eteğinden ayırıp dik duruşa çevirir, `_etek` eteğin bacağı izleme payıdır. Başlangıç silahı **Diken Tacı Kılıcı** `nurcan_kilic` (Kan Yası modeli). Zırhlar görünüşünü değiştirmez (`noParts`).
 - Kendi dört becerisi: **Diken Yolu** `r_diken` (kanama), **Dikenli Kırbaç** `r_kirbac` (kendine çeker), **Kanlı Gül** `r_gul` (hapseder, %14 can emer), **Kraliçenin Bahçesi** `r_bahce`. Sarmaşık ve güller kodla çizilir (`fx.js` `vineGeo`, `roseGeo`).
 
+### 9.398 Kızıl Enginlik (yeni harita)
+- Harita 35 (kullanıcının Crimson Expanse modeli, Sv. 70, ~152 m): kanyonla çevrili kum ovası, metal harabeler, direkli disk yapı. 1,98 milyon üçgen → yakın 1 milyon + uzak 250 bin, 36 parça; dokular 4096. Işınlayıcı ile girilir; kuzey geçidindeki portal Atabis Köyü'ne çıkar.
+- 14 Kum Kertenkelesi, 14 Benekli Sırtlan, 2 Ateş Akrebi.
+- `tools/mapmeshy.py --wall`: direk ve çubuk gibi ince parçalar engel olur. Harita ayarı `grid: True`: sunucu da engel ızgarasını okur; yaratıklar kayanın içinde doğmaz, gezerken kayaya girmez.
+
 ### 9.397 Boss Vadisi zemini: Kızıl Harabe
 - Boss Vadisi'nin zemini kullanıcının **Crimson Ruins** karosu. Model (584 bin üçgen, 37 MB) sahneye konmaz: üstten renk, kabartma ve pürüz dokusuna çekilir (`tools/zemin/ust.html` + `zemin.py` → `client/img/zemin/`; telefonda yaklaşık 0,5 MB).
 - `env.js` `tileGroundMaterial`: 13 m'lik karolar bütün araziye döşenir, her biri rastgele çeyrek tur döner. Başka haritaya vermek için `gen_data.py`'de `m['zemin'] = 'kizil_harabe'`. Tepeler, yükseklikler ve çarpışma değişmedi; toprak yol kalktı, çakıl seyreldi.

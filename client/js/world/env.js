@@ -66,7 +66,7 @@ export function tileGroundMaterial(name, vcol, ao, mobile) {
 export function kindOf(def, th) {
   const t = def.theme;
   if (th.snow) return 'snow';
-  if (/^desert|^col_/.test(t)) return 'desert';
+  if (/^desert|^col_|^kizil_enginlik/.test(t)) return 'desert';
   if (['volcanic', 'demon', 'kabak'].includes(t)) return 'dark';
   if (['rocky', 'ruins', 'castle', 'dragon_valley'].includes(t)) return 'rock';
   if (t === 'swamp') return 'swamp';
