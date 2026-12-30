@@ -2680,6 +2680,11 @@ Sunucu etkinliği: geri sayım → meteor düşüşü → parçalanma → krater
 - **Nurcan** (`nurcan`, taban sınıf `sura`; Dark Thorn Queen Ultra). `tools/charmeshy.py` + `tools/rig/nurcan.json`: `_rad`/`_kol` dikenli kollukları kola bağlar, `_duz` adım atmış bacakları eteğinden ayırıp dik duruşa çevirir, `_etek` eteğin bacağı izleme payıdır. Başlangıç silahı **Diken Tacı Kılıcı** `nurcan_kilic` (Kan Yası modeli). Zırhlar görünüşünü değiştirmez (`noParts`).
 - Kendi dört becerisi: **Diken Yolu** `r_diken` (kanama), **Dikenli Kırbaç** `r_kirbac` (kendine çeker), **Kanlı Gül** `r_gul` (hapseder, %14 can emer), **Kraliçenin Bahçesi** `r_bahce`. Sarmaşık ve güller kodla çizilir (`fx.js` `vineGeo`, `roseGeo`).
 
+### 9.394 Orman Ecesi artık Fırtına Ecesi: ağaç/mantar becerileri kalktı, hepsi kılıç ve şimşek
+- Taban sınıf `sura`, silah **Fırtına Kılıcı** (anahtar `menekse_asa` kaldı, model `ametist_kilic`; eldeki asalar kılıç olur). Eski karakterler yüklenirken `sura` sayılır.
+- Beceriler (anahtarlar aynı): Şimşek Kesiği (`v_sarmasik`), Kılıç Yağmuru (`v_spor`), Fırtına Dansı (`v_nefes`), Gökyaran (`v_kadim`). Efektler `fx.js` `firt*`, hayalet kılıç `ghostSword`/`swordDrop`.
+- Ortak bitiş patlamasından (`bigBlast`) yaprağa benzeyen yıldız çıktı, yerine şimşekler geldi (Ay Kılıççısı da yararlanır).
+
 ### 9.393 Ay Büyücüsü artık Ay Kılıççısı: bütün hareketleri kılıçla
 - Taban sınıf `sura`, silah **Hilal Kılıcı** (anahtar `hilal_asa` kaldı; eldeki asalar kendiliğinden kılıç olur). İlk sürümde açılan karakterler yüklenirken `sura` sayılır (`world.js`, `characters.js`).
 - Beceriler: Ay Hilali (üç savuruş), Ay Işığı Dansı (`y_iksir`: üç tur), Yıldız Kesiği (`y_yildiz`: beş darbeyle yıldız), Ay Tutulması (kılıç göğe kalkar, 2,6 sn'de iner). Kılıç izi `moonBlade`.

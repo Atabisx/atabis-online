@@ -653,7 +653,7 @@ export function attachMountModel(v, kind = 'at') {
 // grip: tutma yerinin yüksekliği (modelin boyuna oranı); len: oyundaki toplam boy (m)
 export const ITEM_MODELS = {
   lav_kilic: { grip: 0.13, len: 1.2 },
-  menekse_asa: { grip: 0.45, len: 1.75, center: true }, ikiz_katana: { grip: 0.1, len: 1.45, center: true },   // Orman Ecesi'nin asası (tools/charmeshy.py), İkiz Ruh Katanası (tools/zirhayir.py)
+  ikiz_katana: { grip: 0.1, len: 1.45, center: true },   // İkiz Ruh Katanası (tools/zirhayir.py)
   diken_asa: { grip: 0.42, len: 1.65, center: true },   // Diken Kraliçesi'nin kendi asası (tools/charmeshy.py)
   daelithra_kilic: { grip: 0.1, len: 1.5, center: true },
   golge_hancer: { grip: 0.24, len: 0.62, center: false },   // Gölge Elf'in kendi eğri hançeri (tools/posechar.py --weapon)

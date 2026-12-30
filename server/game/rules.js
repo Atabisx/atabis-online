@@ -391,7 +391,7 @@ const PEARL_KEYS = ['inci_beyaz', 'inci_mavi', 'inci_kirmizi'];
 function evolveCost(def) { return Math.round((def.lv || 1) * 12000); }
 // başlangıç seti: Sv. 70 karakterin kuşandığı ve çantasındakiler
 // asalar: eşyadaki skin (İmparatoriçe) ya da öbür asa kullanan görünüm karakterleri
-const STAFF_SKINS = ['imparatorice', 'diken_kralice', 'orman_ecesi'];
+const STAFF_SKINS = ['imparatorice', 'diken_kralice'];
 const skinOk = (def, p) => !def.skin || p.skin === def.skin || p.class === def.skin || (def.type === 'staff' && STAFF_SKINS.includes(def.skin) && STAFF_SKINS.includes(p.skin));
 function startKit(cls) {
   // her sınıf farklı bir silahla başlar (+9)

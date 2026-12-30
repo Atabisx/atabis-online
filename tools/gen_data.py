@@ -516,7 +516,8 @@ def build_items():
     items['golge_hancer'].pop('stoneDrop', None)
     items['nurcan_kilic'] = {**items['kristal_kilic'], 'name': 'Diken Tacı Kılıcı', 'color': '#ff1f3a', 'model': 'kan_yasi', 'desc': "Nurcan'ın kan kızılı kristalli kara kılıcı. Başlangıçta verilir. Her yükseltme 5'er Mor, Yeşil ve Kırmızı Yaprak ister."}
     items['nurcan_kilic'].pop('stoneDrop', None)
-    items['menekse_asa'] = {**items['diken_asa'], 'name': 'Menekşe Dal Asası', 'color': '#a05cff', 'model': 'menekse_asa', 'desc': "Orman Ecesi'nin mor kristalli, yapraklı dal asası. Başlangıçta verilir. Her yükseltme 5'er Mor, Yeşil ve Kırmızı Yaprak ister."}
+    items['menekse_asa'] = {**items['kristal_kilic'], 'name': 'Fırtına Kılıcı', 'color': '#9a5cff', 'model': 'ametist_kilic', 'desc': "Fırtına Ecesi'nin şimşek yüklü ametist kılıcı. Başlangıçta verilir. Her yükseltme 5'er Mor, Yeşil ve Kırmızı Yaprak ister."}   # anahtar eski (asaydı)
+    items['menekse_asa'].pop('stoneDrop', None)
     items['hilal_asa'] = {**items['kristal_kilic'], 'name': 'Hilal Kılıcı', 'color': '#8fb8ff', 'model': 'gece_tasi_kilic', 'desc': "Ay Kılıççısı'nın ay ışığı saçan gece taşı kılıcı. Başlangıçta verilir. Her yükseltme 5'er Mor, Yeşil ve Kırmızı Yaprak ister."}   # anahtar eski (asaydı): çantadaki kopyalar kendiliğinden kılıç olur
     items['hilal_asa'].pop('stoneDrop', None)
     for k in ('maymun_asa', 'magma_kilic', 'ayaz_gurz', 'buz_balta', 'magma_gurz', 'magma_buyukkilic', 'celik_kilic', 'ayaz_hancer'):
@@ -1183,16 +1184,16 @@ SKILLS['nurcan'] = [
        hits=[[0.9, 0.1], [1.3, 0.1], [1.7, 0.1], [2.1, 0.1], [2.5, 0.6]]),
 ]
 
-# Orman Ecesi: doğa, zehir ve can emme becerileri (client/js/fx.js v_*)
+# Fırtına Ecesi: hepsi kılıç ve şimşek (client/js/fx.js v_*). Anahtarlar eski adlarından kaldı (oyuncuların beceri puanı silinmesin)
 SKILLS['orman_ecesi'] = [
-    sk('v_sarmasik', 'Menekşe Sarmaşığı', 'Önünde menekşeli sarmaşıklar fışkırtır; düşmanları yerine bağlar, sonra mor dikenlerle patlar ve zehirler.', 'aoe', 28, 3, 8, '#a05cff', radius=5.5, ahead=5, mult=3.0, multLv=0.21, stun=1, trap=True, dot={'mult': 0.3, 'multLv': 0.03, 'sec': 5}, combo=1,
-       hits=[[0.45, 0.2], [0.8, 0.2], [1.2, 0.6]]),
-    sk('v_spor', 'Zehirli Sporlar', 'Düşmanların arasında parlayan mantarlar bitirir. Mantarlar sırayla patlar, ortadaki dev mantar herkesi uzun süre zehirler.', 'aoe', 40, 4, 13, '#7dff3a', radius=6.5, ahead=5, mult=3.3, multLv=0.23, dot={'mult': 0.5, 'multLv': 0.05, 'sec': 8}, combo=1,
+    sk('v_sarmasik', 'Şimşek Kesiği', 'Kılıcını çapraz iki kez savurur, şimşek düşmandan düşmana sıçrar. Son darbede X şeklinde keser ve önündeki yeri yarar.', 'aoe', 28, 3, 7, '#9a5cff', radius=5.5, ahead=5, mult=3.2, multLv=0.22, stun=0.8, combo=2,
+       hits=[[0.35, 0.22], [0.65, 0.22], [1.05, 0.56]]),
+    sk('v_spor', 'Kılıç Yağmuru', 'Kılıcını göğe kaldırır; düşmanların üstüne dalga dalga ışık kılıçları iner. Sonunda ortaya dev bir kılıç saplanır.', 'aoe', 42, 4, 13, '#b48cff', radius=6.5, ahead=5, mult=3.9, multLv=0.27, stun=1, combo=2,
        hits=[[0.5, 0.17], [0.85, 0.17], [1.2, 0.17], [1.6, 0.49]]),
-    sk('v_nefes', 'Ormanın Nefesi', 'Çevresinde yaprak kasırgası döner. Her esişte düşmanların canını çeker ve kendini iyileştirir.', 'aoe', 52, 5, 20, '#5fe07a', radius=7, mult=3.6, multLv=0.25, lifesteal=0.2, stun=0.8, combo=1,
+    sk('v_nefes', 'Fırtına Dansı', 'Kılıcıyla dönerek şimşekli bir kasırga koparır. Her turda düşmanların canını emer, sonunda fırtına patlar.', 'aoe', 54, 5, 20, '#7a4dff', radius=7, mult=4.0, multLv=0.27, lifesteal=0.16, stun=0.8, combo=2,
        hits=[[0.5, 0.18], [0.9, 0.18], [1.3, 0.18], [1.8, 0.46]]),
-    sk('v_kadim', 'Kadim Menekşe Ağacı', 'Yerden dev bir kristal ağaç yükseltir. Kökler düşmanları tutar, dallardan mor şimşek iner, sonunda ağaç patlayıp yaprak yağdırır.', 'aoe', 95, 8, 50, '#a05cff', radius=8.5, ahead=3, mult=7.2, multLv=0.45, stun=2, trap=True, lifesteal=0.05, dot={'mult': 0.35, 'multLv': 0.03, 'sec': 5}, combo=1,
-       hits=[[0.9, 0.1], [1.3, 0.1], [1.7, 0.1], [2.1, 0.1], [2.5, 0.6]]),
+    sk('v_kadim', 'Gökyaran', 'Gökteki şimşekleri kılıcında toplar. Kılıç dev boya ulaşır, sonra düşmanların üstüne inip yeri ikiye böler.', 'aoe', 98, 8, 50, '#9a5cff', radius=8.5, ahead=4, mult=7.4, multLv=0.46, stun=2, crit=True, combo=2,
+       hits=[[0.9, 0.1], [1.3, 0.1], [1.7, 0.1], [2.1, 0.1], [2.6, 0.6]]),
 ]
 
 # Ay Kılıççısı: hepsi kılıç hareketi (client/js/fx.js y_*). y_iksir anahtarı eski adından kaldı (oyuncuların beceri puanı silinmesin)

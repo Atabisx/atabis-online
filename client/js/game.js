@@ -673,7 +673,7 @@ const CHAR_MODELS = {
   imparatorice: { url: 'models/chars/imparatorice.glb', k: 0.235 },   // Uçurum İmparatoriçesi: Büyücü sınıfının görünümü                    // Boşluk Hükümdarı (mor portal halkalı, dikenli siyah zırhlı kral; kılıcı kesildi)
   paladin: { url: 'models/chars/paladin.glb', k: 1.0 },   // Paladin (Stylized Paladin): Şövalye tabanlı görünüm; tools/fbx2glb.py(DUMP) + prims2atlas.py + glbrig.py (tools/rig/paladin.json)
   diken_kralice: { url: 'models/chars/diken_kralice.glb', k: 1.0, noParts: true, headUp: 25 },   // Diken Kraliçesi (Neon Thorn Empress): Büyücü tabanlı görünüm; tools/charmeshy.py (tools/rig/diken_kralice.json). noParts: elbisesinin üstüne zırh plakası takılmaz; headUp: baş kaç derece doğrultulur (yere bakmasın)
-  orman_ecesi: { url: 'models/chars/orman_ecesi.glb', k: 1.0, noParts: true },   // Orman Ecesi (Violet Thornwarden): becerileri v_*, asası menekse_asa; tools/charmeshy.py (tools/rig/orman_ecesi.json)
+  orman_ecesi: { url: 'models/chars/orman_ecesi.glb', k: 1.0, noParts: true },   // Fırtına Ecesi (Violet Thornwarden): kılıç becerileri v_*; tools/charmeshy.py (tools/rig/orman_ecesi.json)
   ay_buyucusu: { url: 'models/chars/ay_buyucusu.glb', k: 1.0, noParts: true },   // Ay Kılıççısı (Crescentbound Enchantress): kılıç becerileri y_*; tools/charmeshy.py (tools/rig/ay_buyucusu.json)
   nurcan: { url: 'models/chars/nurcan.glb', k: 1.0, noParts: true, headUp: 6 },   // Nurcan (Dark Thorn Queen Ultra): kendi becerileri r_*; tools/charmeshy.py (tools/rig/nurcan.json)
   elf_golge: { url: 'models/chars/elf_golge.glb', k: 1.0, noParts: true, headUp: 18 },   // Gölge Elfi (Elf Assassin): Suikastçı tabanlı görünüm; tools/posechar.py (tools/rig/elf_golge.json)
@@ -2028,11 +2028,11 @@ const MOVES = {
   } },
   // Gölge Elfi (fx.js g_* ve sunucu hits ile aynı zamanlama)
   // Nurcan (fx.js r_* ve sunucu hits ile aynı zamanlama)
-  // Orman Ecesi ve Ay Kılıççısı (fx.js v_* / y_* ve sunucu hits ile aynı zamanlama)
-  v_sarmasik: { dur: 1.75, cast: 'rdiken', fn: (t) => ({ yaw: 0, y: 0.2 * Math.sin(Math.PI * clamp01(t / 0.3)) + 0.4 * Math.sin(Math.PI * clamp01((t - 0.85) / 0.35)), pitch: 0.15 * Math.sin(Math.PI * clamp01((t - 1.05) / 0.5)), fwd: 0 }) },
-  v_spor: { dur: 2.0, cast: 'gorkide', fn: (t) => ({ yaw: 0, y: 0.05 * Math.sin(t * 6), pitch: 0, fwd: -0.3 * _sm((t - 1.35) / 0.25) * (1 - _sm((t - 1.7) / 0.2)) }) },
-  v_nefes: { dur: 2.2, cast: 'rdiken', fn: (t) => ({ yaw: Math.PI * 2 * _sm((t - 0.3) / 1.4), y: 0.9 * _sm((t - 0.1) / 0.5) * (1 - _sm((t - 1.7) / 0.2)) + 0.05 * Math.sin(t * 6), pitch: 0, fwd: 0 }) },
-  v_kadim: { dur: 3.0, cast: 'ghukum', fn: (t) => ({ yaw: 0, y: 1.6 * _sm((t - 0.3) / 0.8) * (1 - Math.pow(clamp01((t - 2.25) / 0.25), 2)) + 0.06 * Math.sin(t * 5), pitch: 0, fwd: -0.6 * _sm((t - 0.2) / 0.6) * (1 - _sm((t - 2.4) / 0.4)) }) },
+  // Fırtına Ecesi ve Ay Kılıççısı (fx.js v_* / y_* ve sunucu hits ile aynı zamanlama)
+  v_sarmasik: { dur: 1.6, combos: [[0.14, 0], [0.32, 1], [0.56, 2]], fn: (t) => ({ yaw: 0, y: 0.8 * Math.sin(Math.PI * clamp01((t - 0.72) / 0.36)), pitch: 0.18 * Math.sin(Math.PI * clamp01((t - 0.95) / 0.4)), fwd: 0.5 * _sm((t - 0.15) / 0.2) + 0.5 * _sm((t - 0.8) / 0.25) - 1.0 * _sm((t - 1.25) / 0.3) }) },
+  v_spor: { dur: 2.15, cast: 'fyagmur', fn: (t) => ({ yaw: 0, y: 0.35 * _sm((t - 0.1) / 0.4) * (1 - _sm((t - 1.5) / 0.12)), pitch: 0, fwd: 0 }) },
+  v_nefes: { dur: 2.2, cast: 'fspin', fn: (t) => ({ yaw: Math.PI * 2 * 4 * _sm((t - 0.12) / 1.7), y: 0.7 * _sm((t - 0.2) / 0.5) * (1 - _sm((t - 1.6) / 0.2)), pitch: 0, fwd: 0 }) },
+  v_kadim: { dur: 3.2, cast: 'fmeteor', fn: (t) => ({ yaw: 0, y: 0.6 * _sm((t - 0.3) / 0.8) * (1 - Math.pow(clamp01((t - 2.4) / 0.2), 2)) - 0.2 * Math.sin(Math.PI * clamp01((t - 2.6) / 0.4)), pitch: 0.22 * Math.sin(Math.PI * clamp01((t - 2.4) / 0.5)), fwd: 0 }) },
   y_hilal: { dur: 1.55, combos: [[0.17, 0], [0.36, 1], [0.58, 2]], fn: (t) => ({ yaw: Math.PI * 2 * _sm((t - 0.72) / 0.32), y: 0.5 * Math.sin(Math.PI * clamp01((t - 0.7) / 0.4)), pitch: 0, fwd: 0.4 * _sm((t - 0.2) / 0.2) + 0.5 * _sm((t - 0.85) / 0.2) - 0.9 * _sm((t - 1.25) / 0.25) }) },
   y_iksir: { dur: 2.0, cast: 'fspin', fn: (t) => ({ yaw: Math.PI * 2 * (_sm((t - 0.15) / 0.55) + _sm((t - 0.65) / 0.55) + _sm((t - 1.15) / 0.5)), y: 0.12 * Math.sin(Math.PI * clamp01((t - 0.15) / 1.0)) + 0.55 * Math.sin(Math.PI * clamp01((t - 1.05) / 0.45)), pitch: 0, fwd: 0 }) },
   y_yildiz: { dur: 2.0, combos: [[0.1, 0], [0.2, 1], [0.3, 0], [0.4, 1], [0.5, 0], [0.72, 2]], fn: (t) => ({ yaw: 0.5 * Math.sin(t * 15.7) * _sm((t - 0.15) / 0.1) * (1 - _sm((t - 1.1) / 0.1)), y: 1.7 * Math.sin(Math.PI * clamp01((t - 1.12) / 0.5)), pitch: 0.2 * Math.sin(Math.PI * clamp01((t - 1.4) / 0.4)), fwd: 0.5 * _sm((t - 0.15) / 0.9) + 0.5 * _sm((t - 1.2) / 0.4) - 1.0 * _sm((t - 1.75) / 0.25) }) },
@@ -2616,6 +2616,9 @@ function applyCast(p, dt) {
   } else if (p.castKind === 'fmeteor') {   // kılıç gökyüzüne kalkık bekler, 2.6 sn'de sert iner
     const up = seg(TS, 0.15, 0.55) * (1 - seg(TS, 2.55, 2.62)), dn = seg(TS, 2.6, 2.7) * (1 - seg(TS, 3.0, 3.3));
     rotWorld(p.bones.arm, _r, 2.7 * up + 1.2 * dn); rotWorld(p.bones.armL, _r, 1.2 * up + 0.6 * dn); rotWorld(p.bones.spine, _r, 0.22 * up - 0.12 * dn); rotWorld(p.bones.neck, _r, 0.25 * up + 0.2 * dn);
+  } else if (p.castKind === 'fyagmur') {   // Kılıç Yağmuru: kılıç göğe kalkar, 1.6 sn'de aşağı buyurur
+    const up = seg(TS, 0.1, 0.4) * (1 - seg(TS, 1.5, 1.6)), dn = seg(TS, 1.52, 1.62) * (1 - seg(TS, 1.85, 2.1)), pu = up * Math.sin(TS * 9) * 0.12;
+    rotWorld(p.bones.arm, _r, (2.75 + pu) * up + 1.2 * dn); rotWorld(p.bones.armL, _r, 0.9 * up + 0.5 * dn); rotWorld(p.bones.armL, _f, 0.5 * up); rotWorld(p.bones.spine, _r, 0.18 * up - 0.18 * dn); rotWorld(p.bones.neck, _r, 0.2 * up + 0.2 * dn);
   } else if (p.castKind === 'storm') {   // Kızıl Fırtına: iki kol yana açık dönüş, sıçrarken başın üstüne, çarpmada sert iner
     const sp = seg(t, 0.02, 0.1) * (1 - seg(t, 0.66, 0.72)), up = seg(t, 0.66, 0.77) * (1 - seg(t, 0.79, 0.85)), dn = seg(t, 0.79, 0.85) * (1 - seg(t, 0.94, 1));
     rotWorld(p.bones.arm, _f, -1.45 * sp); rotWorld(p.bones.armL, _f, 1.45 * sp);

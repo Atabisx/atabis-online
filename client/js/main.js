@@ -195,7 +195,7 @@ $('logoutBtn').addEventListener('click', async () => {
 let chosenClass = 'orman_ecesi';
 const EMPIRES = { 1: { name: 'Kızıl Ejder', color: '#e0453a' }, 2: { name: 'Altın Kartal', color: '#e8b54a' }, 3: { name: 'Gök Kurt', color: '#3d8fe0' } };
 let chosenEmpire = 1 + Math.floor(Math.random() * 3);
-const ROL = { savasci: 'Şövalye • Ağır kılıç', ninja: 'Suikastçı • Hançer', imparatorice: 'Büyücü • Çift bıçak ve asa', daelithra: 'Şeytan soyu • Çift kılıç', paladin: 'Kutsal savaşçı • Kılıç', diken_kralice: 'Büyücü • Yıldırım asası', elf_golge: 'Elf • Çift hançer', nurcan: 'Lanetli • Gül ve diken', orman_ecesi: 'Doğa büyücüsü • Dal asası', ay_buyucusu: 'Gece savaşçısı • Ay kılıcı' };
+const ROL = { savasci: 'Şövalye • Ağır kılıç', ninja: 'Suikastçı • Hançer', imparatorice: 'Büyücü • Çift bıçak ve asa', daelithra: 'Şeytan soyu • Çift kılıç', paladin: 'Kutsal savaşçı • Kılıç', diken_kralice: 'Büyücü • Yıldırım asası', elf_golge: 'Elf • Çift hançer', nurcan: 'Lanetli • Gül ve diken', orman_ecesi: 'Fırtına savaşçısı • Şimşek kılıcı', ay_buyucusu: 'Gece savaşçısı • Ay kılıcı' };
 const YENI = new Set(['orman_ecesi', 'ay_buyucusu']);
 let builtList = false;
 function openCreate() {
@@ -243,7 +243,7 @@ function openCreate() {
   $('createMsg').textContent = '';
   show('createScreen');
   // seçilen sınıf sunakta başlangıç eşyalarıyla görünür
-  lobbyShowChar({ id: 'yeni', class: (CLASSES[chosenClass] || {}).base || chosenClass, skin: (CLASSES[chosenClass] || {}).base ? chosenClass : null, level: 70, equip: { weapon: { key: ((CLASSES[chosenClass] || {}).base || chosenClass) === 'saman' ? ({ diken_kralice: 'diken_asa', orman_ecesi: 'menekse_asa' }[chosenClass] || 'staff9') : chosenClass === 'elf_golge' ? 'golge_hancer' : chosenClass === 'ay_buyucusu' ? 'hilal_asa' : chosenClass === 'nurcan' ? 'nurcan_kilic' : 'sword9' }, armor: { key: 'armor9' }, helmet: { key: 'helmet9' }, shield: { key: 'shield9' } } });
+  lobbyShowChar({ id: 'yeni', class: (CLASSES[chosenClass] || {}).base || chosenClass, skin: (CLASSES[chosenClass] || {}).base ? chosenClass : null, level: 70, equip: { weapon: { key: ((CLASSES[chosenClass] || {}).base || chosenClass) === 'saman' ? (chosenClass === 'diken_kralice' ? 'diken_asa' : 'staff9') : chosenClass === 'elf_golge' ? 'golge_hancer' : chosenClass === 'ay_buyucusu' ? 'hilal_asa' : chosenClass === 'orman_ecesi' ? 'menekse_asa' : chosenClass === 'nurcan' ? 'nurcan_kilic' : 'sword9' }, armor: { key: 'armor9' }, helmet: { key: 'helmet9' }, shield: { key: 'shield9' } } });
 }
 $('createBack').addEventListener('click', () => { show('charScreen'); renderCharacters(); });
 $('createForm').addEventListener('submit', async (e) => {

@@ -152,15 +152,15 @@
     "base": "sura"
   },
   "orman_ecesi": {
-    "name": "Orman Ecesi",
-    "desc": "Ormanın ak saçlı ecesi. Menekşe sarmaşıklarıyla sarar, zehirli mantarlar patlatır, düşmanın canını kendine akıtır ve kadim ağacı uyandırır.",
-    "hp": 175,
-    "mp": 140,
-    "atk": 0.94,
+    "name": "Fırtına Ecesi",
+    "desc": "Ak saçlı fırtına savaşçısı. Kılıcıyla şimşek savurur, gökten kılıç yağdırır, kasırgayla döner ve dev kılıcıyla yeri ikiye böler.",
+    "hp": 185,
+    "mp": 115,
+    "atk": 1.0,
     "def": 4,
-    "color": "#a05cff",
-    "startWeapon": "staff0",
-    "base": "saman"
+    "color": "#9a5cff",
+    "startWeapon": "sword0",
+    "base": "sura"
   },
   "ay_buyucusu": {
     "name": "Ay Kılıççısı",
