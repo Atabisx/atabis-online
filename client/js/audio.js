@@ -1,6 +1,7 @@
 // Oyun sesleri: vuruşlar audio/sfx içindeki kısa örneklerden (tools/music/sfx.py ile üretilir), yoksa WebAudio ile anında üretilir.
 // Müzik: audio/music içindeki parçalar (tools/music/compose.py ile bestelenir), bölgeye göre yumuşak geçişle değişir.
 // Tarayıcılar sesi ancak ilk dokunuştan sonra açtığı için unlock() ilk dokunuşta çağrılır.
+import { SANAT } from './beceri/index.js';
 
 let ctx = null, master = null, noiseBuf = null;
 let muted = false;
@@ -472,6 +473,11 @@ export function skill(sk, pos) {
   if (!ready() || !sk) return;
   const v = near(pos); if (v <= 0) return;
   if (sk.target !== 'self' && sk.target !== 'heal') play(pick('qi', 3), 0.42 * v, 0.06, sk.target === 'aoe' ? 0.85 : 1);   // Qi katmanı: asıl beceri sesinin üstüne
+  if (SANAT[sk.key]) {   // Savaş Sanatları: her becerinin sesi kendi modülünde
+    const k = (o) => ({ ...o, vol: (o.vol || 0.2) * v }), T = (o) => tone(k(o)), N = (o) => noise(k(o));
+    SANAT[sk.key].ses({ tone: T, noise: N, sh: (t, f0 = 7000, f1 = 1500, g = 1) => N({ t, dur: 0.16, vol: 0.32 * g, type: 'highpass', f0, f1, q: 1 }), kukre: (t) => { T({ type: 'sawtooth', f0: 74, f1: 40, t, dur: 1.1, vol: 0.36, filter: 560 }); T({ type: 'sawtooth', f0: 150, f1: 270, t, dur: 0.5, vol: 0.14, filter: 1100 }); N({ t, dur: 1.0, vol: 0.28, type: 'lowpass', f0: 950, f1: 170, q: 1.2 }); },
+      boom: (t, f0 = 90, g = 0.6) => { T({ type: 'sine', f0, f1: 25, t, dur: 1.2, vol: g }); N({ t, dur: 0.7, vol: g * 0.55, f0: 3000, f1: 90, q: 1 }); } }); return;
+  }
   if (sk.key === 'd_firtina') { stormSound(v); return; }
   if (/^f_(dans|ay|ejder|idam)$/.test(sk.key)) { warriorSound(sk.key, v); return; }
   const es = { v_sarmasik: 'g_infaz', v_spor: 'g_hukum', v_nefes: 'g_girdap', v_kadim: 'g_hukum', y_hilal: 'g_girdap', y_iksir: 'g_girdap', y_yildiz: 'g_infaz', y_tutulma: 'g_hukum' }[sk.key];   // Orman Ecesi ve Ay Kılıççısı

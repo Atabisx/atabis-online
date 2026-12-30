@@ -1184,6 +1184,21 @@ SKILLS['nurcan'] = [
        hits=[[0.9, 0.1], [1.3, 0.1], [1.7, 0.1], [2.1, 0.1], [2.5, 0.6]]),
 ]
 
+# Savaş Sanatları: bütün karakterlerin ortak on becerisi (client/js/beceri/). lv: açıldığı seviye; puanı ayrıdır (rules.js sanatPoints).
+# 'hat': en genişliğinde şerit; dalga `bas` saniyesinde çıkar, `hiz` m/sn ilerler, hasar düşmana ulaştığı anda işler. Zamanlar modüllerdeki hareketlerle aynıdır.
+SKILLS['sanat'] = [
+    sk('k_dalga', 'Kızıl Dalga', 'İki kez savurur; ikincisinden çıkan kızıl enerji hilali yeri yararak ilerler ve değdiği her düşmanı biçer.', 'hat', 22, 2, 8, '#ff2a24', lv=10, range=11, en=4.6, bas=0.72, hiz=20, mult=2.0, multLv=0.14, combo=2),
+    sk('k_ates', 'Ateş Seli', 'Kılıcını yere vurur; kabaran ateş dalgası düşmana doğru yuvarlanır, vurduğunu 4 saniye yakar.', 'hat', 30, 3, 12, '#ff7a14', lv=15, range=11.5, en=5.4, bas=0.62, hiz=12, mult=1.9, multLv=0.14, dot={'sec': 4, 'mult': 0.12, 'multLv': 0.006}, combo=2),
+    sk('k_savur', 'Göğe Savuran', 'Aşağıdan yukarı savurup düşmanları havaya uçurur, peşlerinden sıçrayıp yere çakar.', 'aoe', 32, 3, 14, '#ffb82e', lv=20, radius=4.4, ahead=2, mult=2.4, multLv=0.16, savur=0.78, stun=0.9, combo=2, hits=[[0.4, 0.4], [1.12, 0.6]]),
+    sk('k_buz', 'Buz Kıyameti', 'Silahını yere saplar; çevrende buz kristalleri büyür, düşmanlar donar. Sonra buzlar parçalanır.', 'aoe', 38, 3, 17, '#6fd0f5', lv=25, radius=6.5, mult=2.4, multLv=0.16, stun=1.3, freeze=True, trap=True, combo=2, hits=[[0.56, 0.4], [1.5, 0.6]]),
+    sk('k_zincir', 'Yıldırım Zinciri', 'Silahına gökten yıldırım çeker; yıldırım düşmandan düşmana sıçrar (10. seviyede 4, M1\'de 5 hedef).', 'chain', 34, 3, 12, '#4fb0ff', lv=30, range=9, gecik=0.42, sekme=0.11, mult=2.6, multLv=0.18, stun=0.7, combo=2),
+    sk('k_halka', 'Ruh Çarkı', 'Çevrende dört saniye dönen enerji halkası; yürürken de sana eşlik eder, değdiğini biçer.', 'aoe', 44, 4, 22, '#38f0a0', lv=35, radius=4.6, mult=3.4, multLv=0.22, combo=2, hits=[[0.6 + i * 0.5, 0.11] for i in range(7)] + [[4.1, 0.23]]),
+    sk('k_sok', 'Yer Sarsan', 'Yükseğe sıçrayıp yere iner; zemin yarılır, şok dalgası çevredekileri sersemletir.', 'aoe', 46, 4, 20, '#e0a050', lv=40, radius=7, mult=3.2, multLv=0.2, stun=1.4, combo=2, hits=[[0.79, 0.65], [1.12, 0.35]]),
+    sk('k_sutun', 'Cehennem Sütunları', 'Düşmanların altından sırayla dev ateş sütunları fışkırır, sonuncusu ortada patlar.', 'aoe', 58, 5, 26, '#ff5a14', lv=45, radius=6.5, ahead=5, mult=3.9, multLv=0.25, stun=0.8, combo=2, hits=[[0.8, 0.14], [1.05, 0.14], [1.3, 0.14], [1.55, 0.14], [1.95, 0.44]]),
+    sk('k_ejder', 'Kızıl Ejder', 'Kızıl enerji ejdere dönüşür; gösterdiğin yöne kıvrılarak uçar ve yolundaki herkesi yakar.', 'hat', 80, 6, 42, '#ff2a24', lv=50, range=14, en=5.6, bas=0.86, hiz=14, mult=5.2, multLv=0.32, stun=1.2, crit=True, combo=2),
+    sk('k_gok', 'Göksel Yıkım', 'Gökte bir kapı açar; dev enerji küresi düşmanların üstüne düşer ve her şeyi yerle bir eder.', 'aoe', 95, 7, 55, '#9a62ff', lv=55, radius=8, ahead=6, mult=6.2, multLv=0.38, stun=1.8, crit=True, combo=2, hits=[[2.0, 0.75], [2.35, 0.25]]),
+]
+
 # Fırtına Ecesi: hepsi kılıç ve şimşek (client/js/fx.js v_*). Anahtarlar eski adlarından kaldı (oyuncuların beceri puanı silinmesin)
 SKILLS['orman_ecesi'] = [
     sk('v_sarmasik', 'Şimşek Kesiği', 'Kılıcını çapraz iki kez savurur, şimşek düşmandan düşmana sıçrar. Son darbede X şeklinde keser ve önündeki yeri yarar.', 'aoe', 28, 3, 7, '#9a5cff', radius=5.5, ahead=5, mult=3.2, multLv=0.22, stun=0.8, combo=2,

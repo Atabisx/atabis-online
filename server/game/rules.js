@@ -29,8 +29,11 @@ function expForLevel(lv) {
   return Math.round((lv > 25 ? base * (1 + (lv - 25) * 0.05) : base) * TUNE.expNeedMul);
 }
 const classOf = (p) => CLASSES[p.class] || CLASSES.savasci;
-const skillsOf = (p) => SKILLS[p.skin] || SKILLS[p.class] || [];   // görünüm sınıfının (İmparatoriçe) kendi becerileri varsa onlar
-const skillPoints = (p) => Math.max(0, p.level - (SKILL_UNLOCK - 1)) - Object.values(p.skills || {}).reduce((a, b) => a + b, 0);
+const SANAT = SKILLS.sanat || [], SANAT_KEYS = new Set(SANAT.map((s) => s.key));   // Savaş Sanatları: bütün karakterlerin ortak becerileri, puanı ayrı
+const classSkillsOf = (p) => SKILLS[p.skin] || SKILLS[p.class] || [];
+const skillsOf = (p) => classSkillsOf(p).concat(SANAT);   // görünüm sınıfının (İmparatoriçe) kendi becerileri varsa onlar
+const skillPoints = (p) => Math.max(0, p.level - (SKILL_UNLOCK - 1)) - Object.entries(p.skills || {}).reduce((a, [k, b]) => a + (SANAT_KEYS.has(k) ? 0 : b), 0);
+const sanatPoints = (p) => Math.max(0, (p.level - 9) * 2) - SANAT.reduce((a, s) => a + ((p.skills || {})[s.key] || 0), 0);   // 10. seviyeden başlayarak seviye başına 2
 
 // ---------- efsunlar ----------
 // Metin2'deki gibi: her ekipman türünün kendi efsun havuzu var, her efsunun 5 kademesi var (yüksek kademe nadir)
@@ -450,7 +453,7 @@ function setTune(t) {
 const skillLabel = (lv) => (lv > 17 ? 'M' + (lv - 17) : String(lv));
 
 module.exports = { skinOk, WING_STAGES, wingEvo, wingMul, TF_LEVEL, TF_RAGE, TF_BASE_SEC, TF_FORMS, tfOn, get EXP_GAIN_MUL() { return TUNE.expGainMul; }, get EVOLVE_CHANCE() { return TUNE.evolveChance; }, get STAT_PER_LEVEL() { return TUNE.statPerLevel; }, TUNE, TUNE_DEFAULT, setTune, LEAF_N, EVOLVE_PEARLS, PEARL_KEYS, START_LEVEL, EVOLVE_LEAVES, evolveCost, startKit, STONE_TYPES, STONE_SPECIALS, CLASS_KEYS, fixKey, fixItems, fixEquip,
-  ITEMS, CLASSES, MOBS, MAPS, SKILLS, MAX_LEVEL, INV_SIZE, invSize, EQUIP_SLOTS, GEAR_SLOTS, BASE_SPEED, MELEE_RANGE, SKILL_UNLOCK, SKILL_MAX,
+  ITEMS, CLASSES, MOBS, MAPS, SKILLS, SANAT_KEYS, sanatPoints, MAX_LEVEL, INV_SIZE, invSize, EQUIP_SLOTS, GEAR_SLOTS, BASE_SPEED, MELEE_RANGE, SKILL_UNLOCK, SKILL_MAX,
   BONUS_TYPES, weaponTypeOf, raceOf, elemOf, bonusPool, PET_MAX, PET_STAGES, PET_QUALITY, PET_SKILLS, petExpFor, petLv, petEvo, petInfo, rollPetQuality, MAX_UP_PLUS, maxUpOf, setInfo, setBonusAt, rollBonus, maxBonus, MAX_UP, LEAVES, leafNeed, UP_CHANCE, STONE_UP_CHANCE, STONE_ADD_CHANCE, SOCKETS, upgradeCost, stoneUpCost, upBonus, expForLevel, STAT_KEYS, STAT_MAX, BASE_STATS, MAIN_STAT, statValues, statPointsFree, statBonus, skillMul, classOf, skillsOf, skillPoints, totals, maxHp, maxMp, defense, attackPower,
   speedMul, attackCooldown, playerDamage, mobDamage, expGain, skillLabel,
 };

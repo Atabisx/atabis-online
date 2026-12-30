@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { sanatKur, sanatOyna } from './beceri/index.js';
 
 let scene = null, camera = null, renderer = null;
 const FACE = { value: 0 };   // game.js'deki FACE_OFFSET
@@ -480,6 +481,7 @@ function updateAuras(dt, alive) {
 // ---------- dışa açık ----------
 export function initFx(sc, cam, rend, faceOffset) {
   scene = sc; camera = cam; renderer = rend; FACE.value = faceOffset || 0;
+  sanatKur({ emit, addFx, later, flash, shakeCam, rnd, qn, charge, screenDim, fxModel, LOW, groundFn: (x, z) => groundFn(x, z), scene: () => scene, camera: () => camera, renderer: () => renderer, kalite: () => FXQ });
   vfxGeo('SlashArc');   // combat VFX mesh setini arka planda yükle
   fxTex('qi'); fxTex('flash'); fxTex('streak'); ['explosionsim','shockrings','sparkles','halos'].forEach(sheetTex);
   scene.add(makePoints());
@@ -1502,6 +1504,7 @@ export function sheetLayer(sk, c, f, face, follow, T, K) {
   for (const t of T.slice(0, 5)) later(() => hit(t), 190);
 }
 export function playSkill(sk, ctx) {
+  try { if (sanatOyna(sk, ctx)) return; } catch (e) { console.warn('savaş sanatı', sk.key, e); return; }   // client/js/beceri/: kendi renkleriyle çizilir
   const tier = masteryOf(ctx.lv || 0);
   setTint(tier ? MASTERY[tier].color : null);
   try { skillBody(sk, ctx, tier); } finally { TINT = null; }

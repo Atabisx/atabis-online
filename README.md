@@ -2680,6 +2680,13 @@ Sunucu etkinliği: geri sayım → meteor düşüşü → parçalanma → krater
 - **Nurcan** (`nurcan`, taban sınıf `sura`; Dark Thorn Queen Ultra). `tools/charmeshy.py` + `tools/rig/nurcan.json`: `_rad`/`_kol` dikenli kollukları kola bağlar, `_duz` adım atmış bacakları eteğinden ayırıp dik duruşa çevirir, `_etek` eteğin bacağı izleme payıdır. Başlangıç silahı **Diken Tacı Kılıcı** `nurcan_kilic` (Kan Yası modeli). Zırhlar görünüşünü değiştirmez (`noParts`).
 - Kendi dört becerisi: **Diken Yolu** `r_diken` (kanama), **Dikenli Kırbaç** `r_kirbac` (kendine çeker), **Kanlı Gül** `r_gul` (hapseder, %14 can emer), **Kraliçenin Bahçesi** `r_bahce`. Sarmaşık ve güller kodla çizilir (`fx.js` `vineGeo`, `roseGeo`).
 
+### 9.395 Savaş Sanatları: bütün karakterlere on ortak beceri (ikon, hareket, efekt, ses)
+- Her beceri ayrı modül: `client/js/beceri/<ad>.js` → `{ key, sure, hareket, poz, efekt, ses }`; ortak gölgelendirici, duman, kaya, silah izi, yıldırım `ortak.js`; liste `index.js`. fx.js (`sanatOyna`), game.js (`MOVES`, `applyCast`) ve audio.js buradan okur.
+- Veri: `tools/gen_data.py` `SKILLS['sanat']`. Açılış seviyesi `lv`; puanı sınıf puanından ayrıdır (`rules.js sanatPoints`: 10. seviyeden başlayarak seviye başına 2). Sınıf becerileri ve puanları değişmedi.
+- Sunucu: `hat` hedefi (ilerleyen dalga; hasar dalga düşmana ulaşınca), `gecik`/`sekme` (sırayla sıçrayan zincir), `savur` (`mobHava`: yaratık havaya kalkar, boss kalkmaz).
+- Beceri çubuğu: 1. sayfa sınıf, sonraki sayfalar beşer Savaş Sanatı (sayfa düğmesi / Tab).
+- İkonlar: `tools/ikon/sanat.py` (512 PNG + oyun webp). Ejder başı: `tools/ejderbas.py` (142 KB).
+
 ### 9.394 Orman Ecesi artık Fırtına Ecesi: ağaç/mantar becerileri kalktı, hepsi kılıç ve şimşek
 - Taban sınıf `sura`, silah **Fırtına Kılıcı** (anahtar `menekse_asa` kaldı, model `ametist_kilic`; eldeki asalar kılıç olur). Eski karakterler yüklenirken `sura` sayılır.
 - Beceriler (anahtarlar aynı): Şimşek Kesiği (`v_sarmasik`), Kılıç Yağmuru (`v_spor`), Fırtına Dansı (`v_nefes`), Gökyaran (`v_kadim`). Efektler `fx.js` `firt*`, hayalet kılıç `ghostSword`/`swordDrop`.

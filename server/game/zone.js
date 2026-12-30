@@ -454,7 +454,7 @@ class Zone {
   }
   // beceri için menzilde hedef var mı (Metin2 gibi: hedef yoksa beceri çıkmaz)
   hasSkillTarget(p, sk) {
-    const r = (sk.approach || 0) + (sk.target === 'dash' ? (sk.dist || 0) + (sk.radius || 3) : sk.target === 'single' || sk.target === 'multi' || sk.target === 'chain' ? (sk.range || 6) : (sk.radius || sk.range || 6));
+    const r = (sk.approach || 0) + (sk.target === 'dash' ? (sk.dist || 0) + (sk.radius || 3) : sk.target === 'single' || sk.target === 'multi' || sk.target === 'chain' || sk.target === 'hat' ? (sk.range || 6) : (sk.radius || sk.range || 6));
     return this.targetsAround(p.x, p.z, r + 1, p).length > 0;
   }
   nearestTarget(p, range) {
@@ -481,6 +481,23 @@ class Zone {
     const a = sk.ahead || 0, f = p.facing || 0;
     return { x: p.x + Math.sin(f) * a, z: p.z + Math.cos(f) * a };
   }
+  // Savaş Sanatları 'hat': o noktasından f yönüne, eni sk.en olan şeritte d0-d1 metre arası hedefler
+  lineTargets(p, o, sk, d0, d1) {
+    const fx = Math.sin(o.f), fz = Math.cos(o.f), m = (d0 + d1) / 2;
+    return this.targetsAround(o.x + fx * m, o.z + fz * m, (d1 - d0) / 2 + sk.en, p).filter(([, t]) => {
+      const dx = t.x - o.x, dz = t.z - o.z, d = dx * fx + dz * fz, r = t.d ? (t.d.hitR || t.d.scale * 0.6) : 0.5;
+      return d > d0 - 0.8 && d < d1 + r && Math.abs(dx * fz - dz * fx) < sk.en / 2 + r;
+    });
+  }
+  chainTargets(p, sk, lv) {
+    const first = this.nearestTarget(p, sk.range); if (!first) return [];
+    const max = 3 + (lv >= 10 ? 1 : 0) + (lv >= 18 ? 1 : 0), targets = [first]; let cur = first[1];
+    while (targets.length < max) {
+      const next = this.targetsAround(cur.x, cur.z, 7, p).filter((t) => !targets.some((o) => o[1] === t[1])).sort((a, b) => Math.hypot(a[1].x - cur.x, a[1].z - cur.z) - Math.hypot(b[1].x - cur.x, b[1].z - cur.z))[0];
+      if (!next) break; targets.push(next); cur = next[1];
+    }
+    return targets;
+  }
   useSkill(p, sk, lv, frac = 1, last = true, fixed = null) {
     const mult = ((sk.mult || 0) + (sk.multLv || 0) * (lv - 1)) * frac;
     let targets = [];
@@ -502,6 +519,8 @@ class Zone {
       if (t && sk.splash) targets = targets.concat(this.targetsAround(t[1].x, t[1].z, sk.splash, p).filter((o) => o[1] !== t[1]));
     } else if (sk.target === 'multi') {
       targets = this.targetsAround(p.x, p.z, sk.range, p).sort((a, b) => Math.hypot(a[1].x - p.x, a[1].z - p.z) - Math.hypot(b[1].x - p.x, b[1].z - p.z)).slice(0, sk.count || 3);
+    } else if (sk.target === 'hat') { targets = fixed || [];
+    } else if (sk.target === 'chain' && fixed) { targets = fixed;
     } else if (sk.target === 'chain') {
       const first = this.nearestTarget(p, sk.range);
       if (first) {
@@ -534,6 +553,9 @@ class Zone {
           const sec = sk.stun * (t.d.boss ? 0.5 : 1);
           t.stunUntil = Date.now() + sec * 1000;
           this.emit('mobStun', { id: t.id, sec, kind: sk.freeze ? 'freeze' : 'stun' });
+        }
+        if (sk.savur && !last && !t.d.boss && this.mobs.has(t.id)) {   // Göğe Savuran: ilk darbe havaya kaldırır (boss'lar kalkmaz)
+          t.stunUntil = Math.max(t.stunUntil || 0, Date.now() + sk.savur * 1000); this.emit('mobHava', { id: t.id, h: 2.6, sec: sk.savur });
         }
         if (sk.dot && last && this.mobs.has(t.id)) {
           const per = Math.max(1, Math.round(dmg * ((sk.dot.mult || 0) + (sk.dot.multLv || 0) * (lv - 1)) / (crit ? 2 : 1)));

@@ -94,7 +94,7 @@ function createWorld(io) {
     // kaldırılmış becerilere harcanan puanlar iade edilir (kayıttan silinir)
     const valid = new Set(R.skillsOf(p).map((k) => k.key));
     for (const k of Object.keys(p.skills || {})) if (!valid.has(k)) delete p.skills[k];
-    p.socket.emit('skills', { levels: p.skills, points: R.skillPoints(p), unlock: R.SKILL_UNLOCK });
+    p.socket.emit('skills', { levels: p.skills, points: R.skillPoints(p), sanat: Math.max(0, R.sanatPoints(p)), unlock: R.SKILL_UNLOCK });
   }
   function sendBuffs(p) {
     const now = Date.now(), list = {};
@@ -1044,7 +1044,9 @@ function createWorld(io) {
       const sk = R.skillsOf(p).find((s) => s.key === key);
       if (!sk) return;
       if (p.level < R.SKILL_UNLOCK) { notice(p, `Beceriler ${R.SKILL_UNLOCK}. seviyede açılır.`); return; }
-      if (R.skillPoints(p) <= 0) { notice(p, 'Beceri puanın yok. Seviye atladıkça puan kazanırsın.'); return; }
+      const sanat = R.SANAT_KEYS.has(key);
+      if (sanat && p.level < sk.lv) { notice(p, `${sk.name} ${sk.lv}. seviyede açılır.`); return; }
+      if (sanat ? R.sanatPoints(p) <= 0 : R.skillPoints(p) <= 0) { notice(p, 'Beceri puanın yok. Seviye atladıkça puan kazanırsın.'); return; }
       const lv = p.skills[key] || 0;
       if (lv >= R.SKILL_MAX) { notice(p, 'Bu beceri en yüksek seviyede.'); return; }
       p.skills[key] = lv + 1;
@@ -1084,6 +1086,21 @@ function createWorld(io) {
           for (const o of group) hooks.heal(o, amount);
         }
         targets = group.map((o) => o.id);
+      } else if (sk.target === 'hat') {
+        // ilerleyen dalga / ejder: hasar, görüntü o düşmana ulaştığı anda uygulanır; her hedef bir kez vurulur
+        const zone = p.zone, o = { x: p.x, z: p.z, f: p.facing || 0 }, vurulan = new Set(), adim = 0.05, son = sk.range / sk.hiz;
+        targets = zone.lineTargets(p, o, sk, 0, sk.range).map(([, t]) => t.id);
+        for (let s = adim; s < son + adim; s += adim) setTimeout(() => {
+          if (p.dead || p.zone !== zone || !zone.players.has(p.id)) return;
+          const l = zone.lineTargets(p, o, sk, 0, Math.min(sk.range, s * sk.hiz)).filter(([, t]) => !vurulan.has(t));
+          if (l.length) { for (const [, t] of l) vurulan.add(t); zone.useSkill(p, sk, lv, 1, true, l); }
+        }, (sk.bas + s) * 1000);
+      } else if (sk.gecik && sk.target === 'chain') {
+        // zincir: hedefler şimdi seçilir, yıldırım sırayla sıçradıkça vurulur; sonunda hepsine gökten bir darbe daha
+        const zone = p.zone, l = zone.chainTargets(p, sk, lv); targets = l.map(([, t]) => t.id);
+        const vur = (list, frac, last) => { if (p.dead || p.zone !== zone || !zone.players.has(p.id)) return; const c = list.filter(([k, t]) => (k === 'mob' ? zone.mobs.has(t.id) : k === 'player' ? !t.dead : t.hp > 0)); if (c.length) zone.useSkill(p, sk, lv, frac, last, c); };
+        l.forEach((t, i) => setTimeout(() => vur([t], 0.6, false), (sk.gecik + i * sk.sekme) * 1000));
+        setTimeout(() => vur(l, 0.4, true), (sk.gecik + (l.length - 1) * sk.sekme + 0.38) * 1000);
       } else if (sk.hits) {
         // çok vuruşlu sinematik beceri (Kızıl Fırtına): hasar animasyonun vuruş anlarında, o andaki alanda uygulanır
         const zone = p.zone;

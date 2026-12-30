@@ -16,6 +16,7 @@ import { createTrail } from './weapon-trail.js';
 import { retargetClips, correctFrame, liftHead } from './entities/retarget.js';
 import * as sfx from './audio.js';
 import * as fx from './fx.js';
+import { SANAT, sanatHareket, sanatHazirla } from './beceri/index.js';
 import { initKardan } from './kardan.js';
 import { initMeteor } from './meteor.js';
 import { startStoneDeath } from './stonedeath.js';
@@ -2084,6 +2085,7 @@ const MOVES = {
 // animasyonlar daha vurucu: sıçrama ve atılma %30, eğilme artırıldı
 for (const m of Object.values(MOVES)) { if (m.jump) m.jump *= 1.3; if (m.lunge && m.lunge > 0) m.lunge *= 1.25; if (m.lean) m.lean *= 1.3; if (m.dur) m.dur *= 1.05; }
 
+Object.assign(MOVES, sanatHareket);   // Savaş Sanatları (client/js/beceri/)
 function startMove(p, sk) {
   const spec = (p.isStaff && MOVES[sk.key + '_s']) || MOVES[sk.key] || (sk.target === 'self' || sk.target === 'heal' ? { dur: 0.8, cast: 'raise' } : { dur: 0.5, combos: [[0, sk.combo || 0]] });
   p.move = { spec, t: 0, fired: 0 };
@@ -2544,6 +2546,7 @@ function applyCast(p, dt) {
   _r.crossVectors(_f, _u);
   p.model.updateMatrixWorld(true);
   const TS = t * (p.castDur || 1);   // saniye
+  if (p.castKind && p.castKind.startsWith('sanat:')) { const b = SANAT[p.castKind.slice(6)]; if (b) b.poz(TS, (k, e, a2) => rotWorld(p.bones[k], e === 'r' ? _r : e === 'f' ? _f : _u, a2)); return; }
   if (p.castKind === 'gorkide') {   // Kan Orkidesi: sağ el çiçeğe uzanır, her nabızda çekilir, sonunda yumruk olup geri çekilir
     const on = seg(TS, 0.1, 0.4) * (1 - seg(TS, 1.72, 1.9)), pl = seg(TS, 1.72, 1.9) * (1 - seg(TS, 2.0, 2.25)), be = TS > 0.6 && TS < 1.6 ? Math.max(0, Math.sin((TS - 0.6) * Math.PI / 0.4)) : 0;
     rotWorld(p.bones.arm, _r, 1.5 * on + 0.7 * pl); rotWorld(p.bones.fore, _r, 0.25 * be * on + 1.7 * pl); rotWorld(p.bones.armL, _f, 0.7 * on + 0.4 * pl); rotWorld(p.bones.armL, _r, -0.4 * on);
@@ -2729,6 +2732,7 @@ const corpses = [];
 function killMobVisual(m, boss) {
   m.label.el.remove(); delete mobs[m.id];
   const root = m.v.root;
+  if (m.hava) { root.position.y = hasGround() ? groundH(root.position.x, root.position.z) : 0; root.rotation.x = 0; }
   // yerdeki halka/parıltı gövdeyle birlikte dikilmesin diye kaldırılır
   const flat = []; root.traverse((o) => { if (o.geometry && (o.geometry.type === 'RingGeometry' || o.geometry.type === 'CircleGeometry')) flat.push(o); });
   for (const o of flat) o.parent.remove(o);
@@ -2765,12 +2769,20 @@ function updateCorpses(dt) {
     if (sinkT > 1.5) { scene.remove(c.root); corpses.splice(i, 1); }
   }
 }
+// havaya savrulan yaratık: hızla yükselir, tepede asılı kalır, sonunda yere çakılır
+function havaUpdate(m, dt) {
+  const v = m.hava, R = m.v.root; v.t += dt; const u = Math.min(1, v.t / v.d), y0 = hasGround() ? groundH(R.position.x, R.position.z) : 0;
+  const y = u < 0.4 ? 1 - Math.pow(1 - u / 0.4, 2.6) : u < 0.78 ? 1 - 0.08 * Math.sin((u - 0.4) / 0.38 * Math.PI) : 1 - Math.pow((u - 0.78) / 0.22, 2);
+  R.position.y = y0 + v.h * y; R.rotation.x = -0.9 * Math.sin(Math.min(1, u * 1.15) * Math.PI);
+  if (u >= 1) { R.position.y = y0; R.rotation.x = 0; m.hava = null; }
+}
 function updateMobs(dt) {
   for (const m of Object.values(mobs)) {
     m.t += dt;
     m.v.root.position.lerp(m.target, 1 - Math.exp(-10 * dt));
     if (hasGround()) m.v.root.position.y = groundH(m.v.root.position.x, m.v.root.position.z);
     m.v.root.rotation.y = angleLerp(m.v.root.rotation.y, m.ry, 1 - Math.exp(-10 * dt));
+    if (m.hava) havaUpdate(m, dt);
     if (m.atkT > 0) m.atkT = Math.max(0, m.atkT - dt);
     const atk = m.fs ? 0 : m.atkT > 0 ? Math.sin((1 - m.atkT / 0.4) * Math.PI) : 0;
     if (m.sword) {   // vuruş: kılıç geriye kalkar, sertçe aşağı iner, yerine döner (0 → 1 ilerleme)
@@ -3589,7 +3601,16 @@ const skillbarEl = document.getElementById('skillbar'), skillwinEl = document.ge
 let skillState = { levels: {}, points: 0, unlock: 5 };
 const skillCdUntil = {};
 const skLabel = (lv) => (lv > 17 ? 'M' + (lv - 17) : String(lv));
-function mySkills() { return SKILLS[mySkin] || SKILLS[myClass] || []; }
+const classSkills = () => SKILLS[mySkin] || SKILLS[myClass] || [];
+function mySkills() { return classSkills().concat(SKILLS.sanat || []); }   // sınıf becerileri + Savaş Sanatları
+const isSanat = (sk) => !!SANAT[sk.key];
+// beceri çubuğu sayfaları: önce sınıf becerileri (6'şar), sonra Savaş Sanatları (5'er)
+function skillPages() {
+  const out = [], c = classSkills(), s = SKILLS.sanat || [];
+  for (let i = 0; i < c.length; i += 6) out.push(c.slice(i, i + 6));
+  for (let i = 0; i < s.length; i += 5) out.push(s.slice(i, i + 5));
+  return out.length ? out : [[]];
+}
 // beceri simgeleri (24x24, beyaz çizgi)
 const SKILL_ICONS = {
   s_ucluk: '<path d="M4 20 14 4"/><path d="M8 21 18 6"/><path d="M12 22 21 9"/>',
@@ -3665,9 +3686,9 @@ function lighten(hex, k) {
 const skColor = (sk, lv) => { const m = fx.MASTERY[fx.masteryOf(lv)]; return m ? m.color : sk.color; };
 let skPage = 0;
 function renderSkillbar() {
-  const all = mySkills(), pages = Math.ceil(all.length / 6);
+  const pg = skillPages(), pages = pg.length;
   if (skPage >= pages) skPage = 0;
-  const list = all.length > 6 ? all.slice(skPage * 6, skPage * 6 + 6) : all;
+  const list = pg[skPage];
   skillbarEl.innerHTML = list.map((sk) => {
     const lv = skillState.levels[sk.key] || 0;
     const mp = sk.mp + sk.mpLv * Math.max(0, lv - 1);
@@ -3680,16 +3701,19 @@ function renderSkillbar() {
       `<span class="kb">${hk}</span>` + (lv ? `<span class="lv">${skLabel(lv)}</span><span class="mp">${mp}</span>` : '') + '</button>';
   }).join('') + (pages > 1 ? `<button class="skpage" id="skPage" aria-label="Beceri sayfası">${skPage + 1}/${pages}<small class="kb2">Tab</small></button>` : '');
   const pts = document.getElementById('skillPts');
-  pts.textContent = skillState.points; pts.style.display = skillState.points > 0 && myLevel >= skillState.unlock ? '' : 'none';
+  const topPts = skillState.points + (skillState.sanat || 0);
+  pts.textContent = topPts; pts.style.display = topPts > 0 && myLevel >= skillState.unlock ? '' : 'none';
+}
+function skillRow(sk) {
+  const lv = skillState.levels[sk.key] || 0, sn = isSanat(sk), kilit = sn && myLevel < sk.lv;
+  const mp = sk.mp + sk.mpLv * Math.max(0, lv - 1), pt = sn ? skillState.sanat || 0 : skillState.points;
+  const can = myLevel >= skillState.unlock && !kilit && pt > 0 && lv < 20;
+  return `<div class="sk-row${sn ? ' sanat' : ''}${kilit ? ' kilit' : ''}"><img class="skwi" src="img/beceri/${sk.key}.webp" alt="" width="46" height="46" onerror="this.remove()"><span class="badge" style="color:${skColor(sk, lv)}">${lv ? skLabel(lv) : '–'}</span><span class="grow"><b>${esc(sk.name)}</b><br><small>${esc(sk.desc)}</small><br><small>${kilit ? `${sk.lv}. seviyede açılır` : `Mana ${mp} · Bekleme ${sk.cd} sn`}</small></span><button data-up="${sk.key}" ${can ? '' : 'disabled'} aria-label="${esc(sk.name)} seviyesini artır">+</button></div>`;
 }
 function renderSkillWin() {
-  document.getElementById('skillPtsText').textContent = myLevel < skillState.unlock ? `${skillState.unlock}. seviyede açılır` : `Puan: ${skillState.points}`;
-  document.getElementById('skillList').innerHTML = mySkills().map((sk) => {
-    const lv = skillState.levels[sk.key] || 0;
-    const mp = sk.mp + sk.mpLv * Math.max(0, lv - 1);
-    const can = myLevel >= skillState.unlock && skillState.points > 0 && lv < 20;
-    return `<div class="sk-row"><img class="skwi" src="img/beceri/${sk.key}.webp" alt="" width="46" height="46" onerror="this.remove()"><span class="badge" style="color:${skColor(sk, lv)}">${lv ? skLabel(lv) : '–'}</span><span class="grow"><b>${esc(sk.name)}</b><br><small>${esc(sk.desc)}</small><br><small>Mana ${mp} · Bekleme ${sk.cd} sn</small></span><button data-up="${sk.key}" ${can ? '' : 'disabled'} aria-label="${esc(sk.name)} seviyesini artır">+</button></div>`;
-  }).join('');
+  document.getElementById('skillPtsText').textContent = myLevel < skillState.unlock ? `${skillState.unlock}. seviyede açılır` : `Puan: ${skillState.points} · Sanat: ${skillState.sanat || 0}`;
+  document.getElementById('skillList').innerHTML = classSkills().map(skillRow).join('') +
+    (SKILLS.sanat ? `<div class="sk-head"><b>Savaş Sanatları</b><small>Bütün karakterler öğrenir, kendi puanı vardır. Kalan puan: ${skillState.sanat || 0}</small></div>` + SKILLS.sanat.map(skillRow).join('') : '');
 }
 skillbarEl.addEventListener('pointerdown', (e) => {
   if (e.target.closest('#skPage')) { e.preventDefault(); skPage++; renderSkillbar(); return; }
@@ -3837,10 +3861,10 @@ window.addEventListener('keydown', (e) => {
   // bilgisayar: 1-6 beceriler, Tab beceri sayfasını değiştirir
   const dg = /^(?:Digit|Numpad)([1-6])$/.exec(e.code || '');
   if (dg && !e.repeat && document.body.classList.contains('ingame')) {
-    const all = mySkills(), list = all.length > 6 ? all.slice(skPage * 6, skPage * 6 + 6) : all, sk = list[+dg[1] - 1];
+    const sk = (skillPages()[skPage] || [])[+dg[1] - 1];
     if (sk) { const b = skillbarEl.querySelector(`[data-sk="${sk.key}"]`); if (b) { b.classList.remove('press'); void b.offsetWidth; b.classList.add('press'); setTimeout(() => b.classList.remove('press'), 360); } useSkill(sk.key); }
   }
-  if (e.key === 'Tab' && document.body.classList.contains('ingame')) { e.preventDefault(); if (mySkills().length > 6 && !e.repeat) { skPage++; renderSkillbar(); } }
+  if (e.key === 'Tab' && document.body.classList.contains('ingame')) { e.preventDefault(); if (skillPages().length > 1 && !e.repeat) { skPage++; renderSkillbar(); } }
   if (k === 'i' && !e.repeat) document.getElementById('invbtn').click();
 });
 window.addEventListener('keyup', (e) => { keys[keyOf(e)] = false; keys[String(e.key || '').toLowerCase()] = false; });
@@ -4014,6 +4038,7 @@ function useSkill(key) {
   if (!lv) { toast(myLevel < skillState.unlock ? `Beceriler ${skillState.unlock}. seviyede açılır.` : 'Bu beceriyi önce beceri penceresinden öğren.'); return; }
   const c = skillCdUntil[key];
   if (c && c.until > performance.now()) return;
+  if (isSanat(sk) && me.move && me.move.t < me.move.spec.dur * 0.6) return;   // önceki hareket yarım kesilmesin
   const pos = me.group.position;
   if (sk.target !== 'self' && sk.target !== 'heal') {
     let best = null, bestD = (sk.target === 'dash' ? (sk.dist || 0) + (sk.radius || 3) : (sk.range || sk.radius || 6)) + 1.5;
@@ -4497,7 +4522,7 @@ export function startGame(sock, opts = {}) {
   socket.on('announce', (t) => { toast(t); log(`<b style="color:#ffb347">Duyuru:</b> ${esc(t)}`); });
   socket.on('look', ({ id, look }) => { const p = players[id]; if (p) applyLook(p, look); });
   socket.on('mp', ({ mp, max }) => setMp(mp, max));
-  socket.on('skills', (data) => { skillState = data; renderSkillbar(); skillHint(); if (skillwinEl.classList.contains('open')) renderSkillWin(); });
+  socket.on('skills', (data) => { if (!skillState.hazir) setTimeout(sanatHazirla, 3000); skillState = data; skillState.hazir = true; renderSkillbar(); skillHint(); if (skillwinEl.classList.contains('open')) renderSkillWin(); });
   socket.on('attrs', (a) => { attrs = a; renderChar(); });
   socket.on('pet', (i) => { petInfo = i; if (petWin.classList.contains('open')) renderPet(); });
   socket.on('skillCd', ({ key, until }) => { skillCdUntil[key] = { until: performance.now() + until * 1000, total: until * 1000 }; });
@@ -4539,7 +4564,7 @@ export function startGame(sock, opts = {}) {
     if (p) { const spec = MOVES[sk.key]; sfx.shout(p.cls, (spec && spec.cast) || sk.target === 'heal' || sk.target === 'self' ? 'magic' : 'strong', from); }
     // Metin2 tarzı beceri görüntüsü (fx.js) + karakterin dönmesi/sıçraması
     const tl = [];
-    for (const t of targets) { const tp = targetPos(t); if (tp) tl.push({ x: tp.x, y: 0, z: tp.z, obj: players[t] || null }); }
+    for (const t of targets) { const tp = targetPos(t); if (tp) tl.push({ x: tp.x, y: 0, z: tp.z, obj: players[t] || null, canli: tp }); }   // canli: hedefin o anki yeri
     const facing = p ? p.group.rotation.y - FACE_OFFSET : 0;
     try { fx.playSkill(sk, { caster: p || null, from: { x: from.x, z: from.z }, facing, targets: tl, lv: lv || 0 }); } catch (e) { console.warn('Beceri efekti', key, e); }
     if (key === 'd_firtina' && id === myId) cineStart();
@@ -4554,6 +4579,7 @@ export function startGame(sock, opts = {}) {
     try { burst(ox, oz); burst(x, z); } catch (e) { /* efekt yoksa sorun değil */ }
     m.v.root.position.set(x, m.v.root.position.y, z); m.target.set(x, 0, z); m.moving = false;
   });
+  socket.on('mobHava', ({ id, h, sec }) => { const m = mobs[id]; if (m) m.hava = { t: 0, h, d: sec }; });   // Göğe Savuran: yaratık havaya uçar
   socket.on('mobStun', ({ id, sec, kind }) => {
     const m = mobs[id]; if (!m) return;
     m.frozenUntil = performance.now() + sec * 1000;
