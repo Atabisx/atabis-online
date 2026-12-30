@@ -696,7 +696,7 @@ function createWorld(io) {
       o.socket.disconnect(true);
     }
     const p = {
-      id: socket.id, socket, charId: row.id, accountId: row.account_id, name: row.name, class: row.class, skin: row.skin || null,
+      id: socket.id, socket, charId: row.id, accountId: row.account_id, name: row.name, class: row.skin === 'ay_buyucusu' ? 'sura' : row.class, skin: row.skin || null,   // Ay Kılıççısı ilk sürümde büyücü tabanlıydı
       x: 0, z: 0, ry: 0, moving: false, lastAttack: 0, lastMove: Date.now(), combo: 0, lastPotion: 0,
       level: row.level, exp: row.exp, yang: Number(row.yang), kills: row.kills,
       inventory: R.fixItems(row.inventory), equip: R.fixEquip(row.equip), nextUid: row.next_uid,
@@ -812,7 +812,7 @@ function createWorld(io) {
       const def = R.ITEMS[item.key];
       if (!def || !R.EQUIP_SLOTS.includes(def.slot)) return;
       if (!p.gm && def.classes && !def.classes.includes(p.class)) { notice(p, `${def.name} senin sınıfına uygun değil.`); return; }
-      if (!p.gm && !R.skinOk(def, p)) { notice(p, `${def.name} yalnızca ${def.type === 'staff' ? 'asa kullanan karakterler (Uçurum İmparatoriçesi, Diken Kraliçesi, Orman Ecesi, Ay Büyücüsü)' : 'Uçurum İmparatoriçesi'} içindir.`); return; }
+      if (!p.gm && !R.skinOk(def, p)) { notice(p, `${def.name} yalnızca ${def.type === 'staff' ? 'asa kullanan karakterler (Uçurum İmparatoriçesi, Diken Kraliçesi, Orman Ecesi)' : 'Uçurum İmparatoriçesi'} içindir.`); return; }
       if (!p.gm && p.level < (def.lv || 1)) { notice(p, `${def.name} için en az ${def.lv}. seviye olmalısın.`); return; }
       const old = p.equip[def.slot];
       p.inventory.splice(idx, 1);

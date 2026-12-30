@@ -163,14 +163,14 @@
     "base": "saman"
   },
   "ay_buyucusu": {
-    "name": "Ay Büyücüsü",
-    "desc": "Lila saçlı simyacı. Ay hilalleri savurur, üç renk iksir bombası atar, gökten yıldız yağdırır ve ayı karartıp düşmanın üstüne indirir.",
-    "hp": 160,
-    "mp": 150,
-    "atk": 0.98,
-    "def": 3,
+    "name": "Ay Kılıççısı",
+    "desc": "Lila saçlı gece savaşçısı. Kılıcıyla ay hilalleri savurur, dönerek ışık saçar, yere yıldız çizer ve ayı karartıp düşmanın üstüne indirir.",
+    "hp": 180,
+    "mp": 115,
+    "atk": 1.0,
+    "def": 3.8,
     "color": "#8fb8ff",
-    "startWeapon": "staff0",
-    "base": "saman"
+    "startWeapon": "sword0",
+    "base": "sura"
   }
 }

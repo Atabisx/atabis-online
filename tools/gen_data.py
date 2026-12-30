@@ -517,7 +517,8 @@ def build_items():
     items['nurcan_kilic'] = {**items['kristal_kilic'], 'name': 'Diken Tacı Kılıcı', 'color': '#ff1f3a', 'model': 'kan_yasi', 'desc': "Nurcan'ın kan kızılı kristalli kara kılıcı. Başlangıçta verilir. Her yükseltme 5'er Mor, Yeşil ve Kırmızı Yaprak ister."}
     items['nurcan_kilic'].pop('stoneDrop', None)
     items['menekse_asa'] = {**items['diken_asa'], 'name': 'Menekşe Dal Asası', 'color': '#a05cff', 'model': 'menekse_asa', 'desc': "Orman Ecesi'nin mor kristalli, yapraklı dal asası. Başlangıçta verilir. Her yükseltme 5'er Mor, Yeşil ve Kırmızı Yaprak ister."}
-    items['hilal_asa'] = {**items['diken_asa'], 'name': 'Hilal Asası', 'color': '#8fb8ff', 'model': 'sihirli_asa', 'desc': "Ay Büyücüsü'nün ay ışığı saçan asası. Başlangıçta verilir. Her yükseltme 5'er Mor, Yeşil ve Kırmızı Yaprak ister."}
+    items['hilal_asa'] = {**items['kristal_kilic'], 'name': 'Hilal Kılıcı', 'color': '#8fb8ff', 'model': 'gece_tasi_kilic', 'desc': "Ay Kılıççısı'nın ay ışığı saçan gece taşı kılıcı. Başlangıçta verilir. Her yükseltme 5'er Mor, Yeşil ve Kırmızı Yaprak ister."}   # anahtar eski (asaydı): çantadaki kopyalar kendiliğinden kılıç olur
+    items['hilal_asa'].pop('stoneDrop', None)
     for k in ('maymun_asa', 'magma_kilic', 'ayaz_gurz', 'buz_balta', 'magma_gurz', 'magma_buyukkilic', 'celik_kilic', 'ayaz_hancer'):
         items.pop(k, None); items.pop(k + '_L', None)
     for k, v in items.items():
@@ -1194,15 +1195,15 @@ SKILLS['orman_ecesi'] = [
        hits=[[0.9, 0.1], [1.3, 0.1], [1.7, 0.1], [2.1, 0.1], [2.5, 0.6]]),
 ]
 
-# Ay Büyücüsü: ay, yıldız ve simya becerileri (client/js/fx.js y_*)
+# Ay Kılıççısı: hepsi kılıç hareketi (client/js/fx.js y_*). y_iksir anahtarı eski adından kaldı (oyuncuların beceri puanı silinmesin)
 SKILLS['ay_buyucusu'] = [
-    sk('y_hilal', 'Ay Hilali', 'Arkasında dolunay belirir; iki hızlı hilal savurur, üçüncüsü dev bir ay kesiği olup patlar.', 'aoe', 26, 3, 7, '#8fb8ff', radius=5.5, ahead=5, mult=3.1, multLv=0.22, knock=2.5, combo=1,
+    sk('y_hilal', 'Ay Hilali', 'Kılıcını üç kez savurur: iki hızlı hilalin ardından üçüncüsü dev bir ay kesiği olup önündekileri biçer.', 'aoe', 26, 3, 7, '#8fb8ff', radius=5.5, ahead=5, mult=3.1, multLv=0.22, knock=2.5, combo=2,
        hits=[[0.4, 0.22], [0.7, 0.22], [1.05, 0.56]]),
-    sk('y_iksir', 'Simya Bombası', 'Belindeki üç iksiri fırlatır: kırmızı yakar, mavi dondurur, yeşil zehirler. Sonra üçü birleşip büyük bir patlama yapar.', 'aoe', 42, 4, 13, '#c05cff', radius=6.5, ahead=5, mult=3.7, multLv=0.25, stun=1, freeze=True, dot={'mult': 0.4, 'multLv': 0.04, 'sec': 6}, combo=1,
-       hits=[[0.6, 0.18], [0.85, 0.18], [1.1, 0.18], [1.5, 0.46]]),
-    sk('y_yildiz', 'Yıldız Yağmuru', 'Gökten yıldızlar yağdırır; en sonda dev bir altın yıldız düşüp her yeri sarsar.', 'aoe', 58, 5, 20, '#ffe08a', radius=7, ahead=4.5, mult=4.4, multLv=0.3, stun=1, combo=1,
-       hits=[[0.6, 0.13], [0.9, 0.13], [1.2, 0.13], [1.5, 0.13], [1.95, 0.48]]),
-    sk('y_tutulma', 'Ay Tutulması', 'Dolunayı gökyüzüne kaldırır ve karartır. Ay ışığı düşmanları tek tek vurur, sonra kara ay yere iner ve her şeyi yutar.', 'aoe', 98, 8, 50, '#7a4dff', radius=8.5, ahead=3, mult=7.4, multLv=0.46, stun=2, crit=True, combo=1,
+    sk('y_iksir', 'Ay Işığı Dansı', 'Kılıcını yana açıp üç tam tur döner. Her tur çevresine ay hilalleri saçar; son turda hepsi birden patlar.', 'aoe', 42, 4, 13, '#a9c4ff', radius=6.5, mult=3.8, multLv=0.26, stun=1, combo=2,
+       hits=[[0.45, 0.27], [0.95, 0.27], [1.45, 0.46]]),
+    sk('y_yildiz', 'Yıldız Kesiği', 'Beş hızlı kılıç darbesiyle yere bir yıldız çizer. Son darbede yıldızın uçlarına ışık kılıçları saplanır ve yıldız patlar.', 'aoe', 58, 5, 20, '#ffe08a', radius=7, ahead=4, mult=4.6, multLv=0.31, stun=1.2, combo=2,
+       hits=[[0.3, 0.1], [0.5, 0.1], [0.7, 0.1], [0.9, 0.1], [1.1, 0.1], [1.6, 0.5]]),
+    sk('y_tutulma', 'Ay Tutulması', 'Kılıcını dolunaya kaldırıp onu karartır, ışığını kılıcında toplar. Sonra kara ayla birlikte yere iner ve her şeyi ikiye böler.', 'aoe', 98, 8, 50, '#7a4dff', radius=8.5, ahead=3, mult=7.4, multLv=0.46, stun=2, crit=True, combo=2,
        hits=[[0.9, 0.1], [1.3, 0.1], [1.7, 0.1], [2.1, 0.1], [2.6, 0.6]]),
 ]
 

@@ -2680,6 +2680,10 @@ Sunucu etkinliği: geri sayım → meteor düşüşü → parçalanma → krater
 - **Nurcan** (`nurcan`, taban sınıf `sura`; Dark Thorn Queen Ultra). `tools/charmeshy.py` + `tools/rig/nurcan.json`: `_rad`/`_kol` dikenli kollukları kola bağlar, `_duz` adım atmış bacakları eteğinden ayırıp dik duruşa çevirir, `_etek` eteğin bacağı izleme payıdır. Başlangıç silahı **Diken Tacı Kılıcı** `nurcan_kilic` (Kan Yası modeli). Zırhlar görünüşünü değiştirmez (`noParts`).
 - Kendi dört becerisi: **Diken Yolu** `r_diken` (kanama), **Dikenli Kırbaç** `r_kirbac` (kendine çeker), **Kanlı Gül** `r_gul` (hapseder, %14 can emer), **Kraliçenin Bahçesi** `r_bahce`. Sarmaşık ve güller kodla çizilir (`fx.js` `vineGeo`, `roseGeo`).
 
+### 9.393 Ay Büyücüsü artık Ay Kılıççısı: bütün hareketleri kılıçla
+- Taban sınıf `sura`, silah **Hilal Kılıcı** (anahtar `hilal_asa` kaldı; eldeki asalar kendiliğinden kılıç olur). İlk sürümde açılan karakterler yüklenirken `sura` sayılır (`world.js`, `characters.js`).
+- Beceriler: Ay Hilali (üç savuruş), Ay Işığı Dansı (`y_iksir`: üç tur), Yıldız Kesiği (`y_yildiz`: beş darbeyle yıldız), Ay Tutulması (kılıç göğe kalkar, 2,6 sn'de iner). Kılıç izi `moonBlade`.
+
 ### 9.392 Boss Vadisi girişindeki beş boss yalnız kendi vuruşunu kullanır
 - `bossCfg.yalniz` (treant.js `yalniz`): atılma, kök, sarmaşık, patlama, öfke ve yer uyarısı yok. Yanına gelince vurur, hasar animasyonun indiği anda önündeki alana gelir (kısa toz ve ses).
 

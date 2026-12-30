@@ -8,7 +8,7 @@ const R = require('./game/rules');
 const NAME_RE = /^[a-zA-Z0-9_çğıöşüÇĞİÖŞÜ]{3,14}$/;
 
 function publicChar(row) {
-  return { id: row.id, name: row.name, class: row.class, level: row.level, equip: R.fixEquip(row.equip), empire: row.empire || 0, skin: row.skin || null };
+  return { id: row.id, name: row.name, class: row.skin === 'ay_buyucusu' ? 'sura' : row.class, level: row.level, equip: R.fixEquip(row.equip), empire: row.empire || 0, skin: row.skin || null };
 }
 
 function routes(app) {

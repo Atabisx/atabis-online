@@ -674,7 +674,7 @@ const CHAR_MODELS = {
   paladin: { url: 'models/chars/paladin.glb', k: 1.0 },   // Paladin (Stylized Paladin): Şövalye tabanlı görünüm; tools/fbx2glb.py(DUMP) + prims2atlas.py + glbrig.py (tools/rig/paladin.json)
   diken_kralice: { url: 'models/chars/diken_kralice.glb', k: 1.0, noParts: true, headUp: 25 },   // Diken Kraliçesi (Neon Thorn Empress): Büyücü tabanlı görünüm; tools/charmeshy.py (tools/rig/diken_kralice.json). noParts: elbisesinin üstüne zırh plakası takılmaz; headUp: baş kaç derece doğrultulur (yere bakmasın)
   orman_ecesi: { url: 'models/chars/orman_ecesi.glb', k: 1.0, noParts: true },   // Orman Ecesi (Violet Thornwarden): becerileri v_*, asası menekse_asa; tools/charmeshy.py (tools/rig/orman_ecesi.json)
-  ay_buyucusu: { url: 'models/chars/ay_buyucusu.glb', k: 1.0, noParts: true },   // Ay Büyücüsü (Crescentbound Enchantress): becerileri y_*; tools/charmeshy.py (tools/rig/ay_buyucusu.json)
+  ay_buyucusu: { url: 'models/chars/ay_buyucusu.glb', k: 1.0, noParts: true },   // Ay Kılıççısı (Crescentbound Enchantress): kılıç becerileri y_*; tools/charmeshy.py (tools/rig/ay_buyucusu.json)
   nurcan: { url: 'models/chars/nurcan.glb', k: 1.0, noParts: true, headUp: 6 },   // Nurcan (Dark Thorn Queen Ultra): kendi becerileri r_*; tools/charmeshy.py (tools/rig/nurcan.json)
   elf_golge: { url: 'models/chars/elf_golge.glb', k: 1.0, noParts: true, headUp: 18 },   // Gölge Elfi (Elf Assassin): Suikastçı tabanlı görünüm; tools/posechar.py (tools/rig/elf_golge.json)
   daelithra: { url: 'models/chars/daelithra.glb', k: 1.05 },   // Daelithra (şeytan kız): Suikastçı tabanlı görünüm; tools/objatlas2glb.py + glbrig.py (tools/rig/daelithra.json)
@@ -2028,15 +2028,15 @@ const MOVES = {
   } },
   // Gölge Elfi (fx.js g_* ve sunucu hits ile aynı zamanlama)
   // Nurcan (fx.js r_* ve sunucu hits ile aynı zamanlama)
-  // Orman Ecesi ve Ay Büyücüsü (fx.js v_* / y_* ve sunucu hits ile aynı zamanlama)
+  // Orman Ecesi ve Ay Kılıççısı (fx.js v_* / y_* ve sunucu hits ile aynı zamanlama)
   v_sarmasik: { dur: 1.75, cast: 'rdiken', fn: (t) => ({ yaw: 0, y: 0.2 * Math.sin(Math.PI * clamp01(t / 0.3)) + 0.4 * Math.sin(Math.PI * clamp01((t - 0.85) / 0.35)), pitch: 0.15 * Math.sin(Math.PI * clamp01((t - 1.05) / 0.5)), fwd: 0 }) },
   v_spor: { dur: 2.0, cast: 'gorkide', fn: (t) => ({ yaw: 0, y: 0.05 * Math.sin(t * 6), pitch: 0, fwd: -0.3 * _sm((t - 1.35) / 0.25) * (1 - _sm((t - 1.7) / 0.2)) }) },
   v_nefes: { dur: 2.2, cast: 'rdiken', fn: (t) => ({ yaw: Math.PI * 2 * _sm((t - 0.3) / 1.4), y: 0.9 * _sm((t - 0.1) / 0.5) * (1 - _sm((t - 1.7) / 0.2)) + 0.05 * Math.sin(t * 6), pitch: 0, fwd: 0 }) },
   v_kadim: { dur: 3.0, cast: 'ghukum', fn: (t) => ({ yaw: 0, y: 1.6 * _sm((t - 0.3) / 0.8) * (1 - Math.pow(clamp01((t - 2.25) / 0.25), 2)) + 0.06 * Math.sin(t * 5), pitch: 0, fwd: -0.6 * _sm((t - 0.2) / 0.6) * (1 - _sm((t - 2.4) / 0.4)) }) },
-  y_hilal: { dur: 1.6, cast: 'gorkide', fn: (t) => ({ yaw: 0.5 * Math.sin(Math.PI * clamp01((t - 0.25) / 0.25)) - 0.5 * Math.sin(Math.PI * clamp01((t - 0.55) / 0.25)) + Math.PI * 2 * _sm((t - 0.72) / 0.32), y: 0.35 * Math.sin(Math.PI * clamp01((t - 0.7) / 0.4)), pitch: 0, fwd: 0 }) },
-  y_iksir: { dur: 1.8, combos: [[0.1, 0], [0.36, 1], [0.62, 2]], fn: (t) => ({ yaw: 0, y: 0.3 * Math.sin(Math.PI * clamp01((t - 0.55) / 0.3)), pitch: 0, fwd: -0.5 * _sm((t - 1.1) / 0.3) * (1 - _sm((t - 1.55) / 0.2)) }) },
-  y_yildiz: { dur: 2.3, cast: 'gorkide', fn: (t) => ({ yaw: 0, y: 0.7 * _sm((t - 0.1) / 0.5) * (1 - _sm((t - 1.85) / 0.2)) + 0.05 * Math.sin(t * 5), pitch: 0, fwd: 0 }) },
-  y_tutulma: { dur: 3.1, cast: 'ghukum', fn: (t) => ({ yaw: 0, y: 2.2 * _sm((t - 0.3) / 0.8) * (1 - Math.pow(clamp01((t - 2.35) / 0.25), 2)) + 0.08 * Math.sin(t * 5), pitch: 0, fwd: -0.8 * _sm((t - 0.2) / 0.6) * (1 - _sm((t - 2.5) / 0.4)) }) },
+  y_hilal: { dur: 1.55, combos: [[0.17, 0], [0.36, 1], [0.58, 2]], fn: (t) => ({ yaw: Math.PI * 2 * _sm((t - 0.72) / 0.32), y: 0.5 * Math.sin(Math.PI * clamp01((t - 0.7) / 0.4)), pitch: 0, fwd: 0.4 * _sm((t - 0.2) / 0.2) + 0.5 * _sm((t - 0.85) / 0.2) - 0.9 * _sm((t - 1.25) / 0.25) }) },
+  y_iksir: { dur: 2.0, cast: 'fspin', fn: (t) => ({ yaw: Math.PI * 2 * (_sm((t - 0.15) / 0.55) + _sm((t - 0.65) / 0.55) + _sm((t - 1.15) / 0.5)), y: 0.12 * Math.sin(Math.PI * clamp01((t - 0.15) / 1.0)) + 0.55 * Math.sin(Math.PI * clamp01((t - 1.05) / 0.45)), pitch: 0, fwd: 0 }) },
+  y_yildiz: { dur: 2.0, combos: [[0.1, 0], [0.2, 1], [0.3, 0], [0.4, 1], [0.5, 0], [0.72, 2]], fn: (t) => ({ yaw: 0.5 * Math.sin(t * 15.7) * _sm((t - 0.15) / 0.1) * (1 - _sm((t - 1.1) / 0.1)), y: 1.7 * Math.sin(Math.PI * clamp01((t - 1.12) / 0.5)), pitch: 0.2 * Math.sin(Math.PI * clamp01((t - 1.4) / 0.4)), fwd: 0.5 * _sm((t - 0.15) / 0.9) + 0.5 * _sm((t - 1.2) / 0.4) - 1.0 * _sm((t - 1.75) / 0.25) }) },
+  y_tutulma: { dur: 3.2, cast: 'fmeteor', fn: (t) => ({ yaw: 0, y: 0.9 * _sm((t - 0.3) / 0.8) * (1 - Math.pow(clamp01((t - 2.4) / 0.2), 2)) + 0.08 * Math.sin(t * 5) * (1 - _sm((t - 2.4) / 0.2)) - 0.2 * Math.sin(Math.PI * clamp01((t - 2.6) / 0.4)), pitch: 0.2 * Math.sin(Math.PI * clamp01((t - 2.4) / 0.5)), fwd: 0 }) },
   r_diken: { dur: 1.7, cast: 'rdiken', fn: (t) => ({ yaw: 0, y: 0.25 * Math.sin(Math.PI * clamp01(t / 0.3)) + 0.5 * Math.sin(Math.PI * clamp01((t - 0.8) / 0.35)), pitch: 0.18 * Math.sin(Math.PI * clamp01((t - 1.0) / 0.5)), fwd: 0.3 * _sm(t / 0.3) * (1 - _sm((t - 1.35) / 0.3)) }) },
   r_kirbac: { dur: 1.75, combos: [[0.08, 0], [0.32, 1], [0.6, 2]], fn: (t) => ({ yaw: Math.PI * 2 * (_sm((t - 0.1) / 0.5) + _sm((t - 0.6) / 0.6)), y: 0.8 * Math.sin(Math.PI * clamp01((t - 0.9) / 0.4)) - 0.2 * Math.sin(Math.PI * clamp01((t - 1.3) / 0.3)), pitch: 0, fwd: 0 }) },
   r_gul: { dur: 2.2, cast: 'gorkide', fn: (t) => ({ yaw: 0, y: 0.35 * _sm((t - 0.1) / 0.4) * (1 - _sm((t - 1.85) / 0.2)) + 0.04 * Math.sin(t * 6), pitch: 0, fwd: -0.35 * _sm((t - 1.45) / 0.35) * (1 - _sm((t - 1.95) / 0.2)) }) },
