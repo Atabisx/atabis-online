@@ -2680,6 +2680,11 @@ Sunucu etkinliği: geri sayım → meteor düşüşü → parçalanma → krater
 - **Nurcan** (`nurcan`, taban sınıf `sura`; Dark Thorn Queen Ultra). `tools/charmeshy.py` + `tools/rig/nurcan.json`: `_rad`/`_kol` dikenli kollukları kola bağlar, `_duz` adım atmış bacakları eteğinden ayırıp dik duruşa çevirir, `_etek` eteğin bacağı izleme payıdır. Başlangıç silahı **Diken Tacı Kılıcı** `nurcan_kilic` (Kan Yası modeli). Zırhlar görünüşünü değiştirmez (`noParts`).
 - Kendi dört becerisi: **Diken Yolu** `r_diken` (kanama), **Dikenli Kırbaç** `r_kirbac` (kendine çeker), **Kanlı Gül** `r_gul` (hapseder, %14 can emer), **Kraliçenin Bahçesi** `r_bahce`. Sarmaşık ve güller kodla çizilir (`fx.js` `vineGeo`, `roseGeo`).
 
+### 9.390 Boss Vadisi girişine Karanlık İblis Lordu ve Mantarlı Orman Devi
+- **Karanlık İblis Lordu** (`iblis_lord`, 94. seviye) ve **Mantarlı Orman Devi** (`mantar_dev`, 85. seviye) girişte iki savaş lordunun hemen arkasında durur. Boss sınırı 20 oldu, haritada 16 boss var.
+- `tools/bossmeshy.py`: `iblis` boşta duran kopuk kılıcı avuca taşır, `dev` sopanın sapını sağ ele bağlar; `paketle … mor|orman` yalnız parlayan yerleri ışıtır (ham modelde her yer parlaktı).
+- `SWORD_BOSS` (game.js): silahla vuran dört bossun darbe renkleri.
+
 ### 9.389 Boss Vadisi girişine iki savaş lordu ve Kozmik Kristal metin taşı
 - **Kafatası Savaş Lordu** (`kafatasi_lord`, 88. seviye) ve **Gece Zırhlı Savaş Lordu** (`gece_lord`, 91. seviye) haritanın girişinde, yolun iki yanında durur (`bossSpots` ilk iki nokta); eski 12 boss kendi yerinde kalır (`BV_SPOTS`). Panelin boss sınırı 16 oldu.
 - `tools/bossmeshy.py`: `duzelt` kılıcı tümüyle sağ el kemiğine bağlar (ham modelde bacağa bağlıydı, bükülüyordu), `paketle` klipleri modele yazar. Yürüme ve koşma Meshy'nin, bekleme, böğürme, saplama ve ölüm kodla yazıldı; vuruş kemikte 0,56 sn'de iner. `atkMax` vuruş klibinin kısaltılma sınırıdır.

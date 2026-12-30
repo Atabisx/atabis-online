@@ -96,15 +96,15 @@ for (const c of CLASS_KEYS_BONUS()) BONUS_TYPES['vs_' + c] = { name: CLS_NAMES[c
 const MOB_RACE = {
   hayvan: ['dev_domuz', 'ates_akrebi', 'fildisi_tarantula', 'kurt_orumcek', 'zumrut_orumcek', 'kobra', 'kkaplan', 'kertyavru', 'sisorumcek', 'golgekurt', 'kayaakrep', 'kumakrep', 'colkurt', 'kurbaga', 'karkurt', 'buzayi', 'mastodont', 'atesbocek', 'korkurt', 'lb_ates', 'lb_sirtlan', 'kb_leopar', 'kb_mamut', 'col_kurbaga', 'col_kaplumbaga', 'yeti'],
   olumsuz: ['mumya', 'karasovalye', 'iskelet', 'hayalet', 'karaasker', 'karakomutan', 'ayazruhu'],
-  seytan: ['iblismuhafiz', 'alevib', 'ej_demon', 'zej_golge', 'ej_cadi', 'buyucu', 'hiclik', 'gargoyl', 'dunyaboss'],
-  mistik: ['kafatasi_lord', 'gece_lord', 'ayaz_muhafizi', 'tasgolem', 'camur', 'kristalgolem', 'lavgolem', 'kb_golem', 'zkralice', 'kb_buz', 'gencejder', 'ejdermuhafiz', 'ejderbuyucu'],
+  seytan: ['iblis_lord', 'iblismuhafiz', 'alevib', 'ej_demon', 'zej_golge', 'ej_cadi', 'buyucu', 'hiclik', 'gargoyl', 'dunyaboss'],
+  mistik: ['mantar_dev', 'kafatasi_lord', 'gece_lord', 'ayaz_muhafizi', 'tasgolem', 'camur', 'kristalgolem', 'lavgolem', 'kb_golem', 'zkralice', 'kb_buz', 'gencejder', 'ejdermuhafiz', 'ejderbuyucu'],
   ork: ['haydut', 'lb_uzayli'],
 };
 const MOB_ELEM = {
   ates: ['ates_akrebi', 'kertyavru', 'atesbocek', 'lavgolem', 'korkurt', 'alevib', 'lb_ates', 'dunyaboss', 'ej_demon', 'iblismuhafiz', 'gencejder'],
   ruzgar: ['ayaz_muhafizi', 'karkurt', 'buzayi', 'yeti', 'kb_buz', 'kb_leopar', 'kb_mamut', 'kb_golem', 'kristalgolem', 'sisorumcek'],
   simsek: ['ejdermuhafiz', 'gargoyl', 'lb_uzayli', 'karakomutan'],
-  buyu: ['buyucu', 'ejderbuyucu', 'hayalet', 'hiclik', 'ej_cadi', 'zej_golge', 'ayazruhu', 'zkralice'],
+  buyu: ['iblis_lord', 'buyucu', 'ejderbuyucu', 'hayalet', 'hiclik', 'ej_cadi', 'zej_golge', 'ayazruhu', 'zkralice'],
 };
 const raceOf = {}, elemOf = {};
 for (const [r, l] of Object.entries(MOB_RACE)) for (const k of l) raceOf[k] = r;

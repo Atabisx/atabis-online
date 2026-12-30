@@ -4133,12 +4133,12 @@ function treantCastFx(c) {
   const m = mobs[c.id]; if (m) m.tr = { kind: c.kind, t0: performance.now(), D: c.delay };
   const pos = m ? m.v.root.position : { x: c.x, z: c.z };
   const sm = m && m.def && m.def.style && m.def.style.model;
-  if (c.kind === 'punch' && m && !m.v.treantFists && !(m.def.style && m.def.style.fireSlam) && sm !== 'orumcek' && sm !== 'mantar' && sm !== 'zumrut_orumcek' && sm !== 'kurt_orumcek' && sm !== 'fildisi_tarantula' && sm !== 'ates_akrebi' && sm !== 'dev_domuz' && sm !== 'kafatasi_lord' && sm !== 'gece_lord' && (makeSlamRig(m.v.root) || makeSlamRig(m.v.root, true))) { slamStrike(c, m, pos); return; }
+  if (c.kind === 'punch' && m && !m.v.treantFists && !(m.def.style && m.def.style.fireSlam) && sm !== 'orumcek' && sm !== 'mantar' && sm !== 'zumrut_orumcek' && sm !== 'kurt_orumcek' && sm !== 'fildisi_tarantula' && sm !== 'ates_akrebi' && sm !== 'dev_domuz' && sm !== 'kafatasi_lord' && sm !== 'gece_lord' && sm !== 'iblis_lord' && sm !== 'mantar_dev' && (makeSlamRig(m.v.root) || makeSlamRig(m.v.root, true))) { slamStrike(c, m, pos); return; }
   if ((sm === 'mantar' || sm === 'zumrut_orumcek' || sm === 'kurt_orumcek' || sm === 'fildisi_tarantula') && c.th === 'poison') { poisonCast(c, m, pos); return; }
   if (sm === 'dragona' && c.kind !== 'punch') { poisonCast(c, m, pos); return; }   // Dragona: yumruk eliyle, diğer yetenekler ağzından zehir
   if (sm === 'orumcek' && c.kind === 'punch') { clawStrike(c, m, pos); return; }
-  if (c.kind === 'punch' && (sm === 'kafatasi_lord' || sm === 'gece_lord')) {   // Savaş lordları kılıçla vurur; kılıç klipte 0,55 sn'de iner
-    const col = sm === 'gece_lord' ? '#7a3aff' : '#ff5a2a', col2 = sm === 'gece_lord' ? '#b08aff' : '#ffb08a';
+  if (c.kind === 'punch' && SWORD_BOSS[sm]) {   // Boss Vadisi girişinin dört bossu kılıçla/sopayla vurur; silah klipte 0,55 sn'de iner
+    const [col, col2] = SWORD_BOSS[sm];
     setTimeout(() => { if (mobs[c.id]) m.atkT = 1.0; }, Math.max(0, c.delay - 560));
     teleDisc(c.x, c.z, c.r, c.delay, () => { fx.groundSlam(c.x, c.z, col, c.r, 1.7); fx.shockwave(c.x, c.z, c.r2, col2, 0.8); fx.camShake(0.9, 0.5, c.x, c.z); sfx.hit('stone', true, { x: c.x, z: c.z }); });
     teleRing(c.x, c.z, c.r2, c.delay, col2); return;
@@ -4179,6 +4179,7 @@ function treantCastFx(c) {
     sfx.hit('stone', false, pos);
   }
 }
+const SWORD_BOSS = { kafatasi_lord: ['#ff5a2a', '#ffb08a'], gece_lord: ['#7a3aff', '#b08aff'], iblis_lord: ['#c02aff', '#f08aff'], mantar_dev: ['#7a9a3a', '#c8e07a'] };   // [darbe, dalga] rengi
 const _easeO = (u) => 1 - (1 - u) * (1 - u);
 // ---- Mantar Muhafızı: ağzından yeşil zehir ----
 const POISON = ['#7dff3a', '#9aff5a', '#4fe02a'];
