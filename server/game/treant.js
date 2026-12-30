@@ -10,9 +10,31 @@ const pctHit = (p, pct) => {
   return Math.max(1, Math.round(p.maxHp * pct * (1 - red) * (0.9 + Math.random() * 0.2)));
 };
 
+// Yalnız kendi silahıyla vuran boss (Boss Vadisi girişi): yetenek, öfke ve yer uyarısı yok; yanına gelir, vuruş animasyonu iner, önündekiler hasar alır
+function yalniz(zone, m, t, dd, now) {
+  if (dd > m.d.range || (m.nextSkill && now < m.nextSkill)) return false;   // uzaksa kovalar
+  const cfg = m.d.bossCfg, delay = 650, r = 3.4;
+  m.ry = Math.atan2(t.x - m.x, t.z - m.z);
+  const x = +(m.x + Math.sin(m.ry) * cfg.fw).toFixed(2), z = +(m.z + Math.cos(m.ry) * cfg.fw).toFixed(2);
+  zone.emit('trCast', { id: m.id, kind: 'punch', yalniz: 1, x, z, r, r2: r, delay });
+  m.castUntil = now + 1500; m.nextSkill = now + 2000;
+  setTimeout(() => {
+    if (!zone.mobs.has(m.id)) return;
+    for (const p of [...zone.players.values()]) {
+      if (p.dead || p.zone !== zone || Math.hypot(p.x - x, p.z - z) > r + 0.4) continue;
+      const dodge = R.totals(p).dodge;
+      if (dodge && Math.random() * 100 < dodge * 0.5) { zone.emit('mobAttack', { id: m.id, target: p.id, dmg: 0, miss: true }); continue; }
+      zone.hooks.damagePlayer(p, pctHit(p, 0.12 * (cfg.dmg || 1)), m);
+      if (p.socket) p.socket.emit('bossHit', { id: m.id });
+    }
+  }, delay);
+  return true;
+}
+
 function tick(zone, m, t, dd, now, alive) {
   const d = m.d;
   if (m.castUntil && now < m.castUntil) return true;            // yetenek sırasında yerinde durur
+  if (d.bossCfg && d.bossCfg.yalniz) return yalniz(zone, m, t, dd, now);
   if (!m.enraged && m.hp <= m.max * 0.2) {
     m.enraged = true; m.castUntil = now + 1400; m.nextSkill = now + 1900;
     zone.emit('trEnrage', { id: m.id });
