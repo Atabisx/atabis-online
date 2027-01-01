@@ -1,4 +1,4 @@
-# Sadeleştirilemeyen ince dallı modeli (yuva, çalı: milyonlarca üçgen) 14 saydam katmana çevirir: her katman modelin o dilimdeki gerçek görüntüsüdür.
+# Sadeleştirilemeyen ince dallı modeli (yuva, çalı: milyonlarca üçgen) 10-14 saydam katmana çevirir: her katman modelin o dilimdeki gerçek görüntüsüdür.
 # Kullanım: python3 tools/dilim.py http://127.0.0.1:8123 /model/yolu.glb cikti.glb [--parlak 1.8]   (kökte /three ve /tools sunulmalı)
 import sys, io, json, base64, struct
 import numpy as np

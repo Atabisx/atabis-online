@@ -2680,6 +2680,10 @@ Sunucu etkinliği: geri sayım → meteor düşüşü → parçalanma → krater
 - **Nurcan** (`nurcan`, taban sınıf `sura`; Dark Thorn Queen Ultra). `tools/charmeshy.py` + `tools/rig/nurcan.json`: `_rad`/`_kol` dikenli kollukları kola bağlar, `_duz` adım atmış bacakları eteğinden ayırıp dik duruşa çevirir, `_etek` eteğin bacağı izleme payıdır. Başlangıç silahı **Diken Tacı Kılıcı** `nurcan_kilic` (Kan Yası modeli). Zırhlar görünüşünü değiştirmez (`noParts`).
 - Kendi dört becerisi: **Diken Yolu** `r_diken` (kanama), **Dikenli Kırbaç** `r_kirbac` (kendine çeker), **Kanlı Gül** `r_gul` (hapseder, %14 can emer), **Kraliçenin Bahçesi** `r_bahce`. Sarmaşık ve güller kodla çizilir (`fx.js` `vineGeo`, `roseGeo`).
 
+### 9.412 Kış Ovası: karlı çamlar ve Ayaz Tüyü Asası
+- Kodla çizilen koni çamların yerine kullanıcının karlı çamı (Snowcrowned Pine) geldi: `props/kar_cami.glb`, `tools/dilim.py` ile 10 katman, 40 üçgen (küçültülünce 320 binin altına inmiyordu). Arazi yüksekliğine oturur; yuvaların ve asanın 5 m yakınına süs serpilmez.
+- **Ayaz Tüyü Asası** (Frostfeather Scepter) doğuş noktasının yanında kara saplanmış 9,5 m'lik anıt: `props/buz_asasi.glb`.
+
 ### 9.411 Kış Ovası: karlı dağlar ve buz yuvaları
 - Harita 21'in çevresine kullanıcının karlı dağı (`props/karli_dag.glb`, 1 milyon üçgenden 12 bine) iki boyda 10 kez dizildi (oyun alanı dışında, çarpışma yok); sis 55-200 m'ye açıldı.
 - **Buz Yuvası** (Frostwoven Nest, 1,86 milyon üçgen) sadeleşince bozulduğu için `tools/dilim.py` ile 14 saydam katmana çevrildi (`props/buz_yuvasi.glb`, 56 üçgen); düz yerlere 9 tane kondu, içinden geçilmez.

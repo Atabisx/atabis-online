@@ -5,6 +5,7 @@ const u=new URLSearchParams(location.search).get('m'),S=1920,r=new T.WebGLRender
 const s=new T.Scene();s.add(new T.HemisphereLight('#ffffff','#6a7686',2.6));const d=new T.DirectionalLight('#fff',1.1);d.position.set(.4,1,.5);s.add(d);
 const g=(await new GLTFLoader().loadAsync(u)).scene;s.add(g);g.updateMatrixWorld(true);const b=new T.Box3().setFromObject(g),c=b.getCenter(new T.Vector3()),h=b.getSize(new T.Vector3()).multiplyScalar(.5),L=[];
 const cek=(x,y,w,H,sol,ust,yak,uzak,pos,up)=>{const k=new T.OrthographicCamera(-sol,sol,ust,-ust,yak,uzak);k.position.copy(pos);k.up.copy(up);k.lookAt(c);r.setViewport(x,S-y-H,w,H);r.setScissor(x,S-y-H,w,H);r.render(s,k)};
-const Y=new T.Vector3(0,1,0);let n=0;for(const e of ['z','x'])for(let i=0;i<6;i++,n++){const q=e==='z'?h.z:h.x,w=e==='z'?h.x:h.z,p=c.clone();p[e]+=10;const t0=10-q+2*q*i/6,t1=t0+q/3,x=n%3*640,y=(n/3|0)*320;cek(x,y,640,320,w,h.y,t0,t1,p,Y);L.push([e,c[e]+10-(t0+t1)/2,x,y,640,320])}
-for(let i=1;i<3;i++){const p=c.clone();p.y+=10;const t0=10-h.y+2*h.y*i/3,t1=t0+h.y*2/3;cek(i*640,1280,640,640,h.x,h.z,t0,t1,p,new T.Vector3(0,0,-1));L.push(['y',c.y+10-(t0+t1)/2,i*640,1280,640,640])}
+const Y=new T.Vector3(0,1,0),uz=h.y>Math.max(h.x,h.z)*1.3,D=uz?5:6,W=uz?384:640,H=uz?864:320,N=uz?5:3,Z=640,T0=1,TN=uz?0:3,TY=1280;let n=0;   // uz: ağaç gibi uzun model
+for(const e of ['z','x'])for(let i=0;i<D;i++,n++){const q=e==='z'?h.z:h.x,w=e==='z'?h.x:h.z,p=c.clone();p[e]+=10;const t0=10-q+2*q*i/D,t1=t0+2*q/D,x=n%N*W,y=(n/N|0)*H;cek(x,y,W,H,w,h.y,t0,t1,p,Y);L.push([e,c[e]+10-(t0+t1)/2,x,y,W,H])}
+for(let i=T0;i<TN;i++){const p=c.clone();p.y+=10;const t0=10-h.y+2*h.y*i/TN,t1=t0+h.y*2/TN;cek(i*Z,TY,Z,Z,h.x,h.z,t0,t1,p,new T.Vector3(0,0,-1));L.push(['y',c.y+10-(t0+t1)/2,i*Z,TY,Z,Z])}
 window.sonuc={L,min:b.min.toArray(),max:b.max.toArray(),S,png:r.domElement.toDataURL()};window.done=1</script>
