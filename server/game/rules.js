@@ -10,9 +10,9 @@ const START_LEVEL = 70;         // yeni karakterler bu seviyede başlar
 const INV_SIZE = 45;            // bir envanter sayfası (Metin2 gibi 5×9)
 // açılmış envanter sayfası kadar yuva (1. sayfa hep açık; 2. ve 3. sayfa görevlerle açılır)
 const invSize = (p) => INV_SIZE * (1 + Math.max(0, Math.min(2, (p && p.quests && p.quests.bag) || 0)));
-const EQUIP_SLOTS = ['weapon', 'armor', 'helmet', 'bracelet', 'earring', 'shield', 'necklace', 'costume', 'wings', 'pet', 'mask'];
+const EQUIP_SLOTS = ['weapon', 'armor', 'helmet', 'bracelet', 'earring', 'shield', 'necklace', 'shoes', 'costume', 'wings', 'pet', 'mask'];
 // yükseltilebilen, efsunlanabilen, taş takılabilen ekipman (görünüş eşyaları hariç)
-const GEAR_SLOTS = EQUIP_SLOTS.slice(0, 7);
+const GEAR_SLOTS = EQUIP_SLOTS.slice(0, 8);
 const BASE_SPEED = 6;          // m/sn
 const MELEE_RANGE = 4.4;
 const SKILL_UNLOCK = 5;        // beceriler bu seviyede açılır
@@ -42,12 +42,12 @@ const FLAT_K = [0.6, 0.8, 1.0, 1.25, 1.5];              // sayı efsunlarında k
 const flat = (base, per) => (t) => FLAT_K.map((k) => Math.round((base + per * t) * k));
 const pct = (...v) => () => v;                           // yüzde efsunları sabit kademeler
 const CLS_NAMES = { savasci: 'Şövalyelere', ninja: 'Suikastçılara', sura: 'Lanetlilere', saman: 'Büyücülere', okcu: 'Fatihlere', elf: 'Solgun Elf Suikastçılarına' };
-const ALLSL = ['weapon', 'armor', 'helmet', 'shield', 'bracelet', 'earring', 'necklace'];
+const ALLSL = ['weapon', 'armor', 'helmet', 'shield', 'bracelet', 'earring', 'necklace', 'shoes'];
 const W5 = (a, b, c, d, e) => pct(a, b, c, d, e);
 // Metin2 efsun tablosu (kademe 1-5): yüzde efsunları Metin2 değerleriyle; can/mana/savunma eşya kademesine göre büyür
 const BONUS_TYPES = {
-  maxhp:     { name: 'Maks. Can', unit: '', grades: flat(40, 35), slots: ['armor', 'helmet', 'bracelet', 'earring', 'shield', 'necklace', 'weapon'] },
-  maxmp:     { name: 'Maks. Mana', unit: '', grades: flat(20, 15), slots: ['armor', 'helmet', 'earring', 'necklace', 'bracelet'] },
+  maxhp:     { name: 'Maks. Can', unit: '', grades: flat(40, 35), slots: ['armor', 'helmet', 'bracelet', 'earring', 'shield', 'necklace', 'weapon', 'shoes'] },
+  maxmp:     { name: 'Maks. Mana', unit: '', grades: flat(20, 15), slots: ['armor', 'helmet', 'earring', 'necklace', 'bracelet', 'shoes'] },
   atk:       { name: 'Saldırı Değeri', unit: '', grades: W5(5, 10, 15, 30, 50), slots: ['weapon', 'bracelet', 'armor'] },
   def:       { name: 'Savunma', unit: '', grades: flat(2, 3), slots: ['armor', 'helmet', 'bracelet', 'shield', 'necklace'] },
   b_str:     { name: 'Güç', unit: '', grades: W5(2, 4, 6, 8, 12), slots: ['weapon', 'shield'] },
@@ -76,8 +76,8 @@ const BONUS_TYPES = {
   reflect:   { name: 'Yakın Dövüş Hasarını Yansıtma', unit: '%', grades: W5(1, 2, 3, 6, 10), slots: ['armor', 'shield'] },
   block:     { name: 'Yakın Dövüş Vuruşunu Engelleme', unit: '%', grades: W5(2, 4, 6, 8, 15), slots: ['shield'] },
   blockpierce: { name: 'Engellemeyi Delme', unit: '%', grades: W5(1, 2, 3, 5, 10), slots: ['bracelet'] },
-  avgdef:    { name: 'Ortalama Hasara Dayanıklılık', unit: '%', grades: pct(2, 4, 6, 8, 10), slots: ['armor', 'helmet', 'shield'] },
-  dodge:     { name: 'Okları Savuşturma', unit: '%', grades: W5(2, 4, 6, 10, 15), slots: ['armor', 'helmet'] },
+  avgdef:    { name: 'Ortalama Hasara Dayanıklılık', unit: '%', grades: pct(2, 4, 6, 8, 10), slots: ['armor', 'helmet', 'shield', 'shoes'] },
+  dodge:     { name: 'Okları Savuşturma', unit: '%', grades: W5(2, 4, 6, 10, 15), slots: ['armor', 'helmet', 'shoes'] },
   res_ates:    { name: 'Ateş Direnci', unit: '%', grades: W5(2, 4, 6, 10, 15), slots: ['armor', 'helmet', 'bracelet'] },
   res_simsek:  { name: 'Şimşek Direnci', unit: '%', grades: W5(2, 4, 6, 10, 15), slots: ['armor', 'helmet', 'bracelet'] },
   res_ruzgar:  { name: 'Rüzgâr Direnci', unit: '%', grades: W5(2, 4, 6, 10, 15), slots: ['armor', 'helmet', 'bracelet'] },
@@ -87,8 +87,8 @@ const BONUS_TYPES = {
   def_asa:     { name: 'Asa Savunması', unit: '%', grades: W5(2, 4, 6, 10, 15), slots: ['armor', 'earring', 'necklace'] },
   def_agir:    { name: 'Balta ve Çekiç Savunması', unit: '%', grades: W5(2, 4, 6, 10, 15), slots: ['armor', 'earring', 'necklace'] },
   def_mizrak:  { name: 'Mızrak Savunması', unit: '%', grades: W5(2, 4, 6, 10, 15), slots: ['armor', 'earring', 'necklace'] },
-  hpregen:   { name: 'Can Yenileme', unit: '%', grades: W5(4, 8, 12, 20, 30), slots: ['armor', 'helmet', 'bracelet', 'shield', 'necklace'] },
-  movespeed: { name: 'Hareket Hızı', unit: '%', grades: W5(2, 4, 6, 10, 20), slots: ['earring'] },
+  hpregen:   { name: 'Can Yenileme', unit: '%', grades: W5(4, 8, 12, 20, 30), slots: ['armor', 'helmet', 'bracelet', 'shield', 'necklace', 'shoes'] },
+  movespeed: { name: 'Hareket Hızı', unit: '%', grades: W5(2, 4, 6, 10, 20), slots: ['earring', 'shoes'] },
   exp:       { name: 'Tecrübe Bonusu', unit: '%', grades: W5(2, 4, 6, 8, 20), slots: ['helmet', 'shield', 'necklace'] },
   yang:      { name: 'Yang Bonusu', unit: '%', grades: W5(2, 4, 6, 8, 20), slots: ['bracelet', 'shield', 'necklace'] },
   drop:      { name: 'Eşya Düşme Şansı', unit: '%', grades: W5(2, 4, 6, 8, 20), slots: ['bracelet', 'earring'] },
@@ -402,7 +402,7 @@ function startKit(cls) {
   const w = (ITEMS[START_WEAPON[cls]] && START_WEAPON[cls]) || (cls === 'saman' ? 'staff9' : 'sword9');
   return {
     // +9 zırh, kolye, küpe, ayakkabı ve silah (görünüşleri uyumlu: Kristal takım); miğfer ve kalkan +0
-    equip: { weapon: [w, 9], armor: ['armor9', 9], necklace: ['necklace9', 9], earring: ['earring9', 9], helmet: ['helmet9', 0], shield: ['shield9', 0] },
+    equip: { weapon: [w, 9], armor: ['armor9', 9], necklace: ['necklace9', 9], earring: ['earring9', 9], helmet: ['helmet9', 0], shield: ['shield9', 0], shoes: ['azur_cizme', 0] },
     inv: [['at_muhru', 1], ['isin_yuzugu', 1], ['p_hp3', 100], ['p_mp3', 100], ['p_green', 5]],
   };
 }

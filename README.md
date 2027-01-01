@@ -2680,6 +2680,12 @@ Sunucu etkinliği: geri sayım → meteor düşüşü → parçalanma → krater
 - **Nurcan** (`nurcan`, taban sınıf `sura`; Dark Thorn Queen Ultra). `tools/charmeshy.py` + `tools/rig/nurcan.json`: `_rad`/`_kol` dikenli kollukları kola bağlar, `_duz` adım atmış bacakları eteğinden ayırıp dik duruşa çevirir, `_etek` eteğin bacağı izleme payıdır. Başlangıç silahı **Diken Tacı Kılıcı** `nurcan_kilic` (Kan Yası modeli). Zırhlar görünüşünü değiştirmez (`noParts`).
 - Kendi dört becerisi: **Diken Yolu** `r_diken` (kanama), **Dikenli Kırbaç** `r_kirbac` (kendine çeker), **Kanlı Gül** `r_gul` (hapseder, %14 can emer), **Kraliçenin Bahçesi** `r_bahce`. Sarmaşık ve güller kodla çizilir (`fx.js` `vineGeo`, `roseGeo`).
 
+### 9.401 Ayakkabı yuvası geri geldi, Kor kalkan ve miğfer, üç yeni silah, mor iksir
+- **Ayakkabı** (`shoes`, 9.274'te kaldırılmıştı) yeniden kuşanılır: `EQUIP_SLOTS`'ta kolyeden sonra, envanterde maskenin yanında. Zincir kullanıcının beş çizmesi: Azur Rün `azur_cizme` (70) → Boşluk `bosluk_cizme` (85) → Yıldız Dokuyan `yildiz_cizme` (95) → Göksel Kanatlı `kanat_cizme` (99) → Cehennem Lordu `cehennem_cizme` (100). Savunma, can ve hareket hızı (%2-10) verir. İlki metin taşından düşer, yeni karaktere başlangıçta verilir. Efsun: can, mana, dayanıklılık, savuşturma, can yenileme, hareket hızı. Karakterin üstünde görünmez.
+- **Kor Kalkanı** `kor_kalkan` (Molten Aegis) ve **Kor Boynuzlu Miğfer** `kor_migfer` (Emberhorn Helm): kalkan ve miğfer zincirinin yeni sonu.
+- **Silahlar:** kılıç zincirinde ikinci sıraya Safir Savaş Kılıcı `safir_kilic` (370), sona Altın Ejder Palası `altin_ejder` (540); hançer zincirinin sonuna Kızıl Pullu Yılan Bıçağı `yilan_bicak` (550). Eski son kademede +10 ve üstü olanlar artısını korur, evrimleşebilir.
+- **Güç İksiri** yeni mor şişeyle (`iksir_mor`, Amethyst Spellflask).
+
 ### 9.400 Kılıç zinciri yenilendi
 - Dört eski kılıç zinciri (Gümüş, Kızıl, Kök Ruh, Kor Pala) kalktı. Yerine tek zincir: **Alev Palası** `alev_pala` (Sv. 70, 295; metin taşından düşer, Okçu ve Elf bununla başlar) → **Ruh Biçen Kılıç** `ruh_bicen` (99, 440) → **Eter Fırtınası Kılıcı** `eter_firtina` (100, 500). Eskisi gibi kılıç kullanan bütün sınıflar ve Daelithra. Balta ve asa zincirleri değişmedi.
 - Eldeki eski zincir kılıçları girişte yenisine döner (`OLD_KEYS`): saldırısı 295'e kadar olanlar Alev Palası, 440'a kadar olanlar Ruh Biçen, zincir sonları Eter Fırtınası. Artı, efsun ve taş kalır.

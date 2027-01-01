@@ -266,7 +266,7 @@ function createWorld(io) {
     // eski kuşanılanlar çantaya
     for (const slot of R.EQUIP_SLOTS) if (p.equip[slot] && p.inventory.length < R.invSize(p)) p.inventory.push(p.equip[slot]);
     p.equip = { weapon: maxedItem(top(wtype)), armor: maxedItem(top('armor')), helmet: maxedItem(top('helmet')),
-      bracelet: maxedItem(top('bracelet')), earring: maxedItem(top('earring')), shield: maxedItem(top('shield')), necklace: maxedItem(top('necklace')) };
+      bracelet: maxedItem(top('bracelet')), earring: maxedItem(top('earring')), shield: maxedItem(top('shield')), necklace: maxedItem(top('necklace')), shoes: maxedItem('cehennem_cizme') };
     const give = [['isin_yuzugu', 1], ['at_muhru', 1], ['savas_muhru', 1], ['mamut_muhru', 1], ['raptor_muhru', 1], ['savasati_muhru', 1], ['ejder_muhru', 1], ['anka_muhru', 1], ['leviathan_muhru', 1], ['seething_muhru', 1], ['kor_muhru', 1], ['karkaplan_muhru', 1], ['tuylu_muhru', 1], ['olta', 1], ['yem', 200], ['p_hp4', 200], ['p_mp4', 200], ['p_green', 50], ['p_speed', 50], ['efsun', 100], ['efsun_degis', 100]];
     for (const [key, n] of give) {
       if (!R.ITEMS[key] || p.inventory.some((i) => i.key === key)) continue;

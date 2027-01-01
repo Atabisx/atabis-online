@@ -2863,7 +2863,7 @@ function dropMesh(d) {
   } else if (def.slot === 'armor' && !(def.model && ITEM_MODELS[def.model] && ITEM_MODELS[def.model].fit)) {
     shape = def.plate ? chestMesh(def) : new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.34, 0.2), mat('#d9cfb8'));
     shape.position.y = 0.3;
-  } else if (def.model && ITEM_MODELS[def.model] && ['bracelet', 'earring', 'necklace', 'helmet', 'armor', 'costume', 'mask', 'stone', 'use', 'gem', 'potion'].includes(def.slot) && ITEM_MODELS[def.model].fit) {
+  } else if (def.model && ITEM_MODELS[def.model] && ['bracelet', 'earring', 'necklace', 'helmet', 'armor', 'costume', 'mask', 'stone', 'use', 'gem', 'potion', 'shoes'].includes(def.slot) && ITEM_MODELS[def.model].fit) {
     // takı ve taç: yerde kendi modeliyle görünür
     shape = itemModel(def.model, null); shape.position.y = 0.35;
   } else if (def.slot === 'helmet') {
@@ -2915,7 +2915,7 @@ let myLevel = 1;
 let myName = '';
 let myGm = false;
 let selected = null;   // {uid} veya {slot}
-const EQUIP = ['weapon', 'armor', 'helmet', 'bracelet', 'earring', 'shield', 'necklace'];
+const EQUIP = ['weapon', 'armor', 'helmet', 'bracelet', 'earring', 'shield', 'necklace', 'shoes'];
 const BONUS_NAMES = {"maxhp":["Maks. Can",""],"maxmp":["Maks. Mana",""],"atk":["Saldırı Değeri",""],"def":["Savunma",""],"b_str":["Güç",""],"b_dex":["Çeviklik",""],"b_int":["Zekâ",""],"b_vit":["Can (Dayanıklılık)",""],"avgdmg":["Ortalama Hasar","%"],"skill":["Beceri Hasarı","%"],"pierce":["Delici Vuruş","%"],"crit":["Kritik Vuruş Şansı","%"],"atkspeed":["Saldırı Hızı","%"],"cast":["Beceri Kullanma Hızı","%"],"monster":["Canavarlara Karşı Güç","%"],"vs_hayvan":["Hayvanlara Karşı Güç","%"],"vs_seytan":["Şeytanlara Karşı Güç","%"],"vs_mistik":["Mistiklere Karşı Güç","%"],"vs_ork":["Orklara Karşı Güç","%"],"vs_olumsuz":["Ölümsüzlere Karşı Güç","%"],"vs_insan":["Yarı İnsanlara (Oyunculara) Karşı Güç","%"],"poison":["Zehirleme Şansı","%"],"bleed":["Kanatma Şansı","%"],"faint":["Sersemletme Şansı","%"],"slow":["Yavaşlatma Şansı","%"],"hpsteal":["Hasardan Can Çalma","%"],"mpsteal":["Hasardan Mana Çalma","%"],"reflect":["Yakın Dövüş Hasarını Yansıtma","%"],"block":["Yakın Dövüş Vuruşunu Engelleme","%"],"blockpierce":["Engellemeyi Delme","%"],"avgdef":["Ortalama Hasara Dayanıklılık","%"],"dodge":["Okları Savuşturma","%"],"res_ates":["Ateş Direnci","%"],"res_simsek":["Şimşek Direnci","%"],"res_ruzgar":["Rüzgâr Direnci","%"],"res_buyu":["Büyü Direnci","%"],"def_kilic":["Kılıç Savunması","%"],"def_hancer":["Hançer Savunması","%"],"def_asa":["Asa Savunması","%"],"def_agir":["Balta ve Çekiç Savunması","%"],"def_mizrak":["Mızrak Savunması","%"],"hpregen":["Can Yenileme","%"],"movespeed":["Hareket Hızı","%"],"exp":["Tecrübe Bonusu","%"],"yang":["Yang Bonusu","%"],"drop":["Eşya Düşme Şansı","%"],"vs_savasci":["Şövalyelere Karşı Güç","%"],"vs_ninja":["Suikastçılara Karşı Güç","%"],"vs_sura":["Lanetlilere Karşı Güç","%"],"vs_saman":["Büyücülere Karşı Güç","%"],"vs_okcu":["Fatihlere Karşı Güç","%"],"vs_elf":["Solgun Elf Suikastçılarına Karşı Güç","%"]};
 const SLOT_NAMES = { mask: 'Maske', costume: 'Kostüm', wings: 'Kanat', pet: 'Evcil hayvan', stone: 'Ruh taşı', material: 'Malzeme', weapon: 'Silah', armor: 'Zırh', helmet: 'Miğfer', shoes: 'Ayakkabı', bracelet: 'Bilezik', earring: 'Küpe', shield: 'Kalkan', necklace: 'Kolye', potion: 'İksir', use: 'Kullanılır', fish: 'Balık', gem: 'Değerli taş' };
 const ICONS = {
@@ -2951,7 +2951,7 @@ function potionColorKey(col) {   // iksirin rengine en yakın şişe: kırmızı
 function potionModelOf(def) {   // iksirin kendi şişesi (def.model); yoksa rengine en yakın şişe
   if (def.model && ITEM_MODELS[def.model]) return itemModel(def.model, icons.potionMesh(def));
   if (!def.color) return icons.potionMesh(def);
-  return itemModel('iksir_' + ({ kirmizi: 'kalp', mavi: 'mana', yesil: 'yesil_kristal', sari: 'hiz', mor: 'guc', beyaz: 'tasderi' })[potionColorKey(def.color)], icons.potionMesh(def));
+  return itemModel('iksir_' + ({ kirmizi: 'kalp', mavi: 'mana', yesil: 'yesil_kristal', sari: 'hiz', mor: 'mor', beyaz: 'tasderi' })[potionColorKey(def.color)], icons.potionMesh(def));
 }
 function iconBuilder(key, def) {
   const s = def.slot;
@@ -2972,7 +2972,7 @@ function iconBuilder(key, def) {
   };
   if (s === 'costume' && def.model && ITEM_MODELS[def.model]) return () => itemModel(def.model, null);
   if (s === 'mask' && def.model && ITEM_MODELS[def.model]) return () => itemModel(def.model, null);
-  if (s === 'shoes') return () => icons.bootsMesh(def);
+  if (s === 'shoes') return () => (def.model && ITEM_MODELS[def.model] ? itemModel(def.model, icons.bootsMesh(def)) : icons.bootsMesh(def));
   if (s === 'bracelet') return () => (def.model && ITEM_MODELS[def.model] ? itemModel(def.model, null) : icons.braceletMesh(def));
   if (s === 'earring') return () => (def.model && ITEM_MODELS[def.model] ? itemModel(def.model, null) : icons.earringMesh(def));
   if (s === 'necklace') return () => (def.model && ITEM_MODELS[def.model] ? itemModel(def.model, null) : icons.necklaceMesh(def));
@@ -3030,7 +3030,7 @@ const ICON_POSE = { pet: { ry: 0.45, rx: 0.06 }, weapon: { rz: -0.8, ry: 0.35 },
   bracelet: { ry: 0.3 }, earring: { ry: 0.4 }, necklace: { ry: 0.25, rx: 0.1 }, wings: { ry: 0.25, rx: 0.15 }, potion: { ry: 0.3, rx: 0.1, light: 2.6, zoom: 1.15 }, fish: { ry: 0.5 }, gem: { rx: 0.5 }, use: { ry: 0.5, rx: 0.15 }, stone: { rx: 0.4, ry: 0.3 }, material: { rx: 0.3, ry: 0.4 } };
 const KRISTAL_RUH = /^ruh_(yasam|cehennem|kale|azur|mavi_prizma|elmas|bosluk|buzul|altin_prizma)/;   // kullanıcının kristal modelleri: kendi dokusuyla ışır
 const KOYU_ZIRH = /^zirh_(fang|nobetci|simsek|azur|lav|hacli|buyucu|kizilhac|kanli|alev|samuray|gece|ikiz)$/;   // koyu dokulu zırhlar simgede aydınlatılır
-const iconPose = (d) => (/^ruh_elmas/.test(d.model || '') ? { ry: 0.3, rx: 0.55, light: 1.3, zoom: 1.5 } : KRISTAL_RUH.test(d.model || '') ? { ry: 0.3, rx: 0.08, light: 1.3, zoom: 1.25 } : d.model === 'iksir_mucevher_kalp' ? { ...ICON_POSE.potion, light: 0.95 } : /^iksir_/.test(d.model || '') ? ICON_POSE.potion : KOYU_ZIRH.test(d.model || '') ? { ...ICON_POSE.armor, light: d.model === 'zirh_hacli' ? 6 : 2.8 } : /^(firtina_|kan_yasi|tutulma_kilic|ikiz_katana|excalibur|zumrut_gece|yilan_dis|zumrut_kiyamet|kizil_cehennem|alev_pala|ruh_bicen|eter_firtina)/.test(d.model || '') ? { ...ICON_POSE.weapon, light: 2.6 } : ICON_POSE[d.slot]);   // siyah metal şişe fazla ışıkta grileşir
+const iconPose = (d) => (/^ruh_elmas/.test(d.model || '') ? { ry: 0.3, rx: 0.55, light: 1.3, zoom: 1.5 } : KRISTAL_RUH.test(d.model || '') ? { ry: 0.3, rx: 0.08, light: 1.3, zoom: 1.25 } : d.model === 'iksir_mucevher_kalp' ? { ...ICON_POSE.potion, light: 0.95 } : /^iksir_/.test(d.model || '') ? ICON_POSE.potion : KOYU_ZIRH.test(d.model || '') ? { ...ICON_POSE.armor, light: d.model === 'zirh_hacli' ? 6 : 2.8 } : /^(firtina_|kan_yasi|tutulma_kilic|ikiz_katana|excalibur|zumrut_gece|yilan_dis|zumrut_kiyamet|kizil_cehennem|alev_pala|ruh_bicen|eter_firtina|safir_kilic|altin_ejder|yilan_bicak)/.test(d.model || '') ? { ...ICON_POSE.weapon, light: 2.6 } : ICON_POSE[d.slot]);   // siyah metal şişe fazla ışıkta grileşir
 function itemIcon(key, def, size = 26, slot) {
   if (def && key) {
     const b = iconBuilder(key, def);

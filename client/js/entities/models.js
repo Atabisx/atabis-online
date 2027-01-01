@@ -661,6 +661,10 @@ export const ITEM_MODELS = {
   // Suikastçı zinciri (kullanıcının beş silahı, çift elde; tools/meshypet.py --roll). ox/oz: sapın model ortasına göre kayması (boya oranı)
   excalibur: { grip: 0.18, len: 0.95, center: true }, zumrut_gece: { grip: 0.2, len: 0.85, center: true, ox: 0.028, oz: -0.03 },
   yilan_dis: { grip: 0.19, len: 0.9, center: true, ox: -0.035 }, zumrut_kiyamet: { grip: 0.2, len: 0.9, center: true, ox: 0.006 },
+  // 9.401: Safir, Altın Ejder, Yılan Bıçağı; Mor İksir; Kor kalkan/miğfer; beş çizme (yalnız simge ve yerde: karakterde görünmez)
+  safir_kilic: { grip: 0.24, len: 1.4, center: true }, altin_ejder: { grip: 0.17, len: 1.3, center: true, ox: 0.022 }, yilan_bicak: { grip: 0.17, len: 0.95, center: true },
+  iksir_mor: { armor: true, fit: 0.62, y: 0 }, kor_kalkan: { armor: true, height: 0.68, y: 0 }, kor_migfer: { armor: true, height: 0.5, y: 0.01 },
+  azur_cizme: { armor: true, fit: 0.62, y: 0 }, bosluk_cizme: { armor: true, fit: 0.62, y: 0 }, yildiz_cizme: { armor: true, fit: 0.62, y: 0 }, kanat_cizme: { armor: true, fit: 0.62, y: 0 }, cehennem_cizme: { armor: true, fit: 0.62, y: 0 },
   // Kılıç zinciri (9.400): Alev Palası, Ruh Biçen, Eter Fırtınası
   alev_pala: { grip: 0.2, len: 1.2, center: true, ox: -0.122 }, ruh_bicen: { grip: 0.13, len: 1.35, center: true }, eter_firtina: { grip: 0.13, len: 1.4, center: true },
   kizil_cehennem: { grip: 0.125, len: 1.0, center: true, oz: -0.021 },
