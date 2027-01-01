@@ -172,5 +172,38 @@
     "color": "#8fb8ff",
     "startWeapon": "sword0",
     "base": "sura"
+  },
+  "gok_muhafizi": {
+    "name": "Gök Muhafızı",
+    "desc": "At kuyruklu kılıç ustası. Rüzgâr hilalleri savurur, ışıktan kılıçlar uçurur, göz görmez adımlarla düşmanların arasından geçer ve gökten dev kılıç indirir.",
+    "hp": 185,
+    "mp": 110,
+    "atk": 1.0,
+    "def": 4.2,
+    "color": "#4aa8ff",
+    "startWeapon": "sword0",
+    "base": "sura"
+  },
+  "alev_lordu": {
+    "name": "İkiz Alev Lordu",
+    "desc": "Ak saçlı, kara cübbeli alev efendisi. Kızıl ve kara alevi birlikte kullanır, alev hortumu açar ve gökteki iki güneşi düşmanların üstüne indirir.",
+    "hp": 180,
+    "mp": 120,
+    "atk": 1.02,
+    "def": 3.8,
+    "color": "#ff4a22",
+    "startWeapon": "sword0",
+    "base": "sura"
+  },
+  "ak_ejder": {
+    "name": "Ak Ejder Hükümdarı",
+    "desc": "Ejder zırhlı buz hükümdarı. Pençe gibi vurur, arkasında beliren ak ejderle ayaz püskürtür ve ejderini gökten düşmanların üstüne daldırır.",
+    "hp": 195,
+    "mp": 105,
+    "atk": 1.0,
+    "def": 4.6,
+    "color": "#8fd0ff",
+    "startWeapon": "sword0",
+    "base": "sura"
   }
 }

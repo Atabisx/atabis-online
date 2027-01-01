@@ -192,11 +192,11 @@ $('logoutBtn').addEventListener('click', async () => {
 });
 
 // ---------- karakter oluşturma ----------
-let chosenClass = 'orman_ecesi';
+let chosenClass = 'gok_muhafizi';
 const EMPIRES = { 1: { name: 'Kızıl Ejder', color: '#e0453a' }, 2: { name: 'Altın Kartal', color: '#e8b54a' }, 3: { name: 'Gök Kurt', color: '#3d8fe0' } };
 let chosenEmpire = 1 + Math.floor(Math.random() * 3);
-const ROL = { savasci: 'Şövalye • Ağır kılıç', ninja: 'Suikastçı • Hançer', imparatorice: 'Büyücü • Çift bıçak ve asa', daelithra: 'Şeytan soyu • Çift kılıç', paladin: 'Kutsal savaşçı • Kılıç', diken_kralice: 'Büyücü • Yıldırım asası', elf_golge: 'Elf • Çift hançer', nurcan: 'Lanetli • Gül ve diken', orman_ecesi: 'Fırtına savaşçısı • Şimşek kılıcı', ay_buyucusu: 'Gece savaşçısı • Ay kılıcı' };
-const YENI = new Set(['orman_ecesi', 'ay_buyucusu']);
+const ROL = { savasci: 'Şövalye • Ağır kılıç', ninja: 'Suikastçı • Hançer', imparatorice: 'Büyücü • Çift bıçak ve asa', daelithra: 'Şeytan soyu • Çift kılıç', paladin: 'Kutsal savaşçı • Kılıç', diken_kralice: 'Büyücü • Yıldırım asası', elf_golge: 'Elf • Çift hançer', nurcan: 'Lanetli • Gül ve diken', orman_ecesi: 'Fırtına savaşçısı • Şimşek kılıcı', ay_buyucusu: 'Gece savaşçısı • Ay kılıcı', gok_muhafizi: 'Kılıç ustası • Uçan kılıçlar', alev_lordu: 'Alev efendisi • İkiz alev', ak_ejder: 'Ejder hükümdarı • Buz ve ejder' };
+const YENI = new Set(['gok_muhafizi', 'alev_lordu', 'ak_ejder']);
 let builtList = false;
 function openCreate() {
   const list = $('classList');
@@ -243,7 +243,7 @@ function openCreate() {
   $('createMsg').textContent = '';
   show('createScreen');
   // seçilen sınıf sunakta başlangıç eşyalarıyla görünür
-  lobbyShowChar({ id: 'yeni', class: (CLASSES[chosenClass] || {}).base || chosenClass, skin: (CLASSES[chosenClass] || {}).base ? chosenClass : null, level: 70, equip: { weapon: { key: ((CLASSES[chosenClass] || {}).base || chosenClass) === 'saman' ? (chosenClass === 'diken_kralice' ? 'diken_asa' : 'staff9') : ['elf_golge', 'ninja'].includes(chosenClass) ? 'excalibur' : chosenClass === 'ay_buyucusu' ? 'hilal_asa' : chosenClass === 'orman_ecesi' ? 'menekse_asa' : chosenClass === 'nurcan' ? 'nurcan_kilic' : 'sword9' }, armor: { key: 'armor9' }, helmet: { key: 'helmet9' }, shield: { key: 'shield9' } } });
+  lobbyShowChar({ id: 'yeni', class: (CLASSES[chosenClass] || {}).base || chosenClass, skin: (CLASSES[chosenClass] || {}).base ? chosenClass : null, level: 70, equip: { weapon: { key: ((CLASSES[chosenClass] || {}).base || chosenClass) === 'saman' ? (chosenClass === 'diken_kralice' ? 'diken_asa' : 'staff9') : ['elf_golge', 'ninja'].includes(chosenClass) ? 'excalibur' : chosenClass === 'ay_buyucusu' ? 'hilal_asa' : chosenClass === 'orman_ecesi' ? 'menekse_asa' : chosenClass === 'nurcan' ? 'nurcan_kilic' : chosenClass === 'gok_muhafizi' ? 'gok_kilic' : chosenClass === 'alev_lordu' ? 'ikizalev_kilic' : chosenClass === 'ak_ejder' ? 'akejder_kilic' : 'sword9' }, armor: { key: 'armor9' }, helmet: { key: 'helmet9' }, shield: { key: 'shield9' } } });
 }
 $('createBack').addEventListener('click', () => { show('charScreen'); renderCharacters(); });
 $('createForm').addEventListener('submit', async (e) => {

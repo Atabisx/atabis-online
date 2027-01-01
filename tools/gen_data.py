@@ -511,6 +511,8 @@ def build_items():
     items['menekse_asa'].pop('stoneDrop', None)
     items['hilal_asa'] = {**items['kristal_kilic'], 'name': 'Hilal Kılıcı', 'color': '#8fb8ff', 'model': 'gece_tasi_kilic', 'desc': "Ay Kılıççısı'nın ay ışığı saçan gece taşı kılıcı. Başlangıçta verilir. Her yükseltme 5'er Mor, Yeşil ve Kırmızı Yaprak ister."}   # anahtar eski (asaydı): çantadaki kopyalar kendiliğinden kılıç olur
     items['hilal_asa'].pop('stoneDrop', None)
+    for k_, n_, c_, m_, d_ in (('gok_kilic', 'Gök Kılıcı', '#6cc4ff', 'isik_kilic', "Gök Muhafızı'nın rüzgâr kadar hafif kılıcı."), ('ikizalev_kilic', 'İkiz Alev Kılıcı', '#ff4a22', 'lav_kilic', "İkiz Alev Lordu'nun içinde alev yanan kılıcı."), ('akejder_kilic', 'Ak Ejder Kılıcı', '#bce6ff', 'ayaz_kilic', "Ak Ejder Hükümdarı'nın buz kristalinden kılıcı.")):   # 9.407
+        items[k_] = {**items['kristal_kilic'], 'name': n_, 'color': c_, 'model': m_, 'desc': d_ + " Başlangıçta verilir. Her yükseltme 5'er Mor, Yeşil ve Kırmızı Yaprak ister."}; items[k_].pop('stoneDrop', None)
     for k in ('maymun_asa', 'magma_kilic', 'ayaz_gurz', 'buz_balta', 'magma_gurz', 'magma_buyukkilic', 'celik_kilic', 'ayaz_hancer', 'magma_hancer', 'golge_hancer', 'yilan_hancer', 'fantezi_hancer', 'dikenli_hancer', 'orkide_hancer', 'buz_katana',
               'gumus_kilic', 'kivrik_kilic', 'alev_kilic', 'kizil_kilic', 'kok_ruh_kilic', 'mavi_kristal_kilic', 'zumrut_asa_b', 'zumrut_dalga_kilic', 'mor_gul_kilic', 'kor_pala', 'orman_hanceri', 'gece_tasi_kilic', 'altin_sarmasik_kilic', 'kanatli_kilic', 'zumrut_dalga_b', 'isik_kilic', 'orman_kilic_b', 'yosun_kadim_kilic', 'ametist_kilic', 'yesim_pala', 'mavi_kristal_b', 'kanatli_kilic_b', 'stilize_mizrak'):   # son iki satır: 9.400'de kalkan kılıç zincirleri
         items.pop(k, None); items.pop(k + '_L', None)
@@ -1228,6 +1230,37 @@ SKILLS['ay_buyucusu'] = [
        hits=[[0.3, 0.1], [0.5, 0.1], [0.7, 0.1], [0.9, 0.1], [1.1, 0.1], [1.6, 0.5]]),
     sk('y_tutulma', 'Ay Tutulması', 'Kılıcını dolunaya kaldırıp onu karartır, ışığını kılıcında toplar. Sonra kara ayla birlikte yere iner ve her şeyi ikiye böler.', 'aoe', 98, 8, 50, '#7a4dff', radius=8.5, ahead=3, mult=7.4, multLv=0.46, stun=2, crit=True, combo=2,
        hits=[[0.9, 0.1], [1.3, 0.1], [1.7, 0.1], [2.1, 0.1], [2.6, 0.6]]),
+]
+
+# 9.407 üç erkek karakter. Görüntü, hareket ve ses client/js/beceri/gok_muhafizi.js, alev_lordu.js, ak_ejder.js içinde; zamanlar orayla aynıdır
+SKILLS['gok_muhafizi'] = [
+    sk('h_ruzgar', 'Rüzgâr Hilali', 'Kılıcını üç kez savurur; her savuruştan gök mavisi rüzgâr hilalleri uçar. Sonuncusu dev bir çapraz kesiktir.', 'aoe', 26, 3, 7, '#6cc4ff', radius=5.5, ahead=5, mult=3.1, multLv=0.22, knock=2, combo=2,
+       hits=[[0.4, 0.22], [0.7, 0.22], [1.08, 0.56]]),
+    sk('h_kilic', 'Uçan Kılıçlar', 'Çevresinde ışıktan kılıçlar döner. Parmağıyla buyurunca düşmanlara saplanır, havada toplanıp ortaya birlikte iner.', 'aoe', 42, 4, 13, '#8fd4ff', radius=6.5, ahead=5, mult=3.9, multLv=0.27, stun=1, combo=2,
+       hits=[[0.85, 0.17], [1.05, 0.17], [1.25, 0.17], [1.7, 0.49]]),
+    sk('h_adim', 'Gök Adımı', 'Göz görmez hızla düşmanların arasından geçer, ardında parlak kesikler bırakır. Durduğu anda bütün kesikler patlar.', 'aoe', 56, 5, 20, '#4aa8ff', radius=7, ahead=4, mult=4.5, multLv=0.3, stun=1.2, crit=True, combo=2,
+       hits=[[0.35, 0.12], [0.55, 0.12], [0.75, 0.12], [0.95, 0.12], [1.5, 0.52]]),
+    sk('h_hukum', 'Göğün Hükmü', 'Göğe yükselir; bulutların arasından inen kılıçlar düşmanları çembere alır. Sonunda dev bir kılıç ortaya iner.', 'aoe', 98, 8, 50, '#6cc4ff', radius=8.5, ahead=4, mult=7.4, multLv=0.46, stun=2, crit=True, combo=2,
+       hits=[[1.5, 0.1], [1.7, 0.1], [1.9, 0.1], [2.1, 0.1], [2.65, 0.6]]),
+]
+SKILLS['alev_lordu'] = [
+    sk('a_ikiz', 'İkiz Alev', 'İki elinden kızıl ve kara alev fırlatır. Alevler birbirine dolanarak ilerler, yolundakileri yakar ve sonunda birleşip patlar.', 'hat', 28, 3, 8, '#ff5a2a', range=11, en=5, bas=0.55, hiz=13, mult=3.2, multLv=0.22, dot={'sec': 4, 'mult': 0.12, 'multLv': 0.006}, combo=2),
+    sk('a_cark', 'Alev Çarkı', 'Kollarını açıp döner; iki alev kolu çevresini biçer, ateş çemberi her vuruşta büyür. Düşmanların canını emer.', 'aoe', 44, 4, 14, '#ff7a14', radius=6.5, mult=3.9, multLv=0.27, lifesteal=0.12, stun=0.8, combo=2,
+       hits=[[0.5, 0.17], [0.85, 0.17], [1.2, 0.17], [1.65, 0.49]]),
+    sk('a_girdap', 'Cehennem Girdabı', 'Düşmanların ortasında alevden bir hortum açar. Hortum onları içine çeker, sonunda göğe püskürür.', 'aoe', 58, 5, 21, '#c4122c', radius=6.5, ahead=5, mult=4.5, multLv=0.3, pull=2.4, stun=1, combo=1,
+       hits=[[0.55, 0.15], [0.9, 0.15], [1.25, 0.15], [1.65, 0.55]]),
+    sk('a_tutulma', 'İkiz Tutulma', 'Gökte biri kızıl biri kara iki güneş doğurur. Güneşler üst üste gelip tutulma olur ve düşmanların üstüne düşer.', 'aoe', 98, 8, 50, '#ff3a1a', radius=8.5, ahead=4, mult=7.4, multLv=0.46, stun=2, crit=True, combo=1,
+       hits=[[0.9, 0.13], [1.3, 0.13], [1.7, 0.14], [2.6, 0.6]]),
+]
+SKILLS['ak_ejder'] = [
+    sk('j_pence', 'Ejder Pençesi', 'Ejder pençesi gibi üçer yarık açan darbeler indirir. Son darbede yarıklardan buz kristalleri fışkırır.', 'aoe', 27, 3, 7, '#bce6ff', radius=5.5, ahead=5, mult=3.2, multLv=0.22, stun=0.7, combo=2,
+       hits=[[0.35, 0.22], [0.65, 0.22], [1.05, 0.56]]),
+    sk('j_nefes', 'Ayaz Nefesi', 'Arkasında dev bir ak ejder belirir ve önüne ayaz püskürtür. Donan düşmanlar sonunda buzla birlikte parçalanır.', 'aoe', 46, 4, 15, '#8fdcf8', radius=6.5, ahead=5, mult=4.0, multLv=0.27, stun=1.3, freeze=True, trap=True, combo=1,
+       hits=[[0.7, 0.13], [1.0, 0.13], [1.3, 0.13], [1.6, 0.13], [1.9, 0.48]]),
+    sk('j_sarmal', 'Ejder Sarmalı', 'Ak ejder çevresinde dönerek genişler ve değdiğini biçer. Düşmanların canını sana verir, sonunda göğe fırlar.', 'aoe', 56, 5, 20, '#4a98ea', radius=7, mult=4.3, multLv=0.29, lifesteal=0.14, stun=0.8, combo=2,
+       hits=[[0.5, 0.13], [0.85, 0.13], [1.2, 0.13], [1.6, 0.13], [2.0, 0.48]]),
+    sk('j_gazap', 'Ak Ejderin Gazabı', 'Ak ejder sarmal çizerek göğe yükselir, sonra düşmanların üstüne dalar. Düştüğü yerde dev bir buz çiçeği açar.', 'aoe', 98, 8, 50, '#bce6ff', radius=8.5, ahead=4, mult=7.4, multLv=0.46, stun=2, crit=True, combo=1,
+       hits=[[0.9, 0.13], [1.3, 0.13], [1.7, 0.14], [2.55, 0.6]]),
 ]
 
 if __name__ == '__main__':

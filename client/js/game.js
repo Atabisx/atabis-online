@@ -683,6 +683,10 @@ const CHAR_MODELS = {
   orman_ecesi: { url: 'models/chars/orman_ecesi.glb', k: 1.0, noParts: true },   // Fırtına Ecesi (Violet Thornwarden): kılıç becerileri v_*; tools/charmeshy.py (tools/rig/orman_ecesi.json)
   ay_buyucusu: { url: 'models/chars/ay_buyucusu.glb', k: 1.0, noParts: true },   // Ay Kılıççısı (Crescentbound Enchantress): kılıç becerileri y_*; tools/charmeshy.py (tools/rig/ay_buyucusu.json)
   nurcan: { url: 'models/chars/nurcan.glb', k: 1.0, noParts: true, headUp: 6 },   // Nurcan (Dark Thorn Queen Ultra): kendi becerileri r_*; tools/charmeshy.py (tools/rig/nurcan.json)
+  // 9.407 üç erkek karakter; becerileri client/js/beceri/ içinde (h_*, a_*, j_*)
+  gok_muhafizi: { url: 'models/chars/gok_muhafizi.glb', k: 1.0, noParts: true },   // Gök Muhafızı (Azure Warden)
+  alev_lordu: { url: 'models/chars/alev_lordu.glb', k: 1.0, noParts: true },       // İkiz Alev Lordu (Eclipse of Twin Flames; katı alevler tools/alevayir.py ile ayrıldı)
+  ak_ejder: { url: 'models/chars/ak_ejder.glb', k: 1.0, noParts: true },           // Ak Ejder Hükümdarı (Azure Dragon Sovereign)
   elf_golge: { url: 'models/chars/elf_golge.glb', k: 1.0, noParts: true, headUp: 18 },   // Gölge Elfi (Elf Assassin): Suikastçı tabanlı görünüm; tools/posechar.py (tools/rig/elf_golge.json)
   daelithra: { url: 'models/chars/daelithra.glb', k: 1.05 },   // Daelithra (şeytan kız): Suikastçı tabanlı görünüm; tools/objatlas2glb.py + glbrig.py (tools/rig/daelithra.json)
   elf: { url: 'models/chars/elf.glb', k: 1.0 },                // Solgun Elf Suikastçısı: boss/yaratık modeli (mobs/solgun_elf.glb) tools/glbrig.py ile iskeletlendi (tools/rig/elf_suikastci.json)
@@ -3611,7 +3615,7 @@ const skillCdUntil = {};
 const skLabel = (lv) => (lv > 17 ? 'M' + (lv - 17) : String(lv));
 const classSkills = () => SKILLS[mySkin] || SKILLS[myClass] || [];
 function mySkills() { return classSkills().concat(SKILLS.sanat || []); }   // sınıf becerileri + Savaş Sanatları
-const isSanat = (sk) => !!SANAT[sk.key];
+const isSanat = (sk) => (SKILLS.sanat || []).some((x) => x.key === sk.key);
 // beceri çubuğu sayfaları: önce sınıf becerileri (6'şar), sonra Savaş Sanatları (5'er)
 function skillPages() {
   const out = [], c = classSkills(), s = SKILLS.sanat || [];
@@ -5265,7 +5269,7 @@ export async function lobbyShowChar(c) {
   lobbyFlourish(true);
 }
 // seçilen karakter gösteri yapar (Metin2 gibi): ışık sütununda belirir, selam, vuruşlar, sınıfına özel beceriler; durunca kendi kendine devam eder
-const LOBBY_SKILLS = { orman_ecesi: [3, 0, 1, 2], ay_buyucusu: [3, 0, 2, 1], nurcan: [3, 0, 2, 1], elf_golge: [3, 0, 1, 2], paladin: [0, 1, 2, 3], daelithra: [3, 0, 1, 2], savasci: [1, 0, 3], ninja: [2, 0, 1], sura: [2, 0, 3], saman: [2, 1, 3], okcu: [2, 0, 3], elf: [0, 1, 2, 3], imparatorice: [0, 2, 1, 3] };
+const LOBBY_SKILLS = { gok_muhafizi: [3, 1, 0, 2], alev_lordu: [3, 0, 2, 1], ak_ejder: [3, 1, 2, 0], orman_ecesi: [3, 0, 1, 2], ay_buyucusu: [3, 0, 2, 1], nurcan: [3, 0, 2, 1], elf_golge: [3, 0, 1, 2], paladin: [0, 1, 2, 3], daelithra: [3, 0, 1, 2], savasci: [1, 0, 3], ninja: [2, 0, 1], sura: [2, 0, 3], saman: [2, 1, 3], okcu: [2, 0, 3], elf: [0, 1, 2, 3], imparatorice: [0, 2, 1, 3] };
 function lobbyFlourish(appear) {
   const o = lobby.char; if (!o) return;
   const lk = (o.look && o.look.skin) || o.cls, list = SKILLS[lk] || SKILLS[o.cls] || [], order = LOBBY_SKILLS[lk] || LOBBY_SKILLS[o.cls] || [1, 0];
@@ -5319,7 +5323,7 @@ function pedFade() {   // ışık sütunu yukarı doğru silinir
   const cv = document.createElement('canvas'); cv.width = 4; cv.height = 64; const cx = cv.getContext('2d'), g = cx.createLinearGradient(0, 64, 0, 0); g.addColorStop(0, '#fff'); g.addColorStop(1, '#000'); cx.fillStyle = g; cx.fillRect(0, 0, 4, 64);
   return (pedFade.t = new THREE.CanvasTexture(cv));
 }
-const PED_COL = { orman_ecesi: '#a05cff', ay_buyucusu: '#8fb8ff', nurcan: '#ff1f3a', diken_kralice: '#ff2a55', elf_golge: '#e0c890', savasci: '#ff9a2a', ninja: '#ff3030', imparatorice: '#ffe08a', daelithra: '#ff3a6a', paladin: '#ffd25a', saman: '#4aff6a', sura: '#b46bff', okcu: '#ff7a2a', elf: '#9a5cff' };
+const PED_COL = { gok_muhafizi: '#6cc4ff', alev_lordu: '#ff4a22', ak_ejder: '#bce6ff', orman_ecesi: '#a05cff', ay_buyucusu: '#8fb8ff', nurcan: '#ff1f3a', diken_kralice: '#ff2a55', elf_golge: '#e0c890', savasci: '#ff9a2a', ninja: '#ff3030', imparatorice: '#ffe08a', daelithra: '#ff3a6a', paladin: '#ffd25a', saman: '#4aff6a', sura: '#b46bff', okcu: '#ff7a2a', elf: '#9a5cff' };
 function runeTex() {
   if (runeTex.t) return runeTex.t;
   const cv = document.createElement('canvas'); cv.width = cv.height = 256; const x = cv.getContext('2d'), c = 128;

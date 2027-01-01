@@ -481,7 +481,7 @@ function updateAuras(dt, alive) {
 // ---------- dışa açık ----------
 export function initFx(sc, cam, rend, faceOffset) {
   scene = sc; camera = cam; renderer = rend; FACE.value = faceOffset || 0;
-  sanatKur({ emit, addFx, later, flash, shakeCam, rnd, qn, charge, screenDim, fxModel, LOW, groundFn: (x, z) => groundFn(x, z), scene: () => scene, camera: () => camera, renderer: () => renderer, kalite: () => FXQ });
+  sanatKur({ ghostMat, emit, addFx, later, flash, shakeCam, rnd, qn, charge, screenDim, fxModel, LOW, groundFn: (x, z) => groundFn(x, z), scene: () => scene, camera: () => camera, renderer: () => renderer, kalite: () => FXQ });
   vfxGeo('SlashArc');   // combat VFX mesh setini arka planda yükle
   fxTex('qi'); fxTex('flash'); fxTex('streak'); ['explosionsim','shockrings','sparkles','halos'].forEach(sheetTex);
   scene.add(makePoints());
@@ -3397,7 +3397,7 @@ function fxModel(name, cb) {   // { geo, map }; bir kez iner, sonraki kullanıml
     for (const f of M.q.splice(0)) f(M);
   }, undefined, () => { M.load = false; M.q.length = 0; });
 }
-export function preloadSkin(sk) { for (const n of { elf_golge: ['cehennem_pence', 'neon_cicek', 'ejder_balta', 'ruzgar_kesik', 'simsek_patlama', 'altin_muhur'], orman_ecesi: ['ruzgar_kesik', 'simsek_patlama', '../items/ametist_kilic'], ay_buyucusu: ['ruzgar_kesik', 'simsek_patlama'] }[sk] || []) fxModel(n, () => {}); }
+export function preloadSkin(sk) { for (const n of { gok_muhafizi: ['../items/isik_kilic'], ak_ejder: ['ejder_basi'], elf_golge: ['cehennem_pence', 'neon_cicek', 'ejder_balta', 'ruzgar_kesik', 'simsek_patlama', 'altin_muhur'], orman_ecesi: ['ruzgar_kesik', 'simsek_patlama', '../items/ametist_kilic'], ay_buyucusu: ['ruzgar_kesik', 'simsek_patlama'] }[sk] || []) fxModel(n, () => {}); }
 export function preloadElf() { for (const n of ['cehennem_pence', 'neon_cicek', 'ejder_balta', 'ruzgar_kesik', 'simsek_patlama', 'altin_muhur']) fxModel(n, () => {}); }
 // uBend: taç yapraklarını kendi köklerinden açar (-) / kapatır (+); uWipe: 0-1 yukarıdan aşağı belirme; uErase: gürültüyle yanarak silinme
 const GHOST_VS = 'uniform float uBend; uniform float uRoot; varying vec2 vUv; varying vec3 vP; varying vec3 vN; varying vec3 vV;' +

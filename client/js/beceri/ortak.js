@@ -10,6 +10,7 @@ export const RENK = {
   kizil: ['#160204', '#a80614', '#ff2a24', '#ffd0a8'], ates: ['#120806', '#b02404', '#ff7a14', '#ffe08a'], kor: ['#0e0504', '#7a1002', '#f04408', '#ffc060'],
   buz: ['#06202e', '#2a86b8', '#8fdcf8', '#f4ffff'], simsek: ['#04102e', '#1546d8', '#4fb0ff', '#eefaff'], yesim: ['#02180f', '#0a8a58', '#38f0a0', '#e8ffe8'],
   toprak: ['#1a120a', '#6a4a2a', '#d89a4a', '#ffe8b0'], mor: ['#0a0420', '#4a18c8', '#9a62ff', '#f0e6ff'], ruzgar: ['#141a20', '#4a6a80', '#a8d4e8', '#ffffff'], altin: ['#1a0e02', '#b0640a', '#ffb82e', '#fff4c8'],
+  gok: ['#06141f', '#1b64b0', '#6cc4ff', '#f4feff'], kara: ['#040103', '#3c0614', '#c4122c', '#ff9c84'], ak: ['#0a1c38', '#4a98ea', '#bce6ff', '#ffffff'], akpul: ['#6f9ccc', '#a9cdec', '#e2f4ff', '#ffffff'],
 };
 const VS = `
 varying vec2 vU; varying vec3 vN; varying vec3 vV; varying vec3 vP;

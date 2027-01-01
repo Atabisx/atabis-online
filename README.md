@@ -2680,6 +2680,12 @@ Sunucu etkinliği: geri sayım → meteor düşüşü → parçalanma → krater
 - **Nurcan** (`nurcan`, taban sınıf `sura`; Dark Thorn Queen Ultra). `tools/charmeshy.py` + `tools/rig/nurcan.json`: `_rad`/`_kol` dikenli kollukları kola bağlar, `_duz` adım atmış bacakları eteğinden ayırıp dik duruşa çevirir, `_etek` eteğin bacağı izleme payıdır. Başlangıç silahı **Diken Tacı Kılıcı** `nurcan_kilic` (Kan Yası modeli). Zırhlar görünüşünü değiştirmez (`noParts`).
 - Kendi dört becerisi: **Diken Yolu** `r_diken` (kanama), **Dikenli Kırbaç** `r_kirbac` (kendine çeker), **Kanlı Gül** `r_gul` (hapseder, %14 can emer), **Kraliçenin Bahçesi** `r_bahce`. Sarmaşık ve güller kodla çizilir (`fx.js` `vineGeo`, `roseGeo`).
 
+### 9.407 Üç erkek karakter: Gök Muhafızı, İkiz Alev Lordu, Ak Ejder Hükümdarı
+- Taban sınıf `sura`. Modeller `tools/meshypet.py --tris 200000 --tex 4096 --tex2 2048` → `tools/charmeshy.py` + `tools/rig/<ad>.json`. Yeni rig seçenekleri `_duz.ayak` (parmak ucundaki ayağı düz bastırır), `_duz.yere` (tabanı y=0'a indirir), `_duz.kirinti` (kopan küçük parçaları atar).
+- **İkiz Alev Lordu** (Eclipse of Twin Flames) havada süzülüyordu: katı alevler `tools/alevayir.py` ile renginden ayrıldı.
+- Beceriler modül olarak: `client/js/beceri/gok_muhafizi.js` (`h_*`), `alev_lordu.js` (`a_*`), `ak_ejder.js` (`j_*`); ortak parçalar `kahraman.js` (uçan hilal, ışık kılıç, kıvrılan ejder, buz kristalleri). Zamanlar `gen_data.py` `SKILLS` ile aynı. Savaş Sanatı ayrımı artık `SKILLS.sanat` listesine bakar (`isSanat`).
+- Başlangıç silahları: `gok_kilic`, `ikizalev_kilic`, `akejder_kilic`. Simgeler ve portreler `tools/ikon/`.
+
 ### 9.406 Kara Pagoda; Rün Kılıcı, Ay Parçası Çekici, Hortlak Kemiği Kalkanı
 - **Kara Pagoda** (`kara_pagoda`, Classic Dark Pagoda; 4,3 milyon üçgenden 70 bine, 26 m): Atabis Köyü'nde meydanın güneydoğusu (60, 49), süs; içine girilmez.
 - **Uçurumun Rün Kılıcı** `run_kilic` (Runeblade of the Abyss; 100, 580): kılıç zincirinin yeni sonu.

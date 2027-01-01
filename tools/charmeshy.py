@@ -51,7 +51,7 @@ def pack(P, N, U, T, texs, skin=None):
         nodes = [{'name': 'Armature', 'children': [1]}, {'name': 'karakter', 'mesh': 0, 'skin': 0}] + [{'name': 'mixamorig' + k, 'translation': (JP[k] - (JP[PAR[k]] if PAR[k] else 0)).tolist()} for k in NM]
         for i, k in enumerate(NM): nodes[2 + NM.index(PAR[k]) if PAR[k] else 0].setdefault('children', []).append(2 + i)
         extra = {'skins': [{'joints': list(range(2, 2 + len(NM))), 'inverseBindMatrices': ib, 'skeleton': 2}]}
-    idx = add(F.astype('u4').ravel(), 5125, 'SCALAR', 34963, cnt=F.size); m = json.loads(json.dumps(j['materials'][0])); imgs = []
+    idx = add(F.astype('u4').ravel(), 5125, 'SCALAR', 34963, cnt=F.size); m = json.loads(json.dumps(j['materials'][0])); imgs = []; [m.pop(q_, None) for q_ in ('emissiveTexture', 'emissiveFactor', 'occlusionTexture', 'extensions')]
     def tex(ref, size, ql):
         im = j['images'][j['textures'][ref['index']]['extensions']['EXT_texture_webp']['source']]; v = V[im['bufferView']]; x = Image.open(io.BytesIO(b[o + v['byteOffset']:o + v['byteOffset'] + v['byteLength']])).convert('RGB')
         if x.size[0] > size: x = x.resize((size, size), Image.LANCZOS)
@@ -142,13 +142,17 @@ if '_duz' in CFG:   # adım atmış bacaklar: çizmeler etekten kesin ayrılır,
     dX = np.zeros_like(X); RR = np.zeros((len(X), 3, 3)); tw = np.zeros(len(X))
     for sd, sx in (('Left', 1), ('Right', -1)):
         h, kn, an, to = [J[sd + q] for q in ('UpLeg', 'Leg', 'Foot', 'ToeBase')]; te = J[sd + 'Toe_End']; l1, l2 = np.linalg.norm(kn - h), np.linalg.norm(an - kn)
-        d1 = np.array([sx * .02, -1, .06]); d2 = np.array([sx * .01, -1, -.05]); d1 /= np.linalg.norm(d1); d2 /= np.linalg.norm(d2); k2 = h + d1 * l1; a2 = k2 + d2 * l2; R1, R2 = rot(kn - h, d1), rot(an - kn, d2); R3 = np.eye(3)
+        d1 = np.array([sx * .02, -1, .06]); d2 = np.array([sx * .01, -1, -.05]); d1 /= np.linalg.norm(d1); d2 /= np.linalg.norm(d2); k2 = h + d1 * l1; a2 = k2 + d2 * l2; R1, R2 = rot(kn - h, d1), rot(an - kn, d2); R3 = rot(to - an, np.array([0, -CFG['_duz']['ayak'], 1.0])) if 'ayak' in CFG['_duz'] else np.eye(3)   # ayak: parmak ucundaki ayak yere düz basar (bilekten parmağa eğim)
         for q, R, o0, o1 in (('UpLeg', R1, h, h), ('Leg', R2, kn, k2), ('Foot', R3, an, a2), ('ToeBase', R3, an, a2)):
             ww = W[:, ix[sd + q]] * body; dX += ww[:, None] * ((X - o0) @ R.T + o1 - X); RR += ww[:, None, None] * R; tw += ww
-        J2[sd + 'Leg'], J2[sd + 'Foot'], J2[sd + 'ToeBase'], J2[sd + 'Toe_End'] = k2, a2, a2 + to - an, a2 + te - an
+        J2[sd + 'Leg'], J2[sd + 'Foot'], J2[sd + 'ToeBase'], J2[sd + 'Toe_End'] = k2, a2, a2 + R3 @ (to - an), a2 + R3 @ (te - an)
     RR += (1 - tw)[:, None, None] * np.eye(3); up[used] = X + dX; Rv[used] = RR; P = up[pid]; N = np.einsum('nij,nj->ni', Rv[pid], N); N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-6); J = J2
     f_ = np.zeros(len(up), bool); f_[used] = lg; low = np.zeros(len(up), bool); low[used] = X[:, 1] < ycut - .03; q = pid[BT]; n_ = f_[q].sum(1); bad = (n_ > 0) & (n_ < 3) & low[q].all(1); print('bacak-etek köprüsü', int(bad.sum())); BT = BT[~bad]
     lift = up[used][lg][:, 1].min(); print('ayak altı', lift)
+    if CFG['_duz'].get('yere'): q = np.array([0, lift, 0]); up = up - q; P = P - q; J = {k: v - q for k, v in J.items()}   # tabanı yere indir
+if 'kirinti' in CFG.get('_duz', {}):   # etekten kopan küçük parçalar atılır
+    from scipy.sparse.csgraph import connected_components as cc_
+    q = pid[BT]; n_ = len(up); l_ = cc_(sparse.coo_matrix((np.ones(2 * len(q)), (np.r_[q[:, 0], q[:, 1]], np.r_[q[:, 1], q[:, 2]])), (n_, n_)), directed=False)[1][q[:, 0]]; bc = np.bincount(l_); print('kırıntı', np.sort(bc[bc > 0])[::-1][:8]); BT = BT[bc[l_] > CFG['_duz']['kirinti']]
 if kopuk.any(): q = pid[BT]; n_ = kopuk[q].sum(1); bad = (n_ > 0) & (n_ < 3) & (up[pid[BT]][:, :, 1].max(1) < kopuk_y - .02); print('el-etek köprüsü', int(bad.sum())); BT = BT[~bad]
 top = np.argsort(-W, 1)[:, :4]; w = np.take_along_axis(W, top, 1); w[w < 0.02] = 0; w /= w.sum(1, keepdims=True); JI = np.array([NM.index(k) for k in deform])[top]
 fullJ = np.zeros((len(up), 4), int); fullW = np.zeros((len(up), 4)); fullW[:, 0] = 1; fullJ[used] = JI; fullW[used] = w

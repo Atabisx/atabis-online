@@ -10,9 +10,12 @@ import sok from './yer_sarsan.js';
 import gok from './goksel_yikim.js';
 import ejder from './kizil_ejder.js';
 import savur from './goge_savuran.js';
+import { GOK } from './gok_muhafizi.js';
+import { ALEV } from './alev_lordu.js';
+import { AK } from './ak_ejder.js';
 import { kur } from './ortak.js';
 
-export const SANAT = Object.fromEntries([dalga, ates, sutun, buz, zincir, halka, sok, gok, ejder, savur].map((b) => [b.key, b]));
+export const SANAT = Object.fromEntries([dalga, ates, sutun, buz, zincir, halka, sok, gok, ejder, savur, ...GOK, ...ALEV, ...AK].map((b) => [b.key, b]));
 export const sanatHareket = Object.fromEntries(Object.values(SANAT).map((b) => [b.key, { dur: b.sure, cast: 'sanat:' + b.key, fn: b.hareket }]));
 let K = null;
 export function sanatKur(api) { K = kur(api); const G = {}; K.paylasGeo = (ad, f) => G[ad] || (G[ad] = Object.assign(f(), { userData: { shared: true } })); }
