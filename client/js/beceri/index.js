@@ -13,6 +13,7 @@ import savur from './goge_savuran.js';
 import { GOK } from './gok_muhafizi.js';
 import { ALEV } from './alev_lordu.js';
 import { AK } from './ak_ejder.js';
+import { kilicIsik } from './kahraman.js';
 import { kur } from './ortak.js';
 
 export const SANAT = Object.fromEntries([dalga, ates, sutun, buz, zincir, halka, sok, gok, ejder, savur, ...GOK, ...ALEV, ...AK].map((b) => [b.key, b]));
@@ -25,3 +26,4 @@ export function sanatOyna(sk, ctx) {   // true: beceri burada çizildi
   const f = { x: ctx.from.x, z: ctx.from.z };   // başlangıç noktası sabit; yürürse yalnız takip eden parçalar gelir
   b.efekt({ sk, f, face: ctx.facing || 0, follow: ctx.caster ? ctx.caster.group.position : null, caster: ctx.caster || null, T: ctx.targets || [], lv: ctx.lv || 1 }, K); return true;
 }
+export const sanatIsik = (p, sn) => { if (K && sn > 1) kilicIsik(K, p, sn); };   // haritaya güçlendirmesi açıkken giren oyuncu

@@ -2680,6 +2680,11 @@ Sunucu etkinliği: geri sayım → meteor düşüşü → parçalanma → krater
 - **Nurcan** (`nurcan`, taban sınıf `sura`; Dark Thorn Queen Ultra). `tools/charmeshy.py` + `tools/rig/nurcan.json`: `_rad`/`_kol` dikenli kollukları kola bağlar, `_duz` adım atmış bacakları eteğinden ayırıp dik duruşa çevirir, `_etek` eteğin bacağı izleme payıdır. Başlangıç silahı **Diken Tacı Kılıcı** `nurcan_kilic` (Kan Yası modeli). Zırhlar görünüşünü değiştirmez (`noParts`).
 - Kendi dört becerisi: **Diken Yolu** `r_diken` (kanama), **Dikenli Kırbaç** `r_kirbac` (kendine çeker), **Kanlı Gül** `r_gul` (hapseder, %14 can emer), **Kraliçenin Bahçesi** `r_bahce`. Sarmaşık ve güller kodla çizilir (`fx.js` `vineGeo`, `roseGeo`).
 
+### 9.409 İkiz Alev Lordu: üç yeni beceri
+- Alev Çarkı aynı kaldı (4. sıra). `a_ikiz`, `a_girdap`, `a_tutulma` kalktı; onlara verilen puanlar girişte kendiliğinden geri gelir (`sendSkills`).
+- **Alev Kılıcı** `a_isik`: 45 sn saldırı +20 (her seviye +17, 20. seviyede +343), bekleme 60 sn. Kılıç süre boyunca yanar (`kahraman.js` `kilicIsik`); haritaya sonradan gelenler de görür (`publicPlayer.isik`). Güçlendirme `atk_kilic` yuvasında durur, saldırı iksirini silmez, üstüne eklenir (`sk.buff.yer`).
+- **Deprem Darbesi** `a_deprem`: kılıç yere saplanır, üç sarsıntı, 7,5 m, 1,6 sn sersemletme, bekleme 20 sn. **Çift Vuruş** `a_cift`: kızıl ve kara iki kesik, bekleme 7 sn.
+
 ### 9.408 Yeni karakterlere efekt modelleri; Neon Uçurum Kanadı, Volkan Mızrağı
 - Efekt modelleri (`client/models/fx`, `tools/meshypet.py --efekt`), ortak kod `client/js/beceri/kahraman.js`: `morSimsek` (Violet Lightning Convergence, 5,8 milyon üçgenden 22 bine), `morGirdap` (Purple Lightning Vortex), `alevSarmali` (Fire Spiral), `hilal({ kesik })` (wind vacuum slash; dosyası 9.386'dan beri `ruzgar_kesik`).
 - **Ak Ejder Hükümdarı:** Ak Ejderin Gazabı'nda mor şimşekler iner, Ejder Sarmalı'nda mor girdaplar döner. **İkiz Alev Lordu:** Alev Çarkı ve Cehennem Girdabı'nda alev sarmalı. **Gök Muhafızı:** Rüzgâr Hilali, Gök Adımı ve Göğün Hükmü'nde rüzgâr kesiği. Hasarlar değişmedi.

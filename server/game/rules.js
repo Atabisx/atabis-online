@@ -315,7 +315,7 @@ function totals(p) {
   const si = setInfo(p);
   if (si) for (const [k, v] of Object.entries(setBonusAt(si.tier, si.n))) s[k] = (s[k] || 0) + v;
   const now = Date.now();
-  for (const [stat, b] of Object.entries(p.buffs || {})) if (b.until > now) s[stat] = (s[stat] || 0) + b.value;
+  for (const [stat, b] of Object.entries(p.buffs || {})) if (b.until > now) { const k = stat === 'atk_kilic' ? 'atk' : stat; s[k] = (s[k] || 0) + b.value; }   // atk_kilic: iksirden ayrı saldırı güçlendirmesi
   if (tfOn(p, now)) { for (const k of ['atk', 'def', 'hp']) s[k] = Math.round(s[k] * 1.35); s.movespeed += 15; s.atkspeed += 15; }   // dönüşüm
   return s;
 }

@@ -16,7 +16,7 @@ import { createTrail } from './weapon-trail.js';
 import { retargetClips, correctFrame, liftHead } from './entities/retarget.js';
 import * as sfx from './audio.js';
 import * as fx from './fx.js';
-import { SANAT, sanatHareket, sanatHazirla } from './beceri/index.js';
+import { SANAT, sanatHareket, sanatHazirla, sanatIsik } from './beceri/index.js';
 import { initKardan } from './kardan.js';
 import { initMeteor } from './meteor.js';
 import { startStoneDeath } from './stonedeath.js';
@@ -1633,6 +1633,7 @@ function createPlayer(p) {
   if (obj.label.hp) { obj.label.hp.parentNode.classList.add('player'); obj.label.hp.style.width = (p.maxHp ? 100 * p.hp / p.maxHp : 100) + '%'; }
   players[p.id] = obj;
   applyLook(obj, p.look);
+  if (p.isik) sanatIsik(obj, p.isik);   // Alev Kılıcı açıkken haritaya giren oyuncu: kılıcı yanar
   return obj;
 }
 // krallık işareti (ismin önünde renkli elmas)
@@ -3550,7 +3551,7 @@ let quests = {};
 // güçlendirme göstergesi
 const buffsEl = document.getElementById('buffs');
 let buffList = {}, buffAt = 0;
-const BUFF_NAMES = { atk: 'Saldırı', def: 'Savunma', atkspeed: 'Saldırı hızı', movespeed: 'Hareket hızı', crit: 'Kritik', reflect: 'Yansıtma' };
+const BUFF_NAMES = { atk: 'Saldırı', atk_kilic: 'Alev Kılıcı: saldırı', def: 'Savunma', atkspeed: 'Saldırı hızı', movespeed: 'Hareket hızı', crit: 'Kritik', reflect: 'Yansıtma' };
 let timedList = {}, timedAt = 0;
 const TIMED_SHORT = { autohp: '❤ Oto iksir', automp: '💧 Oto iksir', expring: '✦ Tecrübe +%25', dropglove: '🧤 Eşya şansı +%30' };
 const fmtLong = (s) => (s >= 86400 ? `${Math.floor(s / 86400)}g ${Math.floor((s % 86400) / 3600)}s` : s >= 3600 ? `${Math.floor(s / 3600)}s ${Math.floor((s % 3600) / 60)}dk` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`);
@@ -3558,7 +3559,7 @@ function renderBuffs() {
   const passed = (performance.now() - buffAt) / 1000, tp = (performance.now() - timedAt) / 1000;
   buffsEl.innerHTML = Object.entries(buffList).map(([stat, b]) => {
     const left = Math.max(0, Math.round(b.left - passed));
-    return left > 0 ? `<span>${BUFF_NAMES[stat] || stat} +${b.value}${stat === 'atk' || stat === 'def' ? '' : '%'} · ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}</span>` : '';
+    return left > 0 ? `<span>${BUFF_NAMES[stat] || stat} +${b.value}${stat === 'atk' || stat === 'atk_kilic' || stat === 'def' ? '' : '%'} · ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}</span>` : '';
   }).join('') + Object.entries(timedList).map(([k, t]) => {
     const left = Math.max(0, Math.round(t.left - tp));
     return left > 0 ? `<span class="timed" title="${esc(t.name)}">${TIMED_SHORT[k] || esc(t.name)} · ${fmtLong(left)}</span>` : '';
@@ -5269,7 +5270,7 @@ export async function lobbyShowChar(c) {
   lobbyFlourish(true);
 }
 // seçilen karakter gösteri yapar (Metin2 gibi): ışık sütununda belirir, selam, vuruşlar, sınıfına özel beceriler; durunca kendi kendine devam eder
-const LOBBY_SKILLS = { gok_muhafizi: [3, 1, 0, 2], alev_lordu: [3, 0, 2, 1], ak_ejder: [3, 1, 2, 0], orman_ecesi: [3, 0, 1, 2], ay_buyucusu: [3, 0, 2, 1], nurcan: [3, 0, 2, 1], elf_golge: [3, 0, 1, 2], paladin: [0, 1, 2, 3], daelithra: [3, 0, 1, 2], savasci: [1, 0, 3], ninja: [2, 0, 1], sura: [2, 0, 3], saman: [2, 1, 3], okcu: [2, 0, 3], elf: [0, 1, 2, 3], imparatorice: [0, 2, 1, 3] };
+const LOBBY_SKILLS = { gok_muhafizi: [3, 1, 0, 2], alev_lordu: [0, 1, 2, 3], ak_ejder: [3, 1, 2, 0], orman_ecesi: [3, 0, 1, 2], ay_buyucusu: [3, 0, 2, 1], nurcan: [3, 0, 2, 1], elf_golge: [3, 0, 1, 2], paladin: [0, 1, 2, 3], daelithra: [3, 0, 1, 2], savasci: [1, 0, 3], ninja: [2, 0, 1], sura: [2, 0, 3], saman: [2, 1, 3], okcu: [2, 0, 3], elf: [0, 1, 2, 3], imparatorice: [0, 2, 1, 3] };
 function lobbyFlourish(appear) {
   const o = lobby.char; if (!o) return;
   const lk = (o.look && o.look.skin) || o.cls, list = SKILLS[lk] || SKILLS[o.cls] || [], order = LOBBY_SKILLS[lk] || LOBBY_SKILLS[o.cls] || [1, 0];

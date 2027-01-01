@@ -101,3 +101,28 @@ export function alevSarmali(K, c, r, h, t0, son, o = {}) {
     for (const { q, s, y, w } of L) { q.g.rotation.y += dt * w; q.g.scale.set(R * s, h * y * br * (1 + 0.3 * er), R * s); if (q.mat) { const m = q.mat.uniforms; m.uT.value = t * 2; m.uWipe.value = K.c01(t / 0.3); m.uErase.value = er; m.uGain.value = 1.0 + 0.25 * Math.sin(t * 23 + s * 9); } }
   }, { onEnd: () => L.forEach(({ q }) => q.mat && q.mat.dispose()) });
 }
+// halka boyunca sırayla kalkıp inen kaya levhaları (Deprem Darbesi)
+export function kayaDalga(K, P, R, t0, renk) {
+  const { THREE } = K, n = K.qn(K.LOW ? 24 : 42), mat = K.kati(2, renk === 'toprak' ? renk : 'toprak', { guc: 1.0 }), m = new THREE.InstancedMesh(K.kayaGeo(), mat, n), g = new THREE.Group(), L = [], M = new THREE.Matrix4(), q = new THREE.Quaternion(), e0 = new THREE.Euler(), p = new K.V3(), s = new K.V3(); m.frustumCulled = false; m.renderOrder = 3; g.add(m); g.position.set(P.x, 0, P.z);
+  for (let i = 0; i < n; i++) { const w = (i + 0.5) / n, r = 1.0 + Math.max(0.5, R - 1.2) * Math.pow(w, 0.6), a = i * 2.39996; L.push({ x: Math.sin(a) * r, z: Math.cos(a) * r, a, t: t0 + r * 0.07, b: K.rnd(0.35, 0.8) * (1.25 - 0.5 * w), y: Math.random() * 6 }); }
+  K.addFx(g, t0 + 1.9, (k, dt, e) => { g.visible = e.t > t0; if (!g.visible) return; mat.uniforms.uEr.value = 0;
+    L.forEach((c, i) => { const u = e.t - c.t, h = u < 0 ? 0 : K.cik(u / 0.13, 2) * (1 - K.yum((u - 0.7) / 0.65)); e0.set(0.75 * Math.cos(c.a), c.y, -0.75 * Math.sin(c.a), 'XZY'); q.setFromEuler(e0); m.setMatrixAt(i, M.compose(p.set(c.x, c.b * (1.15 * h - 0.85), c.z), q, s.set(c.b * 0.75, h > 0 ? c.b * 1.5 : 0.001, c.b * 0.55))); }); m.instanceMatrix.needsUpdate = true; }, { onEnd: () => m.dispose() });
+}
+const isikDoku = (THREE) => { if (isikDoku.t) return isikDoku.t; const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,.9)'); g.addColorStop(0.3, 'rgba(255,255,255,.35)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return (isikDoku.t = new THREE.CanvasTexture(c)); };
+// Alev Kılıcı: güçlendirme sürdükçe kılıç yanar. Silah değişirse yeni silaha geçer; yeniden basılırsa eskisi söner
+export function kilicIsik(K, p, sure, gec = 0) {
+  const { THREE } = K, no = p.isikNo = (p.isikNo || 0) + 1; let w = null, ek = [], mats = []; const v = new K.V3();
+  const sok = () => { for (const o of ek) { o.removeFromParent(); if (o.userData.oz) o.geometry.dispose(); } for (const m of mats) m.dispose(); ek = []; mats = []; w = null; };
+  const tak = () => {
+    w = p.wMesh; const L = []; w.updateWorldMatrix(true, true); w.traverse((o) => { if (o.isMesh && !o.userData.shell) L.push(o); });
+    for (const o of L) for (const [b, c, a] of [[1.05, '#ffd080', 1.0], [1.18, '#ff5a10', 0.55]]) { const m = new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.BackSide }), s = new THREE.Mesh(o.geometry, m); m.userData.a = a; s.userData.shell = true; s.scale.setScalar(b); s.renderOrder = 6; s.frustumCulled = false; o.add(s); ek.push(s); mats.push(m); }   // silahın biçiminde parlak kabuk
+    for (let i = 0; i < 3; i++) { const geo = new THREE.PlaneGeometry(0.5, 1.25, 4, 12), m = K.yuzey(2, 'ates', { k: 0.5, sx: 3, sy: 1.6, hiz: 2.6, op: 0.1, guc: 1.6 }), s = new THREE.Mesh(geo, m), A = geo.attributes.position, U = geo.attributes.uv; for (let q = 0; q < A.count; q++) { const x = A.getX(q) / 0.25, y = U.getY(q); A.setX(q, x * 0.24 * (0.35 + 0.65 * Math.sin(Math.PI * Math.min(1, y * 0.85 + 0.12)))); } s.position.y = 0.74; s.rotation.y = i * Math.PI / 3; s.userData.shell = s.userData.oz = true; s.renderOrder = 7; s.frustumCulled = false; w.add(s); ek.push(s); mats.push(m); }
+    { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: isikDoku(THREE), color: '#ff8a2a', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); s.material.userData.a = 0.6; s.position.y = 0.72; s.scale.set(1.5, 1.5, 1); s.userData.shell = true; s.renderOrder = 6; w.add(s); ek.push(s); mats.push(s.material); }   // namluyu saran ışık perdesi
+  };
+  K.addFx(null, sure, (k, dt, e) => {
+    if (p.isikNo !== no) { if (w) sok(); return; } if (e.t < gec) return; if (p.wMesh !== w) { if (w) sok(); if (p.wMesh && p.wMesh.parent) tak(); } if (!w) return;
+    const g = K.c01((e.t - gec) / 0.4) * K.c01((sure - e.t) / 1.2), n = 1 + 0.16 * Math.sin(e.t * 5) + 0.08 * Math.sin(e.t * 23) + 1.1 * Math.exp(-(e.t - gec) * 2.2);
+    for (const m of mats) { if (m.uniforms) { m.uniforms.uT.value += dt; m.uniforms.uA.value = 0.75 * g * n; } else m.opacity = m.userData.a * g * n; }
+    if (Math.random() < dt * 46 * K.kalite() * g) { w.updateWorldMatrix(true, false); v.set(K.rnd(-0.05, 0.05), K.rnd(0.25, 1.15), 0); w.localToWorld(v); K.emit(v.x, v.y - K.yer(v.x, v.z), v.z, { vx: K.rnd(-0.3, 0.3), vy: K.rnd(0.5, 1.5), vz: K.rnd(-0.3, 0.3), color: K.RENK.ates[1 + (Math.random() * 3 | 0)], size: K.rnd(0.07, 0.2), life: K.rnd(0.3, 0.6), drag: 1.5 }); }
+  }, { onEnd: sok });
+}

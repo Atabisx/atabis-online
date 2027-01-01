@@ -1245,13 +1245,13 @@ SKILLS['gok_muhafizi'] = [
        hits=[[1.5, 0.1], [1.7, 0.1], [1.9, 0.1], [2.1, 0.1], [2.65, 0.6]]),
 ]
 SKILLS['alev_lordu'] = [
-    sk('a_ikiz', 'İkiz Alev', 'İki elinden kızıl ve kara alev fırlatır. Alevler birbirine dolanarak ilerler, yolundakileri yakar ve sonunda birleşip patlar.', 'hat', 28, 3, 8, '#ff5a2a', range=11, en=5, bas=0.55, hiz=13, mult=3.2, multLv=0.22, dot={'sec': 4, 'mult': 0.12, 'multLv': 0.006}, combo=2),
+    sk('a_isik', 'Alev Kılıcı', 'Kılıcını göğe kaldırır ve tutuşturur. Kılıç 45 saniye ışık saçarak yanar, saldırı gücün artar. İksirlerin üstüne eklenir.', 'self', 34, 3, 60, '#ffb040', buff={'stat': 'atk', 'yer': 'atk_kilic', 'base': 20, 'perLv': 17, 'dur': 45}),
+    sk('a_deprem', 'Deprem Darbesi', 'Sıçrayıp kılıcını yere vurur. Yer üç kez sarsılır, yarıklardan kaya ve alev fışkırır; düşmanlar sersemler.', 'aoe', 62, 6, 20, '#ff6a1a', radius=7.5, mult=5.8, multLv=0.38, stun=1.6, combo=2,
+       hits=[[0.75, 0.45], [1.1, 0.2], [1.45, 0.35]]),
+    sk('a_cift', 'Çift Vuruş', 'Art arda iki güçlü kılıç darbesi: biri kızıl, biri kara alevden. İkisi düşmanın üstünde çapraz birleşip patlar.', 'aoe', 30, 3, 7, '#ff3a1a', radius=5, ahead=3.5, mult=3.8, multLv=0.26, combo=2,
+       hits=[[0.4, 0.45], [0.8, 0.55]]),
     sk('a_cark', 'Alev Çarkı', 'Kollarını açıp döner; iki alev kolu çevresini biçer, ateş çemberi her vuruşta büyür. Düşmanların canını emer.', 'aoe', 44, 4, 14, '#ff7a14', radius=6.5, mult=3.9, multLv=0.27, lifesteal=0.12, stun=0.8, combo=2,
        hits=[[0.5, 0.17], [0.85, 0.17], [1.2, 0.17], [1.65, 0.49]]),
-    sk('a_girdap', 'Cehennem Girdabı', 'Düşmanların ortasında alevden bir hortum açar. Hortum onları içine çeker, sonunda göğe püskürür.', 'aoe', 58, 5, 21, '#c4122c', radius=6.5, ahead=5, mult=4.5, multLv=0.3, pull=2.4, stun=1, combo=1,
-       hits=[[0.55, 0.15], [0.9, 0.15], [1.25, 0.15], [1.65, 0.55]]),
-    sk('a_tutulma', 'İkiz Tutulma', 'Gökte biri kızıl biri kara iki güneş doğurur. Güneşler üst üste gelip tutulma olur ve düşmanların üstüne düşer.', 'aoe', 98, 8, 50, '#ff3a1a', radius=8.5, ahead=4, mult=7.4, multLv=0.46, stun=2, crit=True, combo=1,
-       hits=[[0.9, 0.13], [1.3, 0.13], [1.7, 0.14], [2.6, 0.6]]),
 ]
 SKILLS['ak_ejder'] = [
     sk('j_pence', 'Ejder Pençesi', 'Ejder pençesi gibi üçer yarık açan darbeler indirir. Son darbede yarıklardan buz kristalleri fışkırır.', 'aoe', 27, 3, 7, '#bce6ff', radius=5.5, ahead=5, mult=3.2, multLv=0.22, stun=0.7, combo=2,

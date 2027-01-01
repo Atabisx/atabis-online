@@ -63,6 +63,7 @@ function createWorld(io) {
   }
   const publicPlayer = (p) => ({ id: p.id, name: p.name, cls: p.class, x: p.x, z: p.z, ry: p.ry, level: p.level,
     look: looks(p), hp: p.hp, maxHp: p.maxHp, dead: !!p.dead, mounted: p.mounted || false, gm: !!p.gm,
+    isik: p.buffs && p.buffs.atk_kilic ? Math.max(0, Math.round((p.buffs.atk_kilic.until - Date.now()) / 1000)) : 0,   // Alev Kılıcı açık mı (kalan saniye)
     guild: p.guild ? p.guild.name : null, empire: p.empire || 0,
     title: (p.quests && p.quests.ach && p.quests.ach.title) || null });
   function recalc(p) {
@@ -1078,7 +1079,7 @@ function createWorld(io) {
         if (sk.buff) {
           const value = Math.round(sk.buff.base + sk.buff.perLv * (lv - 1));
           for (const o of group) {
-            addBuff(o, sk.buff.stat, value, sk.buff.dur, sk.name);
+            addBuff(o, sk.buff.yer || sk.buff.stat, value, sk.buff.dur, sk.name);   // yer: kendi yuvası (iksirin saldırısını silmez, üstüne eklenir)
             for (const [st, v] of Object.entries(sk.buff.extra || {})) addBuff(o, st, v, sk.buff.dur, sk.name);
           }
         }

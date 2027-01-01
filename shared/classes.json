@@ -186,7 +186,7 @@
   },
   "alev_lordu": {
     "name": "İkiz Alev Lordu",
-    "desc": "Ak saçlı, kara cübbeli alev efendisi. Kızıl ve kara alevi birlikte kullanır, alev hortumu açar ve gökteki iki güneşi düşmanların üstüne indirir.",
+    "desc": "Ak saçlı, kara cübbeli alev efendisi. Kızıl ve kara alevi birlikte kullanır, kılıcını tutuşturur ve yere vurup deprem çıkarır.",
     "hp": 180,
     "mp": 120,
     "atk": 1.02,
