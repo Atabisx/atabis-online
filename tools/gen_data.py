@@ -540,6 +540,9 @@ def build_items():
     chain(['shield0', 'shield13', 'altin_kalkan', 'shield14', 'shield15', 'muhafiz_kalkan', 'magma_kalkan', 'kor_kalkan'])
     chain(['helmet9', 'helmet12', 'helmet14', 'helmet10', 'kor_migfer'])
     # 9.401: ayakkabı yuvası geri geldi; zincir kullanıcının beş çizmesi. İlki metin taşından düşer, başlangıçta da verilir
+    # 9.403: tılsım yuvası (Astral Eye Compass)
+    items['astral_tilsim'] = {'name': 'Astral Göz Tılsımı', 'slot': 'tilsim', 'lv': 80, 'rarity': 3, 'color': '#8a6aff', 'price': 2000000, 'model': 'astral_tilsim', 'atk': 60, 'hp': 350, 'bonus': {'crit': 5, 'pierce': 3}, 'leaves': 5, 'stoneDrop': [80, 94],
+                              'desc': 'Yıldızları gören göz. Tılsım yuvasına takılır: saldırı, can, kritik ve delici vuruş verir. Sv. 80-94 metin taşlarından düşer.'}
     BOOTS = [('azur_cizme', 'Azur Rün Çizmesi', 70, 55, 80, 2, '#5ab8ff'), ('bosluk_cizme', 'Boşluk Çizmesi', 85, 72, 130, 4, '#8a6aff'), ('yildiz_cizme', 'Yıldız Dokuyan Çizme', 95, 88, 180, 6, '#b08aff'),
              ('kanat_cizme', 'Göksel Kanatlı Çizme', 99, 104, 230, 8, '#9fd8ff'), ('cehennem_cizme', 'Cehennem Lordu Çizmesi', 100, 122, 300, 10, '#ff4a2a')]
     for n_, (k_, name_, lv_, df_, hp_, sp_, c_) in enumerate(BOOTS):
@@ -816,7 +819,7 @@ def build(items):
             entry.update({'hidden': True, 'retired': True, 'spawns': [], 'bosses': [], 'stones': 0})
         if m.get('stoneLv'):
             entry['stoneLv'] = m['stoneLv']
-            if i == 10: entry['prizma'] = 0.5   # Kale Metin Meydanı: taşların yarısı Eter Prizması Metini
+            if i == 10: entry['prizma'] = 0.35; entry['lavtas'] = 0.35   # Kale Metin Meydanı: yaklaşık üçte biri Eter Prizması, üçte biri Lav Damarı Metini
             if m.get('theme') == 'volcanic': entry['ates'] = 0.4   # Volkan Metin Ovası: taşların %40'ı Ateş Metini (Firestone modeli)
             entry['metin'] = True
         if m.get('levelMap'):
@@ -1411,6 +1414,9 @@ if __name__ == '__main__':
     maps[0]['building'] = {'file': 'dag_konagi_koy', 'base': 28, 'scale': 19, 'x': 24, 'z': 64.5, 'back': True}
     maps[0]['keepOut'] = [[4, 42.5, 45, 88]]; maps[0]['tpGate'] = [33.5, 42.6, -0.35, -0.94]   # ışınlanma portalı yolu kapatmasın
     maps[0]['decor'] = (maps[0].get('decor') or []) + [['kafatasi_ayna', 18.4, -7.2, 0.3], ['kafatasi_ayna', 31.6, -7.2, -0.3]]   # Lanetli Aynalar (Crimson Skull in an Ornate Frame): Zindan Portalı'nın iki yanında
+    # Atabis Köyü suru (Obsidian Arcane Gate + Azure Runic Obelisk), dört köşede Kor Feneri Kulesi (Ember Crown), doğu yolunda Çarkçı Atölyesi (Cogsmith's Workshop), surun içi arnavut kaldırımı
+    maps[0]['sur'] = True; maps[0]['surZemin'] = 'koy_tas'
+    maps[0]['decor'] += [['kor_fener_kulesi', round(25 + sx_ * 62 * 0.7071, 1), round(25 + sz_ * 62 * 0.7071, 1), 0.7854] for sx_ in (-1, 1) for sz_ in (-1, 1)] + [['carkci_atolyesi', 69, 5, 0.0]]
     maps[0]['dungeonGate'] = [25, -9, 0]; maps[0]['npcList'] = [{'kind': 'dungeon', 'name': 'Zindan Bekçisi', 'x': 27.6, 'z': 0.4}]
     for name, data in (('items.json', items), ('mobs.json', mobs), ('maps.json', maps), ('skills.json', SKILLS)):
         with open(os.path.join(ROOT, name), 'w', encoding='utf8') as f:

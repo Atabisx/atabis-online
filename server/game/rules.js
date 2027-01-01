@@ -10,9 +10,9 @@ const START_LEVEL = 70;         // yeni karakterler bu seviyede başlar
 const INV_SIZE = 45;            // bir envanter sayfası (Metin2 gibi 5×9)
 // açılmış envanter sayfası kadar yuva (1. sayfa hep açık; 2. ve 3. sayfa görevlerle açılır)
 const invSize = (p) => INV_SIZE * (1 + Math.max(0, Math.min(2, (p && p.quests && p.quests.bag) || 0)));
-const EQUIP_SLOTS = ['weapon', 'armor', 'helmet', 'bracelet', 'earring', 'shield', 'necklace', 'shoes', 'costume', 'wings', 'pet', 'mask'];
+const EQUIP_SLOTS = ['weapon', 'armor', 'helmet', 'bracelet', 'earring', 'shield', 'necklace', 'shoes', 'tilsim', 'costume', 'wings', 'pet', 'mask'];
 // yükseltilebilen, efsunlanabilen, taş takılabilen ekipman (görünüş eşyaları hariç)
-const GEAR_SLOTS = EQUIP_SLOTS.slice(0, 8);
+const GEAR_SLOTS = EQUIP_SLOTS.slice(0, 9);
 const BASE_SPEED = 6;          // m/sn
 const MELEE_RANGE = 4.4;
 const SKILL_UNLOCK = 5;        // beceriler bu seviyede açılır
@@ -42,12 +42,12 @@ const FLAT_K = [0.6, 0.8, 1.0, 1.25, 1.5];              // sayı efsunlarında k
 const flat = (base, per) => (t) => FLAT_K.map((k) => Math.round((base + per * t) * k));
 const pct = (...v) => () => v;                           // yüzde efsunları sabit kademeler
 const CLS_NAMES = { savasci: 'Şövalyelere', ninja: 'Suikastçılara', sura: 'Lanetlilere', saman: 'Büyücülere', okcu: 'Fatihlere', elf: 'Solgun Elf Suikastçılarına' };
-const ALLSL = ['weapon', 'armor', 'helmet', 'shield', 'bracelet', 'earring', 'necklace', 'shoes'];
+const ALLSL = ['weapon', 'armor', 'helmet', 'shield', 'bracelet', 'earring', 'necklace', 'shoes', 'tilsim'];
 const W5 = (a, b, c, d, e) => pct(a, b, c, d, e);
 // Metin2 efsun tablosu (kademe 1-5): yüzde efsunları Metin2 değerleriyle; can/mana/savunma eşya kademesine göre büyür
 const BONUS_TYPES = {
-  maxhp:     { name: 'Maks. Can', unit: '', grades: flat(40, 35), slots: ['armor', 'helmet', 'bracelet', 'earring', 'shield', 'necklace', 'weapon', 'shoes'] },
-  maxmp:     { name: 'Maks. Mana', unit: '', grades: flat(20, 15), slots: ['armor', 'helmet', 'earring', 'necklace', 'bracelet', 'shoes'] },
+  maxhp:     { name: 'Maks. Can', unit: '', grades: flat(40, 35), slots: ['armor', 'helmet', 'bracelet', 'earring', 'shield', 'necklace', 'weapon', 'shoes', 'tilsim'] },
+  maxmp:     { name: 'Maks. Mana', unit: '', grades: flat(20, 15), slots: ['armor', 'helmet', 'earring', 'necklace', 'bracelet', 'shoes', 'tilsim'] },
   atk:       { name: 'Saldırı Değeri', unit: '', grades: W5(5, 10, 15, 30, 50), slots: ['weapon', 'bracelet', 'armor'] },
   def:       { name: 'Savunma', unit: '', grades: flat(2, 3), slots: ['armor', 'helmet', 'bracelet', 'shield', 'necklace'] },
   b_str:     { name: 'Güç', unit: '', grades: W5(2, 4, 6, 8, 12), slots: ['weapon', 'shield'] },

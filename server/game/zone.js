@@ -224,7 +224,9 @@ class Zone {
     const hp = Math.round((100 + lv * lv * 2.5 + lv * 20) * (big ? 22 : 17));      // metin taşı canı x1,4
     if (this.def.ates && Math.random() < this.def.ates) return { id: this.nextId++, spot: -1, x, z, lv, hp, max: hp, name: (big ? 'Büyük ' : '') + 'Ateş Metini', color: big ? 'purple' : 'red', rune: '#ff6a1a', rock: t.rock, shape: t.shape, big, kind: 'ates' };
     // Eter Prizması Metini (kullanıcının kristal sütunu): sıradan metin gibi düşürür, yalnız adı ve görünüşü farklı
-    if (this.def.prizma && Math.random() < this.def.prizma) return { id: this.nextId++, spot: -1, x, z, lv, hp, max: hp, name: (big ? 'Büyük ' : '') + 'Eter Prizması Metini', color: big ? 'purple' : 'red', rune: '#3fe0d8', rock: t.rock, shape: t.shape, big };
+    const ozel = Math.random(), pz = this.def.prizma || 0;
+    if (ozel >= pz && ozel < pz + (this.def.lavtas || 0)) return { id: this.nextId++, spot: -1, x, z, lv, hp, max: hp, name: (big ? 'Büyük ' : '') + 'Lav Damarı Metini', color: big ? 'purple' : 'red', rune: '#ff7a2a', rock: t.rock, shape: t.shape, big };
+    if (ozel < pz) return { id: this.nextId++, spot: -1, x, z, lv, hp, max: hp, name: (big ? 'Büyük ' : '') + 'Eter Prizması Metini', color: big ? 'purple' : 'red', rune: '#3fe0d8', rock: t.rock, shape: t.shape, big };
     return { id: this.nextId++, spot: -1, x, z, lv, hp, max: hp, name: (big ? 'Büyük ' : '') + t.name, color: big ? 'purple' : 'red',
              rune: t.rune, rock: t.rock, shape: t.shape, big };
   }

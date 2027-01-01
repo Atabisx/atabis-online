@@ -2680,6 +2680,13 @@ Sunucu etkinliği: geri sayım → meteor düşüşü → parçalanma → krater
 - **Nurcan** (`nurcan`, taban sınıf `sura`; Dark Thorn Queen Ultra). `tools/charmeshy.py` + `tools/rig/nurcan.json`: `_rad`/`_kol` dikenli kollukları kola bağlar, `_duz` adım atmış bacakları eteğinden ayırıp dik duruşa çevirir, `_etek` eteğin bacağı izleme payıdır. Başlangıç silahı **Diken Tacı Kılıcı** `nurcan_kilic` (Kan Yası modeli). Zırhlar görünüşünü değiştirmez (`noParts`).
 - Kendi dört becerisi: **Diken Yolu** `r_diken` (kanama), **Dikenli Kırbaç** `r_kirbac` (kendine çeker), **Kanlı Gül** `r_gul` (hapseder, %14 can emer), **Kraliçenin Bahçesi** `r_bahce`. Sarmaşık ve güller kodla çizilir (`fx.js` `vineGeo`, `roseGeo`).
 
+### 9.403 Atabis Köyü suru, atölye, taş zemin; Lav Damarı Metini; Astral Göz Tılsımı
+- **Sur** (`def.sur`, `map.js` `buildSur`): ahşap çit ve kar çatılı kuleler yerine `props/obsidyen_sur.glb` (Obsidian Arcane Gate; 28 parça, çeyrek başına bir InstancedMesh), kapı yanlarında `run_sutun` (Azure Runic Obelisk), dört köşede `kor_fener_kulesi` (Ember Crown, 17 m). Kapı boşlukları aynı yerde.
+- **Zemin** (`def.surZemin = 'koy_tas'`): surun içi kullanıcının arnavut kaldırımı (`tools/zemin/ust_koy.html` + `zemin.py … 4.2 .05,.047,.043`); `env.js` `TILES`. Surun dışı karlı kalır.
+- **Çarkçı Atölyesi** (`carkci_atolyesi`, Cogsmith's Workshop; 5,3 milyon üçgenden 70 bine): doğu yolunun kuzeyinde (69, 5), süs; içine girilmez. `MODEL_PROPS.box` dikdörtgen çarpışma verir.
+- **Lav Damarı Metini** (`metin_lav`, Lava Vein Obelisk): Kale Metin Meydanı'nda; `prizma` ve `lavtas` 0.35'er, kalanı eski metinler.
+- **Tılsım yuvası** (`tilsim`) ve **Astral Göz Tılsımı** (`astral_tilsim`, Sv. 80; saldırı 60, can 350, kritik %5, delici %3): Sv. 80-94 metin taşından düşer, yükseltilir ve efsunlanır.
+
 ### 9.402 Eter Prizması Metini ve Buz Damgalı Hançer
 - **Eter Prizması Metini** (`mobs/metin_prizma.glb`, Aether Prism Relic; `eggstone.py --isik kozmik`): Kale Metin Meydanı'ndaki taşların yarısı (harita ayarı `prizma: 0.5`). Canı ve düşürdükleri öteki metinlerle aynı.
 - **Buz Damgalı Hançer** `buz_hancer` (Frostbrand Dagger; 100, 580): hançer zincirinin yeni sonu, çift elde.

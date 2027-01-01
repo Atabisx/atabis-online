@@ -599,6 +599,41 @@ function buildVillage(th, rnd) {
   }
 }
 
+// ---------- obsidyen sur (def.sur): kullanıcının duvar parçası çember boyunca dizilir, dört kapının iki yanında rünlü sütun durur ----------
+// Her çeyrek tek InstancedMesh: görünmeyen çeyrek çizilmez.
+function buildSur(R) {
+  const G = group, Q = Math.PI / 2, gate = 0.12, N = 7, H = 6.3, PH = 8.6;
+  const tri = { wall: [], post: [] };
+  for (let q = 0; q < 4; q++) {
+    const a0 = q * Q + gate, a1 = (q + 1) * Q - gate, W = [];
+    for (let i = 0; i < N; i++) {
+      const b0 = a0 + (a1 - a0) * i / N, b1 = a0 + (a1 - a0) * (i + 1) / N;
+      const x0 = VC + Math.cos(b0) * R, z0 = VC + Math.sin(b0) * R, x1 = VC + Math.cos(b1) * R, z1 = VC + Math.sin(b1) * R;
+      const len = Math.hypot(x1 - x0, z1 - z0);
+      W.push([(x0 + x1) / 2, (z0 + z1) / 2, -Math.atan2(z1 - z0, x1 - x0), len + 0.35]);
+      const m = Math.ceil(len / 1.7); for (let k = 0; k < m; k++) { const t = (k + 0.5) / m; circles.push({ x: x0 + (x1 - x0) * t, z: z0 + (z1 - z0) * t, r: 1.5 }); }
+    }
+    tri.wall.push(W);
+    tri.post.push([a0, a1].map((a) => [VC + Math.cos(a) * R, VC + Math.sin(a) * R, Math.PI / 2 - a]));
+    for (const p of tri.post[q]) circles.push({ x: p[0], z: p[1], r: 2.3 });
+  }
+  const M4 = new THREE.Matrix4(), QT = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0);
+  const lay = (file, rows, mk) => loadModel(`models/props/${file}.glb`).then((src) => {
+    src.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(src), sz = bb.getSize(new THREE.Vector3());
+    src.traverse((o) => {
+      if (!o.isMesh) return;
+      const base = new THREE.Matrix4().makeTranslation(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2).multiply(o.matrixWorld);
+      for (const R_ of rows) {
+        const im = new THREE.InstancedMesh(o.geometry, o.material, R_.length); im.userData.shared = true; im.castShadow = im.receiveShadow = true;
+        R_.forEach((r, i) => im.setMatrixAt(i, M4.compose(new THREE.Vector3(r[0], -0.12, r[1]), QT.setFromAxisAngle(UP, r[2]), mk(r, sz)).multiply(base)));
+        im.computeBoundingSphere(); G.add(im);
+      }
+    });
+  }).catch((e) => console.warn('Sur yüklenemedi:', file, e));
+  lay('obsidyen_sur', tri.wall, (r, s) => new THREE.Vector3(r[3] / s.x, H / s.y, H / s.y));
+  lay('run_sutun', tri.post, (r, s) => new THREE.Vector3(PH / s.y, PH / s.y, PH / s.y));
+}
+
 // ---------- büyük köy: dış ev halkası ve dört kapılı ahşap çit (Metin2 köyleri gibi geniş) ----------
 const VC = 25;   // köy merkezi
 function buildOuterVillage(th, rnd, R, def = {}) {
@@ -624,6 +659,7 @@ function buildOuterVillage(th, rnd, R, def = {}) {
   for (const [deg, rad] of [[60, 28], [120, 30], [240, 28], [300, 30], [9, 33], [189, 33]]) {
     const a = deg * Math.PI / 180; lantern(VC + Math.cos(a) * rad, VC + Math.sin(a) * rad);
   }
+  if (def.sur) return;   // taş surlu köy: buildSur
   // ahşap çit: dört yolda kapı boşluğu, kapılarda kule
   const n = 64, gate = 0.12, wood = '#6b4a2e', dark = '#4a3220';
   const gates = [0, Math.PI / 2, Math.PI, Math.PI * 1.5];
@@ -1251,6 +1287,8 @@ function banner(X, Z, rnd) {
 // kullanıcının getirdiği dokulu süs modelleri: boy (m), çarpışma yarıçapı oranı (0: içinden geçilir), boy oynaması
 const MODEL_PROPS = {
   aci_kayasi: { h: 27, r: 0.29, v: 0, sink: 0.35 },   // Acılar Kayası (Lanetli Metin Harabesi): yüzlü dev kaya, eteğinde ve tepesinde tapınak
+  carkci_atolyesi: { h: 15, r: 0, v: 0, sink: 0.12, box: [9.4, 5.2, -1.2] },   // Çarkçı Atölyesi (Cogsmith's Workshop), önü +z: box = yarı en, yarı boy, z kayması (dönmeden kullanılır)
+  kor_fener_kulesi: { h: 17, r: 0.16, v: 0, sink: 0.15 },   // Kor Feneri Kulesi (Ember Crown): köy surunun dört köşesi
   kafatasi_ayna: { h: 3.6, r: 0.24, v: 0, sink: 0.05 },   // Lanetli Ayna (Zindan Portalı'nın iki yanı)
   ametist_agac: { h: 8.5, r: 0.13, v: 0.4, sink: 0.35, glow: 'kristal' },   // Ametist Kristal Ağaç (Boss Vadisi): kristalleri yavaşça parlayıp söner
   col_agac1: { h: 3.2, r: 0.05, v: 0.3 }, col_agac2: { h: 3.8, r: 0.05, v: 0.3 }, col_agac3: { h: 4.0, r: 0.05, v: 0.3 }, col_agac4: { h: 2.7, r: 0.06, v: 0.3 },   // Kum Denizi: kuru çöl ağaçları
@@ -1347,6 +1385,7 @@ function modelProp(name, x, z, rnd, rot) {
   }).catch((e) => console.warn('Süs modeli yüklenemedi:', name, e));
   // çarpışma: modelin boyuna göre tahmini yarıçap (yükleme beklenmeden)
   if (cfg.r) circles.push({ x, z, r: (cfg.h || cfg.w) * cfg.r });
+  if (cfg.box) colliders.push({ x0: x - cfg.box[0], x1: x + cfg.box[0], z0: z + cfg.box[2] - cfg.box[1], z1: z + cfg.box[2] + cfg.box[1] });
 }
 
 // Çin salonu NPC evi: önü (merdiven) +z'ye bakar, rot 0/π/±π/2; arka ve yan duvarlar çarpışır, ön açık kalır (NPC'ler önde/içinde durur)
@@ -2314,6 +2353,11 @@ export function loadMap(scene, def) {
   // geçitleri birbirine bağlayan ana yol: toprak doku
   { const fg = farGround(th, mid); group.add(fg); }
   if (def.roadRect) { const [x0, x1, z0, z1] = def.roadRect; group.add(softRoad(th, x0, x1, z0, z1, 0.03)); }   // yalnız belirtilen yerde yol
+  if (def.surZemin) {   // surun içi: kullanıcının arnavut kaldırımı; meydanı ve yolları da örter (dışarısı haritanın kendi zemini)
+    const R = def.villageR - 0.5, geo = new THREE.CircleGeometry(R, 72).rotateX(-Math.PI / 2).translate(25, 0, 25);
+    const mt = tileGroundMaterial(def.surZemin, false, ao, MQ === 0); mt.polygonOffset = true; mt.polygonOffsetFactor = -3; mt.polygonOffsetUnits = -6;
+    const disk = new THREE.Mesh(geo, mt); disk.position.y = 0.036; disk.receiveShadow = true; group.add(disk);
+  }
   if (!def.noRoad) { const rd = softRoad(th, bmin - 5, bmax + 5, 22.4, 27.6, 0.03); group.add(rd); }
 
   const npcs = [];
@@ -2350,6 +2394,7 @@ export function loadMap(scene, def) {
     const vg = group; group = main;
     if (globalThis.__keepRaw) globalThis.__keepRaw.raw = vg;   // araç: birleştirilmemiş (düzenlenebilir) köyü dışa aktarmak için
     group.add(mergeStatic(vg));
+    if (def.sur && def.villageR) buildSur(def.villageR);
     if (def.villageR) buildJapanese(rnd, def);   // birleştirmeden sonra: modeller asenkron yüklenir
     if (th.snow) {
       XMAS.mats.length = 0; XMAS.star = null;

@@ -278,8 +278,8 @@ let auraTex = null, coreTex = null; const coreV = new THREE.Vector3();
 // Taş Ocağı madenleri (kullanıcının 6 taşı; tools/bottles.py): dosya, kıvılcım renkleri
 const MINERALS = [{ f: 'yakut', c: ['#ff3040', '#ff9aa0'] }, { f: 'elmas', c: ['#dff2ff', '#ffffff'] }, { f: 'gumus', c: ['#c8d0d8', '#f0f4f8'] }, { f: 'altin', c: ['#ffb020', '#ffe08a'] }, { f: 'zumrut', c: ['#20d070', '#a0ffc8'] }, { f: 'lapis', c: ['#3050ff', '#ffd880'] }];
 // Metin türü -> model, boy, renk (tools/eggstone.py; renk: kasırga, yerdeki halka ve kıvılcımlar taşın kendi renginde). Listede olmayan ad obsidyen yumurtayı alır
-const METIN_MODEL = (() => { const Z = ['metin_zumrut', 3.8, '#4dff2e'], K = ['metin_kor', 3.5, '#ff6a24'], O = ['metin_yumurta', 3.8, '#9a5cff'], R = ['metin_kizil', 3.1, '#ff2418'], V = ['metin_volkan', 3.8, '#ffa21a'], C = ['metin_kozmik', 4.6, '#7a6cff', 0.85], P = ['metin_prizma', 4.4, '#3fe0d8', 0.06];   // C: Kozmik Kristal (sivri dibi toprağa gömülü: 4. değer)
-  return { 'Keder': Z, 'Sertlik': Z, 'Savaş': K, 'Açgözlülük': V, 'Pung-Ma': C, 'Gölge': O, 'Düşüş': C, 'Ölüm': Z, 'Şeytan': V, 'Katliam': R, 'Prizması': P }; })();
+const METIN_MODEL = (() => { const Z = ['metin_zumrut', 3.8, '#4dff2e'], K = ['metin_kor', 3.5, '#ff6a24'], O = ['metin_yumurta', 3.8, '#9a5cff'], R = ['metin_kizil', 3.1, '#ff2418'], V = ['metin_volkan', 3.8, '#ffa21a'], C = ['metin_kozmik', 4.6, '#7a6cff', 0.85], P = ['metin_prizma', 4.4, '#3fe0d8', 0.06], L = ['metin_lav', 4.4, '#ff7a24', 0.5];   // C: Kozmik Kristal (sivri dibi toprağa gömülü: 4. değer)
+  return { 'Keder': Z, 'Sertlik': Z, 'Savaş': K, 'Açgözlülük': V, 'Pung-Ma': C, 'Gölge': O, 'Düşüş': C, 'Ölüm': Z, 'Şeytan': V, 'Katliam': R, 'Prizması': P, 'Damarı': L }; })();
 const metinModel = (s) => METIN_MODEL[(/(\S+) Metini/.exec(s.name || '') || [])[1]] || METIN_MODEL['Gölge'];
 // Enerji kasırgası: kullanıcının Tornado Vortex modeli (props/kasirga.glb, tools/vortex.py); taşı sarıp üstünde yükselir, iki kat farklı hızda döner
 function addVortex(id, color) {
@@ -2863,7 +2863,7 @@ function dropMesh(d) {
   } else if (def.slot === 'armor' && !(def.model && ITEM_MODELS[def.model] && ITEM_MODELS[def.model].fit)) {
     shape = def.plate ? chestMesh(def) : new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.34, 0.2), mat('#d9cfb8'));
     shape.position.y = 0.3;
-  } else if (def.model && ITEM_MODELS[def.model] && ['bracelet', 'earring', 'necklace', 'helmet', 'armor', 'costume', 'mask', 'stone', 'use', 'gem', 'potion', 'shoes'].includes(def.slot) && ITEM_MODELS[def.model].fit) {
+  } else if (def.model && ITEM_MODELS[def.model] && ['bracelet', 'earring', 'necklace', 'helmet', 'armor', 'costume', 'mask', 'stone', 'use', 'gem', 'potion', 'shoes', 'tilsim'].includes(def.slot) && ITEM_MODELS[def.model].fit) {
     // takı ve taç: yerde kendi modeliyle görünür
     shape = itemModel(def.model, null); shape.position.y = 0.35;
   } else if (def.slot === 'helmet') {
@@ -2915,9 +2915,9 @@ let myLevel = 1;
 let myName = '';
 let myGm = false;
 let selected = null;   // {uid} veya {slot}
-const EQUIP = ['weapon', 'armor', 'helmet', 'bracelet', 'earring', 'shield', 'necklace', 'shoes'];
+const EQUIP = ['weapon', 'armor', 'helmet', 'bracelet', 'earring', 'shield', 'necklace', 'shoes', 'tilsim'];
 const BONUS_NAMES = {"maxhp":["Maks. Can",""],"maxmp":["Maks. Mana",""],"atk":["Saldırı Değeri",""],"def":["Savunma",""],"b_str":["Güç",""],"b_dex":["Çeviklik",""],"b_int":["Zekâ",""],"b_vit":["Can (Dayanıklılık)",""],"avgdmg":["Ortalama Hasar","%"],"skill":["Beceri Hasarı","%"],"pierce":["Delici Vuruş","%"],"crit":["Kritik Vuruş Şansı","%"],"atkspeed":["Saldırı Hızı","%"],"cast":["Beceri Kullanma Hızı","%"],"monster":["Canavarlara Karşı Güç","%"],"vs_hayvan":["Hayvanlara Karşı Güç","%"],"vs_seytan":["Şeytanlara Karşı Güç","%"],"vs_mistik":["Mistiklere Karşı Güç","%"],"vs_ork":["Orklara Karşı Güç","%"],"vs_olumsuz":["Ölümsüzlere Karşı Güç","%"],"vs_insan":["Yarı İnsanlara (Oyunculara) Karşı Güç","%"],"poison":["Zehirleme Şansı","%"],"bleed":["Kanatma Şansı","%"],"faint":["Sersemletme Şansı","%"],"slow":["Yavaşlatma Şansı","%"],"hpsteal":["Hasardan Can Çalma","%"],"mpsteal":["Hasardan Mana Çalma","%"],"reflect":["Yakın Dövüş Hasarını Yansıtma","%"],"block":["Yakın Dövüş Vuruşunu Engelleme","%"],"blockpierce":["Engellemeyi Delme","%"],"avgdef":["Ortalama Hasara Dayanıklılık","%"],"dodge":["Okları Savuşturma","%"],"res_ates":["Ateş Direnci","%"],"res_simsek":["Şimşek Direnci","%"],"res_ruzgar":["Rüzgâr Direnci","%"],"res_buyu":["Büyü Direnci","%"],"def_kilic":["Kılıç Savunması","%"],"def_hancer":["Hançer Savunması","%"],"def_asa":["Asa Savunması","%"],"def_agir":["Balta ve Çekiç Savunması","%"],"def_mizrak":["Mızrak Savunması","%"],"hpregen":["Can Yenileme","%"],"movespeed":["Hareket Hızı","%"],"exp":["Tecrübe Bonusu","%"],"yang":["Yang Bonusu","%"],"drop":["Eşya Düşme Şansı","%"],"vs_savasci":["Şövalyelere Karşı Güç","%"],"vs_ninja":["Suikastçılara Karşı Güç","%"],"vs_sura":["Lanetlilere Karşı Güç","%"],"vs_saman":["Büyücülere Karşı Güç","%"],"vs_okcu":["Fatihlere Karşı Güç","%"],"vs_elf":["Solgun Elf Suikastçılarına Karşı Güç","%"]};
-const SLOT_NAMES = { mask: 'Maske', costume: 'Kostüm', wings: 'Kanat', pet: 'Evcil hayvan', stone: 'Ruh taşı', material: 'Malzeme', weapon: 'Silah', armor: 'Zırh', helmet: 'Miğfer', shoes: 'Ayakkabı', bracelet: 'Bilezik', earring: 'Küpe', shield: 'Kalkan', necklace: 'Kolye', potion: 'İksir', use: 'Kullanılır', fish: 'Balık', gem: 'Değerli taş' };
+const SLOT_NAMES = { mask: 'Maske', costume: 'Kostüm', wings: 'Kanat', pet: 'Evcil hayvan', stone: 'Ruh taşı', material: 'Malzeme', weapon: 'Silah', armor: 'Zırh', helmet: 'Miğfer', shoes: 'Ayakkabı', tilsim: 'Tılsım', bracelet: 'Bilezik', earring: 'Küpe', shield: 'Kalkan', necklace: 'Kolye', potion: 'İksir', use: 'Kullanılır', fish: 'Balık', gem: 'Değerli taş' };
 const ICONS = {
   mask: '<path d="M12 3C7 3 4 6 4 10c0 4 2 7 5 8l1-3h4l1 3c3-1 5-4 5-8 0-4-3-7-8-7z"/><path d="M8 10l2 1M16 10l-2 1M10 15h4"/>',
   weapon: '<path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/>',
@@ -2925,6 +2925,7 @@ const ICONS = {
   helmet: '<path d="M4 15a8 8 0 0 1 16 0v3H4z"/><path d="M12 7v-3"/>',
   shield: '<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M12 3v18"/>',
   shoes: '<path d="M4 4h6v9l9 3v4H4z"/>',
+  tilsim: '<path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"/><circle cx="12" cy="12" r="2.4"/>',
   bracelet: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="4"/>',
   earring: '<path d="M12 3v5"/><circle cx="12" cy="14" r="5"/>',
   necklace: '<path d="M5 4c0 7 3 10 7 11 4-1 7-4 7-11"/><path d="M12 15l-2.5 3 2.5 3 2.5-3z"/>',
@@ -2972,6 +2973,7 @@ function iconBuilder(key, def) {
   };
   if (s === 'costume' && def.model && ITEM_MODELS[def.model]) return () => itemModel(def.model, null);
   if (s === 'mask' && def.model && ITEM_MODELS[def.model]) return () => itemModel(def.model, null);
+  if (s === 'tilsim' && def.model && ITEM_MODELS[def.model]) return () => itemModel(def.model, null);
   if (s === 'shoes') return () => (def.model && ITEM_MODELS[def.model] ? itemModel(def.model, icons.bootsMesh(def)) : icons.bootsMesh(def));
   if (s === 'bracelet') return () => (def.model && ITEM_MODELS[def.model] ? itemModel(def.model, null) : icons.braceletMesh(def));
   if (s === 'earring') return () => (def.model && ITEM_MODELS[def.model] ? itemModel(def.model, null) : icons.earringMesh(def));
@@ -3026,7 +3028,7 @@ function mountIcon(file) {
   return g;
 }
 const MOUNT_ICON_POSE = { ry: -1.05, rx: 0.12 };
-const ICON_POSE = { pet: { ry: 0.45, rx: 0.06 }, weapon: { rz: -0.8, ry: 0.35 }, armor: { ry: 0.45, rx: 0.08 }, helmet: { ry: 0.65, rx: 0.1 }, shield: { ry: 0.35, rx: 0.05 }, shoes: { ry: 0.55, rx: 0.2 },
+const ICON_POSE = { pet: { ry: 0.45, rx: 0.06 }, weapon: { rz: -0.8, ry: 0.35 }, armor: { ry: 0.45, rx: 0.08 }, helmet: { ry: 0.65, rx: 0.1 }, shield: { ry: 0.35, rx: 0.05 }, shoes: { ry: 0.55, rx: 0.2 }, tilsim: { ry: 0.3, rx: 0.05, light: 1.8 },
   bracelet: { ry: 0.3 }, earring: { ry: 0.4 }, necklace: { ry: 0.25, rx: 0.1 }, wings: { ry: 0.25, rx: 0.15 }, potion: { ry: 0.3, rx: 0.1, light: 2.6, zoom: 1.15 }, fish: { ry: 0.5 }, gem: { rx: 0.5 }, use: { ry: 0.5, rx: 0.15 }, stone: { rx: 0.4, ry: 0.3 }, material: { rx: 0.3, ry: 0.4 } };
 const KRISTAL_RUH = /^ruh_(yasam|cehennem|kale|azur|mavi_prizma|elmas|bosluk|buzul|altin_prizma)/;   // kullanıcının kristal modelleri: kendi dokusuyla ışır
 const KOYU_ZIRH = /^zirh_(fang|nobetci|simsek|azur|lav|hacli|buyucu|kizilhac|kanli|alev|samuray|gece|ikiz)$/;   // koyu dokulu zırhlar simgede aydınlatılır

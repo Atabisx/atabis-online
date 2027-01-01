@@ -8,7 +8,7 @@ const hsh = (a, b, k) => fr(Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5
 
 // ---------- taş zemin karoları (kullanıcının getirdiği zemin modelleri; tools/zemin) ----------
 // Karo dünya konumuna göre döşenir; her karo rastgele çeyrek tur döner, tekrar göze batmaz.
-const TILES = { kizil_harabe: { size: 13, tint: '#3a181b' } };
+const TILES = { kizil_harabe: { size: 13, tint: '#3a181b' }, koy_tas: { size: 8.5, tint: '#4c4a47' } };
 const tileCache = {};
 export function tileGroundMaterial(name, vcol, ao, mobile) {
   const T = TILES[name], key = name + (mobile ? '_k' : '');
