@@ -447,10 +447,10 @@ def build_items():
     # (anahtar, ad, sv, saldırı); ilk basamak metin taşından düşer, diğerleri sadece evrimle elde edilir
     SW5 = ['savasci', 'sura', 'ninja', 'okcu', 'saman', 'elf']
     EVO_WEAPON_CHAINS = [
-        ('sword', SW5 + ['daelithra'], '#ff7a2a', [('alev_pala', 'Alev Palası', 70, 295), ('safir_kilic', 'Safir Savaş Kılıcı', 85, 370), ('ruh_bicen', 'Ruh Biçen Kılıç', 99, 440), ('eter_firtina', 'Eter Fırtınası Kılıcı', 100, 500), ('altin_ejder', 'Altın Ejder Palası', 100, 540)]),   # 9.400: dört eski kılıç zincirinin yerine
+        ('sword', SW5 + ['daelithra'], '#ff7a2a', [('alev_pala', 'Alev Palası', 70, 295), ('safir_kilic', 'Safir Savaş Kılıcı', 85, 370), ('ruh_bicen', 'Ruh Biçen Kılıç', 99, 440), ('eter_firtina', 'Eter Fırtınası Kılıcı', 100, 500), ('altin_ejder', 'Altın Ejder Palası', 100, 540), ('run_kilic', 'Uçurumun Rün Kılıcı', 100, 580)]),   # 9.400: dört eski kılıç zincirinin yerine
         ('sword', ['ninja', 'imparatorice'], '#8a7dff', [('excalibur', 'Excalibur', 70, 270), ('zumrut_gece', 'Zümrüt Gece Hançeri', 99, 430), ('yilan_dis', 'Zümrüt Dişli Yılan Hançeri', 100, 460), ('zumrut_kiyamet', 'Zümrüt Kıyamet Hançeri', 100, 490), ('kizil_cehennem', 'Kızıl Cehennem Hançeri', 100, 520), ('yilan_bicak', 'Kızıl Pullu Yılan Bıçağı', 100, 550), ('buz_hancer', 'Buz Damgalı Hançer', 100, 580), ('kafatasi_bicak', 'Büyülü Kafatası Bıçağı', 100, 610)]),
         ('staff', ['saman'], '#5fd35a', [('kok_asa', 'Kök Asa', 35, 135), ('buz_mizrak', 'Ayaz Üçlü Mızrak Asası', 50, 185), ('ejderbuz_asa', 'Ejder Buz Asası', 65, 245), ('zumrut_asa', 'Zümrüt Küre Asası', 80, 310), ('magma_asa', 'Magma Asası', 95, 380), ('buzlu_asa', 'Buzlu Kristal Asa', 100, 440), ('mistik_asa', 'Mistik Kristal Asa', 100, 480)]),
-        ('sword', ['savasci', 'sura', 'elf'], '#e8b54a', [('ayaz_balta', 'Ayaz Baltası', 50, 195), ('kor_pala_agir', 'Kor Pala', 88, 350), ('ejder_cekic', 'Ejderarması Savaş Çekici', 95, 385), ('magma_balta', 'Magma Baltası', 100, 420), ('kan_kilic', 'Kan Büyük Kılıcı', 100, 470), ('obsidyen_kilic', 'Obsidyen Diş Kılıcı', 100, 500), ('kemik_balta', 'Kemik Savaş Baltası', 100, 530)]),
+        ('sword', ['savasci', 'sura', 'elf'], '#e8b54a', [('ayaz_balta', 'Ayaz Baltası', 50, 195), ('kor_pala_agir', 'Kor Pala', 88, 350), ('ejder_cekic', 'Ejderarması Savaş Çekici', 95, 385), ('magma_balta', 'Magma Baltası', 100, 420), ('kan_kilic', 'Kan Büyük Kılıcı', 100, 470), ('obsidyen_kilic', 'Obsidyen Diş Kılıcı', 100, 500), ('kemik_balta', 'Kemik Savaş Baltası', 100, 530), ('ay_cekic', 'Ay Parçası Savaş Çekici', 100, 570)]),
     ]
     for wtype, classes, color, steps in EVO_WEAPON_CHAINS:
         for n, (key, name, lv, atk) in enumerate(steps):
@@ -504,7 +504,7 @@ def build_items():
     # Diken Asası: Diken Kraliçesi'nin kendi asası (başlangıç silahı); Kök Asa ile aynı zincirden evrimleşir
     items['diken_asa'] = {**items['kok_asa'], 'name': 'Diken Asası', 'color': '#ff2a55', 'atk': 140, 'model': 'diken_asa', 'desc': "Diken Kraliçesi'nin kızıl kristalli dikenli asası. Başlangıçta verilir. +9'da Ayaz Üçlü Mızrak Asası olur. Her yükseltme 5'er Mor, Yeşil ve Kırmızı Yaprak ister."}
     items['diken_asa'].pop('stoneDrop', None)
-    for k, c in (('excalibur', '#ffd98a'), ('zumrut_gece', '#4fffc8'), ('yilan_dis', '#6fe05a'), ('zumrut_kiyamet', '#a6ff3a'), ('kizil_cehennem', '#ff3a2a'), ('alev_pala', '#ff8a2a'), ('ruh_bicen', '#5fe0c0'), ('eter_firtina', '#a85aff'), ('safir_kilic', '#4aa8ff'), ('altin_ejder', '#ffcf4a'), ('yilan_bicak', '#ff6a5a'), ('buz_hancer', '#6ff0e0'), ('kafatasi_bicak', '#d04aff')): items[k]['color'] = c
+    for k, c in (('excalibur', '#ffd98a'), ('zumrut_gece', '#4fffc8'), ('yilan_dis', '#6fe05a'), ('zumrut_kiyamet', '#a6ff3a'), ('kizil_cehennem', '#ff3a2a'), ('alev_pala', '#ff8a2a'), ('ruh_bicen', '#5fe0c0'), ('eter_firtina', '#a85aff'), ('safir_kilic', '#4aa8ff'), ('altin_ejder', '#ffcf4a'), ('yilan_bicak', '#ff6a5a'), ('buz_hancer', '#6ff0e0'), ('kafatasi_bicak', '#d04aff'), ('run_kilic', '#8fd0ff'), ('ay_cekic', '#5ab8ff')): items[k]['color'] = c
     items['nurcan_kilic'] = {**items['kristal_kilic'], 'name': 'Diken Tacı Kılıcı', 'color': '#ff1f3a', 'model': 'kan_yasi', 'desc': "Nurcan'ın kan kızılı kristalli kara kılıcı. Başlangıçta verilir. Her yükseltme 5'er Mor, Yeşil ve Kırmızı Yaprak ister."}
     items['nurcan_kilic'].pop('stoneDrop', None)
     items['menekse_asa'] = {**items['kristal_kilic'], 'name': 'Fırtına Kılıcı', 'color': '#9a5cff', 'model': 'ametist_kilic', 'desc': "Fırtına Ecesi'nin şimşek yüklü ametist kılıcı. Başlangıçta verilir. Her yükseltme 5'er Mor, Yeşil ve Kırmızı Yaprak ister."}   # anahtar eski (asaydı)
@@ -537,7 +537,8 @@ def build_items():
     # 9.401: kullanıcının Kor takımı (Molten Aegis, Emberhorn Helm) kalkan ve miğfer zincirinin sonu
     items['kor_kalkan'] = {'name': 'Kor Kalkanı', 'slot': 'shield', 'lv': 100, 'rarity': 3, 'color': '#ff5a2a', 'price': 2500000, 'model': 'kor_kalkan', 'def': 145, 'hp': 360, 'leaves': 5}
     items['kor_migfer'] = {'name': 'Kor Boynuzlu Miğfer', 'slot': 'helmet', 'lv': 100, 'rarity': 3, 'color': '#ff5a2a', 'price': 2500000, 'model': 'kor_migfer', 'def': 125, 'leaves': 5}
-    chain(['shield0', 'shield13', 'altin_kalkan', 'shield14', 'shield15', 'muhafiz_kalkan', 'magma_kalkan', 'kor_kalkan'])
+    items['kemik_kalkan'] = {'name': 'Hortlak Kemiği Kalkanı', 'slot': 'shield', 'lv': 100, 'rarity': 3, 'color': '#b04aff', 'price': 2500000, 'model': 'kemik_kalkan', 'def': 165, 'hp': 450, 'leaves': 5}   # 9.406 (Wraithbone Bulwark)
+    chain(['shield0', 'shield13', 'altin_kalkan', 'shield14', 'shield15', 'muhafiz_kalkan', 'magma_kalkan', 'kor_kalkan', 'kemik_kalkan'])
     chain(['helmet9', 'helmet12', 'helmet14', 'helmet10', 'kor_migfer'])
     # 9.401: ayakkabı yuvası geri geldi; zincir kullanıcının beş çizmesi. İlki metin taşından düşer, başlangıçta da verilir
     # 9.403: tılsım yuvası (Astral Eye Compass)
@@ -1430,7 +1431,7 @@ if __name__ == '__main__':
     maps[0]['decor'] = (maps[0].get('decor') or []) + [['kafatasi_ayna', 18.4, -7.2, 0.3], ['kafatasi_ayna', 31.6, -7.2, -0.3]]   # Lanetli Aynalar (Crimson Skull in an Ornate Frame): Zindan Portalı'nın iki yanında
     # Atabis Köyü suru (Obsidian Arcane Gate + Azure Runic Obelisk), dört köşede Kor Feneri Kulesi (Ember Crown), doğu yolunda Çarkçı Atölyesi (Cogsmith's Workshop), surun içi arnavut kaldırımı
     maps[0]['sur'] = True; maps[0]['surZemin'] = 'koy_tas'
-    maps[0]['decor'] += [['kor_fener_kulesi', round(25 + sx_ * 62 * 0.7071, 1), round(25 + sz_ * 62 * 0.7071, 1), 0.7854] for sx_ in (-1, 1) for sz_ in (-1, 1)] + [['carkci_atolyesi', 69, 5, 0.0]]
+    maps[0]['decor'] += [['kor_fener_kulesi', round(25 + sx_ * 62 * 0.7071, 1), round(25 + sz_ * 62 * 0.7071, 1), 0.7854] for sx_ in (-1, 1) for sz_ in (-1, 1)] + [['carkci_atolyesi', 69, 5, 0.0], ['kara_pagoda', 60, 49, 0.0]]
     maps[0]['dungeonGate'] = [25, -9, 0]; maps[0]['npcList'] = [{'kind': 'dungeon', 'name': 'Zindan Bekçisi', 'x': 27.6, 'z': 0.4}]
     for name, data in (('items.json', items), ('mobs.json', mobs), ('maps.json', maps), ('skills.json', SKILLS)):
         with open(os.path.join(ROOT, name), 'w', encoding='utf8') as f:

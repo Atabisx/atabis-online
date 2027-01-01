@@ -663,6 +663,7 @@ export const ITEM_MODELS = {
   yilan_dis: { grip: 0.19, len: 0.9, center: true, ox: -0.035 }, zumrut_kiyamet: { grip: 0.2, len: 0.9, center: true, ox: 0.006 },
   // 9.401: Safir, Altın Ejder, Yılan Bıçağı; Mor İksir; Kor kalkan/miğfer; beş çizme (yalnız simge ve yerde: karakterde görünmez)
   safir_kilic: { grip: 0.24, len: 1.4, center: true }, altin_ejder: { grip: 0.17, len: 1.3, center: true, ox: 0.022 }, yilan_bicak: { grip: 0.17, len: 0.95, center: true }, buz_hancer: { grip: 0.215, len: 1.1, center: true }, kafatasi_bicak: { grip: 0.11, len: 0.95, center: true },
+  run_kilic: { grip: 0.11, len: 1.4, center: true }, ay_cekic: { grip: 0.22, len: 1.5, center: true, ox: -0.044 }, kemik_kalkan: { armor: true, height: 0.68, y: 0 },   // 9.406
   iksir_mor: { armor: true, fit: 0.62, y: 0 }, kor_kalkan: { armor: true, height: 0.68, y: 0 }, kor_migfer: { armor: true, height: 0.5, y: 0.01 },
   astral_tilsim: { armor: true, fit: 0.62, y: 0 }, azur_cizme: { armor: true, fit: 0.62, y: 0 }, bosluk_cizme: { armor: true, fit: 0.62, y: 0 }, yildiz_cizme: { armor: true, fit: 0.62, y: 0 }, kanat_cizme: { armor: true, fit: 0.62, y: 0 }, cehennem_cizme: { armor: true, fit: 0.62, y: 0 },
   // Kılıç zinciri (9.400): Alev Palası, Ruh Biçen, Eter Fırtınası

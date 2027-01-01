@@ -1290,6 +1290,7 @@ function banner(X, Z, rnd) {
 const MODEL_PROPS = {
   aci_kayasi: { h: 27, r: 0.29, v: 0, sink: 0.35 },   // Acılar Kayası (Lanetli Metin Harabesi): yüzlü dev kaya, eteğinde ve tepesinde tapınak
   carkci_atolyesi: { h: 15, r: 0, v: 0, sink: 0.12, box: [9.4, 5.2, -1.2] },   // Çarkçı Atölyesi (Cogsmith's Workshop), önü +z: box = yarı en, yarı boy, z kayması (dönmeden kullanılır)
+  kara_pagoda: { h: 26, r: 0, v: 0, sink: 0.1, box: [6.6, 6.6, 0] },   // Kara Pagoda (Classic Dark Pagoda): meydanın güneydoğusu
   kor_fener_kulesi: { h: 17, r: 0.16, v: 0, sink: 0.15 },   // Kor Feneri Kulesi (Ember Crown): köy surunun dört köşesi
   kafatasi_ayna: { h: 3.6, r: 0.24, v: 0, sink: 0.05 },   // Lanetli Ayna (Zindan Portalı'nın iki yanı)
   ametist_agac: { h: 8.5, r: 0.13, v: 0.4, sink: 0.35, glow: 'kristal' },   // Ametist Kristal Ağaç (Boss Vadisi): kristalleri yavaşça parlayıp söner

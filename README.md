@@ -2680,6 +2680,13 @@ Sunucu etkinliği: geri sayım → meteor düşüşü → parçalanma → krater
 - **Nurcan** (`nurcan`, taban sınıf `sura`; Dark Thorn Queen Ultra). `tools/charmeshy.py` + `tools/rig/nurcan.json`: `_rad`/`_kol` dikenli kollukları kola bağlar, `_duz` adım atmış bacakları eteğinden ayırıp dik duruşa çevirir, `_etek` eteğin bacağı izleme payıdır. Başlangıç silahı **Diken Tacı Kılıcı** `nurcan_kilic` (Kan Yası modeli). Zırhlar görünüşünü değiştirmez (`noParts`).
 - Kendi dört becerisi: **Diken Yolu** `r_diken` (kanama), **Dikenli Kırbaç** `r_kirbac` (kendine çeker), **Kanlı Gül** `r_gul` (hapseder, %14 can emer), **Kraliçenin Bahçesi** `r_bahce`. Sarmaşık ve güller kodla çizilir (`fx.js` `vineGeo`, `roseGeo`).
 
+### 9.406 Kara Pagoda; Rün Kılıcı, Ay Parçası Çekici, Hortlak Kemiği Kalkanı
+- **Kara Pagoda** (`kara_pagoda`, Classic Dark Pagoda; 4,3 milyon üçgenden 70 bine, 26 m): Atabis Köyü'nde meydanın güneydoğusu (60, 49), süs; içine girilmez.
+- **Uçurumun Rün Kılıcı** `run_kilic` (Runeblade of the Abyss; 100, 580): kılıç zincirinin yeni sonu.
+- **Ay Parçası Savaş Çekici** `ay_cekic` (Moonshard Warhammer; 100, 570): balta zincirinin yeni sonu. Model `meshypet.py --roll 25` ile dikleştirildi.
+- **Hortlak Kemiği Kalkanı** `kemik_kalkan` (Wraithbone Bulwark; 100, savunma 165, can 450): kalkan zincirinin yeni sonu.
+- Sitedeki balta zinciri sekiz basamağın hepsini gösterir.
+
 ### 9.405 Gölge Kalesi (zindan girişi) ve Mor Muhafızlar Hisarı
 - **Gölge Kalesi** (harita 36, Fortress of Shadows): zindanın girişi. Köydeki Zindan Portalı, Zindan Bekçisi ve Menü › Zindan buraya getirir; köprüden geçilip kapıdaki mor daireye girilince Karanlık Mağara başlar (`zindanGiris`, `server/game/dungeon.js`). Seviye, grup lideri ve bekleme süresi kuralları aynı. Yalnız köprü yürünür.
 - **Mor Muhafızlar Hisarı** (harita 37, Citadel of the Violet Wardens, Sv. 85+): mor rün dairesinde **Mor Hisar Lordu** (Sv. 97, 6,6 m).
