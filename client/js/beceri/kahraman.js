@@ -1,16 +1,17 @@
 // Gök Muhafızı, İkiz Alev Lordu ve Ak Ejder becerilerinin ortak parçaları (K: ortak.js kur())
 // uçan hilal: renk, kalkış anı, hız, menzil, boy, yatıklık; yan: yana kayma (m), y: yükseklik
 export function hilal(K, f, face, o) {
-  const { bas = 0, hiz = 16, L = 8, b = 2.4, roll = 0, renk, guc = 1, yan = 0, y = 1.05, iz = true, renk2 } = o, g = new K.THREE.Group(), e = new K.THREE.Group(), dx = Math.sin(face), dz = Math.cos(face);
-  const M = [[renk, 1, 1.5, 0.45], [renk2 || renk, 0.8, 2.0, 0]].map(([r, s, gg, op]) => { const m = K.mesh(K.hilalGeo(2.5, 0.6), K.yuzey(1, r, { guc: gg * (0.6 + 0.4 * guc), op, hiz: 3 }), 7); m.scale.set(b * s * 1.12, 1, b * s); m.position.y = s < 1 ? 0.03 : 0; e.add(m); return m; });
+  const { bas = 0, hiz = 16, L = 8, b = 2.4, roll = 0, renk, guc = 1, yan = 0, y = 1.05, iz = true, renk2, kesik = 0 } = o, g = new K.THREE.Group(), e = new K.THREE.Group(), dx = Math.sin(face), dz = Math.cos(face);
+  const M = [[renk, 1, 1.5, 0.45], [renk2 || renk, 0.8, 2.0, 0]].map(([r, s, gg, op]) => { const m = K.mesh(K.hilalGeo(2.5, 0.6), K.yuzey(1, r, { guc: gg * (0.6 + 0.4 * guc), op, hiz: 3 }), 7); m.scale.set(b * s * 1.12, 1, b * s); m.position.y = s < 1 ? 0.03 : 0; e.add(m); return m; }); let km = null;
+  if (kesik) K.fxModel('ruzgar_kesik', (Q) => { km = K.ghostMat(Q, '#7fd0ff', { gain: 1.9 }); const h = new K.THREE.Group(), m = K.mesh(Q.geo, km, 8); m.position.y = -0.92; h.rotateY(Math.PI / 2); h.rotateX(-Math.PI / 2); h.scale.setScalar(b * kesik * 2 / 1.9); h.position.y = 0.06; h.add(m); e.add(h); });   // kullanıcının rüzgâr kesiği modeli
   const x0 = f.x + dz * yan, z0 = f.z - dx * yan; g.position.set(x0, 0, z0); g.rotation.y = face; e.rotation.z = roll; e.position.y = y; g.add(e); const son = L / hiz; let p = 0;
   K.addFx(g, bas + son + 0.28, (k, dt, q) => {
     const t = q.t - bas; g.visible = t > 0; if (t <= 0) return; const u = K.c01(t / son), d = Math.min(L, t * hiz), er = K.c01((t - son) / 0.26);
     g.position.x = x0 + dx * d; g.position.z = z0 + dz * d; const s = (0.45 + 0.55 * K.cik(t / 0.16)) * (1 + 0.12 * u); e.scale.set(s, s, s * (1 + er * 0.35)); e.rotation.x = -0.25;
-    for (const m of M) { m.material.uniforms.uT.value += dt; m.material.uniforms.uEr.value = er; }
+    for (const m of M) { m.material.uniforms.uT.value += dt; m.material.uniforms.uEr.value = er; } if (km) { km.uniforms.uT.value = t; km.uniforms.uWipe.value = 1; km.uniforms.uErase.value = er; }
     if (er < 0.3) { const c = Math.cos(roll), sn = Math.sin(roll); for (let i = 0; i < K.qn(3 * guc + 1); i++) { const a = K.rnd(-1, 1) * b, r = -Math.abs(a) * 0.35; K.emit(g.position.x + dz * a * c + dx * r, Math.max(0.1, y + a * sn), g.position.z - dx * a * c + dz * r, { vx: -dx * K.rnd(1, 5), vz: -dz * K.rnd(1, 5), vy: K.rnd(0, 2), color: K.RENK[renk][1 + i % 3], size: K.rnd(0.08, 0.24), life: K.rnd(0.25, 0.5), drag: 1.5, gravity: 2 }); }
       if (iz && d - p > 1.7) { p = d; K.yerIzi(g.position.x, g.position.z, 0.9, renk, 1.3); } }
-  });
+  }, { onEnd: () => km && km.dispose() });
 }
 // ışıktan kılıç: eşya modelinden, boyu 1'e getirilmiş, kabzası altta (o.ad: items/ dosyası)
 export function kilic(K, renk, o = {}) {
@@ -67,4 +68,36 @@ export const vur = (K, T, renk, o) => { for (const t of T) K.carp(t, renk, o); }
 export function patla(K, C, R, renk, g = 1) {
   K.yerIzi(C.x, C.z, R * 0.95, renk, 3, { guc: 1.7 }); K.halka(C.x, C.z, R * 1.3, renk, 0.55, { guc: 1.5 }); K.dalgaDuvar(C.x, C.z, R * 1.1, 1.4 + 1.2 * g, renk, 0.65, { op: 0.4 }); K.parcalar(C.x, C.z, 14 + 12 * g, { renk, hiz: 8, yuk: 9, boy: 0.22, r: 1.2 }); K.dumanHalka(C.x, C.z, 1.1, 10 + 8 * g, { renk: K.RENK[renk][0], hiz: 8, a: 0.45 });
   K.flash(C.x, 2, C.z, K.RENK[renk][2], 150 + 130 * g, 0.55); K.shakeCam(0.45 + 0.45 * g, 0.28 + 0.2 * g, C.x, C.z); for (let i = 0; i < K.qn(26 + 26 * g); i++) { const a = Math.random() * 6.283, s = K.rnd(3, 12); K.emit(C.x, 0.6, C.z, { vx: Math.sin(a) * s, vy: K.rnd(2, 11), vz: Math.cos(a) * s, color: K.RENK[renk][1 + i % 3], size: K.rnd(0.1, 0.3), life: K.rnd(0.5, 1.1), drag: 1.3, gravity: 6 }); }
+}
+// kullanıcının efekt modelleri (models/fx): boyu 1'e getirilir, tabanı yerde. o.n: aynı modelden kaç tane, yarım tur içinde çapraz dizilir
+export function efektModel(K, ad, rim, o = {}) {
+  const q = { g: new K.THREE.Group(), L: [], mat: null, n: o.n || 1 };
+  K.fxModel(ad, (M) => { if (!M.geo.boundingBox) M.geo.computeBoundingBox(); const b = M.geo.boundingBox, h = b.max.y - b.min.y; q.mat = K.ghostMat(M, rim, { gain: o.guc || 1.3, tint: o.tint, tintK: o.tk, h: b.max.y }); for (let i = 0; i < q.n; i++) { const d = new K.THREE.Group(), m = K.mesh(M.geo, q.mat, o.sira || 6); m.scale.setScalar(1 / h); m.position.y = -b.min.y / h; d.rotation.y = i / q.n * Math.PI; d.add(m); q.g.add(d); q.L.push(d); } });
+  return q;
+}
+const mor = ['#8a2be2', '#d98aff', '#ffffff'];
+// Mor Şimşek (Violet Lightning Convergence): gökten iner, titreyerek yanar, uçlarından söner
+export function morSimsek(K, x, z, h, t0, son, o = {}) {
+  const q = efektModel(K, 'mor_simsek', '#a040ff', { n: K.LOW ? 1 : o.n || 2, guc: 1.35 }), a = K.rnd(0, 3); let hit = false; q.g.position.set(x, 0, z);
+  K.addFx(q.g, son + 0.45, (k, dt, e) => {
+    const t = e.t - t0; q.g.visible = t > 0; if (t <= 0) return; const er = K.c01((e.t - son) / 0.42), f = 1 + 0.035 * Math.sin(t * 83) * (1 - er); q.g.scale.set(h * (o.en || 1) * f * (1 + 0.5 * Math.exp(-t * 14)), h, h * (o.en || 1) * f); q.g.rotation.y = a + Math.floor(t * 11) * 0.5;   // kare kare yön değiştirir: şimşek gibi titrer
+    if (q.mat) { const m = q.mat.uniforms; m.uT.value = t * 2; m.uWipe.value = K.c01(t / 0.1); m.uErase.value = er; m.uGain.value = 1.0 + 2.4 * Math.exp(-t * 9) + 0.35 * Math.sin(t * 47) * (1 - er); }
+    if (!hit && t > 0.08) { hit = true; K.flash(x, 2, z, '#c070ff', 90 + h * 8, 0.35); for (let i = 0; i < K.qn(12 + h * 2); i++) { const w = Math.random() * 6.283, s = K.rnd(2, 9); K.emit(x, 0.3, z, { vx: Math.sin(w) * s, vz: Math.cos(w) * s, vy: K.rnd(1, 8), color: mor[i % 3], size: K.rnd(0.08, 0.24), life: K.rnd(0.3, 0.7), drag: 1.6, gravity: 7 }); } }
+  }, { onEnd: () => q.mat && q.mat.dispose() });
+}
+// Mor Girdap (Purple Lightning Vortex): şimşekten kapı; merkezin çevresinde döner
+export function morGirdap(K, c, r, h, t0, son, o = {}) {
+  const N = o.n || 3, g = new K.THREE.Group(), L = []; for (let i = 0; i < N; i++) { const q = efektModel(K, 'mor_girdap', '#8a30ff', { guc: 1.35 }), d = new K.THREE.Group(); d.add(q.g); d.userData.a = i / N * 6.283; g.add(d); L.push([d, q]); }
+  K.addFx(g, son + 0.45, (k, dt, e) => {
+    const t = e.t - t0, p = o.takip || c; g.visible = t > 0; if (t <= 0) return; g.position.set(p.x, 0, p.z); const er = K.c01((e.t - son) / 0.42), br = K.cik(t / 0.3);
+    for (const [d, q] of L) { const a = d.userData.a + t * (o.w || 2.6), R = r * (0.5 + 0.5 * br) * (1 + 0.25 * er); d.position.set(Math.sin(a) * R, 0, Math.cos(a) * R); d.rotation.y = a; const f = h * (0.96 + 0.05 * Math.sin(t * 61 + d.userData.a)); q.g.scale.set(f * 1.05, f * Math.max(0.01, br), f); if (q.mat) { const m = q.mat.uniforms; m.uT.value = t * 2; m.uWipe.value = 1; m.uErase.value = er; m.uGain.value = 1.3 + 0.5 * Math.sin(t * 39 + d.userData.a * 2); } }
+  }, { onEnd: () => L.forEach(([, q]) => q.mat && q.mat.dispose()) });
+}
+// Alev Sarmalı (Fire Spiral): gövdenin ya da hortumun çevresinde dönen alev halkaları
+export function alevSarmali(K, c, r, h, t0, son, o = {}) {
+  const g = new K.THREE.Group(), L = [[1, 1, 7], [0.72, 1.06, -9]].slice(0, K.LOW ? 1 : 2).map(([s, y, w], i) => { const q = efektModel(K, 'alev_sarmal', i ? '#ff2a18' : '#ff7a14', { guc: 0.95, tint: i ? '#ff1c0a' : '#ff6a0c', tk: 0.9 }); g.add(q.g); return { q, s, y, w }; });
+  K.addFx(g, son + 0.4, (k, dt, e) => {
+    const t = e.t - t0, p = o.takip || c; g.visible = t > 0; if (t <= 0) return; g.position.set(p.x, o.y || 0.05, p.z); const br = K.cik(t / 0.35), er = K.c01((e.t - son) / 0.38), R = r * (o.buyu ? 0.55 + 0.45 * K.c01((e.t - t0) / (son - t0)) : 1) * br * (1 + 0.5 * er) / 0.305;   // modelin yarıçapı boyunun 0,305'i
+    for (const { q, s, y, w } of L) { q.g.rotation.y += dt * w; q.g.scale.set(R * s, h * y * br * (1 + 0.3 * er), R * s); if (q.mat) { const m = q.mat.uniforms; m.uT.value = t * 2; m.uWipe.value = K.c01(t / 0.3); m.uErase.value = er; m.uGain.value = 1.0 + 0.25 * Math.sin(t * 23 + s * 9); } }
+  }, { onEnd: () => L.forEach(({ q }) => q.mat && q.mat.dispose()) });
 }

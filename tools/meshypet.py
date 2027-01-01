@@ -47,7 +47,7 @@ def tex(ref, size, q):
     if g.size[0] > size: g = g.resize((size, size), Image.LANCZOS)
     s = io.BytesIO(); g.save(s, 'WEBP', quality=q, method=6); images.append({'mimeType': 'image/webp', 'bufferView': view(s.getvalue())}); ref['index'] = len(images) - 1
 pb = m['pbrMetallicRoughness']
-if a.efekt: pb.pop('metallicRoughnessTexture', None); m.pop('normalTexture', None); m.pop('emissiveTexture', None)
+if a.efekt: pb.pop('metallicRoughnessTexture', None); m.pop('normalTexture', None); m.pop('emissiveTexture', None); m.pop('emissiveFactor', None)
 tex(pb['baseColorTexture'], a.tex, 90); 
 if 'metallicRoughnessTexture' in pb: tex(pb['metallicRoughnessTexture'], a.tex2, 85) 
 if 'normalTexture' in m: tex(m['normalTexture'], a.tex2, 88)

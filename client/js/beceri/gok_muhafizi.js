@@ -15,8 +15,8 @@ const ruzgar = {
   efekt(S, K) {
     const { f, face, follow, T, sk, caster } = S, A = sk.ahead, R = sk.radius, H = sk.hits.map((h) => h[0]), C = ileri(f, face, A);
     K.silahIzi(caster, R1, 0.24, 1.2, { omur: 0.26, guc: 1.6 }); K.charge(follow, null, '#6cc4ff', 0.25, K.qn(16));
-    [[0, 0.5, -0.35], [1, -0.5, 0.35]].forEach(([i, rl, da]) => { hilal(K, f, face + da * 0.5, { bas: H[i] - 0.1, hiz: 19, L: A + R * 0.5, b: 2.4, roll: rl, renk: R1, renk2: R2 }); K.later(() => { vur(K, T, R1, { yon: face, boy: 0.9 }); K.halka(f.x, f.z, 2.2, R2, 0.4); K.shakeCam(0.22, 0.15, f.x, f.z); }, H[i] * 1000); });
-    for (const rl of [0.78, -0.78]) hilal(K, f, face, { bas: H[2] - 0.12, hiz: 21, L: A + R * 0.8, b: Math.min(4.6, R * 0.8), roll: rl, renk: R1, guc: 1.4, y: 1.6 });
+    [[0, 0.5, -0.35], [1, -0.5, 0.35]].forEach(([i, rl, da]) => { hilal(K, f, face + da * 0.5, { bas: H[i] - 0.1, hiz: 19, L: A + R * 0.5, b: 2.4, roll: rl, renk: R1, renk2: R2, kesik: 1.15 }); K.later(() => { vur(K, T, R1, { yon: face, boy: 0.9 }); K.halka(f.x, f.z, 2.2, R2, 0.4); K.shakeCam(0.22, 0.15, f.x, f.z); }, H[i] * 1000); });
+    for (const rl of [0.78, -0.78]) hilal(K, f, face, { bas: H[2] - 0.12, hiz: 21, L: A + R * 0.8, b: Math.min(4.6, R * 0.8), roll: rl, renk: R1, guc: 1.4, y: 1.6, kesik: 1.15 });
     for (const da of [-0.55, 0.55]) hilal(K, f, face + da, { bas: H[2] - 0.06, hiz: 17, L: A + R * 0.4, b: 1.8, renk: R2, guc: 0.6, y: 0.7, iz: false });
     K.later(() => { patla(K, C, R * 0.85, R1, 0.35); vur(K, T, R1, { yon: face, boy: 1.5 }); girdap(K, C, R, 50, 11, 6); }, H[2] * 1000);
   },
@@ -63,7 +63,7 @@ const adim = {
     for (let i = 0; i < N; i++) cizgi(K, P[i], P[i + 1], 0.24 + i * 0.1, SON, i % 3 === 2 ? R2 : R1, 0.7 + (i % 3) * 0.5);   // düşmanların arasından geçen parlak adımlar
     K.addFx(null, 1.25, (k, dt, e) => { const s = (e.t - 0.24) / 0.1, i = Math.floor(s); if (i < 0 || i >= N) return; const u = s - i, a = P[i], b = P[i + 1]; for (let j = 0; j < K.qn(4); j++) K.emit(a.x + (b.x - a.x) * u, K.rnd(0.2, 1.8), a.z + (b.z - a.z) * u, { vy: K.rnd(0, 1), color: K.RENK[R1][2 + (j & 1)], size: K.rnd(0.16, 0.36), life: 0.3, drag: 3 }); });
     for (let i = 0; i < 4; i++) K.later(() => { vur(K, T, R1, { boy: 0.85, duman: false, yon: face + i * 1.7 }); K.shakeCam(0.18, 0.12, C.x, C.z); }, H[i] * 1000);
-    K.later(() => { patla(K, C, R, R1, 0.6); vur(K, T, R1, { boy: 1.7 }); girdap(K, C, R, 60, 12, 8); for (let i = 1; i <= N; i++) { const p = P[i]; K.sutun(p.x, p.z, 0.35, 5, R1, 0.5, { isik: true, guc: 0.6, cik: 0.06, son: 0.35 }); } for (const q of cevre(C, 5, 0.3, face)) hilal(K, C, q.a, { hiz: 18, L: R, b: 2.2, roll: 0.5, renk: R1, guc: 0.6, iz: false }); }, SON * 1000);
+    K.later(() => { patla(K, C, R, R1, 0.6); vur(K, T, R1, { boy: 1.7 }); girdap(K, C, R, 60, 12, 8); for (let i = 1; i <= N; i++) { const p = P[i]; K.sutun(p.x, p.z, 0.35, 5, R1, 0.5, { isik: true, guc: 0.6, cik: 0.06, son: 0.35 }); } for (const q of cevre(C, 5, 0.3, face)) hilal(K, C, q.a, { hiz: 18, L: R, b: 2.2, roll: 0.5, renk: R1, guc: 0.6, iz: false, kesik: 1.1 }); }, SON * 1000);
   },
   ses({ tone, sh, boom, noise }) { noise({ dur: 0.25, vol: 0.25, f0: 600, f1: 5000, q: 1 }); for (let i = 0; i < 8; i++) sh(0.26 + i * 0.1, 9800 - i * 300, 3200, 0.6); tone({ type: 'sine', f0: 2400, f1: 2300, t: 1.25, dur: 0.5, vol: 0.06 }); sh(1.48, 10000, 900); boom(1.5, 95, 0.6); },
 };
@@ -83,7 +83,7 @@ const hukum = {
     cevre(C, n, R * 0.82, face).forEach((p, i) => { const d = i % 4; kilicIner(K, p.x, p.z, 3.4, H[d] + Math.floor(i / 4) * 0.05, SON + 0.1, R1, { Y: 9.5, bekle: 0.75 + d * 0.1 }); });   // dört dalga kılıç çember olur
     for (let i = 0; i < 4; i++) K.later(() => { vur(K, T, R1, { boy: 0.95 }); K.shakeCam(0.3, 0.2, C.x, C.z); }, H[i] * 1000);
     kilicIner(K, C.x, C.z, Math.min(12, R * 1.35), SON, SON + 0.55, R1, { Y: 17, bekle: 0.55, guc: 1.9 });   // en son dev kılıç
-    K.later(() => { patla(K, C, R, R1, 1.2); K.sutun(C.x, C.z, R * 0.3, 18, R1, 0.9, { isik: true, guc: 0.6, cik: 0.06, son: 0.6 }); K.dalgaDuvar(C.x, C.z, R * 1.3, 3.4, R2, 0.8, { op: 0.3 }); vur(K, T, R1, { boy: 2 }); for (const q of cevre(C, 8, 0.5, face)) hilal(K, C, q.a, { hiz: 16, L: R * 1.05, b: 2.6, renk: q.a % 1 < 0.5 ? R1 : R2, guc: 0.7, iz: false }); girdap(K, C, R, 90, 13, 10); }, SON * 1000);
+    K.later(() => { patla(K, C, R, R1, 1.2); K.sutun(C.x, C.z, R * 0.3, 18, R1, 0.9, { isik: true, guc: 0.6, cik: 0.06, son: 0.6 }); K.dalgaDuvar(C.x, C.z, R * 1.3, 3.4, R2, 0.8, { op: 0.3 }); vur(K, T, R1, { boy: 2 }); for (const q of cevre(C, 8, 0.5, face)) hilal(K, C, q.a, { hiz: 16, L: R * 1.05, b: 2.6, renk: q.a % 1 < 0.5 ? R1 : R2, guc: 0.7, iz: false, kesik: K.LOW ? 0 : 1 }); girdap(K, C, R, 90, 13, 10); }, SON * 1000);
   },
   ses({ tone, noise, boom }) { tone({ type: 'sine', f0: 160, f1: 520, dur: 1.4, vol: 0.18 }); noise({ dur: 1.6, vol: 0.2, f0: 400, f1: 2600, q: 1.2 }); [1.5, 1.7, 1.9, 2.1].forEach((t, i) => { noise({ t: t - 0.1, dur: 0.14, vol: 0.25, type: 'highpass', f0: 8000, f1: 2500, q: 1 }); boom(t, 130 - i * 8, 0.3); }); noise({ t: 2.35, dur: 0.3, vol: 0.4, f0: 6500, f1: 500, q: 1 }); boom(2.65, 55, 1); noise({ t: 2.65, dur: 1.5, vol: 0.45, type: 'lowpass', f0: 3600, f1: 130, q: 0.7 }); [0, 7, 12, 19].forEach((n) => tone({ type: 'sine', f0: 262 * Math.pow(2, n / 12), t: 2.68, dur: 1.5, vol: 0.06 })); },
 };

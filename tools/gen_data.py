@@ -321,10 +321,11 @@ def build_items():
              ('kanat_altin_anka', 'Altın Anka Kanadı', 'model', '#e8b54a', '#7fd8ff', 1, 0, 2, {'atk': 34, 'hp': 400, 'mp': 260, 'def': 12}),
              ('kanat_beyaz_melek', 'Beyaz Melek Kanadı', 'model', '#f4f1ea', '#fff4d8', 75, 0, 2, {'atk': 36, 'hp': 400, 'mp': 240, 'def': 14}),
              ('kanat_mor_simsek', 'Mor Şimşek Kanadı', 'model', '#9a4dff', '#b46bff', 75, 0, 2, {'atk': 40, 'hp': 420, 'mp': 260, 'def': 14}),
-             ('kanat_kizil_tutulma', 'Kızıl Tutulma Kanadı', 'model', '#d81e1e', '#ff3a2a', 75, 0, 2, {'atk': 42, 'hp': 460, 'def': 16})]
+             ('kanat_kizil_tutulma', 'Kızıl Tutulma Kanadı', 'model', '#d81e1e', '#ff3a2a', 75, 0, 2, {'atk': 42, 'hp': 460, 'def': 16}),
+             ('kanat_neon_ucurum', 'Neon Uçurum Kanadı', 'model', '#1e6ad8', '#4fe0ff', 75, 0, 2, {'atk': 44, 'hp': 480, 'mp': 240, 'def': 16})]   # 9.408 (Neon Abyss Wings)
     for key, name, kind, color, glow, lv, pr, rar, st in WINGS:
         items[key] = {'name': name, 'slot': 'wings', 'lv': lv, 'price': pr or 5000000, 'rarity': rar, 'color': color,
-                      'wing': {'kind': kind, 'color': color, 'glow': glow, **({'model': key, 'scale': {'kanat_mavi_ejder': 0.85, 'kanat_altin_anka': 1.4, 'kanat_beyaz_melek': 1.3, 'kanat_kizil_tutulma': 1.3}.get(key, 1.15), **({'flap': 'up'} if key in ('kanat_melek', 'kanat_altin_anka', 'kanat_kizil_tutulma') else {}), **{'kanat_mor_simsek': {'spark': '#b46bff', 'pulse': 'simsek'}, 'kanat_kizil_tutulma': {'spark': '#ff4a2a', 'pulse': 'kor', 'flapAmp': 0.7, 'flapBase': -0.22}}.get(key, {})} if kind == 'model' else {})}, 'desc': 'Sırtına takılan kanat. ' + ('Sadece boss\'lardan düşer.' if not pr else 'Kostümcüden alınır, boss\'lardan da düşebilir.'), **st}
+                      'wing': {'kind': kind, 'color': color, 'glow': glow, **({'model': key, 'scale': {'kanat_mavi_ejder': 0.85, 'kanat_altin_anka': 1.4, 'kanat_beyaz_melek': 1.3, 'kanat_kizil_tutulma': 1.3}.get(key, 1.15), **({'flap': 'up'} if key in ('kanat_melek', 'kanat_altin_anka', 'kanat_kizil_tutulma') else {}), **{'kanat_mor_simsek': {'spark': '#b46bff', 'pulse': 'simsek'}, 'kanat_neon_ucurum': {'spark': '#4fe0ff', 'pulse': 'kor'}, 'kanat_kizil_tutulma': {'spark': '#ff4a2a', 'pulse': 'kor', 'flapAmp': 0.7, 'flapBase': -0.22}}.get(key, {})} if kind == 'model' else {})}, 'desc': 'Sırtına takılan kanat. ' + ('Sadece boss\'lardan düşer.' if not pr else 'Kostümcüden alınır, boss\'lardan da düşebilir.'), **st}
     # taçlar (kullanıcının getirdiği modeller): miğfer yerine takılır, sadece boss'lardan nadiren düşer
     # (fiyat dükkânda satılmaz, sadece NPC'ye satarken çeyreği alınır; 'tier' yok ki sıradan düşme listelerine girmesin)
     CROWNS = [('tac_gumus', 'Mücevherli Gümüş Taç', 'gumus_tac', '#c9cdd8', 43, 400000, {'def': 42, 'hp': 160, 'mp': 100}),
@@ -449,7 +450,7 @@ def build_items():
     EVO_WEAPON_CHAINS = [
         ('sword', SW5 + ['daelithra'], '#ff7a2a', [('alev_pala', 'Alev Palası', 70, 295), ('safir_kilic', 'Safir Savaş Kılıcı', 85, 370), ('ruh_bicen', 'Ruh Biçen Kılıç', 99, 440), ('eter_firtina', 'Eter Fırtınası Kılıcı', 100, 500), ('altin_ejder', 'Altın Ejder Palası', 100, 540), ('run_kilic', 'Uçurumun Rün Kılıcı', 100, 580)]),   # 9.400: dört eski kılıç zincirinin yerine
         ('sword', ['ninja', 'imparatorice'], '#8a7dff', [('excalibur', 'Excalibur', 70, 270), ('zumrut_gece', 'Zümrüt Gece Hançeri', 99, 430), ('yilan_dis', 'Zümrüt Dişli Yılan Hançeri', 100, 460), ('zumrut_kiyamet', 'Zümrüt Kıyamet Hançeri', 100, 490), ('kizil_cehennem', 'Kızıl Cehennem Hançeri', 100, 520), ('yilan_bicak', 'Kızıl Pullu Yılan Bıçağı', 100, 550), ('buz_hancer', 'Buz Damgalı Hançer', 100, 580), ('kafatasi_bicak', 'Büyülü Kafatası Bıçağı', 100, 610)]),
-        ('staff', ['saman'], '#5fd35a', [('kok_asa', 'Kök Asa', 35, 135), ('buz_mizrak', 'Ayaz Üçlü Mızrak Asası', 50, 185), ('ejderbuz_asa', 'Ejder Buz Asası', 65, 245), ('zumrut_asa', 'Zümrüt Küre Asası', 80, 310), ('magma_asa', 'Magma Asası', 95, 380), ('buzlu_asa', 'Buzlu Kristal Asa', 100, 440), ('mistik_asa', 'Mistik Kristal Asa', 100, 480)]),
+        ('staff', ['saman'], '#5fd35a', [('kok_asa', 'Kök Asa', 35, 135), ('buz_mizrak', 'Ayaz Üçlü Mızrak Asası', 50, 185), ('ejderbuz_asa', 'Ejder Buz Asası', 65, 245), ('zumrut_asa', 'Zümrüt Küre Asası', 80, 310), ('magma_asa', 'Magma Asası', 95, 380), ('buzlu_asa', 'Buzlu Kristal Asa', 100, 440), ('mistik_asa', 'Mistik Kristal Asa', 100, 480), ('volkan_mizrak', 'Volkan Mızrağı', 100, 520)]),
         ('sword', ['savasci', 'sura', 'elf'], '#e8b54a', [('ayaz_balta', 'Ayaz Baltası', 50, 195), ('kor_pala_agir', 'Kor Pala', 88, 350), ('ejder_cekic', 'Ejderarması Savaş Çekici', 95, 385), ('magma_balta', 'Magma Baltası', 100, 420), ('kan_kilic', 'Kan Büyük Kılıcı', 100, 470), ('obsidyen_kilic', 'Obsidyen Diş Kılıcı', 100, 500), ('kemik_balta', 'Kemik Savaş Baltası', 100, 530), ('ay_cekic', 'Ay Parçası Savaş Çekici', 100, 570)]),
     ]
     for wtype, classes, color, steps in EVO_WEAPON_CHAINS:
@@ -504,7 +505,7 @@ def build_items():
     # Diken Asası: Diken Kraliçesi'nin kendi asası (başlangıç silahı); Kök Asa ile aynı zincirden evrimleşir
     items['diken_asa'] = {**items['kok_asa'], 'name': 'Diken Asası', 'color': '#ff2a55', 'atk': 140, 'model': 'diken_asa', 'desc': "Diken Kraliçesi'nin kızıl kristalli dikenli asası. Başlangıçta verilir. +9'da Ayaz Üçlü Mızrak Asası olur. Her yükseltme 5'er Mor, Yeşil ve Kırmızı Yaprak ister."}
     items['diken_asa'].pop('stoneDrop', None)
-    for k, c in (('excalibur', '#ffd98a'), ('zumrut_gece', '#4fffc8'), ('yilan_dis', '#6fe05a'), ('zumrut_kiyamet', '#a6ff3a'), ('kizil_cehennem', '#ff3a2a'), ('alev_pala', '#ff8a2a'), ('ruh_bicen', '#5fe0c0'), ('eter_firtina', '#a85aff'), ('safir_kilic', '#4aa8ff'), ('altin_ejder', '#ffcf4a'), ('yilan_bicak', '#ff6a5a'), ('buz_hancer', '#6ff0e0'), ('kafatasi_bicak', '#d04aff'), ('run_kilic', '#8fd0ff'), ('ay_cekic', '#5ab8ff')): items[k]['color'] = c
+    for k, c in (('excalibur', '#ffd98a'), ('zumrut_gece', '#4fffc8'), ('yilan_dis', '#6fe05a'), ('zumrut_kiyamet', '#a6ff3a'), ('kizil_cehennem', '#ff3a2a'), ('alev_pala', '#ff8a2a'), ('ruh_bicen', '#5fe0c0'), ('eter_firtina', '#a85aff'), ('safir_kilic', '#4aa8ff'), ('altin_ejder', '#ffcf4a'), ('yilan_bicak', '#ff6a5a'), ('buz_hancer', '#6ff0e0'), ('kafatasi_bicak', '#d04aff'), ('run_kilic', '#8fd0ff'), ('ay_cekic', '#5ab8ff'), ('volkan_mizrak', '#ff7a2a')): items[k]['color'] = c
     items['nurcan_kilic'] = {**items['kristal_kilic'], 'name': 'Diken Tacı Kılıcı', 'color': '#ff1f3a', 'model': 'kan_yasi', 'desc': "Nurcan'ın kan kızılı kristalli kara kılıcı. Başlangıçta verilir. Her yükseltme 5'er Mor, Yeşil ve Kırmızı Yaprak ister."}
     items['nurcan_kilic'].pop('stoneDrop', None)
     items['menekse_asa'] = {**items['kristal_kilic'], 'name': 'Fırtına Kılıcı', 'color': '#9a5cff', 'model': 'ametist_kilic', 'desc': "Fırtına Ecesi'nin şimşek yüklü ametist kılıcı. Başlangıçta verilir. Her yükseltme 5'er Mor, Yeşil ve Kırmızı Yaprak ister."}   # anahtar eski (asaydı)
@@ -1257,9 +1258,9 @@ SKILLS['ak_ejder'] = [
        hits=[[0.35, 0.22], [0.65, 0.22], [1.05, 0.56]]),
     sk('j_nefes', 'Ayaz Nefesi', 'Arkasında dev bir ak ejder belirir ve önüne ayaz püskürtür. Donan düşmanlar sonunda buzla birlikte parçalanır.', 'aoe', 46, 4, 15, '#8fdcf8', radius=6.5, ahead=5, mult=4.0, multLv=0.27, stun=1.3, freeze=True, trap=True, combo=1,
        hits=[[0.7, 0.13], [1.0, 0.13], [1.3, 0.13], [1.6, 0.13], [1.9, 0.48]]),
-    sk('j_sarmal', 'Ejder Sarmalı', 'Ak ejder çevresinde dönerek genişler ve değdiğini biçer. Düşmanların canını sana verir, sonunda göğe fırlar.', 'aoe', 56, 5, 20, '#4a98ea', radius=7, mult=4.3, multLv=0.29, lifesteal=0.14, stun=0.8, combo=2,
+    sk('j_sarmal', 'Ejder Sarmalı', 'Ak ejder ve mor şimşek kapıları çevresinde döner, değdiğini biçer. Düşmanların canını sana verir, sonunda göğe fırlar.', 'aoe', 56, 5, 20, '#4a98ea', radius=7, mult=4.3, multLv=0.29, lifesteal=0.14, stun=0.8, combo=2,
        hits=[[0.5, 0.13], [0.85, 0.13], [1.2, 0.13], [1.6, 0.13], [2.0, 0.48]]),
-    sk('j_gazap', 'Ak Ejderin Gazabı', 'Ak ejder sarmal çizerek göğe yükselir, sonra düşmanların üstüne dalar. Düştüğü yerde dev bir buz çiçeği açar.', 'aoe', 98, 8, 50, '#bce6ff', radius=8.5, ahead=4, mult=7.4, multLv=0.46, stun=2, crit=True, combo=1,
+    sk('j_gazap', 'Ak Ejderin Gazabı', 'Ak ejder göğe yükselirken mor şimşekler iner. Sonra düşmanların üstüne dalar; düştüğü yere dev bir şimşek çakar ve buz çiçeği açar.', 'aoe', 98, 8, 50, '#bce6ff', radius=8.5, ahead=4, mult=7.4, multLv=0.46, stun=2, crit=True, combo=1,
        hits=[[0.9, 0.13], [1.3, 0.13], [1.7, 0.14], [2.55, 0.6]]),
 ]
 
@@ -1453,6 +1454,7 @@ if __name__ == '__main__':
     maps[0]['portals'].append({'to': maps[-1]['id'], 'x': 25, 'z': -7.5, 'gizli': True, 'cik': [25, -1]})   # Zindan Portalı artık kaleye çıkar
     # Mor Muhafızlar Hisarı (kullanıcının Citadel of the Violet Wardens modeli): mor rün dairesinde büyük boss
     # tools/mapmeshy.py --scale 50 --grid 5 --seed 0,20 --step 0.45 --clear 2.4 --cell 0.3 --wall --doldur 120 --bridge=0,-16,-27,0,-26,-24,13 --bridge=0,-25,-24,0,-31,-22.5,4
+    mobs['gece_lord']['drops'] = mobs['gece_lord']['drops'] + [['kanat_neon_ucurum', 0.003]]   # 9.408
     hl = json.loads(json.dumps(mobs['gece_lord'])); hl.update({'name': 'Mor Hisar Lordu', 'lv': 97, 'hp': int(hl['hp'] * 1.5), 'exp': int(hl['exp'] * 1.5), 'yang': [int(v * 1.5) for v in hl['yang']], 'scale': 1.5, 'range': 6.2, 'hitR': 4.0, 'bossCfg': {**hl['bossCfg'], 'fw': 4.8, 'dmg': 0.9}}); mobs['hisar_lord'] = hl   # Gece Zırhlı Savaş Lordu'nun iri hali (6,6 m)
     maps.append({'id': len(maps), 'name': 'Mor Muhafızlar Hisarı', 'minLevel': 85, 'theme': 'mor_hisar', 'village': False, 'tpOk': True, 'noRoad': True, 'koy': 0, 'tier': 9, 'seed': 6666,
                  'bounds': [-26, 76], 'spawns': [], 'bosses': ['hisar_lord'], 'bossSpots': [[25, 24]], 'hunt': [25, 33, 24], 'stoneDrops': [], 'stones': 0, 'spawn': [25, 52], 'zemin': 'bosluk_kaya',

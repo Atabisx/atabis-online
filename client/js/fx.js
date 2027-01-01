@@ -3397,7 +3397,7 @@ function fxModel(name, cb) {   // { geo, map }; bir kez iner, sonraki kullanıml
     for (const f of M.q.splice(0)) f(M);
   }, undefined, () => { M.load = false; M.q.length = 0; });
 }
-export function preloadSkin(sk) { for (const n of { gok_muhafizi: ['../items/isik_kilic'], ak_ejder: ['ejder_basi'], elf_golge: ['cehennem_pence', 'neon_cicek', 'ejder_balta', 'ruzgar_kesik', 'simsek_patlama', 'altin_muhur'], orman_ecesi: ['ruzgar_kesik', 'simsek_patlama', '../items/ametist_kilic'], ay_buyucusu: ['ruzgar_kesik', 'simsek_patlama'] }[sk] || []) fxModel(n, () => {}); }
+export function preloadSkin(sk) { for (const n of { gok_muhafizi: ['../items/isik_kilic', 'ruzgar_kesik'], alev_lordu: ['alev_sarmal'], ak_ejder: ['ejder_basi', 'mor_simsek', 'mor_girdap'], elf_golge: ['cehennem_pence', 'neon_cicek', 'ejder_balta', 'ruzgar_kesik', 'simsek_patlama', 'altin_muhur'], orman_ecesi: ['ruzgar_kesik', 'simsek_patlama', '../items/ametist_kilic'], ay_buyucusu: ['ruzgar_kesik', 'simsek_patlama'] }[sk] || []) fxModel(n, () => {}); }
 export function preloadElf() { for (const n of ['cehennem_pence', 'neon_cicek', 'ejder_balta', 'ruzgar_kesik', 'simsek_patlama', 'altin_muhur']) fxModel(n, () => {}); }
 // uBend: taç yapraklarını kendi köklerinden açar (-) / kapatır (+); uWipe: 0-1 yukarıdan aşağı belirme; uErase: gürültüyle yanarak silinme
 const GHOST_VS = 'uniform float uBend; uniform float uRoot; varying vec2 vUv; varying vec3 vP; varying vec3 vN; varying vec3 vV;' +

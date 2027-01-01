@@ -1,6 +1,6 @@
 // İKİZ ALEV LORDU: a_ikiz (İkiz Alev), a_cark (Alev Çarkı), a_girdap (Cehennem Girdabı), a_tutulma (İkiz Tutulma). Zamanlar shared/skills.json hits/bas ile aynı.
 import { ara, tut, hamle, comel } from './ortak.js';
-import { hilal, cevre, ileri, vur, patla } from './kahraman.js';
+import { alevSarmali, hilal, cevre, ileri, vur, patla } from './kahraman.js';
 const A1 = 'ates', A2 = 'kara';
 const kor = (K, x, y, z, n, o = {}) => { for (let i = 0; i < K.qn(n); i++) K.emit(x + K.rnd(-0.3, 0.3), y + K.rnd(-0.3, 0.3), z + K.rnd(-0.3, 0.3), { vx: K.rnd(-1.5, 1.5), vy: K.rnd(0.5, 3.5), vz: K.rnd(-1.5, 1.5), color: K.RENK[i % 3 ? A1 : A2][1 + i % 3], size: K.rnd(0.12, 0.36), life: K.rnd(0.3, 0.7), drag: 1.2, gravity: -2, ...o }); };
 // elde yanan alev: kılıçsız sol elin konumu izlenir
@@ -39,6 +39,7 @@ const cark = {
   poz(t, r) { const a = tut(t, 0.06, 0.3, 1.45, 1.62), b = tut(t, 1.56, 1.7, 1.85, 2.08), w = Math.sin(t * 5); r('arm', 'f', -1.5 * a - 0.7 * b); r('armL', 'f', 1.5 * a + 0.7 * b); r('arm', 'r', 0.35 * a * w + 0.5 * b); r('armL', 'r', -0.35 * a * w + 0.5 * b); r('spine', 'r', 0.12 * a - 0.35 * b); r('neck', 'r', 0.15 * b); comel(r, 0.7 * b); },
   efekt(S, K) {   // iki alev kolu karakterle döner; her vuruşta ateş çemberi genişler
     const { f, face, follow, T, sk, caster } = S, { THREE } = K, R = sk.radius, H = sk.hits.map((h) => h[0]), SON = H[3], g = new THREE.Group(), kol = []; g.position.set(f.x, 0, f.z);
+    alevSarmali(K, f, R * 0.42, 3.4, 0.12, SON, { takip: follow, buyu: true });
     K.silahIzi(caster, A1, 0.1, 1.65, { omur: 0.3, guc: 1.6 }); elAlevi(K, caster, 0.05, 1.6); K.charge(follow, null, '#ff7a14', 0.3, K.qn(18));
     const kg = K.paylasGeo('alevkol', () => K.serit(40, 3, (u, v) => { const r = 0.2 + 0.8 * (1 - u * 0.45), a = -u * 2.2; return [Math.sin(a) * r, (v - 0.5) * 0.34 * (1 - u * 0.7), Math.cos(a) * r]; }));
     [[A1, 0, 1, 1.0], [A2, Math.PI, 1, 1.25], [A1, 1.6, 0.66, 0.6], [A2, 4.7, 0.66, 1.6]].forEach(([rk, a, s, y]) => { const m = K.mesh(kg, K.yuzey(2, rk, { k: 0.95, sx: 10, sy: 1.4, hiz: 2.6, op: rk === A2 ? 0.7 : 0.3, guc: 1.4 }), 7); m.userData = { a, s, y }; g.add(m); kol.push(m); });
@@ -57,6 +58,7 @@ const girdap = {
   poz(t, r) { const a = tut(t, 0.02, 0.24, 0.34, 0.46), b = tut(t, 0.4, 0.62, 1.42, 1.56), c = tut(t, 1.52, 1.68, 1.85, 2.12), w = Math.sin(t * 9); r('armL', 'r', 0.3 * a + 1.5 * b + 2.6 * c + 0.18 * b * w); r('armL', 'f', 0.25 * b * Math.cos(t * 9)); r('foreL', 'r', 0.9 * a + 0.2 * b); r('arm', 'r', -0.5 * b + 2.2 * c); r('arm', 'f', -0.5 * a - 0.8 * b - 0.3 * c); r('spine', 'r', -0.25 * a + 0.12 * b + 0.25 * c); r('spine', 'u', 0.25 * b); r('neck', 'r', 0.25 * c); hamle(r, 0.5 * b + 0.6 * c); },
   efekt(S, K) {   // alev hortumu: düşmanları içine çeker, sonunda göğe püskürür
     const { f, face, follow, T, sk, caster } = S, { THREE } = K, R = sk.radius, H = sk.hits.map((h) => h[0]), SON = H[3], C = ileri(f, face, sk.ahead), g = new THREE.Group(), KT = [], h = 7.5; g.position.set(C.x, 0, C.z); elAlevi(K, caster, 0.1, 1.9); K.screenDim(0.32, 1700, '#120303');
+    alevSarmali(K, C, R * 0.5, h * 0.95, 0.35, SON);
     const koni = K.paylasGeo('hortum', () => K.serit(28, 10, (u, v) => { const a = u * 6.283, r = 0.28 + 0.72 * Math.pow(v, 1.5); return [Math.sin(a) * r, v, Math.cos(a) * r]; }));
     [[A2, 1.15, 1, 0.8, -4], [A1, 1, 0.95, 0.45, 6], [A1, 0.55, 1.05, 0.2, 9]].forEach(([rk, s, y, op, w], i) => { const m = K.mesh(koni, K.yuzey(0, rk, { k: 0.55, sx: 6, sy: 2.4, hiz: 1.8 + i, op, guc: 1.25 }), 5 + i); m.userData = { s, y, w }; g.add(m); KT.push(m); });
     const yr = K.mesh(K.yerKare(), K.yuzey(8, A1, { sx: 5, sy: 1.2, hiz: 3.6, op: 0.45, guc: 1.3 }), 3); yr.position.y = 0.14; g.add(yr);

@@ -2680,6 +2680,12 @@ Sunucu etkinliği: geri sayım → meteor düşüşü → parçalanma → krater
 - **Nurcan** (`nurcan`, taban sınıf `sura`; Dark Thorn Queen Ultra). `tools/charmeshy.py` + `tools/rig/nurcan.json`: `_rad`/`_kol` dikenli kollukları kola bağlar, `_duz` adım atmış bacakları eteğinden ayırıp dik duruşa çevirir, `_etek` eteğin bacağı izleme payıdır. Başlangıç silahı **Diken Tacı Kılıcı** `nurcan_kilic` (Kan Yası modeli). Zırhlar görünüşünü değiştirmez (`noParts`).
 - Kendi dört becerisi: **Diken Yolu** `r_diken` (kanama), **Dikenli Kırbaç** `r_kirbac` (kendine çeker), **Kanlı Gül** `r_gul` (hapseder, %14 can emer), **Kraliçenin Bahçesi** `r_bahce`. Sarmaşık ve güller kodla çizilir (`fx.js` `vineGeo`, `roseGeo`).
 
+### 9.408 Yeni karakterlere efekt modelleri; Neon Uçurum Kanadı, Volkan Mızrağı
+- Efekt modelleri (`client/models/fx`, `tools/meshypet.py --efekt`), ortak kod `client/js/beceri/kahraman.js`: `morSimsek` (Violet Lightning Convergence, 5,8 milyon üçgenden 22 bine), `morGirdap` (Purple Lightning Vortex), `alevSarmali` (Fire Spiral), `hilal({ kesik })` (wind vacuum slash; dosyası 9.386'dan beri `ruzgar_kesik`).
+- **Ak Ejder Hükümdarı:** Ak Ejderin Gazabı'nda mor şimşekler iner, Ejder Sarmalı'nda mor girdaplar döner. **İkiz Alev Lordu:** Alev Çarkı ve Cehennem Girdabı'nda alev sarmalı. **Gök Muhafızı:** Rüzgâr Hilali, Gök Adımı ve Göğün Hükmü'nde rüzgâr kesiği. Hasarlar değişmedi.
+- **Neon Uçurum Kanadı** `kanat_neon_ucurum` (Sv. 75; saldırı 44, can 480, mana 240, savunma 16): Kanat Sandığı, Gece Zırhlı Savaş Lordu ve Mor Hisar Lordu (%0,3).
+- **Volkan Mızrağı** `volkan_mizrak` (100, 520): asa zincirinin yeni sonu; iki başlı, ortadan tutulur.
+
 ### 9.407 Üç erkek karakter: Gök Muhafızı, İkiz Alev Lordu, Ak Ejder Hükümdarı
 - Taban sınıf `sura`. Modeller `tools/meshypet.py --tris 200000 --tex 4096 --tex2 2048` → `tools/charmeshy.py` + `tools/rig/<ad>.json`. Yeni rig seçenekleri `_duz.ayak` (parmak ucundaki ayağı düz bastırır), `_duz.yere` (tabanı y=0'a indirir), `_duz.kirinti` (kopan küçük parçaları atar).
 - **İkiz Alev Lordu** (Eclipse of Twin Flames) havada süzülüyordu: katı alevler `tools/alevayir.py` ile renginden ayrıldı.
