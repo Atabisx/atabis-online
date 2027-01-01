@@ -41,7 +41,7 @@ const THEMES = {
   col_ovasi: { ground: '#e8a550', ground2: '#e0a04a', path: '#c9954a', sky: '#f2c98f', fog: [45, 120], props: { m_col_agac1: 12, m_col_agac2: 10, m_col_agac3: 8, m_col_agac4: 10, bones: 4 } },
   desert_village: { ground: '#d4b06a', ground2: '#cfab65', path: '#b8955a', sky: '#f0d9a8', fog: [45, 110], village: { wall: '#e0c89a', roofs: ['#8a6440', '#c9a35a'] }, props: { rockcl: 5, cactus: 18, sandrock: 15, palm: 10 } },
   swamp: { ground: '#4a5a35', ground2: '#465631', path: '#5a4a35', sky: '#8a9a7a', fog: [15, 55], props: { glowshroom: 14, fern: 14, stump: 7, rockcl: 3, dead: 30, pool: 14, reed: 30, mushroom: 10, m_balcik: 10, m_kokler: 10, m_diken: 6, m_totem: 3, m_s_sarmasik: 4, m_c_yesil: 4, m_c_nekro: 2 } },
-  kis_ovasi: { ground: '#eff4fb', ground2: '#e6edf6', path: '#c8d0d8', sky: '#cfdcea', fog: [40, 110], snow: true, props: { rockcl: 6, snowpine: 26, rock: 6, snowpile: 10 } },
+  kis_ovasi: { ground: '#eff4fb', ground2: '#e6edf6', path: '#c8d0d8', sky: '#cfdcea', fog: [55, 200], snow: true, props: { rockcl: 6, snowpine: 26, rock: 6, snowpile: 10 } },
   snow: { ground: '#e8eef2', ground2: '#e2e9ee', path: '#c8d0d8', sky: '#d8e4ee', fog: [30, 85], snow: true, props: { rockcl: 8, snowpine: 55, rock: 20, snowpile: 16, m_boynuz: 4, m_s_isik: 3, m_c_element: 4 } },
   ice_cave: { ground: '#c8dce8', ground2: '#c2d6e2', path: '#a8c0d0', sky: '#4a6a88', fog: [22, 70], snow: true, props: { glowshroom: 12, rockcl: 6, crystal: 50, icerock: 30, m_s_isik: 3, m_c_element: 4 } },
   volcanic: { ground: '#3a2a24', ground2: '#362620', path: '#4a3a30', sky: '#5a3a30', fog: [25, 75], props: { rockcl: 10, lava: 14, lavarock: 35, dead: 10, m_kokler: 5, m_s_taht: 3, m_c_kor: 4, m_s_nobetci: 2 } },
@@ -1288,6 +1288,8 @@ function banner(X, Z, rnd) {
 
 // kullanıcının getirdiği dokulu süs modelleri: boy (m), çarpışma yarıçapı oranı (0: içinden geçilir), boy oynaması
 const MODEL_PROPS = {
+  karli_dag: { h: 34, r: 0, v: 0, sink: 1.6 }, karli_dag_b: { f: 'karli_dag', h: 44, r: 0, v: 0, sink: 2.2 },   // Kış Ovası'nın çevresindeki karlı dağlar (oyun alanının dışında, çarpışma gerekmez)
+  buz_yuvasi: { h: 2.7, r: 0.72, v: 0.2, sink: 0.05 },   // Buz Yuvası (Frostwoven Nest): 14 katmanlı dal yığını, tools/dilim.py
   aci_kayasi: { h: 27, r: 0.29, v: 0, sink: 0.35 },   // Acılar Kayası (Lanetli Metin Harabesi): yüzlü dev kaya, eteğinde ve tepesinde tapınak
   carkci_atolyesi: { h: 15, r: 0, v: 0, sink: 0.12, box: [9.4, 5.2, -1.2] },   // Çarkçı Atölyesi (Cogsmith's Workshop), önü +z: box = yarı en, yarı boy, z kayması (dönmeden kullanılır)
   kara_pagoda: { h: 26, r: 0, v: 0, sink: 0.1, box: [6.6, 6.6, 0] },   // Kara Pagoda (Classic Dark Pagoda): meydanın güneydoğusu
@@ -2102,8 +2104,9 @@ function buildModelMap(def, th, onReady) {
       P.setY(k, c >= 0 && HM.core[c] ? groundH(wx, wz) - 2.5 : groundH(wx, wz) - 0.03);
     }
     geo.computeVertexNormals();
+    if (th.snow) for (let k = 0; k < P.count; k++) if (P.getY(k) < 1.5) geo.attributes.normal.setXYZ(k, 0, 1, 0);   // düz kar eteği: model kenarında gri şerit kalmaz
     const tex = groundTex(th.ground, th.ground2, !!th.snow);
-    const skirt = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map: tex }));
+    const skirt = new THREE.Mesh(geo, th.snow ? new THREE.MeshStandardMaterial({ map: tex, color: '#f4f8ff', roughness: 0.92, metalness: 0 }) : new THREE.MeshLambertMaterial({ map: tex }));
     skirt.position.set(ox, 0, oz); skirt.receiveShadow = true;
     holder.add(skirt);
     if (onReady) onReady();
@@ -2379,7 +2382,7 @@ export function loadMap(scene, def) {
       const decor = [];
       for (const [n, x, z, rot] of def.decor) { modelProp(n, x, z, rnd, rot); decor.push([group.children[group.children.length - 1], x, z]); }
       const prev = lift;
-      lift = () => { if (prev) prev(); for (const [h, x, z] of decor) h.position.y = groundH(x, z); };
+      lift = () => { if (prev) prev(); for (const [h, x, z] of decor) h.position.y = groundH(x, z) - ((MODEL_PROPS[h.userData.prop] || {}).sink || 0); };
     }
     buildModelMap(def, th, lift);
     if (def.village) for (const [k, n] of Object.entries(NPC_SPOTS)) {

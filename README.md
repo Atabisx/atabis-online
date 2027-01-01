@@ -2680,6 +2680,11 @@ Sunucu etkinliği: geri sayım → meteor düşüşü → parçalanma → krater
 - **Nurcan** (`nurcan`, taban sınıf `sura`; Dark Thorn Queen Ultra). `tools/charmeshy.py` + `tools/rig/nurcan.json`: `_rad`/`_kol` dikenli kollukları kola bağlar, `_duz` adım atmış bacakları eteğinden ayırıp dik duruşa çevirir, `_etek` eteğin bacağı izleme payıdır. Başlangıç silahı **Diken Tacı Kılıcı** `nurcan_kilic` (Kan Yası modeli). Zırhlar görünüşünü değiştirmez (`noParts`).
 - Kendi dört becerisi: **Diken Yolu** `r_diken` (kanama), **Dikenli Kırbaç** `r_kirbac` (kendine çeker), **Kanlı Gül** `r_gul` (hapseder, %14 can emer), **Kraliçenin Bahçesi** `r_bahce`. Sarmaşık ve güller kodla çizilir (`fx.js` `vineGeo`, `roseGeo`).
 
+### 9.411 Kış Ovası: karlı dağlar ve buz yuvaları
+- Harita 21'in çevresine kullanıcının karlı dağı (`props/karli_dag.glb`, 1 milyon üçgenden 12 bine) iki boyda 10 kez dizildi (oyun alanı dışında, çarpışma yok); sis 55-200 m'ye açıldı.
+- **Buz Yuvası** (Frostwoven Nest, 1,86 milyon üçgen) sadeleşince bozulduğu için `tools/dilim.py` ile 14 saydam katmana çevrildi (`props/buz_yuvasi.glb`, 56 üçgen); düz yerlere 9 tane kondu, içinden geçilmez.
+- Kar haritasının kenarındaki gri şerit giderildi (etek zemini ortam ışığı alan malzemeye geçti).
+
 ### 9.410 Kargı zinciri (iki elle) ve İblis Magma Kılıcı
 - Yeni zincir: **Yeşil Ejder Kargısı** `yesil_kargi` (70, 285; metin taşından) → **Gök Diş Teberi** `gok_teber` (85, 365) → **Hiçlik Dişi Kargısı** `hiclik_kargi` (99, 445) → **Cehennem Zincir Kargısı** `zincir_kargi` (100, 530) → **Tutulma Biçeni** `tutulma_kargi` (100, 610). Kılıç zincirini kullanan herkes takar.
 - **İki elle tutuş** `client/js/entities/ikiel.js` (`models.js` içinde `ikiel: true`): dururken ve koşarken başı yerde, iki el sapta (iki kemikli kol hesabı); normal vuruşta sol el sapta kalır. Beceri sırasında ve binekte sağ elde.

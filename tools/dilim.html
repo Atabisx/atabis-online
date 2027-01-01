@@ -1,0 +1,10 @@
+<!doctype html><body><script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script><script type="module">
+// tools/dilim.py sayfası: modeli ince dilimlere keser, her dilimi karşıdan çizer
+import * as T from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const u=new URLSearchParams(location.search).get('m'),S=1920,r=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setSize(S,S);r.setClearColor(0,0);r.setScissorTest(true);document.body.append(r.domElement);
+const s=new T.Scene();s.add(new T.HemisphereLight('#ffffff','#6a7686',2.6));const d=new T.DirectionalLight('#fff',1.1);d.position.set(.4,1,.5);s.add(d);
+const g=(await new GLTFLoader().loadAsync(u)).scene;s.add(g);g.updateMatrixWorld(true);const b=new T.Box3().setFromObject(g),c=b.getCenter(new T.Vector3()),h=b.getSize(new T.Vector3()).multiplyScalar(.5),L=[];
+const cek=(x,y,w,H,sol,ust,yak,uzak,pos,up)=>{const k=new T.OrthographicCamera(-sol,sol,ust,-ust,yak,uzak);k.position.copy(pos);k.up.copy(up);k.lookAt(c);r.setViewport(x,S-y-H,w,H);r.setScissor(x,S-y-H,w,H);r.render(s,k)};
+const Y=new T.Vector3(0,1,0);let n=0;for(const e of ['z','x'])for(let i=0;i<6;i++,n++){const q=e==='z'?h.z:h.x,w=e==='z'?h.x:h.z,p=c.clone();p[e]+=10;const t0=10-q+2*q*i/6,t1=t0+q/3,x=n%3*640,y=(n/3|0)*320;cek(x,y,640,320,w,h.y,t0,t1,p,Y);L.push([e,c[e]+10-(t0+t1)/2,x,y,640,320])}
+for(let i=1;i<3;i++){const p=c.clone();p.y+=10;const t0=10-h.y+2*h.y*i/3,t1=t0+h.y*2/3;cek(i*640,1280,640,640,h.x,h.z,t0,t1,p,new T.Vector3(0,0,-1));L.push(['y',c.y+10-(t0+t1)/2,i*640,1280,640,640])}
+window.sonuc={L,min:b.min.toArray(),max:b.max.toArray(),S,png:r.domElement.toDataURL()};window.done=1</script>

@@ -919,7 +919,7 @@ def build(items):
                  'bossSpots': [[64.5, 22.6], [-14.5, 29.1], [27.5, 64.6], [14.0, -13.4], [32.5, 14.1], [54.5, 51.1], [14.0, 37.6], [41.5, -11.4], [6.0, 12.1], [4.5, 59.1]],
                  'spawn': [25, 25], 'portals': [{'to': 0, 'x': 5, 'z': 25}],
                  'model': {'file': 'kis_ovasi', 'lod': 'kis_ovasi_lod', 'scale': 1, 'x': 25, 'z': 25},
-                 'decor': []})
+                 'decor': [['karli_dag', 45.1, 124.0, 0.0], ['karli_dag_b', 125.0, 116.8, 2.4], ['karli_dag', 125.3, 36.5, 4.8], ['karli_dag_b', 143.0, -41.6, 0.92], ['karli_dag', 71.1, -76.0, 3.32], ['karli_dag_b', 1.6, -90.7, 5.72], ['karli_dag', -60.6, -53.5, 1.84], ['karli_dag_b', -92.2, 11.5, 4.24], ['karli_dag', -76.0, 82.0, 0.36], ['karli_dag_b', -28.9, 143.0, 2.76], ['buz_yuvasi', 64.5, -3.0, 0.0], ['buz_yuvasi', 61.9, 39.2, 1.7], ['buz_yuvasi', 68.3, 67.5, 3.4], ['buz_yuvasi', 63.9, -19.8, 5.1], ['buz_yuvasi', -18.6, -17.9, 0.52], ['buz_yuvasi', 44.4, -20.5, 2.22], ['buz_yuvasi', -15.4, 70.3, 3.92], ['buz_yuvasi', 19.0, 7.9, 5.62], ['buz_yuvasi', 19.6, 46.4, 1.04]]})   # 9.411 kullanıcının karlı dağı ve buz yuvaları
     # Kum Denizi: çöl haritası (tools/gen_data.py'de koordinatlar; istemci buildDesertRealm ile çizer, sunucu spawnZones ile yaratık doğurur)
     # Mevcut Kuru Çöl / Kızıl Kanyon yaratıkları kullanılır (mumya, sırtlan, akbaba vb.); bölgesel doğma + boss alanı
     ds_tier = 5
