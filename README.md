@@ -2680,6 +2680,11 @@ Sunucu etkinliği: geri sayım → meteor düşüşü → parçalanma → krater
 - **Nurcan** (`nurcan`, taban sınıf `sura`; Dark Thorn Queen Ultra). `tools/charmeshy.py` + `tools/rig/nurcan.json`: `_rad`/`_kol` dikenli kollukları kola bağlar, `_duz` adım atmış bacakları eteğinden ayırıp dik duruşa çevirir, `_etek` eteğin bacağı izleme payıdır. Başlangıç silahı **Diken Tacı Kılıcı** `nurcan_kilic` (Kan Yası modeli). Zırhlar görünüşünü değiştirmez (`noParts`).
 - Kendi dört becerisi: **Diken Yolu** `r_diken` (kanama), **Dikenli Kırbaç** `r_kirbac` (kendine çeker), **Kanlı Gül** `r_gul` (hapseder, %14 can emer), **Kraliçenin Bahçesi** `r_bahce`. Sarmaşık ve güller kodla çizilir (`fx.js` `vineGeo`, `roseGeo`).
 
+### 9.410 Kargı zinciri (iki elle) ve İblis Magma Kılıcı
+- Yeni zincir: **Yeşil Ejder Kargısı** `yesil_kargi` (70, 285; metin taşından) → **Gök Diş Teberi** `gok_teber` (85, 365) → **Hiçlik Dişi Kargısı** `hiclik_kargi` (99, 445) → **Cehennem Zincir Kargısı** `zincir_kargi` (100, 530) → **Tutulma Biçeni** `tutulma_kargi` (100, 610). Kılıç zincirini kullanan herkes takar.
+- **İki elle tutuş** `client/js/entities/ikiel.js` (`models.js` içinde `ikiel: true`): dururken ve koşarken başı yerde, iki el sapta (iki kemikli kol hesabı); normal vuruşta sol el sapta kalır. Beceri sırasında ve binekte sağ elde.
+- **İblis Magma Kılıcı** `iblis_magma` (100, 620): kılıç zincirinin yeni sonu. Modeller `tools/meshypet.py --roll 90` ile 14 bin üçgen.
+
 ### 9.409 İkiz Alev Lordu: üç yeni beceri
 - Alev Çarkı aynı kaldı (4. sıra). `a_ikiz`, `a_girdap`, `a_tutulma` kalktı; onlara verilen puanlar girişte kendiliğinden geri gelir (`sendSkills`).
 - **Alev Kılıcı** `a_isik`: 45 sn saldırı +20 (her seviye +17, 20. seviyede +343), bekleme 60 sn. Kılıç süre boyunca yanar (`kahraman.js` `kilicIsik`); haritaya sonradan gelenler de görür (`publicPlayer.isik`). Güçlendirme `atk_kilic` yuvasında durur, saldırı iksirini silmez, üstüne eklenir (`sk.buff.yer`).

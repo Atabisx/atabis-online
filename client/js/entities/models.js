@@ -663,6 +663,8 @@ export const ITEM_MODELS = {
   yilan_dis: { grip: 0.19, len: 0.9, center: true, ox: -0.035 }, zumrut_kiyamet: { grip: 0.2, len: 0.9, center: true, ox: 0.006 },
   // 9.401: Safir, Altın Ejder, Yılan Bıçağı; Mor İksir; Kor kalkan/miğfer; beş çizme (yalnız simge ve yerde: karakterde görünmez)
   safir_kilic: { grip: 0.24, len: 1.4, center: true }, altin_ejder: { grip: 0.17, len: 1.3, center: true, ox: 0.022 }, yilan_bicak: { grip: 0.17, len: 0.95, center: true }, buz_hancer: { grip: 0.215, len: 1.1, center: true }, kafatasi_bicak: { grip: 0.11, len: 0.95, center: true },
+  yesil_kargi: { grip: 0.31, len: 2.0, center: true, ikiel: true }, gok_teber: { grip: 0.31, len: 2.0, center: true, ikiel: true }, hiclik_kargi: { grip: 0.31, len: 2.0, center: true, ikiel: true }, zincir_kargi: { grip: 0.31, len: 2.0, center: true, ikiel: true }, tutulma_kargi: { grip: 0.31, len: 2.05, center: true, ikiel: true },   // 9.410 iki elle (ikiel.js)
+  iblis_magma: { grip: 0.24, len: 1.45, center: true },
   volkan_mizrak: { grip: 0.5, len: 1.95, center: true },   // 9.408 iki başlı mızrak, ortadan tutulur
   run_kilic: { grip: 0.11, len: 1.4, center: true }, ay_cekic: { grip: 0.22, len: 1.5, center: true, ox: -0.044 }, kemik_kalkan: { armor: true, height: 0.68, y: 0 },   // 9.406
   iksir_mor: { armor: true, fit: 0.62, y: 0 }, kor_kalkan: { armor: true, height: 0.68, y: 0 }, kor_migfer: { armor: true, height: 0.5, y: 0.01 },

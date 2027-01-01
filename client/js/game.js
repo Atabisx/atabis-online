@@ -17,6 +17,7 @@ import { retargetClips, correctFrame, liftHead } from './entities/retarget.js';
 import * as sfx from './audio.js';
 import * as fx from './fx.js';
 import { SANAT, sanatHareket, sanatHazirla, sanatIsik } from './beceri/index.js';
+import { ikiElle } from './entities/ikiel.js';
 import { initKardan } from './kardan.js';
 import { initMeteor } from './meteor.js';
 import { startStoneDeath } from './stonedeath.js';
@@ -1411,7 +1412,7 @@ function applyLook(p, look) {
   const w = ITEMS[p.look.weapon], a = ITEMS[p.look.armor], h = ITEMS[p.look.helmet];
   let wMesh = null;
   if (w) { wMesh = weaponMesh(w); attach(p, calib.sword, wMesh); wMesh.visible = !p.rod; }
-  p.wMesh = wMesh; p.wMeshL = null;
+  p.wMesh = wMesh; p.wMeshL = null; { const sp = w && w.model && ITEM_MODELS[w.model]; p.ikiel = sp && sp.ikiel ? sp : null; }
   // yüz maskesi: baş kemiğine, kafanın ölçüsüne göre oturtulur (mask.js)
   { const mk = ITEMS[p.look.mask], tok = p._maskTok = (p._maskTok || 0) + 1;
     const head = p.boneMap && (p.boneMap.mixamorigHead || Object.values(p.boneMap).find((b) => /head$/i.test(b.name)));
@@ -3043,7 +3044,7 @@ const ICON_POSE = { pet: { ry: 0.45, rx: 0.06 }, weapon: { rz: -0.8, ry: 0.35 },
   bracelet: { ry: 0.3 }, earring: { ry: 0.4 }, necklace: { ry: 0.25, rx: 0.1 }, wings: { ry: 0.25, rx: 0.15 }, potion: { ry: 0.3, rx: 0.1, light: 2.6, zoom: 1.15 }, fish: { ry: 0.5 }, gem: { rx: 0.5 }, use: { ry: 0.5, rx: 0.15 }, stone: { rx: 0.4, ry: 0.3 }, material: { rx: 0.3, ry: 0.4 } };
 const KRISTAL_RUH = /^ruh_(yasam|cehennem|kale|azur|mavi_prizma|elmas|bosluk|buzul|altin_prizma)/;   // kullanıcının kristal modelleri: kendi dokusuyla ışır
 const KOYU_ZIRH = /^zirh_(fang|nobetci|simsek|azur|lav|hacli|buyucu|kizilhac|kanli|alev|samuray|gece|ikiz)$/;   // koyu dokulu zırhlar simgede aydınlatılır
-const iconPose = (d) => (/^ruh_elmas/.test(d.model || '') ? { ry: 0.3, rx: 0.55, light: 1.3, zoom: 1.5 } : KRISTAL_RUH.test(d.model || '') ? { ry: 0.3, rx: 0.08, light: 1.3, zoom: 1.25 } : d.model === 'iksir_mucevher_kalp' ? { ...ICON_POSE.potion, light: 0.95 } : /^iksir_/.test(d.model || '') ? ICON_POSE.potion : KOYU_ZIRH.test(d.model || '') ? { ...ICON_POSE.armor, light: d.model === 'zirh_hacli' ? 6 : 2.8 } : /^(firtina_|kan_yasi|tutulma_kilic|ikiz_katana|excalibur|zumrut_gece|yilan_dis|zumrut_kiyamet|kizil_cehennem|alev_pala|ruh_bicen|eter_firtina|safir_kilic|altin_ejder|yilan_bicak|buz_hancer|kafatasi_bicak|run_kilic|ay_cekic|volkan_mizrak)/.test(d.model || '') ? { ...ICON_POSE.weapon, light: 2.6 } : ICON_POSE[d.slot]);   // siyah metal şişe fazla ışıkta grileşir
+const iconPose = (d) => (/^ruh_elmas/.test(d.model || '') ? { ry: 0.3, rx: 0.55, light: 1.3, zoom: 1.5 } : KRISTAL_RUH.test(d.model || '') ? { ry: 0.3, rx: 0.08, light: 1.3, zoom: 1.25 } : d.model === 'iksir_mucevher_kalp' ? { ...ICON_POSE.potion, light: 0.95 } : /^iksir_/.test(d.model || '') ? ICON_POSE.potion : KOYU_ZIRH.test(d.model || '') ? { ...ICON_POSE.armor, light: d.model === 'zirh_hacli' ? 6 : 2.8 } : /^(firtina_|kan_yasi|tutulma_kilic|ikiz_katana|excalibur|zumrut_gece|yilan_dis|zumrut_kiyamet|kizil_cehennem|alev_pala|ruh_bicen|eter_firtina|safir_kilic|altin_ejder|yilan_bicak|buz_hancer|kafatasi_bicak|run_kilic|ay_cekic|volkan_mizrak|yesil_kargi|gok_teber|hiclik_kargi|zincir_kargi|tutulma_kargi|iblis_magma)/.test(d.model || '') ? { ...ICON_POSE.weapon, light: 2.6 } : ICON_POSE[d.slot]);   // siyah metal şişe fazla ışıkta grileşir
 function itemIcon(key, def, size = 26, slot) {
   if (def && key) {
     const b = iconBuilder(key, def);
@@ -5643,6 +5644,7 @@ function loop() {
     applySwing(p);
     applyCast(p, dt);
     applyIdlePose(p, dt, clock.elapsedTime);
+    if (p.ikiel && p.wMesh && nearMe(p, 45)) ikiElle(p, dt, clock.elapsedTime, FACE_OFFSET, p.ikiel);   // kargı ve teber: iki elle, başı yerde
     updateCapes(p, clock.elapsedTime);
     updateAuras(p, dt, clock.elapsedTime);
     if (kardan && p.look && p.look.iceW) kardan.iceWeapon(p, dt, clock.elapsedTime);
