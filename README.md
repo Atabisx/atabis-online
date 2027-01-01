@@ -2680,6 +2680,10 @@ Sunucu etkinliği: geri sayım → meteor düşüşü → parçalanma → krater
 - **Nurcan** (`nurcan`, taban sınıf `sura`; Dark Thorn Queen Ultra). `tools/charmeshy.py` + `tools/rig/nurcan.json`: `_rad`/`_kol` dikenli kollukları kola bağlar, `_duz` adım atmış bacakları eteğinden ayırıp dik duruşa çevirir, `_etek` eteğin bacağı izleme payıdır. Başlangıç silahı **Diken Tacı Kılıcı** `nurcan_kilic` (Kan Yası modeli). Zırhlar görünüşünü değiştirmez (`noParts`).
 - Kendi dört becerisi: **Diken Yolu** `r_diken` (kanama), **Dikenli Kırbaç** `r_kirbac` (kendine çeker), **Kanlı Gül** `r_gul` (hapseder, %14 can emer), **Kraliçenin Bahçesi** `r_bahce`. Sarmaşık ve güller kodla çizilir (`fx.js` `vineGeo`, `roseGeo`).
 
+### 9.402 Eter Prizması Metini ve Buz Damgalı Hançer
+- **Eter Prizması Metini** (`mobs/metin_prizma.glb`, Aether Prism Relic; `eggstone.py --isik kozmik`): Kale Metin Meydanı'ndaki taşların yarısı (harita ayarı `prizma: 0.5`). Canı ve düşürdükleri öteki metinlerle aynı.
+- **Buz Damgalı Hançer** `buz_hancer` (Frostbrand Dagger; 100, 580): hançer zincirinin yeni sonu, çift elde.
+
 ### 9.401 Ayakkabı yuvası geri geldi, Kor kalkan ve miğfer, üç yeni silah, mor iksir
 - **Ayakkabı** (`shoes`, 9.274'te kaldırılmıştı) yeniden kuşanılır: `EQUIP_SLOTS`'ta kolyeden sonra, envanterde maskenin yanında. Zincir kullanıcının beş çizmesi: Azur Rün `azur_cizme` (70) → Boşluk `bosluk_cizme` (85) → Yıldız Dokuyan `yildiz_cizme` (95) → Göksel Kanatlı `kanat_cizme` (99) → Cehennem Lordu `cehennem_cizme` (100). Savunma, can ve hareket hızı (%2-10) verir. İlki metin taşından düşer, yeni karaktere başlangıçta verilir. Efsun: can, mana, dayanıklılık, savuşturma, can yenileme, hareket hızı. Karakterin üstünde görünmez.
 - **Kor Kalkanı** `kor_kalkan` (Molten Aegis) ve **Kor Boynuzlu Miğfer** `kor_migfer` (Emberhorn Helm): kalkan ve miğfer zincirinin yeni sonu.
