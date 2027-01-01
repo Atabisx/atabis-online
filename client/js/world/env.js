@@ -8,7 +8,8 @@ const hsh = (a, b, k) => fr(Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5
 
 // ---------- taş zemin karoları (kullanıcının getirdiği zemin modelleri; tools/zemin) ----------
 // Karo dünya konumuna göre döşenir; her karo rastgele çeyrek tur döner, tekrar göze batmaz.
-const TILES = { kizil_harabe: { size: 13, tint: '#3a181b' }, koy_tas: { size: 8.5, tint: '#4c4a47' } };
+const TILES = { kizil_harabe: { size: 13, tint: '#3a181b' }, koy_tas: { size: 8.5, tint: '#4c4a47' },
+  bosluk_kaya: { size: 24, tint: '#26222e', rot: 0, sat: 1, glow: 1.0 } };   // rot 0: kenarları dikilmiş doku, döndürülmez; glow: renkli damarlar ışır
 const tileCache = {};
 export function tileGroundMaterial(name, vcol, ao, mobile) {
   const T = TILES[name], key = name + (mobile ? '_k' : '');
@@ -17,7 +18,7 @@ export function tileGroundMaterial(name, vcol, ao, mobile) {
     const tc = new THREE.Color(T.tint).getHex(THREE.SRGBColorSpace), ld = new THREE.TextureLoader();
     const C = tileCache[key] = { uC: { value: px([tc >> 16, tc >> 8 & 255, tc & 255, 255], true) }, uN: { value: px([128, 128, 200, 255]) } };   // inene kadar düz renk
     const get = (file, u, srgb) => ld.load('img/zemin/' + name + file, (t) => {
-      t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = mobile ? 4 : 8;
+      t.wrapS = t.wrapT = T.rot === 0 ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; t.anisotropy = mobile ? 4 : 8;
       if (srgb) t.colorSpace = THREE.SRGBColorSpace;
       const old = u.value; u.value = t; old.dispose();
     }, undefined, () => { delete tileCache[key]; });
@@ -27,27 +28,29 @@ export function tileGroundMaterial(name, vcol, ao, mobile) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: vcol, roughness: 1, metalness: 0 });
   m.customProgramCacheKey = () => 'karo';
   m.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, { uC, uN, uAO: { value: ao.tex }, uAOr: { value: new THREE.Vector3(ao.cx, ao.cz, ao.size) }, uTS: { value: T.size } });
+    Object.assign(sh.uniforms, { uC, uN, uAO: { value: ao.tex }, uAOr: { value: new THREE.Vector3(ao.cx, ao.cz, ao.size) }, uTS: { value: T.size }, uOpt: { value: new THREE.Vector3(T.rot === 0 ? 0 : 1, T.sat === undefined ? 0.6 : T.sat, T.glow || 0) } });
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vWP;')
       .replace('#include <project_vertex>', '#include <project_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
-        varying vec3 vWP; uniform sampler2D uC, uN, uAO; uniform vec3 uAOr; uniform float uTS;
+        varying vec3 vWP; uniform sampler2D uC, uN, uAO; uniform vec3 uAOr, uOpt; uniform float uTS;
         float eh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
         float en(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
           return mix(mix(eh(i), eh(i+vec2(1,0)), f.x), mix(eh(i+vec2(0,1)), eh(i+vec2(1,1)), f.x), f.y); }`)
       .replace('#include <map_fragment>', `
         vec2 tp = vec2(vWP.x, -vWP.z) / uTS, ti = floor(tp);
         float tq = floor(eh(mod(ti, 61.0) + 3.7) * 3.999);
-        vec2 tcs = tq < 0.5 ? vec2(1.0, 0.0) : tq < 1.5 ? vec2(0.0, 1.0) : tq < 2.5 ? vec2(-1.0, 0.0) : vec2(0.0, -1.0);
+        vec2 tcs = uOpt.x < 0.5 || tq < 0.5 ? vec2(1.0, 0.0) : tq < 1.5 ? vec2(0.0, 1.0) : tq < 2.5 ? vec2(-1.0, 0.0) : vec2(0.0, -1.0);
         mat2 tR = mat2(tcs.x, tcs.y, -tcs.y, tcs.x);
-        vec2 tuv = tR * (tp - ti - 0.5) + 0.5, tdx = tR * dFdx(tp), tdy = tR * dFdy(tp);
+        vec2 tuv = uOpt.x < 0.5 ? tp : tR * (tp - ti - 0.5) + 0.5, tdx = tR * dFdx(tp), tdy = tR * dFdy(tp);
         vec3 sc = textureGrad(uC, tuv, tdx, tdy).rgb, tn = textureGrad(uN, tuv, tdx, tdy).rgb;
-        sc = mix(vec3(dot(sc, vec3(0.299, 0.587, 0.114))), sc, 0.6);   // haritanın kızıl ışığı üstüne biner: doygunluk alınır
+        vec3 tgl = sc * smoothstep(0.06, 0.3, max(sc.r, sc.b) - sc.g) * uOpt.z;
+        sc = mix(vec3(dot(sc, vec3(0.299, 0.587, 0.114))), sc, uOpt.y);   // haritanın kızıl ışığı üstüne biner: doygunluk alınır
         sc *= 0.72 + 0.5 * en(vWP.xz * 0.045 + 7.0);
         sc *= mix(0.5, 1.0, texture2D(uAO, (vWP.xz - uAOr.xy) / uAOr.z + 0.5).r);
         diffuseColor.rgb *= sc;`)
+      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += tgl;')
       .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
         #if defined( USE_ENVMAP ) && defined( STANDARD )
           iblIrradiance *= 0.35; radiance *= 0.25;   // ortam ışığı kısık: karakter gölgeleri belli olsun, taş parlamasın
@@ -261,7 +264,7 @@ export function buildScatter(def, th, opts) {
   const kind = kindOf(def, th);
   if (kind === 'none' || kind === 'snow' && def.village || def.model || def.theme === 'arena') return null;
   const { groundH, blocked, bmin, bmax, mobile } = opts;
-  const grass = kind === 'green' || kind === 'swamp', dry = kind === 'desert' || kind === 'rock';
+  const grass = !def.zemin && (kind === 'green' || kind === 'swamp'), dry = !def.zemin && (kind === 'desert' || kind === 'rock');   // taş/kaya döşeli haritada ot bitmez
   const CELL = 6, RAD = 8, maxT = mobile ? 1700 : 4200, maxP = mobile ? 700 : 1600, maxF = mobile ? 250 : 700;
   const grp = new THREE.Group(); grp.userData.scatter = true;
   const base = new THREE.Color(th.ground);

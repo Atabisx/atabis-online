@@ -2680,6 +2680,11 @@ Sunucu etkinliği: geri sayım → meteor düşüşü → parçalanma → krater
 - **Nurcan** (`nurcan`, taban sınıf `sura`; Dark Thorn Queen Ultra). `tools/charmeshy.py` + `tools/rig/nurcan.json`: `_rad`/`_kol` dikenli kollukları kola bağlar, `_duz` adım atmış bacakları eteğinden ayırıp dik duruşa çevirir, `_etek` eteğin bacağı izleme payıdır. Başlangıç silahı **Diken Tacı Kılıcı** `nurcan_kilic` (Kan Yası modeli). Zırhlar görünüşünü değiştirmez (`noParts`).
 - Kendi dört becerisi: **Diken Yolu** `r_diken` (kanama), **Dikenli Kırbaç** `r_kirbac` (kendine çeker), **Kanlı Gül** `r_gul` (hapseder, %14 can emer), **Kraliçenin Bahçesi** `r_bahce`. Sarmaşık ve güller kodla çizilir (`fx.js` `vineGeo`, `roseGeo`).
 
+### 9.404 Kale Metin Meydanı'na boşluk zemini, Kristal Zırhlı Metin; Büyülü Kafatası Bıçağı
+- **Zemin** `bosluk_kaya` (floating void ground): `tools/zemin/ust_bosluk.html` → `dikis.py` (kenarları en az fark eden hattan diker) → `zemin.py … 2.6 - duz`. `TILES`: `rot: 0` döndürülmez, `glow` mor damarlar ışır, `sat` doygunluk. `zemin` olan haritada ot bitmez, yol yok.
+- **Kristal Zırhlı Metini** (`metin_zirhli`, Shardhelm of the Obsidian Crags; `eggstone.py --isik mavi`). Harita ayarı artık `ozelTas` (adlar) + `ozelPay` (toplam pay, 0.8).
+- **Büyülü Kafatası Bıçağı** `kafatasi_bicak` (Arcane Skullblade; 100, 610): hançer zincirinin yeni sonu.
+
 ### 9.403 Atabis Köyü suru, atölye, taş zemin; Lav Damarı Metini; Astral Göz Tılsımı
 - **Sur** (`def.sur`, `map.js` `buildSur`): ahşap çit ve kar çatılı kuleler yerine `props/obsidyen_sur.glb` (Obsidian Arcane Gate; 28 parça, çeyrek başına bir InstancedMesh), kapı yanlarında `run_sutun` (Azure Runic Obelisk), dört köşede `kor_fener_kulesi` (Ember Crown, 17 m). Kapı boşlukları aynı yerde.
 - **Zemin** (`def.surZemin = 'koy_tas'`): surun içi kullanıcının arnavut kaldırımı (`tools/zemin/ust_koy.html` + `zemin.py … 4.2 .05,.047,.043`); `env.js` `TILES`. Surun dışı karlı kalır.
