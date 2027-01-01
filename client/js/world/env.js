@@ -71,6 +71,8 @@ export function kindOf(def, th) {
   if (th.snow) return 'snow';
   if (/^desert|^col_|^kizil_enginlik/.test(t)) return 'desert';
   if (['volcanic', 'demon', 'kabak'].includes(t)) return 'dark';
+  if (t === 'golge_kalesi') return 'golge';
+  if (t === 'mor_hisar') return 'mor';
   if (['rocky', 'ruins', 'castle', 'dragon_valley'].includes(t)) return 'rock';
   if (t === 'swamp') return 'swamp';
   if (['dungeon', 'crimson_arena', 'dark_throne'].includes(t)) return 'none';
@@ -86,6 +88,8 @@ export function moodFor(def, th) {
     green: { sky: '#d6ecff', gr: '#566e36', hi: 0.85, sun: '#ffe9c0', si: 2.1, ex: 0.97 },
     desert: { sky: '#fff0d0', gr: '#8a6a3a', hi: 0.9, sun: '#ffd9a0', si: 2.2, ex: 0.95 },
     dark: { sky: '#ffa070', gr: '#5a2214', hi: 1.75, sun: '#ff9a5a', si: 2.1, ex: 1.05 },
+    golge: { sky: '#c8a4ff', gr: '#8a3018', hi: 1.45, sun: '#e0c4ff', si: 1.9, ex: 1.05 },   // mor gök, alttan lav kızılı
+    mor: { sky: '#c0b0ff', gr: '#4a3a6a', hi: 1.3, sun: '#e6dcff', si: 2.0, ex: 1.05 },
     rock: { sky: '#d2dcec', gr: '#5e564a', hi: 1.0, sun: '#fff0d8', si: 2.0, ex: 0.98 },
     swamp: { sky: '#c8dcc0', gr: '#3e4a2a', hi: 0.9, sun: '#f0f0c0', si: 1.6, ex: 0.98 },
   }[k];

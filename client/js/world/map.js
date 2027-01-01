@@ -53,6 +53,8 @@ const THEMES = {
   slavica: { ground: '#6f9a4a', ground2: '#6a9546', path: '#a08a62', sky: '#a9c9e0', fog: [45, 120], props: {} },
   sakura_tapinak: { ground: '#3a2a30', ground2: '#35262c', path: '#5a4048', sky: '#d9a3b4', fog: [50, 150], props: { pine: 40, rockcl: 14, boulder: 12, tree: 14 } },   // Sakura İblis Tapınağı: pembe alacakaranlık, aşağıda karanlık orman
   dag_konagi: { ground: '#6d8f58', ground2: '#678852', path: '#b3aca0', sky: '#bccad3', fog: [45, 125], props: { pine: 34, rockcl: 8, rock: 8, flowers: 10, fern: 10 } },   // Dağ Konağı Köyü (kullanıcının Meshy modeli): sisli dağ havası
+  golge_kalesi: { ground: '#1d1519', ground2: '#191216', path: '#2a2024', sky: '#2a1626', fog: [70, 200], props: {} },   // Gölge Kalesi (Fortress of Shadows): zindan girişi
+  mor_hisar: { ground: '#1c1826', ground2: '#181422', path: '#2a2436', sky: '#2a1c44', fog: [60, 180], props: {} },   // Mor Muhafızlar Hisarı (Citadel of the Violet Wardens)
   kizil_enginlik: { ground: '#c98850', ground2: '#c17f48', path: '#d8b080', sky: '#ecc9a0', fog: [70, 190], props: {} },   // Kızıl Enginlik (kullanıcının Crimson Expanse modeli)
   orman_koyu: { ground: '#7f8a78', ground2: '#7a8573', path: '#a59c88', sky: '#a9c9e0', fog: [50, 130], props: {} },   // Orman Köyü (kullanıcının Meshy haritası)
   kabak: { ground: '#1c0f0d', ground2: '#190d0b', path: '#2e1812', sky: '#1a0604', fog: [18, 62], props: { rockcl: 8, lava: 22, lavarock: 28, spike: 16, dead: 12, m_diken: 8, m_kokler: 7, m_s_nobetci: 3, m_c_kizil: 5, m_c_kor: 4, m_hw_balkabagi1: 14, m_hw_balkabagi2: 14, m_hw_balkabagi3: 14, m_hw_mumlu_kabak1: 10, m_hw_mumlu_kabak2: 10, m_hw_mum1: 9, m_hw_mum2: 9 } },
@@ -2511,7 +2513,7 @@ export function loadMap(scene, def) {
     }
   } catch (e) { console.warn('ortam', e); }
 
-  const portals = def.portals.map((p) => ({ ...p, ...portalMesh(p.x, p.z, '#7fb3ff') }));
+  const portals = def.portals.map((p) => ({ ...p, ...(p.gizli ? {} : portalMesh(p.x, p.z, '#7fb3ff')) }));
   scene.add(group);
   addCustomProps(def, group);
   // Işınlayıcı'nın arkasına kullanıcının ışınlanma taşı (portal kayaları) konur

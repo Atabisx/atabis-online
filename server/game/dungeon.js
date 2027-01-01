@@ -5,6 +5,7 @@ const { Zone } = require('./zone');
 
 const MAP = R.MAPS.findIndex((m) => m.dungeon);
 const DEF = R.MAPS[MAP];
+const KALE = R.MAPS.find((m) => m.zindanGiris);   // zindanın girişi: Gölge Kalesi, kapısındaki mor daire
 const T = R.TUNE;       // panelden canlı değişir
 const EXIT_AFTER = 60e3, GATHER = 25;
 const WAVES = [
@@ -86,6 +87,12 @@ function createDungeons(W) {
       if (low.length) { notice(p, `Zindan için ${T.dgMinLevel}. seviye gerekir: ${low.map((m) => m.name).join(', ')}`); return; }
       const wait = group.filter((m) => !m.gm && (m.quests.dungeonAt || 0) + (T.dgCooldown * 60e3) > Date.now());
       if (wait.length) { notice(p, `Bekleme süresi dolmamış: ${wait.map((m) => `${m.name} (${Math.ceil(((m.quests.dungeonAt || 0) + (T.dgCooldown * 60e3) - Date.now()) / 60000)} dk)`).join(', ')}`); return; }
+      // kalede mor daireye varmadan girilmez; başka haritadan istenirse önce kalenin köprüsüne ışınlanılır
+      if (KALE && p.zone.id !== KALE.id) {
+        for (const m of group) { moveToZone(m, KALE.id, [KALE.spawn[0] + (Math.random() - 0.5) * 3, KALE.spawn[1] + (Math.random() - 0.5) * 3]); notice(m, 'Gölge Kalesi: köprüyü geç, kapıdaki mor daireden zindana gir.'); }
+        return;
+      }
+      if (KALE && Math.hypot(p.x - KALE.zindanGiris[0], p.z - KALE.zindanGiris[1]) > 6) { notice(p, 'Zindana kapıdaki mor daireden girilir, köprüyü geç.'); return; }
       const zone = new Zone(io, DEF, hooks, { room: 'zindan:' + nextId++, noRespawn: true });
       zone.instance = true;
       const run = { zone, stage: 0, ends: Date.now() + (T.dgMinutes * 60e3), done: false, from: p.zone.id, timer: null };

@@ -691,7 +691,7 @@ LEVEL_MAPS = {
         ('lb_uzayli', 'Uzaylı Avcı', 88, 'humanoid', '#7fd1a8', 2.4, {'model': 'uzayli', 'aura': '#7fffd4', 'hitR': 3.0, 'n': 3})]),
 }
 BV_SPOTS = [[103,103],[103,-53],[-53,103],[25,13],[25,93],[33,-55],[89,37],[69,-15],[45,53],[65,89],[105,1],[69,-55]]   # Boss Vadisi'nin 12 eski boss noktası
-ALLOWED_BOSSES = {'kaya_golem', 'soytari_orumcek', 'kurt_lord', 'iblis_lord', 'mantar_dev', 'kafatasi_lord', 'gece_lord', 'dev_domuz', 'ates_akrebi', 'fildisi_tarantula', 'kurt_orumcek', 'ayaz_muhafizi', 'zumrut_orumcek', 'chaos', 'humanity', 'cehennem_kurdu', 'mantis', 'bahamut', 'valak', 'b2at', 'b1ates', 'b2alev', 'b2iblis', 'daelithra', 'dragona', 'sakura_ejder', 'galiark', 'gulyabani', 'kobra', 'hiclik', 'ejdermuhafiz', 'noel_boss', 'lb_uzayli', 'lb_sirtlan', 'lb_ates', 'zej_golge', 'zkralice', 'dunyaboss', 'b2golem', 'b2treant', 'b2magma', 'b2cerberus', 'b2kurbaga', 'b2mantar', 'b2orumcek'}   # oyunda kalan tüm boss'lar
+ALLOWED_BOSSES = {'hisar_lord', 'kaya_golem', 'soytari_orumcek', 'kurt_lord', 'iblis_lord', 'mantar_dev', 'kafatasi_lord', 'gece_lord', 'dev_domuz', 'ates_akrebi', 'fildisi_tarantula', 'kurt_orumcek', 'ayaz_muhafizi', 'zumrut_orumcek', 'chaos', 'humanity', 'cehennem_kurdu', 'mantis', 'bahamut', 'valak', 'b2at', 'b1ates', 'b2alev', 'b2iblis', 'daelithra', 'dragona', 'sakura_ejder', 'galiark', 'gulyabani', 'kobra', 'hiclik', 'ejdermuhafiz', 'noel_boss', 'lb_uzayli', 'lb_sirtlan', 'lb_ates', 'zej_golge', 'zkralice', 'dunyaboss', 'b2golem', 'b2treant', 'b2magma', 'b2cerberus', 'b2kurbaga', 'b2mantar', 'b2orumcek'}   # oyunda kalan tüm boss'lar
 KEEP_BOSSES = {'zkralice', 'dunyaboss'}   # olay sistemleri buna bağlı: zindan ve dünya boss'u
 # metin haritalarının dev boss'ları: para ve level kasılır (her harita farklı, 3'er tane, çok büyük)
 GIANT_BOSSES = {
@@ -1410,6 +1410,20 @@ if __name__ == '__main__':
                  'spawn': [34, 58], 'noSpawn': [[34, 58, 13], [26, -42, 9]], 'keepOut': [[-60, -60, 110, 110]], 'portals': [{'to': 0, 'x': 26, 'z': -42}],
                  'grid': True, 'tpGate': [42.5, 53, -0.9, 0.4], 'npcList': [{'kind': 'teleport', 'name': 'Işınlayıcı', 'x': 40, 'z': 59}],
                  'model': {'file': 'kizil_enginlik', 'chunks': 'kizil_enginlik/manifest.json', 'scale': 80, 'x': 25, 'z': 25, 'noSkirt': True}})
+    # Gölge Kalesi (kullanıcının Fortress of Shadows modeli): zindanın girişi. Yalnız köprü yürünür; kapıdaki mor daire Karanlık Mağara'ya götürür (zindanGiris, server/game/dungeon.js)
+    # tools/mapmeshy.py --scale 60 --grid 5 --seed 0,46 --step 0.4 --clear 2.4 --cell 0.3 --wall --only=-5.2,18.5,5.2,51 --doldur 40
+    maps.append({'id': len(maps), 'name': 'Gölge Kalesi', 'minLevel': 30, 'theme': 'golge_kalesi', 'village': False, 'tpOk': True, 'noRoad': True, 'koy': 0, 'tier': 4, 'seed': 6565,
+                 'bounds': [-42, 92], 'spawns': [], 'bosses': [], 'stoneDrops': [], 'stones': 0, 'spawn': [24.5, 67], 'keepOut': [[-60, -60, 110, 110]],
+                 'zindanGiris': [24.5, 44.5], 'portals': [{'to': 0, 'x': 24.5, 'z': 73.5, 'cik': [24.5, 67]}], 'grid': True,
+                 'model': {'file': 'golge_kalesi', 'chunks': 'golge_kalesi/manifest.json', 'scale': 60, 'x': 25, 'z': 25, 'noSkirt': True}})
+    maps[0]['portals'].append({'to': maps[-1]['id'], 'x': 25, 'z': -7.5, 'gizli': True, 'cik': [25, -1]})   # Zindan Portalı artık kaleye çıkar
+    # Mor Muhafızlar Hisarı (kullanıcının Citadel of the Violet Wardens modeli): mor rün dairesinde büyük boss
+    # tools/mapmeshy.py --scale 50 --grid 5 --seed 0,20 --step 0.45 --clear 2.4 --cell 0.3 --wall --doldur 120 --bridge=0,-16,-27,0,-26,-24,13 --bridge=0,-25,-24,0,-31,-22.5,4
+    hl = json.loads(json.dumps(mobs['gece_lord'])); hl.update({'name': 'Mor Hisar Lordu', 'lv': 97, 'hp': int(hl['hp'] * 1.5), 'exp': int(hl['exp'] * 1.5), 'yang': [int(v * 1.5) for v in hl['yang']], 'scale': 1.5, 'range': 6.2, 'hitR': 4.0, 'bossCfg': {**hl['bossCfg'], 'fw': 4.8, 'dmg': 0.9}}); mobs['hisar_lord'] = hl   # Gece Zırhlı Savaş Lordu'nun iri hali (6,6 m)
+    maps.append({'id': len(maps), 'name': 'Mor Muhafızlar Hisarı', 'minLevel': 85, 'theme': 'mor_hisar', 'village': False, 'tpOk': True, 'noRoad': True, 'koy': 0, 'tier': 9, 'seed': 6666,
+                 'bounds': [-26, 76], 'spawns': [], 'bosses': ['hisar_lord'], 'bossSpots': [[25, 24]], 'hunt': [25, 33, 24], 'stoneDrops': [], 'stones': 0, 'spawn': [25, 52], 'zemin': 'bosluk_kaya',
+                 'keepOut': [[-60, -60, 110, 110]], 'portals': [{'to': 0, 'x': 25, 'z': 56}], 'grid': True,
+                 'model': {'file': 'mor_hisar', 'chunks': 'mor_hisar/manifest.json', 'scale': 50, 'x': 25, 'z': 25, 'noSkirt': True}})
     # Dağ Konağı, Atabis Köyü'nde: güney yolunun ucunda, kapısı meydana bakar (hafif sürüm: tools/mapmeshy.py --far 70000 --tex 2048)
     maps[0]['building'] = {'file': 'dag_konagi_koy', 'base': 28, 'scale': 19, 'x': 24, 'z': 64.5, 'back': True}
     maps[0]['keepOut'] = [[4, 42.5, 45, 88]]; maps[0]['tpGate'] = [33.5, 42.6, -0.35, -0.94]   # ışınlanma portalı yolu kapatmasın

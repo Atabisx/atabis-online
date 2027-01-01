@@ -10,7 +10,8 @@ from scipy import ndimage
 Image.MAX_IMAGE_PIXELS = None
 ap = argparse.ArgumentParser(); ap.add_argument('src'); ap.add_argument('out'); ap.add_argument('--scale', type=float, default=60); ap.add_argument('--grid', type=int, default=6)
 ap.add_argument('--lod0', type=int, default=1000000); ap.add_argument('--lod1', type=int, default=250000); ap.add_argument('--seed', default='0,18'); ap.add_argument('--cell', type=float, default=0.4)
-ap.add_argument('--step', type=float, default=0.32); ap.add_argument('--clear', type=float, default=1.8); ap.add_argument('--png', default=''); ap.add_argument('--wall', action='store_true', help='düz haritada da direk, çubuk gibi ince parçalar engel olur')
+ap.add_argument('--step', type=float, default=0.32); ap.add_argument('--clear', type=float, default=1.8); ap.add_argument('--png', default=''); ap.add_argument('--only', default='', help='x0,z0,x1,z1 (m): yalnız bu dikdörtgen yürünür (lav, boşluk dışarıda kalır)'); ap.add_argument('--doldur', type=int, default=0, help='bu kadar hücreden küçük, düz engel lekeleri yürünür olur')
+ap.add_argument('--wall', action='store_true', help='düz haritada da direk, çubuk gibi ince parçalar engel olur')
 ap.add_argument('--bridge', action='append', default=[], help='x0,z0,y0,x1,z1,y1,en (m): modeldeki korkuluğun kapattığı geçiş')
 ap.add_argument('--far', type=int, default=0, help='uzak hal bütün modelden serbest sadeleşir (çok hafif; köy içindeki yapı için)'); ap.add_argument('--tex', type=int, default=4096); ap.add_argument('--base', type=float, default=None, help='yükseltilmiş arena: çevre arazi modelin bu y düzeyinde, yalnız üstü yürünür'); ap.add_argument('--ground', type=float, default=None, help='modelin y düzeyi: çevre arazi bu düzeyde, modelin boş yerleri de yürünür'); a = ap.parse_args(); here = os.path.dirname(os.path.abspath(__file__))
 b = open(a.src, 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; j = json.loads(b[20:20 + n]); o = 28 + n
@@ -101,6 +102,13 @@ if a.wall or a.ground is not None or a.base is not None:   # açık yapılar: in
         q = list(map(float, q.split(','))); dx, dz = q[3] - q[0], q[4] - q[1]; l2 = dx * dx + dz * dz; t_ = ((gx - q[0]) * dx + (gz - q[1]) * dz) / l2; s_ = np.abs((gx - q[0]) * dz - (gz - q[1]) * dx) / l2 ** .5; ok2 |= ok & (t_ >= 0) & (t_ <= 1) & (s_ <= q[6] / 2)
 _, (ei, ej) = ndimage.distance_transform_edt(~ok, return_indices=True); H = R[ei, ej]
 y0 = float(np.percentile(R[ok], 1)) - 0.25 if a.ground is None and a.base is None else (a.base if a.ground is None else a.ground) * a.scale; H = ndimage.uniform_filter(H - y0, 3)
+if a.only:
+    q = list(map(float, a.only.split(','))); gx, gz = x0 + (np.arange(nx) + .5)[:, None] * a.cell, z0 + (np.arange(nz) + .5)[None] * a.cell; ok2 &= (gx >= q[0]) & (gx <= q[2]) & (gz >= q[1]) & (gz <= q[3])
+if a.doldur:   # zemin oymasındaki küçük lekeler oyuncuyu takmasın
+    lb_, n_ = ndimage.label(~ok2, np.ones((3, 3))); sl_ = ndimage.find_objects(lb_)
+    for i_, s_ in enumerate(sl_, 1):
+        m_ = lb_[s_] == i_
+        if m_.sum() <= a.doldur and np.ptp(H[s_][m_]) < .8: ok2[s_] |= m_
 lab, nl = ndimage.label(ok2); s = lab[int((float(sx) - x0) / a.cell), int((float(sz) - z0) / a.cell)]; walk = lab == s
 if a.ground is not None: edge = np.ones((nx, nz), bool); edge[2:-2, 2:-2] = False; walk |= edge; H[edge] = 0   # kenar araziyle birleşir
 def rle(mask):

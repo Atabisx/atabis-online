@@ -99,6 +99,12 @@ scene.add(faceLight, faceLight.target);
 let MAPS = [];
 let SKILLS = {};
 let currentMap = null, mapInfo = { portals: [], npcs: [] };
+let kaleLabel = null, kaleArm = true;   // Gölge Kalesi'nin mor dairesi: üstündeki yazı ve girince bir kez zindana ışınlama
+function kaleDaire(x, z) {
+  const g = currentMap && currentMap.zindanGiris; if (!g) return;
+  const d = Math.hypot(x - g[0], z - g[1]);
+  if (d < 2.6 && kaleArm) { kaleArm = false; socket.emit('dungeonEnter'); } else if (d > 5) kaleArm = true;
+}
 
 
 // ---------- yazılar (isim, can barı) ----------
@@ -4364,6 +4370,7 @@ function clearWorld() {
   for (const id of Object.keys(stones)) removeStone(id);
   for (const id of Object.keys(drops)) removeDrop(id);
   for (const p of mapInfo.portals) if (p.label) p.label.el.remove();
+  if (kaleLabel) { kaleLabel.el.remove(); kaleLabel = null; }
   for (const id of Object.keys(stallObjs)) removeStall(id);
   pendingPick.clear();
   fx.clearFx();
@@ -4398,6 +4405,7 @@ function enterMap(data) {
     const target = MAPS[p.to];
     p.label = makeLabel(`${target.name} · Sv. ${target.minLevel}+`, '#9fd8ff', false);
   }
+  kaleLabel = currentMap.zindanGiris ? makeLabel('Karanlık Mağara · Zindana giriş', '#d9b0ff', false) : null; kaleArm = true;
   for (const n of mapInfo.npcs) {
     const npc = createPlayer({ id: 'npc:' + n.kind, name: n.name, cls: 'savasci', x: n.x, z: n.z, ry: 0, level: 0, npc: true,
       look: { weapon: null, armor: n.kind === 'armor' || n.kind === 'dungeon' ? 'armor3' : n.kind === 'weapons' ? 'armor1' : null, helmet: null } });
@@ -4863,6 +4871,7 @@ function findNearAction(pos) {
     if (p.npcKind === 'oracle') return { label: 'Kâhin', run: () => toast(FORTUNES[(Math.random() * FORTUNES.length) | 0]) };
     return { label: p.name, run: () => openShop(p.npcKind, p.name.toLocaleUpperCase('tr-TR')) };
   }
+  if (currentMap.zindanGiris && Math.hypot(currentMap.zindanGiris[0] - pos.x, currentMap.zindanGiris[1] - pos.z) < 5) return { label: 'Zindana gir', run: () => socket.emit('dungeonEnter') };
   for (const pt of mapInfo.portals) {
     if (Math.hypot(pt.x - pos.x, pt.z - pos.z) > 4.5) continue;
     const t = MAPS[pt.to];
@@ -5714,8 +5723,10 @@ function loop() {
     d.group.position.y = (d.relic ? 0 : Math.sin(d.t * 3) * 0.08) + groundH(d.group.position.x, d.group.position.z);
     placeLabel(d.label, d.x, 1.3, d.z);
   }
+  if (players[myId] && !players[myId].dead) kaleDaire(players[myId].group.position.x, players[myId].group.position.z);
+  if (kaleLabel && currentMap.zindanGiris) placeLabel(kaleLabel, currentMap.zindanGiris[0], 9.5 + groundH(currentMap.zindanGiris[0], currentMap.zindanGiris[1]), currentMap.zindanGiris[1] - 2);
   for (const pt of mapInfo.portals) {
-    if (pt.label) placeLabel(pt.label, pt.x, 6.2, pt.z);
+    if (pt.label) placeLabel(pt.label, pt.x, 6.2 + (pt.gizli ? 2.6 : 0) + groundH(pt.x, pt.z), pt.z);
   for (const st of Object.values(stallObjs)) placeLabel(st.label, st.x, 3.1 + st.group.position.y, st.z);
     if (pt.field) pt.field.material.opacity = 0.35 + Math.sin(now / 300) * 0.12;
   }

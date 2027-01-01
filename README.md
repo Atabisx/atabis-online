@@ -2680,6 +2680,11 @@ Sunucu etkinliği: geri sayım → meteor düşüşü → parçalanma → krater
 - **Nurcan** (`nurcan`, taban sınıf `sura`; Dark Thorn Queen Ultra). `tools/charmeshy.py` + `tools/rig/nurcan.json`: `_rad`/`_kol` dikenli kollukları kola bağlar, `_duz` adım atmış bacakları eteğinden ayırıp dik duruşa çevirir, `_etek` eteğin bacağı izleme payıdır. Başlangıç silahı **Diken Tacı Kılıcı** `nurcan_kilic` (Kan Yası modeli). Zırhlar görünüşünü değiştirmez (`noParts`).
 - Kendi dört becerisi: **Diken Yolu** `r_diken` (kanama), **Dikenli Kırbaç** `r_kirbac` (kendine çeker), **Kanlı Gül** `r_gul` (hapseder, %14 can emer), **Kraliçenin Bahçesi** `r_bahce`. Sarmaşık ve güller kodla çizilir (`fx.js` `vineGeo`, `roseGeo`).
 
+### 9.405 Gölge Kalesi (zindan girişi) ve Mor Muhafızlar Hisarı
+- **Gölge Kalesi** (harita 36, Fortress of Shadows): zindanın girişi. Köydeki Zindan Portalı, Zindan Bekçisi ve Menü › Zindan buraya getirir; köprüden geçilip kapıdaki mor daireye girilince Karanlık Mağara başlar (`zindanGiris`, `server/game/dungeon.js`). Seviye, grup lideri ve bekleme süresi kuralları aynı. Yalnız köprü yürünür.
+- **Mor Muhafızlar Hisarı** (harita 37, Citadel of the Violet Wardens, Sv. 85+): mor rün dairesinde **Mor Hisar Lordu** (Sv. 97, 6,6 m).
+- `tools/mapmeshy.py`: `--only` (yürünen dikdörtgen) ve `--doldur` (küçük engel lekelerini temizler). Geçitlerde `gizli` (taş kapı çizilmez) ve `cik` (varış noktası); haritada `koy` (ölünce dönülen köy).
+
 ### 9.404 Kale Metin Meydanı'na boşluk zemini, Kristal Zırhlı Metin; Büyülü Kafatası Bıçağı
 - **Zemin** `bosluk_kaya` (floating void ground): `tools/zemin/ust_bosluk.html` → `dikis.py` (kenarları en az fark eden hattan diker) → `zemin.py … 2.6 - duz`. `TILES`: `rot: 0` döndürülmez, `glow` mor damarlar ışır, `sat` doygunluk. `zemin` olan haritada ot bitmez, yol yok.
 - **Kristal Zırhlı Metini** (`metin_zirhli`, Shardhelm of the Obsidian Crags; `eggstone.py --isik mavi`). Harita ayarı artık `ozelTas` (adlar) + `ozelPay` (toplam pay, 0.8).
