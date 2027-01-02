@@ -132,8 +132,9 @@ function fitArmor(src, model, C) {
 }
 // Hazırlanmış zırh (tools/armorwear.py): her köşe ait olduğu vücut parçasının (gövde, üst kol, önkol, uyluk, baldır, ayak, etek) kendi ekseninde
 // karakterin aynı kemiğine taşınır; en ve kalınlık karakterin ölçüsünden biraz büyük tutulur ki kıyafetinin içinde kalmasın.
+// C.ince: karakterin kendi kıyafeti kalkmış (soy): ölçü kıyafetten değil iskeletten gelir; C.ince < 1: iç giysi (zırhın altında kalır)
 function fitWear(src, model, C) {
-  const key = C.body.geometry.uuid + '|' + model; if (fitCache.has(key)) return fitCache.get(key);
+  const key = (C.body.userData.baseGeo || C.body.geometry).uuid + '|' + model + '|' + (C.ince || 0) + '|' + (C.sade || 0) + '|' + (C.bilek || 1); if (fitCache.has(key)) return fitCache.get(key);
   const W = src.wear, { I, P, U, F, S, u, H, tHW, tFront, tBack, radial, Cm } = C, g0 = src.geo, P0 = g0.attributes.position, N0 = g0.attributes.normal, JI = g0.attributes.skinIndex, JW = g0.attributes.skinWeight, n = P0.count, cl = (x, a, b) => Math.min(b, Math.max(a, x));
   const v3 = (a) => V(a[0], a[1], a[2]), a0 = v3(W.hips), a1 = v3(W.neck), AH = a0.distanceTo(a1), su = H / AH, Ph = C.Ph, Pn = C.Pn, frames = {};
   const mk = (a, b, ref) => { const y = b.clone().sub(a).normalize(), z = ref.clone().addScaledVector(y, -ref.dot(y)).normalize(), x = V().crossVectors(y, z); return { o: a, x, y, z }; };
@@ -141,14 +142,16 @@ function fitWear(src, model, C) {
   {   // gövde: enine göğüs genişliği, derinlik gövde kalınlığı; öne-arkaya karakterin gövde ortasına oturur
     const A = mk(a0, a1, Z), B = mk(Ph, Pn, F); B.x = V().crossVectors(B.y, B.z);
     const sx = cl(tHW * 1.12 / W.half, 0.82 * su, 1.7 * su), sz = cl(((tFront + tBack) / 2) * 1.2 / W.depth, 0.82 * su, 1.7 * su);
+    if (C.ince) { const g = W.tam ? cl(u / W.omuz, 0.8 * su, 1.12 * su) : cl(u * 0.5 / W.half, 0.8 * su, 1.35 * su), d = W.tam ? su * 0.96 : cl(0.37 * u / W.depth, 0.85 * su, 1.35 * su); frames.torso = { A, B, s: [g * C.ince, su, d * C.ince], dz: W.tam ? 0 : -W.zc * d }; frames.skirt = { ...frames.torso, s: [g, W.long ? legLen / Math.max(1e-3, W.hips[1] - 0.06) : su, d] }; } else {
     const mid = Cm.dot(B.z) - Ph.dot(B.z) - B.y.dot(B.z) * 0 + (tFront - tBack) / 2; frames.torso = { A, B, s: [sx, su, sz], dz: mid - W.zc * sz };
-    frames.skirt = { ...frames.torso, s: [sx, W.long ? legLen / Math.max(1e-3, W.hips[1] - 0.06) : su, sz] };
+    frames.skirt = { ...frames.torso, s: [sx, W.long ? legLen / Math.max(1e-3, W.hips[1] - 0.06) : su, sz] }; }
   }
   const limb = (nm, ia, ib) => {
     const q = W.seg[nm]; if (!q) return; const a = v3(q[0]), b = v3(q[1]), A = mk(a, b, Z), B = mk(P(ia), P(ib), F), sl = P(ia).distanceTo(P(ib)) / a.distanceTo(b), si = W.segs.indexOf(nm), rr = [], t = V();
     for (let i = 0; i < n; i++) { if (JI.getX(i) !== si || JW.getX(i) < 0.8) continue; t.fromBufferAttribute(P0, i).sub(a); const k = t.dot(A.y); if (k < 0 || k > a.distanceTo(b)) continue; rr.push(t.addScaledVector(A.y, -k).length()); }
     rr.sort((x, y) => x - y); const r0 = rr.length ? rr[Math.floor(rr.length * 0.25)] : 0.05, rc = cl(radial(ia, P(ia), P(ib), 0.8), 0.05 * u, 0.24 * u), sr = cl(rc * 1.12 / r0, 0.8 * su, (/^arm/.test(nm) ? 1.25 : 1.7) * su);   // üst kol balon gibi şişmesin
-    frames[nm] = { A, B, s: [sr, /^arm/.test(nm) ? Math.min(sl, 1.35 * su) : sl, sr], dz: 0 };
+    const kal = C.ince ? (W.tam ? su * 0.95 : cl((/^arm/.test(nm) ? 0.19 : /^fore/.test(nm) ? 0.15 : /^up/.test(nm) ? 0.27 : 0.2) * u / r0, 0.8 * su, 1.35 * su)) * C.ince : sr;
+    frames[nm] = { A, B, s: [kal, /^arm/.test(nm) ? Math.min(sl, 1.35 * su) : /^fore/.test(nm) ? sl * (C.bilek || 1) : sl, kal], dz: 0 };
   };
   // ayak: boyu ve bilek yüksekliği karakterin kendi ayağından ölçülür (yoksa koşarken çizme ucu uzar)
   const foot = (sd, X) => {
@@ -169,7 +172,11 @@ function fitWear(src, model, C) {
     acc.set(0, 0, 0); na.set(0, 0, 0); let tot = 0; const m = new Map(), add = (b, w) => { if (w > 0) m.set(b, (m.get(b) || 0) + w); };
     for (let k = 0; k < 4; k++) {
       const w = JW.getComponent(i, k); if (w < 0.004) continue; const nm = W.segs[JI.getComponent(i, k)], f = frames[nm]; if (!f) { if (nm === 'yok' && w > 0.4) drop[i] = 1; continue; }
-      q.fromBufferAttribute(P0, i).sub(f.A.o); const lx = q.dot(f.A.x), ly = q.dot(f.A.y), lz = q.dot(f.A.z);
+      q.fromBufferAttribute(P0, i).sub(f.A.o); let lx = q.dot(f.A.x), ly = q.dot(f.A.y), lz = q.dot(f.A.z);
+      if (C.sade && W.tam) {   // iç giysi: takımın omuzluğu, yakası ve çıkıntıları bedene yapıştırılır (üstteki zırhtan taşmaz)
+        if (nm === 'torso') { lx = cl(lx, -C.sade * 2.7, C.sade * 2.7); ly = Math.min(ly, AH * 0.97); const e = Math.hypot(lx * 0.72, lz), m = C.sade * 2.05; if (e > m) { lx *= m / e; lz *= m / e; } }
+        else if (/^(arm|fore)/.test(nm)) { const e = Math.hypot(lx, lz), m = C.sade * (nm[0] === 'a' ? 1 : 0.85); if (e > m) { lx *= m / e; lz *= m / e; } if (nm[0] === 'a') ly = Math.max(ly, -C.sade * 0.8); }
+      }
       r.copy(f.B.o).addScaledVector(f.B.x, lx * f.s[0]).addScaledVector(f.B.y, ly * f.s[1]).addScaledVector(f.B.z, lz * f.s[2] + f.dz); acc.addScaledVector(r, w);
       nn.fromBufferAttribute(N0, i); na.addScaledVector(f.B.x, w * nn.dot(f.A.x) / f.s[0]).addScaledVector(f.B.y, w * nn.dot(f.A.y) / f.s[1]).addScaledVector(f.B.z, w * nn.dot(f.A.z) / f.s[2]); tot += w;
       if (nm === 'torso' || nm === 'skirt') {
@@ -208,7 +215,10 @@ function skinArmor(body, fit, glow) {
   sm.position.copy(body.position); sm.quaternion.copy(body.quaternion); sm.scale.copy(body.scale); sm.bind(body.skeleton, body.bindMatrix);
   sm.frustumCulled = false; sm.userData.armor = true; sm.userData.shared = true; sm.renderOrder = 1; body.parent.add(sm); return sm;
 }
-export async function buildArmorParts(body, frameQuat, item, key) {
+const icMat = new THREE.MeshStandardMaterial({ color: '#23252c', roughness: 0.82, metalness: 0.15 });   // iç giysi: takımın boşluklarından görünen koyu kumaş
+// opt.soy: karakterin kendi kıyafeti kaldırıldı (soy.js). Tam takım tek başına giyilir; eksik parçalı zırhın altına iç giysi ya da düz takımın kolları-bacakları gelir
+const TAM_ALT = /kemik|_paladin$|altin_pul|kizil_pul|ejderderi|lav|nobetci|yelek|gogusluk|celik_zirh|demir_zirh/;
+export async function buildArmorParts(body, frameQuat, item, key, opt = {}) {
   const sk = body.skeleton; if (!sk || !item) return [];
   const mdl = (item && item.model) || key || '', srcP = armorSource(mdl);
   const { METAL: mm, EDGE: em } = mats();
@@ -246,6 +256,16 @@ export async function buildArmorParts(body, frameQuat, item, key) {
   let real = null;
   try {
     const src = await srcP;
+    if (opt.soy) {
+      const C0 = { body, Ph, Pn, U, F, S, u, H, Cm, tHW: 0.36 * u, tFront: 0.22 * u, tBack: 0.2 * u, radial, I, P, ince: 1, bilek: opt.bilek || 1 }, out = [];
+      if (src && src.wear) { const w = fitWear(src, mdl, C0); out.push(skinArmor(body, w, w.glow)); }
+      else if (src) { const f = fitArmor(src, mdl, { body, Ph, Pn, U, F, S, u, H, Cm, tFront: 0.24 * u, feetH: Math.min(P(I.L.foot).dot(U), P(I.R.foot).dot(U)), I, P }); out.push(skinArmor(body, f, 0.2)); }
+      if (!(src && src.wear && src.wear.tam)) {
+        const duz = TAM_ALT.test(mdl) && mdl !== 'zirh_altin_paladin', alt = await armorSource('zirh_yildiz');
+        if (alt && alt.wear) { const w = fitWear(alt, 'zirh_yildiz', { ...C0, ince: duz ? 0.97 : 0.86, sade: duz ? 0.075 : 0.06 }), m = skinArmor(body, w, 0.1); if (duz) { const c = (src && avgColor(src.mat)) || new THREE.Color('#888888'), h = {}; c.getHSL(h); m.material.color.setHSL(h.h, Math.min(0.5, h.s), 0.13); m.material.emissive.set('#000000'); m.material.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n float gri = dot(sampledDiffuseColor.rgb, vec3(0.3, 0.59, 0.11)); diffuseColor.rgb = diffuse * (0.25 + gri * 1.5);'); }; m.material.customProgramCacheKey = () => 'duztakim'; } else m.material = icMat; out.push(m); }
+      }
+      if (out.length) return out;
+    }
     if (src && src.wear) { const w = fitWear(src, mdl, { body, Ph, Pn, U, F, S, u, H, Cm, tHW, tFront, tBack, radial, I, P }); return [skinArmor(body, w, w.glow)]; }   // bütün parçaları kendi modelinden: kodla çizilen kemer/kolluk/dizlik eklenmez
     if (src) real = fitArmor(src, mdl, { body, Ph: P(I.hips), Pn: P(I.neck), U, F, S, u, H, Cm, tFront, feetH: Math.min(P(I.L.foot).dot(U), P(I.R.foot).dot(U)), I, P }); } catch (e) { console.warn('Zırh modeli oturtulamadı', mdl, e); }
   const st = STYLE(key, item), main = (real && avgColor(real.mat)) ? avgColor(real.mat).multiplyScalar(1.5) : new THREE.Color(item.color || '#9aa3ad'), gold = new THREE.Color(st.gold ? '#e6bd5c' : '#cfd3da');

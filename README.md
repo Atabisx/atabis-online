@@ -2680,6 +2680,12 @@ Sunucu etkinliği: geri sayım → meteor düşüşü → parçalanma → krater
 - **Nurcan** (`nurcan`, taban sınıf `sura`; Dark Thorn Queen Ultra). `tools/charmeshy.py` + `tools/rig/nurcan.json`: `_rad`/`_kol` dikenli kollukları kola bağlar, `_duz` adım atmış bacakları eteğinden ayırıp dik duruşa çevirir, `_etek` eteğin bacağı izleme payıdır. Başlangıç silahı **Diken Tacı Kılıcı** `nurcan_kilic` (Kan Yası modeli). Zırhlar görünüşünü değiştirmez (`noParts`).
 - Kendi dört becerisi: **Diken Yolu** `r_diken` (kanama), **Dikenli Kırbaç** `r_kirbac` (kendine çeker), **Kanlı Gül** `r_gul` (hapseder, %14 can emer), **Kraliçenin Bahçesi** `r_bahce`. Sarmaşık ve güller kodla çizilir (`fx.js` `vineGeo`, `roseGeo`).
 
+### 9.413 Giyilen zırh karakterin üstünde değişir
+- Zırh giyilince karakterin kendi kıyafeti kalkar; yüz, saç, taç, boyun ve eller kalır, yerine zırhın gerçek modeli gelir. Çıkarınca kendi kıyafeti döner. 13 karakterin hepsinde (önceden 9'unda `noParts` yüzünden hiç değişmiyordu).
+- **Maske:** `tools/soy.py` her karakter dosyası (chars, chars_hq, chars_lq) için kalacak üçgenleri bulur (`client/models/soy/*.bin`), `client/js/entities/soy.js` uygular. **Karakter modeli yeniden üretilirse `python3 tools/soy.py <karakter>` de çalıştırılmalı**; üçgen sayısı uymazsa kıyafet kaldırılmaz.
+- **Tam takımlar:** Yıldızdökme, Altın Nöbetçi, Altın Paladin, Ağır Plaka ve Ejder Plaka artık baştan ayağa giyilir (`tools/takimzirh.py`; önceden yalnız göğsü görünüyordu). Acemi-İmparator zırhları da bu modelleri kullanır.
+- Parçalı zırhların altına koyu iç giysi, yalnız göğüslük olanların altına zırhın renginde düz takım gelir (`armorparts.js` `opt.soy`). Sadece görünüş; zırh güçleri aynı.
+
 ### 9.412 Kış Ovası: karlı çamlar ve Ayaz Tüyü Asası
 - Kodla çizilen koni çamların yerine kullanıcının karlı çamı (Snowcrowned Pine) geldi: `props/kar_cami.glb`, `tools/dilim.py` ile 10 katman, 40 üçgen (küçültülünce 320 binin altına inmiyordu). Arazi yüksekliğine oturur; yuvaların ve asanın 5 m yakınına süs serpilmez.
 - **Ayaz Tüyü Asası** (Frostfeather Scepter) doğuş noktasının yanında kara saplanmış 9,5 m'lik anıt: `props/buz_asasi.glb`.

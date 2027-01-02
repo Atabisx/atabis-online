@@ -10,6 +10,7 @@ import { fitMask, MASK_FIT } from './entities/mask.js';
 import { streamFocus, moodFor, horizonFar, themeOf, loadMap, updateMap, setMapQuality, colliders, circles, BOUNDS, groundH, blockedAt, hasGround, setGroundEnabled } from './world/map.js';
 import { buildMob } from './entities/mobs.js';
 import { buildArmorParts } from './entities/armorparts.js';
+import { soyMaske, soyGeo } from './entities/soy.js';
 import { itemModel, ITEM_MODELS, attachMountModel, MOUNT, MOUNTS, WORN, loadWorn, loadModel } from './entities/models.js';
 import { buildOutfit, undersuitColor } from './entities/outfits.js';
 import { createTrail } from './weapon-trail.js';
@@ -679,7 +680,7 @@ const CHAR_MODELS = {
   sura: { url: 'models/chars/sura.glb', k: 1.03 },             // Altın Fırtına İmparatoru (siyah-altın zırhlı erkek)
   saman: { url: 'models/chars/saman.glb' },
   imparatorice: { url: 'models/chars/imparatorice.glb', k: 0.235 },   // Uçurum İmparatoriçesi: Büyücü sınıfının görünümü                    // Boşluk Hükümdarı (mor portal halkalı, dikenli siyah zırhlı kral; kılıcı kesildi)
-  paladin: { url: 'models/chars/paladin.glb', k: 1.0 },   // Paladin (Stylized Paladin): Şövalye tabanlı görünüm; tools/fbx2glb.py(DUMP) + prims2atlas.py + glbrig.py (tools/rig/paladin.json)
+  paladin: { url: 'models/chars/paladin.glb', k: 1.0, bilek: 0.72 },   // Paladin (Stylized Paladin): Şövalye tabanlı görünüm; tools/fbx2glb.py(DUMP) + prims2atlas.py + glbrig.py (tools/rig/paladin.json)
   diken_kralice: { url: 'models/chars/diken_kralice.glb', k: 1.0, noParts: true, headUp: 25 },   // Diken Kraliçesi (Neon Thorn Empress): Büyücü tabanlı görünüm; tools/charmeshy.py (tools/rig/diken_kralice.json). noParts: elbisesinin üstüne zırh plakası takılmaz; headUp: baş kaç derece doğrultulur (yere bakmasın)
   orman_ecesi: { url: 'models/chars/orman_ecesi.glb', k: 1.0, noParts: true },   // Fırtına Ecesi (Violet Thornwarden): kılıç becerileri v_*; tools/charmeshy.py (tools/rig/orman_ecesi.json)
   ay_buyucusu: { url: 'models/chars/ay_buyucusu.glb', k: 1.0, noParts: true },   // Ay Kılıççısı (Crescentbound Enchantress): kılıç becerileri y_*; tools/charmeshy.py (tools/rig/ay_buyucusu.json)
@@ -689,7 +690,7 @@ const CHAR_MODELS = {
   alev_lordu: { url: 'models/chars/alev_lordu.glb', k: 1.0, noParts: true },       // İkiz Alev Lordu (Eclipse of Twin Flames; katı alevler tools/alevayir.py ile ayrıldı)
   ak_ejder: { url: 'models/chars/ak_ejder.glb', k: 1.0, noParts: true },           // Ak Ejder Hükümdarı (Azure Dragon Sovereign)
   elf_golge: { url: 'models/chars/elf_golge.glb', k: 1.0, noParts: true, headUp: 18 },   // Gölge Elfi (Elf Assassin): Suikastçı tabanlı görünüm; tools/posechar.py (tools/rig/elf_golge.json)
-  daelithra: { url: 'models/chars/daelithra.glb', k: 1.05 },   // Daelithra (şeytan kız): Suikastçı tabanlı görünüm; tools/objatlas2glb.py + glbrig.py (tools/rig/daelithra.json)
+  daelithra: { url: 'models/chars/daelithra.glb', k: 1.05, bilek: 0.8 },   // Daelithra (şeytan kız): Suikastçı tabanlı görünüm; tools/objatlas2glb.py + glbrig.py (tools/rig/daelithra.json)
   elf: { url: 'models/chars/elf.glb', k: 1.0 },                // Solgun Elf Suikastçısı: boss/yaratık modeli (mobs/solgun_elf.glb) tools/glbrig.py ile iskeletlendi (tools/rig/elf_suikastci.json)
   okcu: { url: 'models/chars/okcu.glb' },
   iblis: { url: 'models/chars/iblis.glb', k: 0.4 },   // Cehennem Ejder İblisi: Ejder Fatihi sınıfının görünümü                      // Kızıl Ejder Savaş Lordu (beyaz-kızıl zırhlı, kolunda ejder başı; kılıcı kesildi)
@@ -769,7 +770,7 @@ const modelReady = (async () => {
     try { g2.scene.rotation.y = calibrate(g2.scene).faceOffset - calib.faceOffset; kq[k] = g2; } catch (e) { console.warn('KinemIQ animasyonu hazırlanamadı', f, e); }
   }));
   await Promise.all(Object.entries(CHAR_MODELS).map(async ([cls, cfg]) => {
-    const c = (CHAR_DIR !== '/chars/' && await loadGlb(cfg.url.replace('/chars/', CHAR_DIR))) || await loadGlb(cfg.url); if (!c) return;
+    let c = CHAR_DIR !== '/chars/' && await loadGlb(cfg.url.replace('/chars/', CHAR_DIR)); cfg.yol = c ? cfg.url.replace('/chars/', CHAR_DIR) : cfg.url; if (!c) c = await loadGlb(cfg.url); if (!c) return;   // yol: gerçekten yüklenen dosya (zırh maskesi ona göre)
     try {
       const sc = c.scene;
       // parça adı nesnede ya da üst gruplarında geçebilir (çok parçalı asa gibi)
@@ -1434,15 +1435,19 @@ function applyLook(p, look) {
     const cosWorn = null;   // tüm bedeni değiştiren takım kullanılmaz: karakterin kendi modeli (yüz, saç, beden) hep kalır
     dressWorn(p, cosWorn);
     // zırh: omuzluk, göğüslük, kol, kemer, bacak parçaları karakterin kendi kemiklerine bağlanır (kemikle birlikte hareket eder)
-    if (a && a.model && p.bodyMesh && !(p.charCfg && p.charCfg.noParts)) {
-      try {
-        p.group.updateWorldMatrix(true, false); const fq = p.group.getWorldQuaternion(new THREE.Quaternion()), tok = p._armTok = (p._armTok || 0) + 1;
-        buildArmorParts(p.bodyMesh, fq, a, p.look.armor).then((list) => {
-          if (p._armTok !== tok) { for (const o of list) { o.parent && o.parent.remove(o); if (!o.userData.shared && o.geometry) o.geometry.dispose(); } return; }
-          for (const o of list) p.equipMeshes.push(o);
-        }).catch((e) => console.warn('Zırh parçaları kurulamadı', e));
-      } catch (e) { console.warn('Zırh parçaları kurulamadı', e); }
-    }
+    // zırh giyilince karakterin kendi kıyafeti kalkar (soy.js: yüz, saç, taç ve eller kalır), yerine zırhın gerçek modeli gelir; çıkarınca kendi kıyafeti döner
+    { const tok = p._armTok = (p._armTok || 0) + 1, cfg = p.charCfg || {}, temel = (o) => o.userData.baseGeo || (o.userData.baseGeo = o.geometry);
+      const soyun = (L) => p.model.traverse((o) => { if (!o.isSkinnedMesh || o.userData.armor || o.userData.outline) return; const b = temel(o); o.geometry = (L && soyGeo(b, L)) || b; });
+      soyun(null);
+      if (a && a.model && p.bodyMesh) {
+        p.group.updateWorldMatrix(true, false); const fq = p.group.getWorldQuaternion(new THREE.Quaternion());
+        (async () => {
+          const L = await soyMaske(cfg.yol || cfg.url), soy = !!(L && soyGeo(temel(p.bodyMesh), L)); if (!soy && cfg.noParts) return;
+          const list = await buildArmorParts(p.bodyMesh, fq, a, p.look.armor, { soy, bilek: cfg.bilek });
+          if (p._armTok !== tok || !p.model) { for (const o of list) { o.parent && o.parent.remove(o); if (!o.userData.shared && o.geometry) o.geometry.dispose(); } return; }
+          if (soy && list.length) soyun(L); for (const o of list) p.equipMeshes.push(o);
+        })().catch((e) => console.warn('Zırh giydirilemedi', e));
+      } }
     p.model.traverse((o) => {
       if (!o.isMesh || o.userData.outline) return;
       for (const m of [].concat(o.material)) {
