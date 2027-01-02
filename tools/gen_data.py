@@ -605,6 +605,15 @@ def build_items():
     items['kemik_kalkan'] = {'name': 'Hortlak Kemiği Kalkanı', 'slot': 'shield', 'lv': 100, 'rarity': 3, 'color': '#b04aff', 'price': 2500000, 'model': 'kemik_kalkan', 'def': 165, 'hp': 450, 'leaves': 5}   # 9.406 (Wraithbone Bulwark)
     chain(['shield0', 'shield13', 'altin_kalkan', 'shield14', 'shield15', 'muhafiz_kalkan', 'magma_kalkan', 'kor_kalkan', 'kemik_kalkan'])
     chain(['helmet9', 'helmet12', 'helmet14', 'helmet10', 'kor_migfer'])
+    # 9.422: başlık zinciri sadece kullanıcının sekiz başlığı
+    BASLIK = [('tzolkin', 'Yılanlı Güneş Başlığı', 70, 60, '#8a6a3a'), ('geyik', 'Zümrüt Geyik Başlığı', 74, 72, '#8fd890'), ('karaboynuz', 'Kara Boynuz Başlığı', 79, 85, '#8a8f9a'), ('oni', 'Altın Oni Başlığı', 84, 98, '#d8a040'),
+              ('kor', 'Kor Pulu Başlığı', 89, 112, '#e0702a'), ('alev', 'Alev Perisi Başlığı', 93, 127, '#ff6a1f'), ('kemik', 'Cehennem Kemiği Başlığı', 96, 142, '#e8d8c8'), ('kral', 'Boynuzlu Kral Tacı', 99, 160, '#c8a860')]
+    for n_, (k_, name_, lv_, df_, c_) in enumerate(BASLIK):
+        items['baslik_' + k_] = {'name': name_, 'slot': 'helmet', 'lv': lv_, 'rarity': 2 if n_ < 5 else 3, 'color': c_, 'price': lv_ * 20000, 'model': 'baslik_' + k_, 'def': df_, 'leaves': 5}
+    items['baslik_tzolkin']['stoneDrop'] = [70, 84]
+    chain(['baslik_' + z_[0] for z_ in BASLIK])
+    for k_, v_ in items.items():   # eski dönüşümdeki miğferler +9'da yeni zincirin kendinden güçlü ilk basamağına dönüşür
+        if v_.get('slot') == 'helmet' and not k_.startswith('baslik_') and (v_.get('evolve') or k_ in ('kor_migfer', 'helmet14_L')): v_['evolve'] = next('baslik_' + z_[0] for z_ in BASLIK if z_[3] > v_['def'])
     # 9.401: ayakkabı yuvası geri geldi; zincir kullanıcının beş çizmesi. İlki metin taşından düşer, başlangıçta da verilir
     # 9.403: tılsım yuvası (Astral Eye Compass)
     items['astral_tilsim'] = {'name': 'Astral Göz Tılsımı', 'slot': 'tilsim', 'lv': 80, 'rarity': 3, 'color': '#8a6aff', 'price': 2000000, 'model': 'astral_tilsim', 'atk': 60, 'hp': 350, 'bonus': {'crit': 5, 'pierce': 3}, 'leaves': 5, 'stoneDrop': [80, 94],

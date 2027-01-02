@@ -2680,6 +2680,10 @@ Sunucu etkinliği: geri sayım → meteor düşüşü → parçalanma → krater
 - **Nurcan** (`nurcan`, taban sınıf `sura`; Dark Thorn Queen Ultra). `tools/charmeshy.py` + `tools/rig/nurcan.json`: `_rad`/`_kol` dikenli kollukları kola bağlar, `_duz` adım atmış bacakları eteğinden ayırıp dik duruşa çevirir, `_etek` eteğin bacağı izleme payıdır. Başlangıç silahı **Diken Tacı Kılıcı** `nurcan_kilic` (Kan Yası modeli). Zırhlar görünüşünü değiştirmez (`noParts`).
 - Kendi dört becerisi: **Diken Yolu** `r_diken` (kanama), **Dikenli Kırbaç** `r_kirbac` (kendine çeker), **Kanlı Gül** `r_gul` (hapseder, %14 can emer), **Kraliçenin Bahçesi** `r_bahce`. Sarmaşık ve güller kodla çizilir (`fx.js` `vineGeo`, `roseGeo`).
 
+### 9.422 Başlık dönüşümü: kullanıcının sekiz başlığı
+- Zincir `BASLIK` (gen_data.py): Yılanlı Güneş (Sv. 70, savunma 60) → Zümrüt Geyik → Kara Boynuz → Altın Oni → Kor Pulu → Alev Perisi → Cehennem Kemiği → Boynuzlu Kral Tacı (Sv. 99, savunma 160). Modeller `baslik_*`; başlık karakterin kafasında görünmez, güç verir.
+- İlki Sv. 70-84 metin taşından düşer, yeni karakter onunla (+0) başlar. Eski dönüşümdeki miğferler +9'da yeni zincire geçer.
+
 ### 9.421 Küpe dönüşümü: kullanıcının beş küpesi
 - Zincir `KUPE` (gen_data.py): Turkuaz Yankı (Sv. 70, can 380, savunma 32) → Turkuaz Damla → Yakut Şelale → Altın Güneş → Ametist Avize (Sv. 99, can 800, savunma 70). Modeller `kupe_*`.
 - İlki Sv. 70-84 metin taşından düşer, yeni karakter onunla (+0) başlar. Eski dönüşümdeki küpeler +9'da yeni zincire geçer.
