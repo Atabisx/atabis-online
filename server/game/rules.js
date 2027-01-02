@@ -402,7 +402,7 @@ function startKit(cls) {
   const w = (ITEMS[START_WEAPON[cls]] && START_WEAPON[cls]) || (cls === 'saman' ? 'staff9' : 'sword9');
   return {
     // +9 zırh, kolye, küpe, ayakkabı ve silah ; zırh yeni zincirin ilk basamağı +0; miğfer ve kalkan +0
-    equip: { weapon: [w, 9], armor: ['zirh_dikengolge', 0], necklace: ['kolye_orkide', 0], earring: ['earring9', 9], helmet: ['helmet9', 0], shield: ['shield9', 0], shoes: ['azur_cizme', 0] },
+    equip: { weapon: [w, 9], armor: ['zirh_dikengolge', 0], necklace: ['kolye_orkide', 0], earring: ['kupe_bronz', 0], helmet: ['helmet9', 0], shield: ['shield9', 0], shoes: ['azur_cizme', 0] },
     inv: [['at_muhru', 1], ['isin_yuzugu', 1], ['p_hp3', 100], ['p_mp3', 100], ['p_green', 5]],
   };
 }

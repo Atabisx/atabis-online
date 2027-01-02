@@ -590,6 +590,15 @@ def build_items():
     for k_, v_ in items.items():   # eski kolyeler elde kalmasın: +9'da yeni zincirin kendinden güçlü ilk basamağına dönüşür
         if v_.get('slot') == 'necklace' and v_.get('evolve') and not k_.startswith('kolye_'): v_['evolve'] = next('kolye_' + z_[0] for z_ in KOLYE if z_[3] > v_['hp'])
     for k_ in ('necklace14', 'necklace14_L'): items[k_]['evolve'] = next('kolye_' + z_[0] for z_ in KOLYE if z_[3] > items[k_]['hp'])
+    # 9.421: küpe zinciri sadece kullanıcının beş küpesi
+    KUPE = [('bronz', 'Turkuaz Yankı Küpesi', 70, 32, 380, '#5fd8c8'), ('damla', 'Turkuaz Damla Küpe', 78, 40, 470, '#6ac8f0'), ('yakut', 'Yakut Şelale Küpesi', 86, 49, 570, '#ff3060'),
+            ('gunes', 'Altın Güneş Küpesi', 93, 59, 680, '#d8a040'), ('avize', 'Ametist Avize Küpe', 99, 70, 800, '#7a4aff')]
+    for n_, (k_, name_, lv_, df_, hp_, c_) in enumerate(KUPE):
+        items['kupe_' + k_] = {'name': name_, 'slot': 'earring', 'lv': lv_, 'rarity': 2 if n_ < 3 else 3, 'color': c_, 'price': lv_ * 20000, 'model': 'kupe_' + k_, 'def': df_, 'hp': hp_, 'leaves': 5}
+    items['kupe_bronz']['stoneDrop'] = [70, 84]
+    chain(['kupe_' + z_[0] for z_ in KUPE])
+    for k_, v_ in items.items():   # eski dönüşümdeki küpeler +9'da yeni zincirin kendinden güçlü ilk basamağına dönüşür
+        if v_.get('slot') == 'earring' and not k_.startswith('kupe_') and (v_.get('evolve') or k_ in ('earring13', 'earring13_L')): v_['evolve'] = next('kupe_' + z_[0] for z_ in KUPE if z_[4] > v_['hp'])
     # 9.401: kullanıcının Kor takımı (Molten Aegis, Emberhorn Helm) kalkan ve miğfer zincirinin sonu
     items['kor_kalkan'] = {'name': 'Kor Kalkanı', 'slot': 'shield', 'lv': 100, 'rarity': 3, 'color': '#ff5a2a', 'price': 2500000, 'model': 'kor_kalkan', 'def': 145, 'hp': 360, 'leaves': 5}
     items['kor_migfer'] = {'name': 'Kor Boynuzlu Miğfer', 'slot': 'helmet', 'lv': 100, 'rarity': 3, 'color': '#ff5a2a', 'price': 2500000, 'model': 'kor_migfer', 'def': 125, 'leaves': 5}
