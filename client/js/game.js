@@ -663,6 +663,12 @@ const itemsReady = Promise.all([
   fetch('/shared/skills.json').then((r) => r.json()).then((j) => { SKILLS = j; }),
 ]).catch((e) => console.warn('Veri dosyaları yüklenemedi', e));
 const RARITY = ['#f4f1e8', '#7fb3ff', '#ffb347'];
+// zırhın kadın görünüşü ayrıdır (items.json modelK, classes.json kadin): eşya aynı, modeli giyene göre değişir
+const kadinMi = (skin, cls) => !!(CLASSES[skin] || CLASSES[cls] || {}).kadin, kadinEsya = new WeakMap();
+function cinsEsya(def, kadin) {
+  if (!def || !def.modelK || !kadin) return def;
+  let d = kadinEsya.get(def); if (!d) { d = { ...def, model: def.modelK }; kadinEsya.set(def, d); } return d;
+}
 
 // ---------- karakter modeli ve kalibrasyon ----------
 const V3 = THREE.Vector3;
@@ -1411,7 +1417,7 @@ function applyLook(p, look) {
   if (!p.model || !calib) return;
   for (const m of p.equipMeshes) { m.parent && m.parent.remove(m); if (m.userData && m.userData.armor && !m.userData.shared && m.geometry) m.geometry.dispose(); }
   p.equipMeshes = [];
-  const w = ITEMS[p.look.weapon], a = ITEMS[p.look.armor], h = ITEMS[p.look.helmet];
+  const w = ITEMS[p.look.weapon], a = cinsEsya(ITEMS[p.look.armor], kadinMi((p.look && p.look.skin) || p.skin, p.cls)), h = ITEMS[p.look.helmet];
   let wMesh = null;
   if (w) { wMesh = weaponMesh(w); attach(p, calib.sword, wMesh); wMesh.visible = !p.rod; }
   p.wMesh = wMesh; p.wMeshL = null; { const sp = w && w.model && ITEM_MODELS[w.model]; p.ikiel = sp && sp.ikiel ? sp : null; }
@@ -3049,10 +3055,11 @@ const MOUNT_ICON_POSE = { ry: -1.05, rx: 0.12 };
 const ICON_POSE = { pet: { ry: 0.45, rx: 0.06 }, weapon: { rz: -0.8, ry: 0.35 }, armor: { ry: 0.45, rx: 0.08 }, helmet: { ry: 0.65, rx: 0.1 }, shield: { ry: 0.35, rx: 0.05 }, shoes: { ry: 0.55, rx: 0.2 }, tilsim: { ry: 0.3, rx: 0.05, light: 1.8 },
   bracelet: { ry: 0.3 }, earring: { ry: 0.4 }, necklace: { ry: 0.25, rx: 0.1 }, wings: { ry: 0.25, rx: 0.15 }, potion: { ry: 0.3, rx: 0.1, light: 2.6, zoom: 1.15 }, fish: { ry: 0.5 }, gem: { rx: 0.5 }, use: { ry: 0.5, rx: 0.15 }, stone: { rx: 0.4, ry: 0.3 }, material: { rx: 0.3, ry: 0.4 } };
 const KRISTAL_RUH = /^ruh_(yasam|cehennem|kale|azur|mavi_prizma|elmas|bosluk|buzul|altin_prizma)/;   // kullanıcının kristal modelleri: kendi dokusuyla ışır
-const KOYU_ZIRH = /^zirh_(fang|nobetci|simsek|azur|lav|hacli|buyucu|kizilhac|kanli|alev|samuray|gece|ikiz)$/;   // koyu dokulu zırhlar simgede aydınlatılır
+const KOYU_ZIRH = /^zirh_(fang|nobetci|simsek|azur|lav|hacli|buyucu|kizilhac|kanli|alev|samuray|gece|ikiz|obsidyen|karasovalye|dikenli)$/;   // koyu dokulu zırhlar simgede aydınlatılır
 const iconPose = (d) => (/^ruh_elmas/.test(d.model || '') ? { ry: 0.3, rx: 0.55, light: 1.3, zoom: 1.5 } : KRISTAL_RUH.test(d.model || '') ? { ry: 0.3, rx: 0.08, light: 1.3, zoom: 1.25 } : d.model === 'iksir_mucevher_kalp' ? { ...ICON_POSE.potion, light: 0.95 } : /^iksir_/.test(d.model || '') ? ICON_POSE.potion : KOYU_ZIRH.test(d.model || '') ? { ...ICON_POSE.armor, light: d.model === 'zirh_hacli' ? 6 : 2.8 } : /^(firtina_|kan_yasi|tutulma_kilic|ikiz_katana|excalibur|zumrut_gece|yilan_dis|zumrut_kiyamet|kizil_cehennem|alev_pala|ruh_bicen|eter_firtina|safir_kilic|altin_ejder|yilan_bicak|buz_hancer|kafatasi_bicak|run_kilic|ay_cekic|volkan_mizrak|yesil_kargi|gok_teber|hiclik_kargi|zincir_kargi|tutulma_kargi|iblis_magma)/.test(d.model || '') ? { ...ICON_POSE.weapon, light: 2.6 } : ICON_POSE[d.slot]);   // siyah metal şişe fazla ışıkta grileşir
 function itemIcon(key, def, size = 26, slot) {
   if (def && key) {
+    if (def.modelK && kadinMi(mySkin, myClass)) { def = cinsEsya(def, true); key += '~k'; }
     const b = iconBuilder(key, def);
     const url = b && icons.iconURL(key, b, key === 'at_muhru' || key === 'savas_muhru' || key === 'mamut_muhru' || key === 'raptor_muhru' || key === 'savasati_muhru' || key === 'ejder_muhru' || key === 'anka_muhru' || key === 'leviathan_muhru' || key === 'seething_muhru' || key === 'kor_muhru' || key === 'karkaplan_muhru' || key === 'tuylu_muhru' ? MOUNT_ICON_POSE : iconPose(def));
     if (url) return `<img class="ico3d" src="${url}" width="${size + 8}" height="${size + 8}" alt="" draggable="false">`;
@@ -3060,7 +3067,7 @@ function itemIcon(key, def, size = 26, slot) {
   return iconSvg(def, size, slot);
 }
 // site resimleri için: tarayıcıda window.__itemIcon('anahtar') çağrılırsa eşyanın 3D simgesi (dataURL) döner, çizilene kadar null
-window.__itemIcon = (key) => { const def = ITEMS[key]; if (!def) return null; const b = iconBuilder(key, def); return b ? icons.iconURL(key, b, iconPose(def)) : null; };
+window.__itemIcon = (key, kadin) => { const def = cinsEsya(ITEMS[key], kadin); if (!def) return null; if (kadin) key += '~k'; const b = iconBuilder(key, def); return b ? icons.iconURL(key, b, iconPose(def)) : null; };
 icons.onIconsReady(() => {
   setPotIcons();
   if (inv && inv.inventory && !mountBtn.querySelector('img')) updateToolButtons();
@@ -5726,8 +5733,8 @@ function loop() {
   for (const d of Object.values(drops)) {
     d.t += dt;
     if (d.iconSpr && !d.iconSpr.userData.done) {
-      const df = ITEMS[d.key], bl = df && iconBuilder(d.key, df);
-      const url = bl && icons.iconURL(d.key, bl, d.key === 'at_muhru' || d.key === 'savas_muhru' || d.key === 'mamut_muhru' || d.key === 'raptor_muhru' || d.key === 'savasati_muhru' || d.key === 'ejder_muhru' || d.key === 'anka_muhru' || d.key === 'leviathan_muhru' || d.key === 'seething_muhru' || d.key === 'kor_muhru' || d.key === 'karkaplan_muhru' || d.key === 'tuylu_muhru' ? MOUNT_ICON_POSE : iconPose(df));
+      const kd = ITEMS[d.key] && ITEMS[d.key].modelK && kadinMi(mySkin, myClass), df = cinsEsya(ITEMS[d.key], kd), bl = df && iconBuilder(d.key, df);
+      const url = bl && icons.iconURL(kd ? d.key + '~k' : d.key, bl, d.key === 'at_muhru' || d.key === 'savas_muhru' || d.key === 'mamut_muhru' || d.key === 'raptor_muhru' || d.key === 'savasati_muhru' || d.key === 'ejder_muhru' || d.key === 'anka_muhru' || d.key === 'leviathan_muhru' || d.key === 'seething_muhru' || d.key === 'kor_muhru' || d.key === 'karkaplan_muhru' || d.key === 'tuylu_muhru' ? MOUNT_ICON_POSE : iconPose(df));
       if (url) {
         d.iconSpr.userData.done = true;
         new THREE.TextureLoader().load(url, (tex) => {

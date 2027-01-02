@@ -134,7 +134,7 @@ function fitArmor(src, model, C) {
 // karakterin aynı kemiğine taşınır; en ve kalınlık karakterin ölçüsünden biraz büyük tutulur ki kıyafetinin içinde kalmasın.
 // C.ince: karakterin kendi kıyafeti kalkmış (soy): ölçü kıyafetten değil iskeletten gelir; C.ince < 1: iç giysi (zırhın altında kalır)
 function fitWear(src, model, C) {
-  const key = (C.body.userData.baseGeo || C.body.geometry).uuid + '|' + model + '|' + (C.ince || 0) + '|' + (C.sade || 0) + '|' + (C.bilek || 1); if (fitCache.has(key)) return fitCache.get(key);
+  const key = (C.body.userData.baseGeo || C.body.geometry).uuid + '|' + model + '|' + (C.ince || 0) + '|' + (C.sade || 0) + '|' + (C.bilek || 1) + '|' + (C.yalniz || ''); if (fitCache.has(key)) return fitCache.get(key);
   const W = src.wear, { I, P, U, F, S, u, H, tHW, tFront, tBack, radial, Cm } = C, g0 = src.geo, P0 = g0.attributes.position, N0 = g0.attributes.normal, JI = g0.attributes.skinIndex, JW = g0.attributes.skinWeight, n = P0.count, cl = (x, a, b) => Math.min(b, Math.max(a, x));
   const v3 = (a) => V(a[0], a[1], a[2]), a0 = v3(W.hips), a1 = v3(W.neck), AH = a0.distanceTo(a1), su = H / AH, Ph = C.Ph, Pn = C.Pn, frames = {};
   const mk = (a, b, ref) => { const y = b.clone().sub(a).normalize(), z = ref.clone().addScaledVector(y, -ref.dot(y)).normalize(), x = V().crossVectors(y, z); return { o: a, x, y, z }; };
@@ -167,8 +167,9 @@ function fitWear(src, model, C) {
   for (const [sd, X] of [['L', I.L], ['R', I.R]]) { limb('arm' + sd, X.arm, X.fore); limb('fore' + sd, X.fore, X.hand); limb('up' + sd, X.up, X.leg); limb('leg' + sd, X.leg, X.foot); foot(sd, X); }
   const sp = [I.hips, I.sp, I.sp1, I.sp2, I.neck], spt = sp.map((b) => P(b).sub(Ph).dot(U) / H);
   const bone = { armL: I.L.arm, foreL: I.L.fore, armR: I.R.arm, foreR: I.R.fore, upL: I.L.up, legL: I.L.leg, footL: I.L.foot, upR: I.R.up, legR: I.R.leg, footR: I.R.foot };
-  const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), si = new Uint16Array(n * 4), sw = new Float32Array(n * 4), drop = new Uint8Array(n), q = V(), r = V(), nn = V(), acc = V(), na = V();
+  const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), si = new Uint16Array(n * 4), sw = new Float32Array(n * 4), drop = new Uint8Array(n), yalniz = C.yalniz && W.segs.map((k) => C.yalniz.test(k)), q = V(), r = V(), nn = V(), acc = V(), na = V();
   for (let i = 0; i < n; i++) {
+    if (yalniz) { let g = 0; for (let k = 0; k < 4; k++) if (yalniz[JI.getComponent(i, k)]) g += JW.getComponent(i, k); if (g < 0.5) { drop[i] = 1; continue; } }   // yalnız istenen parçalar (kolluk, baldırlık, çizme)
     acc.set(0, 0, 0); na.set(0, 0, 0); let tot = 0; const m = new Map(), add = (b, w) => { if (w > 0) m.set(b, (m.get(b) || 0) + w); };
     for (let k = 0; k < 4; k++) {
       const w = JW.getComponent(i, k); if (w < 0.004) continue; const nm = W.segs[JI.getComponent(i, k)], f = frames[nm]; if (!f) { if (nm === 'yok' && w > 0.4) drop[i] = 1; continue; }
@@ -182,7 +183,7 @@ function fitWear(src, model, C) {
       if (nm === 'torso' || nm === 'skirt') {
         const h = r.clone().sub(Ph).dot(U) / H;
         if (h <= 0) {   // etek: aşağı indikçe bacaklarla birlikte sallanır
-          const lat = r.clone().sub(Ph).dot(S) / (0.5 * u), L = cl(0.5 + lat * 1.1, 0, 1), d = nm === 'skirt' ? cl(-h * H / legLen, 0, 1) : 0, wl = 0.75 * cl(d * 2.2, 0, 1), low = 0.5 * cl((d - 0.45) / 0.35, 0, 1);
+          const lat = r.clone().sub(Ph).dot(S) / (0.5 * u), L = cl(0.5 + lat * (W.yapis ? 2.4 : 1.1), 0, 1), d = nm === 'skirt' ? cl(-h * H / legLen, 0, 1) : 0, wl = (W.yapis || 0.75) * cl(d * 2.2, 0, 1), low = 0.5 * cl((d - 0.45) / 0.35, 0, 1);
           add(I.hips, w * (1 - wl)); add(I.L.up, w * wl * L * (1 - low)); add(I.R.up, w * wl * (1 - L) * (1 - low)); add(I.L.leg, w * wl * L * low); add(I.R.leg, w * wl * (1 - L) * low);
         } else { let j = 0; while (j < 3 && h > spt[j + 1]) j++; const t = cl((h - spt[j]) / Math.max(1e-3, spt[j + 1] - spt[j]), 0, 1); if (sp[j + 1] === I.neck) { add(sp[j], w * (1 - 0.35 * t)); add(I.neck, w * 0.35 * t); } else { add(sp[j], w * (1 - t)); add(sp[j + 1], w * t); } }
       } else add(bone[nm], w);
@@ -217,7 +218,18 @@ function skinArmor(body, fit, glow) {
 }
 const icMat = new THREE.MeshStandardMaterial({ color: '#23252c', roughness: 0.82, metalness: 0.15 });   // iç giysi: takımın boşluklarından görünen koyu kumaş
 // opt.soy: karakterin kendi kıyafeti kaldırıldı (soy.js). Tam takım tek başına giyilir; eksik parçalı zırhın altına iç giysi ya da düz takımın kolları-bacakları gelir
-const TAM_ALT = /kemik|_paladin$|altin_pul|kizil_pul|ejderderi|lav|nobetci|yelek|gogusluk|celik_zirh|demir_zirh/;
+// yalnız göğüslük olan zırhların takımı: kolluk, uyluk, baldırlık ve çizme başka bir tam zırhtan gelir, rengi göğüslüğe çevrilir (ton: derece, doy: doygunluk)
+const ALT_BACAK = /^(up|leg|foot)/, ALT_KOL = /^(fore|up|leg|foot|skirt)/, ESLIK = {
+  zirh_kemik: { zirh: 'zirh_kanli', parca: /^(arm|fore|up|leg|foot)/, doy: 0.12 }, zirh_paladin: { zirh: 'zirh_kizilhac', parca: ALT_KOL, ton: 212 }, zirh_altin_pul: { zirh: 'zirh_kizilhac', parca: ALT_KOL, ton: 42 },
+  zirh_kizil_pul: { zirh: 'zirh_kizilhac', parca: ALT_KOL }, zirh_ejderderi: { zirh: 'zirh_kizilhac', parca: ALT_KOL, ton: 228 }, zirh_lav: { zirh: 'zirh_alev', parca: ALT_KOL }, zirh_nobetci: { zirh: 'zirh_kizilhac', parca: ALT_BACAK },
+  zirh_hacli: { zirh: 'zirh_kizilhac', parca: /^(leg|foot)/, doy: 0 }, zirh_dikenli: { zirh: 'zirh_kizilhac', parca: /^(leg|foot)/, doy: 0 } };
+function renkCevir(mat, ton, doy) {   // doku rengini çevirir (parlaklık aynı kalır)
+  const a = ton * Math.PI / 180, c = Math.cos(a), n = Math.sin(a) / Math.sqrt(3), k = (1 - c) / 3, M = [[c + k, k - n, k + n], [k + n, c + k, k - n], [k - n, k + n, c + k]], L = [0.3, 0.59, 0.11], f = (x) => x.toFixed(4);
+  const R = M.map((r) => r.map((v) => v * doy)), sut = [0, 1, 2].map((j) => [0, 1, 2].map((i) => f(R[i][j]))), fn = `mat3(${sut.flat().join(',')})`, gri = `vec3(${L.map((v) => f(v * (1 - doy))).join(',')})`;
+  const uy = (v) => `{ vec3 k0 = ${v}; ${v} = max(vec3(0.0), ${fn} * k0 + vec3(dot(k0, ${gri}))); }`;
+  mat.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n' + uy('diffuseColor.rgb')).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + uy('totalEmissiveRadiance')); };
+  mat.customProgramCacheKey = () => 'renk' + ton + '_' + doy;
+}
 export async function buildArmorParts(body, frameQuat, item, key, opt = {}) {
   const sk = body.skeleton; if (!sk || !item) return [];
   const mdl = (item && item.model) || key || '', srcP = armorSource(mdl);
@@ -261,8 +273,10 @@ export async function buildArmorParts(body, frameQuat, item, key, opt = {}) {
       if (src && src.wear) { const w = fitWear(src, mdl, C0); out.push(skinArmor(body, w, w.glow)); }
       else if (src) { const f = fitArmor(src, mdl, { body, Ph, Pn, U, F, S, u, H, Cm, tFront: 0.24 * u, feetH: Math.min(P(I.L.foot).dot(U), P(I.R.foot).dot(U)), I, P }); out.push(skinArmor(body, f, 0.2)); }
       if (!(src && src.wear && src.wear.tam)) {
-        const duz = TAM_ALT.test(mdl) && mdl !== 'zirh_altin_paladin', alt = await armorSource('zirh_yildiz');
-        if (alt && alt.wear) { const w = fitWear(alt, 'zirh_yildiz', { ...C0, ince: duz ? 0.97 : 0.86, sade: duz ? 0.075 : 0.06 }), m = skinArmor(body, w, 0.1); if (duz) { const c = (src && avgColor(src.mat)) || new THREE.Color('#888888'), h = {}; c.getHSL(h); m.material.color.setHSL(h.h, Math.min(0.5, h.s), 0.13); m.material.emissive.set('#000000'); m.material.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n float gri = dot(sampledDiffuseColor.rgb, vec3(0.3, 0.59, 0.11)); diffuseColor.rgb = diffuse * (0.25 + gri * 1.5);'); }; m.material.customProgramCacheKey = () => 'duztakim'; } else m.material = icMat; out.push(m); }
+        const E = ESLIK[mdl], ek = E && await armorSource(E.zirh), segs = src && src.wear ? src.wear.segs.filter((k) => src.wear.seg[k] || (/^foot/.test(k) && src.wear.seg['leg' + k.slice(-1)])) : [], cizme = segs.includes('footL') || (E && /foot/.test(E.parca.source));
+        if (ek && ek.wear) { const w = fitWear(ek, E.zirh, { ...C0, yalniz: E.parca }), m = skinArmor(body, w, w.glow); if (E.ton || E.doy !== undefined) renkCevir(m.material, E.ton || 0, E.doy === undefined ? 1 : E.doy); out.push(m); }
+        const alt = await armorSource('zirh_yildiz');   // boşluklardan görünen koyu iç giysi; zırhın kendi çizmesi varsa ayağa girmez
+        if (alt && alt.wear) { const w = fitWear(alt, 'zirh_yildiz', { ...C0, ince: 0.86, sade: 0.06, yalniz: cizme ? /^(?!foot)/ : null }), m = skinArmor(body, w, 0.1); m.material = icMat; out.push(m); }
       }
       if (out.length) return out;
     }

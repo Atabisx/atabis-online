@@ -298,7 +298,7 @@ export function die(boss, pos) {
   }
 }
 // oyuncu ölüm çığlığı (gerçek kayıt): erkek sınıflar (Şövalye, Lanetli, Paladin, İblis) erkek sesi, diğerleri kadın sesi. pos yoksa kendi ölümün (tam ses)
-const MALE_CLS = ['savasci', 'sura', 'paladin', 'iblis'];
+const MALE_CLS = ['savasci', 'sura', 'iblis', 'gok_muhafizi', 'alev_lordu', 'ak_ejder'];
 export function playerDeath(cls, pos = null) {
   if (!ready()) return;
   const v = near(pos, 28); if (v <= 0) return;

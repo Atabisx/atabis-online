@@ -19,6 +19,7 @@ C = {'lav': dict(hips=(0, .30, 0), neck=(0, 1.62, -.04), arm=[(.55, 1.45, -.07),
      'samuray': dict(hips=(0, 1.19, .0), neck=(0, 1.78, -.03), arm=[(.27, 1.66, -.02), (.46, 1.33, .0)], fore=[(.46, 1.33, .0), (.57, 1.06, .14)], leg=[(.13, 1.10, .0), (.215, .62, -.03), (.30, .15, -.05)], half=.21, depth=.17, zc=.0, armX=.20, armY=1.50, armD=(.24, .13), sode=(.115, 1.18), skirtY=1.17, hand=1.02, legR=.15, legTop=.76, knee=.62, glow=.3),   # sode: geniş omuz plakası ön kolla bükülmez
      'gece': dict(hips=(0, 1.24, .06), neck=(0, 1.80, .03), arm=[(.20, 1.72, .03), (.285, 1.43, .04)], fore=[(.285, 1.43, .04), (.36, 1.14, .06)], half=.17, depth=.105, zc=.066, armX=.16, armY=1.68, armD=(.085, .09), skirtY=1.24, long=1, hand=9, glow=.55, bel=(1.27, .17, .34), cuff=(1.28, .232, .28, .765)),   # elbise: kol fırfırı eteğe yapışıktı, kesilip kola verilir, eteğin yanı arkadan kopyayla kapanır
      'ikiz': dict(hips=(0, 1.25, .06), neck=(0, 1.80, .02), arm=[(.215, 1.73, .03), (.30, 1.45, .02)], fore=[(.30, 1.45, .02), (.40, 1.19, .06)], leg=[(.12, 1.15, .06), (.125, .69, .07), (.13, .15, .0)], half=.142, depth=.098, zc=.035, armX=.165, armY=1.47, armD=(.10, .115), skirtY=1.24, hand=1.0, handX=.28, legR=.09, legTop=1.02, knee=.69, long=1, glow=.45),   # dikenli kırmızı-mavi takım (tools/zirhayir.py)
+     'dikenli': dict(hips=(0, 1.19, .05), neck=(0, 1.76, .02), arm=[(.235, 1.63, -.01), (.33, 1.38, .0)], fore=[(.33, 1.38, .0), (.385, 1.11, .05)], half=.185, depth=.135, zc=.015, armX=.19, armY=1.50, armD=(.13, .115), skirtY=1.18, long=1, hand=1.02, handX=.30, glow=.2, kolDis=.36, yapis=.96, bel=(1.37, .13, .34), onEtek=(1.14, .09)),   # Dreadthorn Warlord: göğüslü uzun etekli takım
      'alev': dict(hips=(0, 1.16, .0), neck=(0, 1.73, -.03), arm=[(.215, 1.615, -.03), (.48, 1.615, -.03)], fore=[(.48, 1.615, -.03), (.735, 1.615, -.02)], leg=[(.13, 1.08, .0), (.175, .585, .01), (.205, .18, -.06)], half=.215, depth=.16, zc=-.02, armX=.215, skirtY=1.12, hand=1.02, legR=.108, legTop=.95, knee=.585, omuz=(1.70, 1.725, .42), armLo=1.50, boyun=(1.64, .085, -.02), glow=.5)}
 j, im, P, N, U, T, *_ = M.read(sys.argv[1]); P = P.astype(float); c = C[sys.argv[3]]; ix = {k: i for i, k in enumerate(SEG)}; ss = lambda v, a, b: (lambda t: t * t * (3 - 2 * t))(np.clip((v - a) / (b - a), 0, 1))
 if 'shift' in c: P[:, 0] += c['shift']
@@ -83,10 +84,14 @@ if 'cuff' in c:
         u0, q0 = np.unique(t0, return_inverse=True); p0, n0 = P[u0].copy(), N[u0].copy(); r0 = -(p0[:, 2] - .02); yy = p0[:, 1]; base = np.interp(yy, [.70, .85, 1.0, 1.1, 1.2], [.355, .325, .285, .25, .215]); ref = np.array([np.percentile(r0[np.abs(yy - v) < .05], 75) for v in yy])
         p1 = np.stack([s * r0 * base / ref, yy, .06 + s * p0[:, 0] * .72], 1); n1 = np.stack([-s * n0[:, 2], n0[:, 1], s * n0[:, 0]], 1); k = len(P)
         P = np.r_[P, p1]; N = np.r_[N, n1.astype(N.dtype)]; U = np.r_[U, U[u0]]; T = np.r_[T, (q0.reshape(-1, 3) + k).astype(T.dtype)]; ws = np.zeros((1, len(SEG))); ws[0, ix['skirt']] = 1; inv = np.r_[inv, np.arange(len(u0)) + len(W)]; W = np.r_[W, np.repeat(ws, len(u0), 0)]
+if 'kolDis' in c:   # önkolun dikenleri gövdeye yapışıp uzamasın
+    for S, sg_ in (('L', x > c['kolDis']), ('R', x < -c['kolDis'])): m = sg_ & (y < 1.5) & (y > 1.05); W[m, ix['fore' + S]] += W[m, 0] + W[m, ix['skirt']]; W[m, 0] = 0; W[m, ix['skirt']] = 0
+if 'onEtek' in c:   # kapalı uzun eteğin önü bacakların önünde kalsın
+    h, e_ = c['onEtek']; P[:, 2] += e_ * ss(h - P[:, 1], 0, .18) * ss(P[:, 2], .02, .09) * W[:, ix['skirt']][inv]
 W /= W.sum(1, keepdims=True).clip(1e-6); o = M.Out(j, im); ms = o.mesh(P, N, U, T, W[inv]); mir = lambda q: [-q[0], q[1], q[2]]; sg = {}
 for S in 'LR':
     f = (lambda q: list(q)) if S == 'L' else mir
     for k, q in (('arm', c.get('arm')), ('fore', c.get('fore')), ('up', c['leg'][:2] if 'leg' in c else None), ('leg', c['leg'][1:] if 'leg' in c else None)):
         if q: sg[k + S] = [f(q[0]), f(q[1])]
-o.write(sys.argv[2], [{'mesh': 0, 'name': 'zirh', 'extras': {'wear': {'segs': SEG, 'hips': c['hips'], 'neck': c['neck'], 'seg': sg, 'half': c['half'], 'depth': c['depth'], 'zc': c['zc'], 'long': c.get('long', 0), 'foot': 0, 'glow': c['glow']}}}], [ms])
+o.write(sys.argv[2], [{'mesh': 0, 'name': 'zirh', 'extras': {'wear': {'segs': SEG, 'hips': c['hips'], 'neck': c['neck'], 'seg': sg, 'half': c['half'], 'depth': c['depth'], 'zc': c['zc'], 'long': c.get('long', 0), 'foot': 0, 'glow': c['glow'], **({'yapis': c['yapis']} if 'yapis' in c else {})}}}], [ms])
 print({k: int((W.argmax(1) == i).sum()) for k, i in ix.items()})

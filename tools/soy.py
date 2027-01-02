@@ -7,8 +7,8 @@ from PIL import Image
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 KOK = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'client', 'models')
-# sac: saç rengi (verilmezse başın arkasından ölçülür); esik: renk payı; alt: saç en çok nereye iner (0 kalça, 1 boyun)
-C = {'savasci': {'sacsiz': 1}, 'ninja': {}, 'imparatorice': {}, 'daelithra': {'elR': .34, 'el': -.35, 'elB': .36}, 'paladin': {'el': -.3}, 'diken_kralice': {'alt': .5, 'esik': 9}, 'elf_golge': {}, 'nurcan': {'alt': .5, 'esik': 10, 'kol': .25}, 'orman_ecesi': {}, 'ay_buyucusu': {'alt': .5}, 'gok_muhafizi': {}, 'alev_lordu': {}, 'ak_ejder': {'alt': .55, 'esik': 7, 'kol': .25}}
+# butun: başa bağlı parçaları bütün tut; yan: omuzda bundan dışarısı atılır. sac: saç rengi (verilmezse başın arkasından ölçülür); esik: renk payı; alt: saç en çok nereye iner (0 kalça, 1 boyun)
+C = {'savasci': {'sacsiz': 1}, 'ninja': {}, 'imparatorice': {}, 'daelithra': {'elR': .34, 'el': -.35, 'elB': .36}, 'paladin': {'el': -.3, 'sacsiz': 1, 'butun': .3}, 'diken_kralice': {'alt': .5, 'esik': 9}, 'elf_golge': {}, 'nurcan': {'alt': .5, 'esik': 10, 'kol': .25, 'yan': .50}, 'orman_ecesi': {}, 'ay_buyucusu': {'alt': .5}, 'gok_muhafizi': {}, 'alev_lordu': {}, 'ak_ejder': {'alt': .55, 'esik': 7, 'kol': .25, 'yan': .46}}
 TY = {5126: 'f4', 5123: 'u2', 5121: 'u1', 5120: 'i1', 5125: 'u4', 5122: 'i2'}; NC = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4, 'MAT4': 16}
 def oku(f):
     b = open(f, 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; j = json.loads(b[20:20 + n]); o = 28 + n; V = j['bufferViews']
@@ -46,6 +46,9 @@ def yap(d, k):
             if ref is not None and not c.get('sacsiz'):
                 ok = (np.linalg.norm((uc - ref) * [.6, 1, 1], axis=1) < c.get('esik', 14)) & (uh > c.get('alt', .25)) & (uk < c.get('kol', .5)) & (ua < .2)
                 e = inv[T]; e = np.concatenate([e[:, :2], e[:, 1:], e[:, [2, 0]]]); m = ok[e].all(1); cc = connected_components(coo_matrix((np.ones(m.sum()), (e[m, 0], e[m, 1])), shape=(n, n)), False)[1]; tohum = np.unique(cc[ok & (ub > .5)]); sac = ok & np.isin(cc, tohum); keep |= sac[inv]
+            if 'butun' in c:   # saçı ayrı parçalardan kurulu model: başa bağlı parça bütün kalır, rengine göre kırpılmaz
+                e = inv[T]; cc = connected_components(coo_matrix((np.ones(2 * len(e)), (np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 2]])), shape=(n, n)), False)[1][inv]; say_ = np.bincount(cc); bp = ((np.bincount(cc, wb) / say_)[cc] > c['butun']); ten = say_[cc] > .08 * n; keep = (keep & (bp | (wk > .5))) | bp & ~ten   # gövdeyle bir olan ten parçası yalnız boyuna kadar, yaka kırıntısı hiç kalmaz
+            if 'yan' in c: keep &= ~((np.abs((P - nk) @ S) > c['yan'] * om) & (h > .6) & (wk < .9))   # eski omuz dikenleri
             kt = keep[T].sum(1) >= 2; iw = inv[T]; e = np.concatenate([iw[kt][:, :2], iw[kt][:, 1:]]); cc = connected_components(coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(n, n)), False)[1]; sz = np.bincount(cc[iw[kt][:, 0]], minlength=cc.max() + 1); kt &= sz[cc[iw[:, 0]]] > c.get('kirinti', 60) * len(T) / 110000   # tek başına kalan kırıntılar
             out.append(np.packbits(kt, bitorder='little').tobytes()); say.append(len(T)); print(d, k, len(T), 'kalan', int(kt.sum()), 'saç', None if ref is None else ref.round().tolist())
     os.makedirs(f'{KOK}/soy', exist_ok=True); open(f'{KOK}/soy/{d}_{k}.bin', 'wb').write(struct.pack(f'<{len(say) + 1}I', len(say), *say) + b''.join(out))

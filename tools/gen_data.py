@@ -80,8 +80,13 @@ EVO_ARMORS = {9: 'zirh_paladin', 10: 'zirh_altin_paladin', 11: 'zirh_yildiz', 12
 
 
 def armor_model(i):
-    # kullanıcının seçtiği 5 zırh: Altın Platin -> Yıldız -> Auric -> Ağır Plaka -> Ejder Plaka
-    return ['zirh_altin_paladin', 'zirh_yildiz', 'zirh_auric', 'zirh_agir_plaka', 'zirh_ejderplaka'][min(i // 3, 4)]
+    return ['zirh_hacli', 'zirh_simsek', 'zirh_alev', 'zirh_ejderplaka', 'zirh_samuray'][min(i // 3, 4)]   # erkek görünüşü; kadınınki ZIRH_KADIN
+
+
+# 9.415: zırhın görünüşü giyenin cinsiyetine göre (classes.json 'kadin'): 'model' erkek, 'modelK' kadın. Göğüs bölümü olan modeller kadınlarındır. Eşya ve güç aynıdır.
+ZIRH_KADIN = {'zirh_hacli': 'zirh_nobetci', 'zirh_simsek': 'zirh_fang', 'zirh_alev': 'zirh_kizilhac', 'zirh_ejderplaka': 'zirh_yildiz', 'zirh_samuray': 'zirh_kanli', 'zirh_kemik': 'zirh_gece', 'zirh_obsidyen': 'zirh_dikenli', 'zirh_karasovalye': 'zirh_ikiz',
+              'zirh_paladin': 'zirh_yildiz', 'zirh_altin_pul': 'zirh_kanli', 'zirh_agir_plaka': 'zirh_kizilhac', 'zirh_auric': 'zirh_kanli', 'zirh_altin_paladin': 'zirh_kizilhac', 'zirh_azur': 'zirh_yildiz', 'zirh_lav': 'zirh_kizil_pul', 'zirh_buyucu': 'zirh_fang', 'zirh_ejderderi': 'zirh_fang'}
+ZIRH_ERKEK = {'zirh_kizil_pul': 'zirh_lav', 'zirh_yildiz': 'zirh_azur', 'zirh_fang': 'zirh_simsek', 'zirh_nobetci': 'zirh_hacli', 'zirh_kizilhac': 'zirh_alev', 'zirh_kanli': 'zirh_samuray', 'zirh_gece': 'zirh_hacli', 'zirh_ikiz': 'zirh_karasovalye', 'zirh_dikenli': 'zirh_obsidyen'}
 
 
 def price(i, factor):
@@ -346,7 +351,7 @@ def build_items():
     # özel zırhlar (kullanıcının getirdiği modeller): 30. seviyeden sonra her 15 seviyede bir, sonra 95-110; bütün sınıflar giyer.
     # Sadece metin taşlarından, nadiren düşer (taşın seviyesi zırhın seviyesi ile +14 arasındaysa).
     # Yükseltmenin her basamağı üç renk yapraktan 5'er tane ister ('leaves').
-    SPECIAL_ARMORS = [('zirh_kemik', 'Kemik Hayalet Göğüslüğü', 30, '#d8d4c8'), ('zirh_paladin', 'Gök Paladin Zırhı', 45, '#5aa0e0'),
+    SPECIAL_ARMORS = [('zirh_kemik', 'Kemik Hayalet Zırhı', 30, '#d8d4c8'), ('zirh_paladin', 'Gök Paladin Zırhı', 45, '#5aa0e0'),
                       ('zirh_altin_pul', 'Altın Pullu Zırh', 60, '#e8b54a'), ('zirh_kizil_pul', 'Kızıl Pullu Savaş Zırhı', 75, '#c0392b'),
                       ('zirh_agir_plaka', 'Ağır Plaka Zırh', 90, '#c9ccd2'),
                       # yüksek seviye tam takımlar (miğferli): Kara Taht / Ejder Vadisi metinlerinden
@@ -356,7 +361,7 @@ def build_items():
                       ('zirh_fang', 'Gölge Diş Zırhı', 75, '#8f8fc8'), ('zirh_nobetci', 'Kızıl Nöbetçi Zırhı', 80, '#8a2a34'), ('zirh_simsek', 'Mor Şimşek Zırhı', 85, '#8a4dff'),
                       ('zirh_azur', 'Mavi Alev Zırhı', 90, '#2f8dff'), ('zirh_lav', 'Lav Lordu Zırhı', 95, '#ff6a1f'),
                       ('zirh_hacli', 'Kara Haçlı Paltosu', 78, '#5a4a30'), ('zirh_buyucu', 'Gök Büyücüsü Pelerini', 83, '#2fa8e0'), ('zirh_kizilhac', 'Kızıl Haçlı Zırhı', 88, '#d8304a'), ('zirh_kanli', 'Kan Şövalyesi Zırhı', 98, '#c0201f'), ('zirh_alev', 'Alev Savaşçısı Zırhı', 93, '#ff5a2a'),
-                      ('zirh_samuray', 'Kara Samuray Zırhı', 97, '#5a5cff'), ('zirh_gece', 'Kızıl Gece Elbisesi', 86, '#a01020'), ('zirh_ikiz', 'İkiz Ruh Zırhı', 99, '#c02a5a')]
+                      ('zirh_samuray', 'Kara Samuray Zırhı', 97, '#5a5cff'), ('zirh_gece', 'Kızıl Gece Kıyafeti', 86, '#a01020'), ('zirh_ikiz', 'İkiz Ruh Zırhı', 99, '#c02a5a')]
     for key, name, lv, color in SPECIAL_ARMORS:
         i = (lv - 1) / 7.0   # bu seviyedeki sıradan zırh kademesi
         items[key] = {'name': name, 'slot': 'armor', 'lv': lv, 'rarity': 2, 'color': color, 'price': lv * 20000, 'model': key,   # fiyat sadece NPC'ye satış için (dükkânda yok)
@@ -538,7 +543,11 @@ def build_items():
         for a, b in zip(keys, keys[1:]):
             items[a]['evolve'] = b; items[b]['evolved'] = True
         items[keys[-1]].pop('evolve', None)
-    chain(['armor0_L', 'armor9', 'armor3_L', 'zirh_kemik', 'armor6_L', 'armor12'])
+    # 9.415: zincirin sonuna iki zırh; her basamağın erkek ve kadın görünüşü ayrı
+    for k_, name_, lv_, df_, hp_, c_ in (('zirh_obsidyen', 'Dikenli Obsidyen Zırhı', 95, 235, 900, '#d0307a'), ('zirh_karasovalye', 'Kara Ruh Zırhı', 99, 290, 1100, '#7a4dff')):
+        items[k_] = {'name': name_, 'slot': 'armor', 'lv': lv_, 'rarity': 3, 'color': c_, 'price': lv_ * 25000, 'model': k_, 'def': df_, 'hp': hp_, 'leaves': 5,
+                     'desc': "Bütün sınıflar giyer; erkek ve kadın karakterde görünüşü ayrıdır. Sadece evrimle elde edilir. Her yükseltme 5'er Mor, Mavi ve Kırmızı Yaprak ister."}
+    chain(['armor0_L', 'armor9', 'armor3_L', 'zirh_kemik', 'armor6_L', 'armor12', 'zirh_obsidyen', 'zirh_karasovalye'])
     # 9.401: kullanıcının Kor takımı (Molten Aegis, Emberhorn Helm) kalkan ve miğfer zincirinin sonu
     items['kor_kalkan'] = {'name': 'Kor Kalkanı', 'slot': 'shield', 'lv': 100, 'rarity': 3, 'color': '#ff5a2a', 'price': 2500000, 'model': 'kor_kalkan', 'def': 145, 'hp': 360, 'leaves': 5}
     items['kor_migfer'] = {'name': 'Kor Boynuzlu Miğfer', 'slot': 'helmet', 'lv': 100, 'rarity': 3, 'color': '#ff5a2a', 'price': 2500000, 'model': 'kor_migfer', 'def': 125, 'leaves': 5}
@@ -575,6 +584,11 @@ def build_items():
         if k.startswith('h_'): v['model'] = 'kask'
         if k.startswith('a_'): v['model'] = {'a_cloth': 'demir_zirh', 'a_leather': 'yelek', 'a_iron': 'yelek', 'a_crimson': 'gogusluk', 'a_gold': 'celik_zirh'}.get(k, 'yelek')
         items[k] = v
+    for v in items.values():
+        m = v.get('model')
+        if v.get('slot') != 'armor' or not m: continue
+        if m in ZIRH_ERKEK: v['modelK'] = m; v['model'] = ZIRH_ERKEK[m]
+        elif m in ZIRH_KADIN: v['modelK'] = ZIRH_KADIN[m]
     return items
 
 

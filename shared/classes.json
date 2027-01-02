@@ -19,7 +19,8 @@
     "crit": 0.25,
     "speed": 1.12,
     "color": "#2c3e50",
-    "startWeapon": "sword0"
+    "startWeapon": "sword0",
+    "kadin": true
   },
   "sura": {
     "name": "Lanetli",
@@ -41,7 +42,8 @@
     "def": 3,
     "color": "#d4a514",
     "startWeapon": "staff0",
-    "retired": true
+    "retired": true,
+    "kadin": true
   },
   "okcu": {
     "name": "Ejder Fatihi",
@@ -53,7 +55,8 @@
     "range": 12,
     "color": "#c0183e",
     "startWeapon": "sword0",
-    "retired": true
+    "retired": true,
+    "kadin": true
   },
   "elf": {
     "name": "Solgun Elf Suikastçısı",
@@ -66,7 +69,8 @@
     "speed": 1.14,
     "color": "#7a2cff",
     "startWeapon": "sword0",
-    "retired": true
+    "retired": true,
+    "kadin": true
   },
   "imparatorice": {
     "name": "Uçurum İmparatoriçesi",
@@ -77,7 +81,8 @@
     "def": 3,
     "color": "#2fb89a",
     "startWeapon": "staff0",
-    "base": "saman"
+    "base": "saman",
+    "kadin": true
   },
   "iblis": {
     "name": "Cehennem Ejder İblisi",
@@ -103,7 +108,8 @@
     "speed": 1.12,
     "color": "#c0185a",
     "startWeapon": "sword0",
-    "base": "ninja"
+    "base": "ninja",
+    "kadin": true
   },
   "paladin": {
     "name": "Paladin",
@@ -114,7 +120,8 @@
     "def": 6.5,
     "color": "#e8c25a",
     "startWeapon": "sword0",
-    "base": "savasci"
+    "base": "savasci",
+    "kadin": true
   },
   "diken_kralice": {
     "name": "Diken Kraliçesi",
@@ -125,7 +132,8 @@
     "def": 3,
     "color": "#ff2a55",
     "startWeapon": "staff0",
-    "base": "saman"
+    "base": "saman",
+    "kadin": true
   },
   "elf_golge": {
     "name": "Gölge Elfi",
@@ -138,7 +146,8 @@
     "speed": 1.12,
     "color": "#c9b27a",
     "startWeapon": "sword0",
-    "base": "ninja"
+    "base": "ninja",
+    "kadin": true
   },
   "nurcan": {
     "name": "Nurcan",
@@ -149,7 +158,8 @@
     "def": 4,
     "color": "#d00828",
     "startWeapon": "sword0",
-    "base": "sura"
+    "base": "sura",
+    "kadin": true
   },
   "orman_ecesi": {
     "name": "Fırtına Ecesi",
@@ -160,7 +170,8 @@
     "def": 4,
     "color": "#9a5cff",
     "startWeapon": "sword0",
-    "base": "sura"
+    "base": "sura",
+    "kadin": true
   },
   "ay_buyucusu": {
     "name": "Ay Kılıççısı",
@@ -171,7 +182,8 @@
     "def": 3.8,
     "color": "#8fb8ff",
     "startWeapon": "sword0",
-    "base": "sura"
+    "base": "sura",
+    "kadin": true
   },
   "gok_muhafizi": {
     "name": "Gök Muhafızı",

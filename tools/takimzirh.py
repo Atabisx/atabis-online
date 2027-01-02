@@ -16,11 +16,27 @@ C = {
 }
 C['ejderplaka'] = dict(hips=(0, .84, 0), neck=(0, 1.37, 0), kol=ay((.30, 1.47, -.03), (.44, 1.05, -.03), (.68, .86, .05)), bacak=ay((.19, 1.0, 0), (.19, .60, 0), (.19, .12, -.06)), glow=.25)   # parça parça duran takım
 C['kemik'] = dict(hips=(0, .62, 0), neck=(0, 1.78, -.02), kol=ay((.5, 1.5, 0), (.6, 1, 0), (.7, .5, 0)), bacak=ay((.1, .5, 0), (.1, .3, 0), (.1, .1, 0)), glow=.2, govde=(.44, .40))   # yalnız göğüslük: (yarı en, derinlik)
+C['karasovalye'] = dict(hips=(0, 1.0, .0), neck=(0, 1.60, -.02), kol=ay((.22, 1.50, -.02), (.315, 1.22, -.02), (.37, .99, .06)), bacak=ay((.11, .95, .0), (.16, .55, .0), (.235, .13, -.04)), kafa=(1.585, .125, .02), pelerin=-.135, egik=0, long=1, glow=.3)   # Dark Armor Knight
+# Obsidian Warlord: parçalar dosyada dağınık; etiket -> (kemik, yana kaydırma) ve her parçanın kendi ekseni
+C['obsidyen'] = dict(hips=(-.045, .93, .0), neck=(-.045, 1.53, -.02), kol=([(.23, 1.50, .05), (.30, 1.25, .05), (.30, .93, .1)], [(-.31, 1.48, -.09), (-.385, 1.24, -.09), (-.44, .93, 0)]), bacak=([(.52, .62, 0), (.52, .62, 0), (.52, .16, 0)], [(.26, .62, 0), (.26, .62, 0), (.26, .16, 0)]), long=0, glow=.35,
+  parca={3: 'torso', 5: 'armL', 2: 'armR', 6: 'foreL', 1: 'foreR', 0: 'skirt', 7: 'legL', 4: 'legR'})
 ad = sys.argv[1]; c = C[ad]; src = sys.argv[2] if len(sys.argv) > 2 else f'client/models/items/zirh_{ad}.glb'
-j, im, P, N, U, T = M.read(src); P = P.astype(float)
+j, im, P, N, U, T = M.read(src); P = P.astype(float); N = N.copy()
 Q, inv = np.unique(P, axis=0, return_inverse=True); inv = inv.ravel(); w = inv[T]; e = np.concatenate([w[:, :2], w[:, 1:], w[:, [2, 0]]]); n = len(Q); G = coo_matrix((np.ones(len(e) * 2), (np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 0]])), shape=(n, n)).tocsr(); G.data[:] = 1
 x, y, z = Q.T; ix = {k: i for i, k in enumerate(SEG)}; hy = c['hips'][1]
-if 'govde' in c: W = np.zeros((n, len(SEG))); W[:, 0] = 1; W[y < c['hips'][1] - .12] = np.eye(len(SEG))[ix['yok']]
+if 'parca' in c:
+    l = connected_components(G, False)[1]; W = np.zeros((n, len(SEG))); c['kol'] = [list(k) for k in c['kol']]; c['bacak'] = [list(k) for k in c['bacak']]; dil = lambda m, a, b: Q[m & (y > a) & (y < b)].mean(0)
+    for k, nm in c['parca'].items():
+        m = l == k; yon = nm[-1]; i = 0 if yon == 'L' else 1; W[m, ix[nm]] = 1; v = m[inv]
+        if nm == 'skirt': o = np.array([*[(Q[m & (y > .60)][:, a].min() + Q[m & (y > .60)][:, a].max()) / 2 for a in (0,)], .69, (Q[m & (y > .60)][:, 2].min() + Q[m & (y > .60)][:, 2].max()) / 2]); h = np.array([c['hips'][0], .99, .01]); P[v] = (P[v] - o) * [1.0, 1, 1.0] + h
+        if nm[:4] == 'fore':
+            t = y[m].max(); a, b = dil(m, t - .16, t - .04), dil(m, t - .30, t - .25); c['kol'][i] = [c['kol'][i][0], c['kol'][i][1], tuple(b)]; c.setdefault('kol2', [0, 0])[i] = (tuple(a), tuple(b)); d = (b - a) / np.linalg.norm(b - a); W[m & ((Q - b) @ d > .0)] = np.eye(len(SEG))[ix['yok']]
+        if nm[:3] == 'leg':   # çizme: burnu öne çevrilir
+            a, b = dil(m, .50, .62), dil(m, .20, .27); q = Q[m & (y < .12)] - b; r = np.hypot(q[:, 0], q[:, 2]); u = q[r > np.percentile(r, 90)].mean(0); th = np.arctan2(u[0], u[2]); R = np.array([[np.cos(th), 0, -np.sin(th)], [0, 1, 0], [np.sin(th), 0, np.cos(th)]]); don = lambda q: (q - b) @ R.T + b
+            P[v] = don(P[v]); N[v] = (N[v].astype(float) @ R.T).round().clip(-127, 127).astype(N.dtype); a = don(a[None])[0]; c['bacak'][i] = [(a[0], 1.0, a[2]), (a[0], .62, a[2]), (b[0], .17, b[2])]; f = np.clip((.22 - y) / .07, 0, 1); W[m, ix['leg' + yon]] = (1 - f)[m]; W[m, ix['foot' + yon]] = f[m]
+    c['bacak'] = [[tuple(float(t) for t in q) for q in B] for B in c['bacak']]; c['kol2'] = [[tuple(float(t) for t in q) for q in B] for B in c['kol2']]
+    bag = W[:, ix['torso']] > 0; f = np.clip((1.0 - y) / .12, 0, 1); W[bag, 0] = 1 - f[bag]; W[bag, ix['skirt']] = f[bag]   # kemer plakaları etekle oynar
+elif 'govde' in c: W = np.zeros((n, len(SEG))); W[:, 0] = 1; W[y < c['hips'][1] - .12] = np.eye(len(SEG))[ix['yok']]
 elif ad == 'ejderplaka':   # miğfer, göğüs, kemer, omuzluk, kolluk, dizlik ayrı ayrı: her parça kendi kemiğine
     c['kol'] = ay((.30, 1.47, -.03), (.42, 1.10, -.03)); c['kol2'] = ay((.55, 1.16, -.03), (.68, .86, .05)); P[:, 0] += .19; Q[:, 0] += .19; x = Q[:, 0]; W = np.zeros((n, len(SEG))); l = connected_components(G, False)[1]; say = np.bincount(l); O = np.stack([np.bincount(l, Q[:, i]) / say for i in range(3)], 1)[l]; yk = np.zeros(n)
     for S, s in (('L', 1), ('R', -1)):
@@ -41,7 +57,7 @@ else:
     L = D.argmin(1)
     mid = c['hips'][0]; et = (np.abs(x - mid) < .065) & (y < hy - .04) & (y > .48) & ((L == ix['upL']) | (L == ix['upR']) | (L == 0)) & (np.abs(z - c['hips'][2]) > .07); L[et] = ix['skirt']   # önlük ve arka etek
     kd = np.minimum(D[:, [ix[k] for k in ('armL', 'foreL')]].min(1), D[:, [ix[k] for k in ('armR', 'foreR')]].min(1))
-    if 'pelerin' in c: L[(y > .175) & (y < 1.3) & (kd > 1.15) & ((z < c['pelerin'] + .45 * np.clip(x, 0, 1)) | (np.abs(x) > .265) & (y < .85))] = ix['skirt']   # beden hafif dönük: pelerin düzlemi de eğik
+    if 'pelerin' in c: L[(y > .175) & (y < 1.3) & (kd > 1.15) & ((z < c['pelerin'] + c.get('egik', .45) * np.clip(x, 0, 1)) | (np.abs(x) > .265) & (y < .85))] = ix['skirt']   # beden hafif dönük: pelerin düzlemi de eğik
     for _ in range(2):   # tek tük yanlış etiketler komşulara uyar
         O = np.eye(len(SEG))[L]; L = (G @ O + .5 * O).argmax(1)
     W = np.eye(len(SEG))[L]; dg = np.asarray(G.sum(1)).ravel().clip(1)[:, None]
