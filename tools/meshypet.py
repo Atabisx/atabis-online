@@ -8,6 +8,7 @@ ap = argparse.ArgumentParser(); ap.add_argument('src'); ap.add_argument('dst'); 
 ap.add_argument('--yaw', type=float, default=0); ap.add_argument('--tex', type=int, default=2048); ap.add_argument('--tex2', type=int, default=1024)
 ap.add_argument('--roll', type=float, default=0, help='z ekseninde çevirme (kılıcı dikleştirmek için)')
 ap.add_argument('--efekt', action='store_true', help='beceri efekti modeli: yalnız renk dokusu kalır')
+ap.add_argument('--boy', type=float, default=0, help='yüksekliği buna ölçekle')
 a = ap.parse_args()
 b = open(a.src, 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; j = json.loads(b[20:20 + n]); o = 28 + n
 def acc(i, k):
@@ -26,6 +27,7 @@ with tempfile.TemporaryDirectory() as td:
     T = np.fromfile(td + '/o', 'i4')[1:].reshape(-1, 3)
 used, T = np.unique(T, return_inverse=True); T = T.reshape(-1, 3); k = fi[used]; P, U, N = P[k].astype(np.float64), U[k], N[k].astype(np.float64)
 y = np.radians(a.yaw); R = np.array([[np.cos(y), 0, np.sin(y)], [0, 1, 0], [-np.sin(y), 0, np.cos(y)]]); q = np.radians(a.roll); R = np.array([[np.cos(q), -np.sin(q), 0], [np.sin(q), np.cos(q), 0], [0, 0, 1]]) @ R; P = P @ R.T; N = N @ R.T
+if a.boy: P = P * (a.boy / np.ptp(P[:, 1]))
 lo, hi = P.min(0), P.max(0); P -= [(lo[0] + hi[0]) / 2, lo[1], (lo[2] + hi[2]) / 2]   # ayaklar y=0
 BIN = bytearray(); views = []; accs = []
 def view(d, target=None, stride=None):

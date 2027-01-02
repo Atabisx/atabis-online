@@ -2680,6 +2680,11 @@ Sunucu etkinliği: geri sayım → meteor düşüşü → parçalanma → krater
 - **Nurcan** (`nurcan`, taban sınıf `sura`; Dark Thorn Queen Ultra). `tools/charmeshy.py` + `tools/rig/nurcan.json`: `_rad`/`_kol` dikenli kollukları kola bağlar, `_duz` adım atmış bacakları eteğinden ayırıp dik duruşa çevirir, `_etek` eteğin bacağı izleme payıdır. Başlangıç silahı **Diken Tacı Kılıcı** `nurcan_kilic` (Kan Yası modeli). Zırhlar görünüşünü değiştirmez (`noParts`).
 - Kendi dört becerisi: **Diken Yolu** `r_diken` (kanama), **Dikenli Kırbaç** `r_kirbac` (kendine çeker), **Kanlı Gül** `r_gul` (hapseder, %14 can emer), **Kraliçenin Bahçesi** `r_bahce`. Sarmaşık ve güller kodla çizilir (`fx.js` `vineGeo`, `roseGeo`).
 
+### 9.416 Dokuz yeni zırh modeli, yedi yeni zırh
+- Erkek: Thornshadow Knight (`zirh_dikengolge`), Corrupted Knight (`lanetli`), Ice Knight (`buz`), Abyssal Horned Warlord (`ucurum`), Crimson Void Knight (`kizilbosluk`), Eclipse Paladin (`tutulma`), Ancient Cosmic Emperor (`kozmik`). Kadın (göğüs bölümü olan): Isis Guardian (`isis`), Crimson Valkyrie (`valkur`).
+- Yedi eşya, Sv. 76-99 metin taşlarından nadiren düşer; kadın görünüşü `gen_data.py` ZIRH_KADIN'da (Güneş Tutulması ve Kozmik: Isis; Kızıl Boşluk ve Uçurum: Valkyrie).
+- `tools/takimzirh.py`: eklem derinliği kendiliğinden ölçülür, `pelerin` eğimli düzlem, `etAlt`, `sal`, `bel`, `onEtek`. `tools/meshyfbx.py`: Meshy FBX paketi -> ham GLB. `tools/meshypet.py --boy`.
+
 ### 9.415 Kadın ve erkek zırhları ayrı, üç yeni zırh
 - Zırh eşyası tek, görünüşü giyene göre: `items.json` `model` erkek, `modelK` kadın (`gen_data.py` ZIRH_KADIN / ZIRH_ERKEK); cinsiyet `classes.json` `kadin`. Göğüs bölümü olan modeller kadınlarda. `game.js` `cinsEsya` görünüşü ve simgeyi seçer.
 - Zırh zinciri 8 basamak: sonuna **Dikenli Obsidyen Zırhı** (erkek Obsidian Warlord, kadın Dreadthorn) ve **Kara Ruh Zırhı** (erkek Dark Armor Knight, kadın İkiz Ruh). Sitede iki ayrı sıra.

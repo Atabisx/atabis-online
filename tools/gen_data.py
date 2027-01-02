@@ -84,7 +84,7 @@ def armor_model(i):
 
 
 # 9.415: zırhın görünüşü giyenin cinsiyetine göre (classes.json 'kadin'): 'model' erkek, 'modelK' kadın. Göğüs bölümü olan modeller kadınlarındır. Eşya ve güç aynıdır.
-ZIRH_KADIN = {'zirh_hacli': 'zirh_nobetci', 'zirh_simsek': 'zirh_fang', 'zirh_alev': 'zirh_kizilhac', 'zirh_ejderplaka': 'zirh_yildiz', 'zirh_samuray': 'zirh_kanli', 'zirh_kemik': 'zirh_gece', 'zirh_obsidyen': 'zirh_dikenli', 'zirh_karasovalye': 'zirh_ikiz',
+ZIRH_KADIN = {'zirh_hacli': 'zirh_nobetci', 'zirh_simsek': 'zirh_fang', 'zirh_alev': 'zirh_kizilhac', 'zirh_ejderplaka': 'zirh_yildiz', 'zirh_samuray': 'zirh_kanli', 'zirh_kemik': 'zirh_gece', 'zirh_obsidyen': 'zirh_dikenli', 'zirh_karasovalye': 'zirh_ikiz', 'zirh_tutulma': 'zirh_isis', 'zirh_kizilbosluk': 'zirh_valkur', 'zirh_dikengolge': 'zirh_dikenli', 'zirh_lanetli': 'zirh_kanli', 'zirh_buz': 'zirh_yildiz', 'zirh_ucurum': 'zirh_valkur', 'zirh_kozmik': 'zirh_isis',
               'zirh_paladin': 'zirh_yildiz', 'zirh_altin_pul': 'zirh_kanli', 'zirh_agir_plaka': 'zirh_kizilhac', 'zirh_auric': 'zirh_kanli', 'zirh_altin_paladin': 'zirh_kizilhac', 'zirh_azur': 'zirh_yildiz', 'zirh_lav': 'zirh_kizil_pul', 'zirh_buyucu': 'zirh_fang', 'zirh_ejderderi': 'zirh_fang'}
 ZIRH_ERKEK = {'zirh_kizil_pul': 'zirh_lav', 'zirh_yildiz': 'zirh_azur', 'zirh_fang': 'zirh_simsek', 'zirh_nobetci': 'zirh_hacli', 'zirh_kizilhac': 'zirh_alev', 'zirh_kanli': 'zirh_samuray', 'zirh_gece': 'zirh_hacli', 'zirh_ikiz': 'zirh_karasovalye', 'zirh_dikenli': 'zirh_obsidyen'}
 
@@ -361,7 +361,10 @@ def build_items():
                       ('zirh_fang', 'Gölge Diş Zırhı', 75, '#8f8fc8'), ('zirh_nobetci', 'Kızıl Nöbetçi Zırhı', 80, '#8a2a34'), ('zirh_simsek', 'Mor Şimşek Zırhı', 85, '#8a4dff'),
                       ('zirh_azur', 'Mavi Alev Zırhı', 90, '#2f8dff'), ('zirh_lav', 'Lav Lordu Zırhı', 95, '#ff6a1f'),
                       ('zirh_hacli', 'Kara Haçlı Paltosu', 78, '#5a4a30'), ('zirh_buyucu', 'Gök Büyücüsü Pelerini', 83, '#2fa8e0'), ('zirh_kizilhac', 'Kızıl Haçlı Zırhı', 88, '#d8304a'), ('zirh_kanli', 'Kan Şövalyesi Zırhı', 98, '#c0201f'), ('zirh_alev', 'Alev Savaşçısı Zırhı', 93, '#ff5a2a'),
-                      ('zirh_samuray', 'Kara Samuray Zırhı', 97, '#5a5cff'), ('zirh_gece', 'Kızıl Gece Kıyafeti', 86, '#a01020'), ('zirh_ikiz', 'İkiz Ruh Zırhı', 99, '#c02a5a')]
+                      ('zirh_samuray', 'Kara Samuray Zırhı', 97, '#5a5cff'), ('zirh_gece', 'Kızıl Gece Kıyafeti', 86, '#a01020'), ('zirh_ikiz', 'İkiz Ruh Zırhı', 99, '#c02a5a'),
+                      # 9.416: dokuz model, yedi zırh (erkek + kadın görünüşü ZIRH_KADIN'da)
+                      ('zirh_dikengolge', 'Diken Gölgesi Zırhı', 76, '#6a6f78'), ('zirh_lanetli', 'Lanetli Şövalye Zırhı', 80, '#c8863a'), ('zirh_buz', 'Buz Şövalyesi Zırhı', 84, '#7fc4ff'), ('zirh_ucurum', 'Uçurum Beyi Zırhı', 89, '#c8ccd8'),
+                      ('zirh_kizilbosluk', 'Kızıl Boşluk Zırhı', 92, '#e0304a'), ('zirh_tutulma', 'Güneş Tutulması Zırhı', 95, '#f0dca0'), ('zirh_kozmik', 'Kozmik İmparator Zırhı', 99, '#ff9a2a')]
     for key, name, lv, color in SPECIAL_ARMORS:
         i = (lv - 1) / 7.0   # bu seviyedeki sıradan zırh kademesi
         items[key] = {'name': name, 'slot': 'armor', 'lv': lv, 'rarity': 2, 'color': color, 'price': lv * 20000, 'model': key,   # fiyat sadece NPC'ye satış için (dükkânda yok)
