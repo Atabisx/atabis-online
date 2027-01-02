@@ -19,6 +19,7 @@ import * as sfx from './audio.js';
 import * as fx from './fx.js';
 import { SANAT, sanatHareket, sanatHazirla, sanatIsik } from './beceri/index.js';
 import { ikiElle } from './entities/ikiel.js';
+import { sirtOnce, sirtGuncelle, savasta } from './entities/sirt.js';
 import { initKardan } from './kardan.js';
 import { initMeteor } from './meteor.js';
 import { startStoneDeath } from './stonedeath.js';
@@ -4047,6 +4048,7 @@ function attack() {
   }
   for (const foe of foesList()) { const fp = foe.group.position, d = Math.hypot(fp.x - pos.x, fp.z - pos.z); if (d < bestD) { best = fp; bestD = d; } }
   if (best) me.ry = Math.atan2(best.x - pos.x, best.z - pos.z) + FACE_OFFSET;
+  savasta(players[myId]);   // kılıç, vuruş gelmeden çekilmeye başlar
   socket.emit('attack');
 }
 // beceri kullan: önce en yakın hedefe dön
@@ -4071,6 +4073,7 @@ function useSkill(key) {
     if (!best) { toast('Hedef yok.'); return; }   // Metin2 gibi: hedefsiz beceri çıkmaz
     me.ry = Math.atan2(best.x - pos.x, best.z - pos.z) + FACE_OFFSET;
   }
+  savasta(me);
   socket.emit('skill', { key, f: me.ry - FACE_OFFSET });
   if (me.mounted && me.horse && me.horse.mountPlay) me.horse.mountPlay(Math.random() < 0.5 ? 'fire' : 'roar');
 }
@@ -4650,6 +4653,7 @@ export function startGame(sock, opts = {}) {
     if (by === myId && !miss && dmg > 0) meterHit(dmg, crit);
     if (kind === 'player') {
       const p = players[id]; if (!p) return;
+      savasta(p);
       const pos = p.group.position;
       if (p.label.hp && max) p.label.hp.style.width = Math.max(0, 100 * hp / max) + '%';
       floatText(miss ? 'ISKA' : (crit ? 'KRİTİK ' : '') + '-' + fmtK(dmg), pos.x, 2.6, pos.z, crit);
@@ -4702,6 +4706,7 @@ export function startGame(sock, opts = {}) {
     setTimeout(() => mobImpact(m, target, dmg, miss), m ? (fs ? 680 : 200) : 0);
   });
   const mobImpact = (m, target, dmg, miss) => {
+    savasta(players[target]);
     if (miss) { const p = players[target]; if (p) floatText('ISKA', p.group.position.x, 2.4, p.group.position.z, false); return; }
     if (target === myId) sfx.hurt(); else if (m) sfx.mobAttack(m.v.root.position);
     const p = players[target];
@@ -5649,7 +5654,9 @@ function loop() {
     applySwing(p);
     applyCast(p, dt);
     applyIdlePose(p, dt, clock.elapsedTime);
-    if (p.ikiel && p.wMesh && nearMe(p, 45)) ikiElle(p, dt, clock.elapsedTime, FACE_OFFSET, p.ikiel);   // kargı ve teber: iki elle, başı yerde
+    const silahElde = sirtOnce(p);
+    if (silahElde && p.ikiel && p.wMesh && nearMe(p, 45)) ikiElle(p, dt, clock.elapsedTime, FACE_OFFSET, p.ikiel);   // kargı ve teber: iki elle, başı yerde
+    if (!p.npc && !String(p.id).startsWith('lobby')) { const wd = ITEMS[p.look && p.look.weapon]; sirtGuncelle(p, dt, FACE_OFFSET, wd, wd && ITEM_MODELS[wd.model], nearMe(p, 40)); }   // savaş yokken silah sırtta; karakter seçme ekranında elde kalır
     updateCapes(p, clock.elapsedTime);
     updateAuras(p, dt, clock.elapsedTime);
     if (kardan && p.look && p.look.iceW) kardan.iceWeapon(p, dt, clock.elapsedTime);

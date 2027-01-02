@@ -9,7 +9,7 @@ function yonelt(bone, child, yon) {
   q.setFromUnitVectors(b.normalize(), yon); bone.parent.getWorldQuaternion(q2); bone.quaternion.premultiply(q2.clone().invert().multiply(q).multiply(q2)); bone.updateMatrixWorld(true);
 }
 // iki kemikli kol: bilek hedefe gider, dirsek verilen yöne bükülür
-function kol(ust, alt, el, hedef, dirsek) {
+export function kol(ust, alt, el, hedef, dirsek) {
   const S = V(), E = V(), W = V(); ust.getWorldPosition(S); alt.getWorldPosition(E); el.getWorldPosition(W);
   const l1 = S.distanceTo(E), l2 = E.distanceTo(W), y = V().subVectors(hedef, S), D = Math.min(y.length(), (l1 + l2) * 0.995); y.normalize();
   const k = Math.max(-1, Math.min(1, (l1 * l1 + D * D - l2 * l2) / (2 * l1 * D))), yan = V().copy(dirsek).addScaledVector(y, -dirsek.dot(y)).normalize();
@@ -28,7 +28,7 @@ export function ikiElle(p, dt, T, FACE, spec) {
   const w = p.wMesh, B = p.bones, el = bul(p, 'RightHand'); if (!w || !w.parent || !B || !B.arm || !B.fore || !el) return;
   if (!w.userData.q0) w.userData.q0 = w.quaternion.clone();
   const binek = !!p.mounted, bos = !p.dead && !binek && !p.rod && !(p.swingT > 0) && !(p.atkT > 0) && !(p.castT > 0) && !p.move;
-  p.ikiK = (p.ikiK || 0) + ((bos ? 1 : 0) - (p.ikiK || 0)) * Math.min(1, dt * (bos ? 9 : 26)); p.kosK = (p.kosK || 0) + ((p.moving ? 1 : 0) - (p.kosK || 0)) * Math.min(1, dt * 8);
+  p.ikiK = (p.ikiK || 0) + ((bos ? 1 : 0) - (p.ikiK || 0)) * Math.min(1, dt * (bos ? 9 : 16)); p.kosK = (p.kosK || 0) + ((p.moving ? 1 : 0) - (p.kosK || 0)) * Math.min(1, dt * 8);
   w.quaternion.copy(w.userData.q0); const an = p.group.rotation.y - FACE, k = p.ikiK, K = p.kosK; f.set(Math.sin(an), 0, Math.cos(an)); r.crossVectors(f, u); p.model.updateMatrixWorld(true);
   if (k > 0.01) {
     const Y = p.group.getWorldPosition(V()).y, om = B.arm.getWorldPosition(V()), oL = B.armL.getWorldPosition(V()), s = Math.max(0.75, Math.min(1.5, (om.y + oL.y) / 2 - Y)) / 1.42, uc = spec.len * (1 - spec.grip) - 0.04;
@@ -40,7 +40,7 @@ export function ikiElle(p, dt, T, FACE, spec) {
     if (k < 1) { B.arm.quaternion.copy(qa.slerp(B.arm.quaternion, k)); B.fore.quaternion.copy(qb.slerp(B.fore.quaternion, k)); B.arm.updateMatrixWorld(true); }
     x.copy(u).multiplyScalar(-1).addScaledVector(d, d.y).normalize(); z.crossVectors(x, d); m.makeBasis(x, d, z); q.setFromRotationMatrix(m); w.parent.getWorldQuaternion(q2);   // ağız yere bakar
     w.quaternion.copy(qw.slerp(q2.invert().multiply(q), k));
-    w.updateWorldMatrix(true, false); w.getWorldPosition(o); const fazla = (o.y + d.y * uc * w.getWorldScale(c).y) - (Y + yer); if (Math.abs(fazla) > 0.02 && k > 0.9) { const s2 = Math.max(-0.95, Math.min(0.95, (o.y - Y - yer) / (uc * c.y))), c2 = Math.sqrt(1 - s2 * s2); d.copy(u).multiplyScalar(-s2).addScaledVector(r, c2 * Math.sin(th)).addScaledVector(f, c2 * Math.cos(th)); x.copy(u).multiplyScalar(-1).addScaledVector(d, d.y).normalize(); z.crossVectors(x, d); m.makeBasis(x, d, z); q.setFromRotationMatrix(m); w.parent.getWorldQuaternion(q2); w.quaternion.copy(q2.invert().multiply(q)); }   // kol yetişmediyse baş yine yere iner
+    w.updateWorldMatrix(true, false); w.getWorldPosition(o); const fazla = (o.y + d.y * uc * w.getWorldScale(c).y) - (Y + yer); if (k > 0.3) { const s2 = Math.max(-0.95, Math.min(0.95, (o.y - Y - yer) / (uc * c.y))), c2 = Math.sqrt(1 - s2 * s2); d.copy(u).multiplyScalar(-s2).addScaledVector(r, c2 * Math.sin(th)).addScaledVector(f, c2 * Math.cos(th)); x.copy(u).multiplyScalar(-1).addScaledVector(d, d.y).normalize(); z.crossVectors(x, d); m.makeBasis(x, d, z); q.setFromRotationMatrix(m); w.parent.getWorldQuaternion(q2); const dz = Math.min(1, (k - 0.3) / 0.65) * Math.min(1, Math.abs(fazla) / 0.02); w.quaternion.slerp(q2.invert().multiply(q), dz * dz * (3 - 2 * dz)); }   // kademeli: silah birden sıçramaz. kol yetişmediyse baş yine yere iner
   }
   const vurus = !binek && !p.dead && !p.move && !(p.castT > 0) && (p.swingT > 0 || p.atkT > 0) ? 1 : 0; if (k > 0.01 || vurus) solEl(p, w, spec.sol || 0.44, Math.max(k, vurus));
 }

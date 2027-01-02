@@ -2680,6 +2680,12 @@ Sunucu etkinliği: geri sayım → meteor düşüşü → parçalanma → krater
 - **Nurcan** (`nurcan`, taban sınıf `sura`; Dark Thorn Queen Ultra). `tools/charmeshy.py` + `tools/rig/nurcan.json`: `_rad`/`_kol` dikenli kollukları kola bağlar, `_duz` adım atmış bacakları eteğinden ayırıp dik duruşa çevirir, `_etek` eteğin bacağı izleme payıdır. Başlangıç silahı **Diken Tacı Kılıcı** `nurcan_kilic` (Kan Yası modeli). Zırhlar görünüşünü değiştirmez (`noParts`).
 - Kendi dört becerisi: **Diken Yolu** `r_diken` (kanama), **Dikenli Kırbaç** `r_kirbac` (kendine çeker), **Kanlı Gül** `r_gul` (hapseder, %14 can emer), **Kraliçenin Bahçesi** `r_bahce`. Sarmaşık ve güller kodla çizilir (`fx.js` `vineGeo`, `roseGeo`).
 
+### 9.414 Silah sırtta taşınır
+- `client/js/entities/sirt.js`: savaş yokken silah sırt kemiğine (`Spine2`) bağlıdır; vurunca, beceri kullanınca ya da vurulunca ele geçer, son vuruştan 6 sn sonra sırta döner. Tek silah nesnesi vardır, el ile sırt kemiği arasında taşınır.
+- Sırttaki yer hesaplanır: beden/zırhın sırt yüzeyi ve silahın biçimi ölçülür. Kılıç, balta, çekiç, hançer kabzası sağ omuzda; asa, yay, kargı başı yukarıda; çift silah çapraz. Zırh ya da silah değişince yeniden ölçülür.
+- Çekme 0,42 sn (vuruş gelmişse 0,2), koyma 0,85 sn; yarıda geri dönebilir. Karakter seçme ekranında silah elde kalır.
+- `ikiel.js`: kargının başını yere indiren düzeltme kademeli oldu.
+
 ### 9.413 Giyilen zırh karakterin üstünde değişir
 - Zırh giyilince karakterin kendi kıyafeti kalkar; yüz, saç, taç, boyun ve eller kalır, yerine zırhın gerçek modeli gelir. Çıkarınca kendi kıyafeti döner. 13 karakterin hepsinde (önceden 9'unda `noParts` yüzünden hiç değişmiyordu).
 - **Maske:** `tools/soy.py` her karakter dosyası (chars, chars_hq, chars_lq) için kalacak üçgenleri bulur (`client/models/soy/*.bin`), `client/js/entities/soy.js` uygular. **Karakter modeli yeniden üretilirse `python3 tools/soy.py <karakter>` de çalıştırılmalı**; üçgen sayısı uymazsa kıyafet kaldırılmaz.
