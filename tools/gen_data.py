@@ -1068,7 +1068,7 @@ def build(items):
                  'model': {'file': 'slavica_koy', 'scale': 1, 'x': 25, 'z': 25, 'noSkirt': True}})
     # Taş Ocağı: yaratık yok; normal taşlar kazmayla kırılır, her taştan %7,5 Taş Cilası çıkar. Köydeki ışınlayıcıdan gidilir
     maps.append({'id': len(maps), 'name': 'Taş Ocağı', 'minLevel': 1, 'theme': 'rocky', 'village': False, 'quarry': True,
-                 'tier': 0, 'seed': 5757, 'bounds': [-15, 65], 'spawns': [], 'bosses': [], 'stoneDrops': [], 'stones': 22,
+                 'tier': 0, 'seed': 5757, 'bounds': [-15, 65], 'spawns': [], 'bosses': [], 'stoneDrops': [], 'stones': 22, 'zemin': 'ocak_tas', 'noRoad': True,
                  'spawn': [25, 25], 'portals': [], 'npcList': [{'kind': 'teleport', 'name': 'Işınlayıcı', 'x': 29, 'z': 21}]})
     # Ejder Çukuru: kullanıcının getirdiği iki ejderha (Cehennem Ejderi ve dik duran Karanlık Kraliçe Ejderi) tek haritada boss; Lanetli Metin Harabesi'nden geçit
     boss_drops = [['kutsama', 0.8], ['efsun', 0.7], ['kanat_isik', 0.01], ['pet_kristal_ejder', 0.02]]
@@ -1535,7 +1535,7 @@ if __name__ == '__main__':
                  'bounds': [-42, 92], 'spawns': [], 'bosses': [], 'stoneDrops': [], 'stones': 0, 'spawn': [24.5, 67], 'keepOut': [[-60, -60, 110, 110]],
                  'zindanGiris': [24.5, 44.5], 'portals': [{'to': 0, 'x': 24.5, 'z': 73.5, 'cik': [24.5, 67]}], 'grid': True,
                  'model': {'file': 'golge_kalesi', 'chunks': 'golge_kalesi/manifest.json', 'scale': 60, 'x': 25, 'z': 25, 'noSkirt': True}})
-    maps[0]['portals'].append({'to': maps[-1]['id'], 'x': 25, 'z': -7.5, 'gizli': True, 'cik': [25, -1]})   # Zindan Portalı artık kaleye çıkar
+    # 9.423: köydeki Zindan Portalı kaldırıldı; Gölge Kalesi'ne Zindan Bekçisi ve Menü › Zindan götürür
     # Mor Muhafızlar Hisarı (kullanıcının Citadel of the Violet Wardens modeli): mor rün dairesinde büyük boss
     # tools/mapmeshy.py --scale 50 --grid 5 --seed 0,20 --step 0.45 --clear 2.4 --cell 0.3 --wall --doldur 120 --bridge=0,-16,-27,0,-26,-24,13 --bridge=0,-25,-24,0,-31,-22.5,4
     mobs['gece_lord']['drops'] = mobs['gece_lord']['drops'] + [['kanat_neon_ucurum', 0.003]]   # 9.408
@@ -1544,14 +1544,13 @@ if __name__ == '__main__':
                  'bounds': [-26, 76], 'spawns': [], 'bosses': ['hisar_lord'], 'bossSpots': [[25, 24]], 'hunt': [25, 33, 24], 'stoneDrops': [], 'stones': 0, 'spawn': [25, 52], 'zemin': 'bosluk_kaya',
                  'keepOut': [[-60, -60, 110, 110]], 'portals': [{'to': 0, 'x': 25, 'z': 56}], 'grid': True,
                  'model': {'file': 'mor_hisar', 'chunks': 'mor_hisar/manifest.json', 'scale': 50, 'x': 25, 'z': 25, 'noSkirt': True}})
-    # Dağ Konağı, Atabis Köyü'nde: güney yolunun ucunda, kapısı meydana bakar (hafif sürüm: tools/mapmeshy.py --far 70000 --tex 2048)
-    maps[0]['building'] = {'file': 'dag_konagi_koy', 'base': 28, 'scale': 19, 'x': 24, 'z': 64.5, 'back': True}
-    maps[0]['keepOut'] = [[4, 42.5, 45, 88]]; maps[0]['tpGate'] = [33.5, 42.6, -0.35, -0.94]   # ışınlanma portalı yolu kapatmasın
+    # 9.423: köy açıldı: Dağ Konağı, Japon Kalesi, ışınlanma portalı ve taşı, Zindan Portalı ve bütün ağaçlar kaldırıldı (modelleri duruyor). sade: map.js bunları ve yerlerine gelecek kapıları çizmez
+    maps[0]['sade'] = True
     maps[0]['decor'] = (maps[0].get('decor') or []) + [['kafatasi_ayna', 18.4, -7.2, 0.3], ['kafatasi_ayna', 31.6, -7.2, -0.3]]   # Lanetli Aynalar (Crimson Skull in an Ornate Frame): Zindan Portalı'nın iki yanında
     # Atabis Köyü suru (Obsidian Arcane Gate + Azure Runic Obelisk), dört köşede Kor Feneri Kulesi (Ember Crown), doğu yolunda Çarkçı Atölyesi (Cogsmith's Workshop), surun içi arnavut kaldırımı
     maps[0]['sur'] = True; maps[0]['surZemin'] = 'koy_tas'
     maps[0]['decor'] += [['kor_fener_kulesi', round(25 + sx_ * 62 * 0.7071, 1), round(25 + sz_ * 62 * 0.7071, 1), 0.7854] for sx_ in (-1, 1) for sz_ in (-1, 1)] + [['carkci_atolyesi', 69, 5, 0.0], ['kara_pagoda', 60, 49, 0.0]]
-    maps[0]['dungeonGate'] = [25, -9, 0]; maps[0]['npcList'] = [{'kind': 'dungeon', 'name': 'Zindan Bekçisi', 'x': 27.6, 'z': 0.4}]
+    maps[0]['npcList'] = [{'kind': 'dungeon', 'name': 'Zindan Bekçisi', 'x': 27.6, 'z': 0.4}]
     for name, data in (('items.json', items), ('mobs.json', mobs), ('maps.json', maps), ('skills.json', SKILLS)):
         with open(os.path.join(ROOT, name), 'w', encoding='utf8') as f:
             json.dump(data, f, ensure_ascii=False, separators=(',', ':'))

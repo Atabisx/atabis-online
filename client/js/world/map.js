@@ -574,10 +574,11 @@ function buildVillage(th, rnd) {
   const SH = ['#3d6a4a', '#7a2f2a', '#2f4f7a'], o = (i) => ({ rnd, snow, shutter: SH[i % SH.length] });
   void r; void o;   // meydandaki küçük evler kaldırıldı; yerine iki han var
   // meydanın tam ortasında Türk bayrağı; meydan ve sokaklar süs ipleriyle süslü
-  modelProp('xmas_tree', u(13.6), u(12.4), rnd, 0.6);   // meydandaki tek yılbaşı ağacı
+  const SADE = NO_BUNTING;   // 1. köyde ağaç yok (9.423)
+  if (!SADE) modelProp('xmas_tree', u(13.6), u(12.4), rnd, 0.6);   // meydandaki tek yılbaşı ağacı
   modelProp('kar_kizi', u(14.2), u(11.4), rnd, 3.9);   // ağacın yanında eşarplı kar kızı
   // meydan kalabalık olmasın: tek yılbaşı ağacı merkezde; kızak ve öbür çamlar köyün dış kısmında
-  for (const [n, deg, rad, rot] of [['kizak', 215, 50, -0.5], ['xmas_tree_dec', 100, 52, 0.3], ['xmas_tree_small', 305, 55, 1.2]]) { const a = deg * Math.PI / 180; modelProp(n, 25 + Math.cos(a) * rad, 25 + Math.sin(a) * rad, rnd, rot); }
+  for (const [n, deg, rad, rot] of [['kizak', 215, 50, -0.5], ...(SADE ? [] : [['xmas_tree_dec', 100, 52, 0.3], ['xmas_tree_small', 305, 55, 1.2]])]) { const a = deg * Math.PI / 180; modelProp(n, 25 + Math.cos(a) * rad, 25 + Math.sin(a) * rad, rnd, rot); }
   // meydanın dört köşesinde altın parıltılı çağırıcı dikilitaşları
   for (const [x, z] of [[5.6, 5.6], [14.4, 5.6], [14.6, 14.8], [5.9, 14.6]]) modelProp('s_isik', u(x), u(z), rnd);
   const corners = [[6.7, 6.7], [13.3, 6.7], [13.3, 13.3], [6.7, 13.3]];
@@ -1433,7 +1434,7 @@ function buildJapanese(rnd, def = {}) {
   const P = (n, x, z, rot) => modelProp(n, x, z, rnd, rot);
   const H = Math.PI / 2;
   // dört yolda torii kapısı (kuzey/güney yolu Z boyunca, doğu/batı yolu X boyunca)
-  if (!def.dungeonGate) P('buz_kapi', 25, -16, 0); if (!def.building) P('buz_kapi', 25, 66, Math.PI); P('buz_kapi', 66, 25, -H); P('buz_kapi', -16, 25, H);   // karlı köy kapıları (kullanıcının Frostwood Gate modeli), fenerli yüzleri meydana bakar
+  if (!def.dungeonGate && !def.sade) P('buz_kapi', 25, -16, 0); if (!def.building && !def.sade) P('buz_kapi', 25, 66, Math.PI); P('buz_kapi', 66, 25, -H); P('buz_kapi', -16, 25, H);   // karlı köy kapıları (kullanıcının Frostwood Gate modeli), fenerli yüzleri meydana bakar
   // meydan: bankları ve fenerler
   // bankalar kaldırıldı
   for (const [x, z] of [[21.5, -2], [28.5, -2], ...(def.building ? [[21.5, 43], [28.5, 43]] : [[21.5, 52], [28.5, 52]]), [54, 21.5], [54, 28.5], [-4, 21.5], [-4, 28.5]]) P('j_lamp_1', x, z, 0);
@@ -1449,7 +1450,7 @@ function buildJapanese(rnd, def = {}) {
   for (const [bx, bz] of [[20.0, 5.5], [30.0, 5.5], ...(def.building ? [] : [[20.0, 44.5], [30.0, 44.5]])]) banner(bx, bz, rnd);   // kuzey/güney giriş yollarının iki yanında bayraklar
    // Simyacı açık alanda (güney yol kenarı), arkasında iksir dağıtıcı
   chinaHall(46, 13.3, 0, rnd); chinaHall(46, 36.7, Math.PI, rnd);   // doğuda iki Çin salonu (Zırhçı | Depo, Demirci, Seyis)   // iki büyük ahşap han karşılıklı; avluları doğu yoluna bakar, satıcılar avlularda
-  P('japon_kale', -2, -3, 0.77);   // Japon kalesi: kuzeybatı köşede, köy meydanına bakar
+  if (!def.sade) P('japon_kale', -2, -3, 0.77);   // Japon kalesi: kuzeybatı köşede, köy meydanına bakar
   P('j_shed', 52, -22, -0.4); P('j_straw_1_basket', 44, -14, 0);
   // her yana akçaağaç ve çiçek: yol, meydan, NPC ve kapı çevresi boş bırakılır
   const VR = 58, free = (x, z, m) => {
@@ -2404,7 +2405,8 @@ export function loadMap(scene, def) {
     group.add(mergeStatic(vg));
     if (def.sur && def.villageR) buildSur(def.villageR);
     if (def.villageR) buildJapanese(rnd, def);   // birleştirmeden sonra: modeller asenkron yüklenir
-    if (th.snow) {
+    if (def.sade) { XMAS.mats.length = 0; XMAS.star = null; }   // 1. köy: süslü çam, çalı, banyan yok
+    if (th.snow && !def.sade) {
       XMAS.mats.length = 0; XMAS.star = null;
       const T = [[-3.2, 14.8, 3.4], [22.8, 12.8, 3.4], [13.6, -4.0, 3.4]];   // meydan boş kalsın: süslü çamlar köyün dış kısmında (grid birimi); merkezde tek model ağaç var
       const S = [];
@@ -2463,7 +2465,8 @@ export function loadMap(scene, def) {
   for (const [kind, base] of Object.entries(th.props)) {
     const build = PROP_BUILDERS[kind];
     if (!build || HIDE_PROPS.has(kind)) continue;
-    if (def.id === 0 && kind !== 'snowpine') continue;   // 1. köyün dışında sadece çamlar kalır
+    if (def.quarry && /rock|boulder|mesa|kaya/.test(kind)) continue;   // Taş Ocağı'nda yalnız kullanıcının kırılan taşları
+    if (def.id === 0) continue;   // 1. köyde ve çevresinde ağaç ve süs yok
     const count = Math.round(base * density);
     let placed = 0, tries = 0;
     while (placed < count && tries < count * 20) {
@@ -2524,7 +2527,7 @@ export function loadMap(scene, def) {
   scene.add(group);
   addCustomProps(def, group);
   // Işınlayıcı'nın arkasına kullanıcının ışınlanma taşı (portal kayaları) konur
-  for (const n of npcs) if (n.kind === 'teleport') {
+  for (const n of npcs) if (n.kind === 'teleport' && !def.sade) {
     let dx = n.x - 25, dz = n.z - 25; const dl = Math.hypot(dx, dz) || 1; dx /= dl; dz /= dl;   // meydanın tersi yönünde, NPC'nin arkasında
     loadModel('models/props/isinlanma_tasi.glb').then((src) => {
       const m = src.clone(true), box = new THREE.Box3().setFromObject(m), w = new THREE.Group();
@@ -2534,13 +2537,13 @@ export function loadMap(scene, def) {
     }).catch((e) => console.warn('Işınlanma taşı yüklenemedi', e));
   }
   // Işınlayıcı'nın yanına (taşın karşı yanına) Kristal Boşluk Portalı konur (eski mor halkanın yerine; onun dosyası isinlanma_portali.glb duruyor)
-  for (const n of npcs) if (n.kind === 'teleport' && !def.lake) {   // göl haritasında kapı yok
+  for (const n of npcs) if (n.kind === 'teleport' && !def.lake && !def.sade) {   // göl haritasında kapı yok
     let dx = n.x - 25, dz = n.z - 25; const dl = Math.hypot(dx, dz) || 1; dx /= dl; dz /= dl;
     if (def.tpGate) { const [gx, gz, fx, fz] = def.tpGate; voidPortal(gx, gz, fx, fz); circles.push({ x: gx - fx * 0.9, z: gz - fz * 0.9, r: 1.3 }); continue; }   // portalın yeri haritada belirtilmiş
     voidPortal(n.x - dz * 5.5, n.z + dx * 5.5, -dx, -dz); circles.push({ x: n.x - dz * 5.5 + dx * 0.9, z: n.z + dx * 5.5 + dz * 0.9, r: 1.3 });
   }
   // Işınlanma alanının (NPC + taş + kapı) tam ortasına süzülen sihirli küre konur; kendi animasyonu oynar
-  for (const n of npcs) if (n.kind === 'teleport') {
+  for (const n of npcs) if (n.kind === 'teleport' && !def.sade) {
     let dx = n.x - 25, dz = n.z - 25; const dl = Math.hypot(dx, dz) || 1; dx /= dl; dz /= dl;
     const cx = n.x + (dx * 2.6 - dz * 5.5) / 3, cz = n.z + (dz * 2.6 + dx * 5.5) / 3;
     loadModel('models/props/sihirli_kure.glb').then((src) => {

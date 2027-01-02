@@ -17,6 +17,9 @@ def acc(i, k):
 pr = j['meshes'][0]['primitives'][0]; at = pr['attributes']
 P, U, N, T = acc(at['POSITION'], 3), acc(at['TEXCOORD_0'], 2), acc(at['NORMAL'], 3), acc(pr['indices'], 1).reshape(-1, 3).astype(np.int64)
 up, pid = np.unique(P, axis=0, return_inverse=True); pid = pid.ravel()
+if np.median(np.linalg.norm(N, axis=1)) < .1:   # dosyada normaller sıfır yazılmış (model simsiyah çıkar): yüzeylerden hesaplanır
+    fn = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]).astype(np.float64); vn = np.stack([sum(np.bincount(pid[T[:, c]], fn[:, x], len(up)) for c in range(3)) for x in range(3)], 1)
+    N = (vn / np.maximum(np.linalg.norm(vn, axis=1, keepdims=True), 1e-20))[pid].astype('f4')
 _, fi, w = np.unique(np.column_stack([pid, np.round(U * 65535).astype(np.int64)]), axis=0, return_index=True, return_inverse=True); w = w.ravel()
 with tempfile.TemporaryDirectory() as td:
     exe = td + '/seamqem'

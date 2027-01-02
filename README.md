@@ -2680,6 +2680,11 @@ Sunucu etkinliği: geri sayım → meteor düşüşü → parçalanma → krater
 - **Nurcan** (`nurcan`, taban sınıf `sura`; Dark Thorn Queen Ultra). `tools/charmeshy.py` + `tools/rig/nurcan.json`: `_rad`/`_kol` dikenli kollukları kola bağlar, `_duz` adım atmış bacakları eteğinden ayırıp dik duruşa çevirir, `_etek` eteğin bacağı izleme payıdır. Başlangıç silahı **Diken Tacı Kılıcı** `nurcan_kilic` (Kan Yası modeli). Zırhlar görünüşünü değiştirmez (`noParts`).
 - Kendi dört becerisi: **Diken Yolu** `r_diken` (kanama), **Dikenli Kırbaç** `r_kirbac` (kendine çeker), **Kanlı Gül** `r_gul` (hapseder, %14 can emer), **Kraliçenin Bahçesi** `r_bahce`. Sarmaşık ve güller kodla çizilir (`fx.js` `vineGeo`, `roseGeo`).
 
+### 9.423 Köy açıldı, Taş Ocağı'nın zemini ve taşları yenilendi
+- **Köy** (harita 0, `sade`): Dağ Konağı, Japon Kalesi, ışınlanma portalı/taşı/küresi, Zindan Portalı ve bütün ağaçlar, çalılar, yılbaşı çamları kaldırıldı (modeller duruyor). Işınlayıcı ve Zindan Bekçisi yerinde; Gölge Kalesi'ne Bekçi ya da Menü › Zindan götürür. Karşı geçidi olmayan haritaya dönen oyuncu doğuş noktasına gelir.
+- **Taş Ocağı** (harita 26): zemin kullanıcının kaldırımı (`ocak_tas`, `tools/zemin/ust_ocak.html`), kırılan taşlar `maden_garnet` ve `maden_zumrut_kule`; süs kayaları kalktı. Can ve ganimet aynı.
+- `meshypet.py`: normalleri sıfır yazılmış dosyayı tanır, yüzeylerden hesaplar.
+
 ### 9.422 Başlık dönüşümü: kullanıcının sekiz başlığı
 - Zincir `BASLIK` (gen_data.py): Yılanlı Güneş (Sv. 70, savunma 60) → Zümrüt Geyik → Kara Boynuz → Altın Oni → Kor Pulu → Alev Perisi → Cehennem Kemiği → Boynuzlu Kral Tacı (Sv. 99, savunma 160). Modeller `baslik_*`; başlık karakterin kafasında görünmez, güç verir.
 - İlki Sv. 70-84 metin taşından düşer, yeni karakter onunla (+0) başlar. Eski dönüşümdeki miğferler +9'da yeni zincire geçer.

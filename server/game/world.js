@@ -1222,7 +1222,7 @@ function createWorld(io) {
       // karşı haritada bu haritaya dönen geçidin biraz içinde belir
       const back = (target.portals || []).find((pt) => pt.to === z.id);
       const b = boundsOf(target);
-      const pos = back && back.cik ? back.cik : back ? [back.x + (back.x < (b.min + b.max) / 2 ? 5 : -5), back.z] : (portal.to > z.id ? [b.min + 8, 25] : [b.max - 8, 25]);
+      const pos = back && back.cik ? back.cik : back ? [back.x + (back.x < (b.min + b.max) / 2 ? 5 : -5), back.z] : target.spawn ? [target.spawn[0], target.spawn[1]] : (portal.to > z.id ? [b.min + 8, 25] : [b.max - 8, 25]);
       moveToZone(p, portal.to, pos);
     });
 
