@@ -2680,6 +2680,11 @@ Sunucu etkinliği: geri sayım → meteor düşüşü → parçalanma → krater
 - **Nurcan** (`nurcan`, taban sınıf `sura`; Dark Thorn Queen Ultra). `tools/charmeshy.py` + `tools/rig/nurcan.json`: `_rad`/`_kol` dikenli kollukları kola bağlar, `_duz` adım atmış bacakları eteğinden ayırıp dik duruşa çevirir, `_etek` eteğin bacağı izleme payıdır. Başlangıç silahı **Diken Tacı Kılıcı** `nurcan_kilic` (Kan Yası modeli). Zırhlar görünüşünü değiştirmez (`noParts`).
 - Kendi dört becerisi: **Diken Yolu** `r_diken` (kanama), **Dikenli Kırbaç** `r_kirbac` (kendine çeker), **Kanlı Gül** `r_gul` (hapseder, %14 can emer), **Kraliçenin Bahçesi** `r_bahce`. Sarmaşık ve güller kodla çizilir (`fx.js` `vineGeo`, `roseGeo`).
 
+### 9.417 Buz Savaş Beyi, Eclipsara kadın zırhı; ters giyilen zırh düzeltmesi
+- **Buz Savaş Beyi** `buz_savas_beyi` (model `buz_lordu`, Frostbound Warlord; Sv. 72, can 24.000, 3,1 m): Kış Ovası'nda 11 tane, dört bölgede. İskeletsiz modele `tools/klipaktar.py` iskelet kurar ve Gece Zırhlı Savaş Lordu'nun hareketlerini aktarır; kılıç kendi kemiğinde durur.
+- **Eclipsara** `zirh_ucurumkanat`: Uçurum Beyi Zırhı'nın kadın görünüşü (önce Valkyrie idi). `takimzirh.py` `don` (çapraz duran bedeni düzeltir), kanatlar gövdeye bağlı.
+- **Düzeltme:** zırh yüklenirken karakter dönerse yönü yanlış hesaplanıyor, zırh ters giyiliyor ve öyle kalıyordu (`armorparts.js`). Yön artık iskeletin omuz çizgisinden alınır.
+
 ### 9.416 Dokuz yeni zırh modeli, yedi yeni zırh
 - Erkek: Thornshadow Knight (`zirh_dikengolge`), Corrupted Knight (`lanetli`), Ice Knight (`buz`), Abyssal Horned Warlord (`ucurum`), Crimson Void Knight (`kizilbosluk`), Eclipse Paladin (`tutulma`), Ancient Cosmic Emperor (`kozmik`). Kadın (göğüs bölümü olan): Isis Guardian (`isis`), Crimson Valkyrie (`valkur`).
 - Yedi eşya, Sv. 76-99 metin taşlarından nadiren düşer; kadın görünüşü `gen_data.py` ZIRH_KADIN'da (Güneş Tutulması ve Kozmik: Isis; Kızıl Boşluk ve Uçurum: Valkyrie).

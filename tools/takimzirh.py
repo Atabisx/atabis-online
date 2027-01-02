@@ -30,9 +30,12 @@ C['ucurum'] = dict(hips=(0, .99, .10), neck=(0, 1.58, .05), kol=ik((.205, 1.47),
 C['valkur'] = dict(hips=(0, .97, .03), neck=(0, 1.46, .0), kol=ik((.19, 1.38), (.275, 1.12), (.35, .92)), bacak=ik((.11, .92), (.15, .58), (.22, .14)), kafa=(1.485, .10, .02), pelerin=(-.13, 0), etAlt=.2, long=1, glow=.25)   # Crimson Valkyrie: göğüslü
 C['kozmik'] = dict(hips=(0, .88, .10), neck=(0, 1.38, .04), kol=ik((.19, 1.28), (.265, 1.04), (.305, .83)), bacak=ik((.10, .84), (.125, .49), (.165, .13)), kafa=(1.41, .115, .08), pelerin=(-.06, 0), etAlt=.25, long=1, glow=.5)   # Ancient Cosmic Emperor
 C['buz'] = dict(hips=(0, .99, .03), neck=(0, 1.56, -.02), kol=ik((.265, 1.46), (.405, 1.18), (.525, .97)), bacak=ik((.13, .93), (.225, .57), (.285, .14)), kafa=(1.57, .12, .03), etAlt=.22, glow=.35)   # Ice Knight
+C['ucurumkanat'] = dict(don=18, hips=(-.01, .95, .10), neck=(-.01, 1.37, .04), kol=([(.195, 1.29, .01), (.222, 1.06, .01), (.325, .82, .08)], [(-.22, 1.29, .03), (-.268, 1.06, .055), (-.375, .82, .10)]), bacak=([(.08, .88, .10), (.057, .50, .08), (.036, .14, -.06)], [(-.105, .88, .12), (-.106, .50, .20), (-.087, .14, .17)]),
+  kafa=(1.395, .165, .05), pelerin=(-.02, 0), elR=.105, long=1, glow=.45)   # Eclipsara: göğüslü, sırtı kanatlı; beden 18 derece dönük duruyor, düzeltilir
 C['isis'] = dict(hips=(0, 1.24, .03), neck=(0, 1.80, .0), kol=ik((.215, 1.74), (.32, 1.46)), kol2=ik((.365, 1.42), (.465, 1.10)), bacak=ik((.13, 1.15), (.16, .63), (.165, .13)), yari=(.175, .125), long=1, glow=.3, etek=1.30, yapis=.9, bel=(1.385, .12, .55), onEtek=.06)   # Isis Guardian: göğüslü, kanat omuzluklu; kolluk ve çizmeler ayrı parça
 ad = sys.argv[1]; c = C[ad]; src = sys.argv[2] if len(sys.argv) > 2 else f'client/models/items/zirh_{ad}.glb'
 j, im, P, N, U, T = M.read(src); P = P.astype(float); N = N.copy()
+if 'don' in c: th = np.radians(c['don']); R_ = np.array([[np.cos(th), 0, -np.sin(th)], [0, 1, 0], [np.sin(th), 0, np.cos(th)]]); XO = P.copy(); P = P @ R_.T; N = (N.astype(float) @ R_.T).round().clip(-127, 127).astype('i1')
 Q, inv = np.unique(P, axis=0, return_inverse=True); inv = inv.ravel(); w = inv[T]; e = np.concatenate([w[:, :2], w[:, 1:], w[:, [2, 0]]]); n = len(Q); G = coo_matrix((np.ones(len(e) * 2), (np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 0]])), shape=(n, n)).tocsr(); G.data[:] = 1
 pel = lambda Y: (lambda p: p[0] + p[1] * Y if isinstance(p, tuple) else p)(c.get('pelerin', -9))
 def olc(q):   # eklemin derinliği: o noktadaki kabuğun ön-arka ortası
@@ -84,22 +87,32 @@ else:
     kd = np.minimum(D[:, [ix[k] for k in ('armL', 'foreL')]].min(1), D[:, [ix[k] for k in ('armR', 'foreR')]].min(1))
     if 'pelerin' in c: ba = np.minimum(D[:, [ix[k] for k in ('legL', 'upL')]].min(1), D[:, [ix[k] for k in ('legR', 'upR')]].min(1)); L[((y > .175) | (ba > 2.2) & (z < pel(y) - .02)) & (y < 1.3) & (kd > 1.15) & ((z < pel(y) + (0 if isinstance(c['pelerin'], tuple) else c.get('egik', .45)) * np.clip(x, 0, 1)) | (np.abs(x) > .265) & (y < .85))] = ix['skirt']   # beden hafif dönük: pelerin düzlemi de eğik
     if c['kol'][0][0][2] is not None and 'egik' not in c and ad not in ('altin_paladin', 'yildiz', 'auric', 'agir_plaka'):
-        for S, K in (('L', c['kol'][0]), ('R', c['kol'][1])): u = np.array(K[2]); L[(cap(u, u + (u - K[1]) * 1.0)[1] < .15) & (y < K[2][1]) & (np.abs(x) > abs(K[2][0]) - .10) & (z > max(pel(.9), -.06) + .02)] = ix['fore' + S]   # el ve parmaklar eteğe kalmasın, elle birlikte atılır
+        for S, K in (('L', c['kol'][0]), ('R', c['kol'][1])): u = np.array(K[2]); L[(cap(u, u + (u - K[1]) * 1.0)[1] < c.get('elR', .15)) & (y < K[2][1]) & (np.abs(x) > abs(K[2][0]) - .10) & (z > max(pel(.9), -.06) + .02)] = ix['fore' + S]   # el ve parmaklar eteğe kalmasın, elle birlikte atılır
     if ad == 'kozmik':   # pelerinin yanı kola değecek kadar yakın: kesitlerden ölçülen düzlemle ayrılır
         X = np.abs(x); es = -.2 + .65 * X + .035 * np.clip((1.05 - y) / .1, 0, 1); pm = (y > .15) & (y < 1.17) & (X > .14) & ((z < es) | (X > .375) & (y < .92)); kol_ = (X > .245) & (y > .68) & (y < 1.17) & ~pm & (L == ix['skirt']); L[kol_] = np.where(x > 0, ix['foreL'], ix['foreR'])[kol_]; L[pm] = ix['skirt']; ic = (X < np.interp(y, [.98, 1.06], [.245, .19])) & (y < 1.12) & np.isin(L, [ix[k] for k in ('armL', 'foreL', 'armR', 'foreR')]); L[ic] = np.where(y > .86, 0, np.where(x > 0, ix['upL'], ix['upR']))[ic]   # kalça plakası kola yapışmasın
     if 'sal' in c: L[(x > c['sal'][0]) & (y > c['sal'][1])] = 0   # uçuşan atkı kolla dönmez
+    kn = np.zeros(n, bool)
+    if ad == 'ucurumkanat':   # dört kanat gövdeye bağlı, saç telleri etek değil (kesitler dönmeden önceki eksende)
+        xo, zo = np.zeros(n), np.zeros(n); xo[inv], zo[inv] = XO[:, 0], XO[:, 2]
+        kn = (xo > .10) & (y > .98) & ((zo < -.105 - .15 * (xo - .1)) & (y < 1.48) | (xo > .33) & (y < 1.5)) | (xo < -.10) & (y > 1.06) & ((xo < -.315) & (y < 1.5) | (y > 1.25) & (y < 1.46) & (zo < -.005) & (xo < -.16) | (y <= 1.25) & (zo < .04) & (xo < -.2)) | (np.abs(xo) > np.interp(y, [1.45, 1.5, 1.6, 1.7, 1.75], [.25, .262, .298, .36, .42])) & (y > 1.33); L[(y > .93) & (L == ix['skirt'])] = 0; L[kn] = 0
+        ic = np.isin(L, [ix[k] for k in ('armL', 'foreL', 'armR', 'foreR')]) & (y < 1.02) & np.where(x > 0, x < np.interp(y, [.82, .92, 1.0], [.25, .205, .19]), -x < np.interp(y, [.82, .92, 1.0], [.295, .245, .20])); L[ic] = np.where(y > .88, 0, ix['skirt'])[ic]   # kalça plakası ve etek kola yapışmasın
     for _ in range(2):   # tek tük yanlış etiketler komşulara uyar
         O = np.eye(len(SEG))[L]; L = (G @ O + .5 * O).argmax(1)
     if ad == 'kozmik':   # kolla gövdeyi/pelerini birbirine bağlayan üçgenler atılır
         kk = np.isin(L, [ix[k] for k in ('foreL', 'foreR')]) | np.isin(L, [ix[k] for k in ('armL', 'armR')]) & (y < 1.16); mt = kk[w]; at_ = mt.any(1) & ~mt.all(1) & (y[w].max(1) < 1.14); print('ayrılan üçgen', at_.sum()); T = T[~at_]; w = inv[T]; e = np.concatenate([w[:, :2], w[:, 1:], w[:, [2, 0]]]); G = coo_matrix((np.ones(len(e) * 2), (np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 0]])), shape=(n, n)).tocsr(); G.data[:] = 1
+    if kn.any():   # kanadı ve eteği kola bağlayan üçgenler atılır
+        L[kn] = 0; kk = np.isin(L, [ix[k] for k in ('foreL', 'foreR', 'armL', 'armR')]); ot = kn | np.isin(L, [ix[k] for k in ('skirt', 'upL', 'upR')]); at_ = kk[w].any(1) & ot[w].any(1); print('ayrılan üçgen', at_.sum()); T = T[~at_]; w = inv[T]; e = np.concatenate([w[:, :2], w[:, 1:], w[:, [2, 0]]]); G = coo_matrix((np.ones(len(e) * 2), (np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 0]])), shape=(n, n)).tocsr(); G.data[:] = 1
     W = np.eye(len(SEG))[L]; dg = np.asarray(G.sum(1)).ravel().clip(1)[:, None]
     for _ in range(7): W = .5 * W + .5 * (G @ W) / dg
     for S, B in (('L', c['bacak'][0]), ('R', c['bacak'][1])):   # bilekten aşağısı ayakla döner
         f = np.clip((B[2][1] + .05 - y) / .07, 0, 1); f = f * f * (3 - 2 * f); W[:, ix['foot' + S]] = W[:, ix['leg' + S]] * f; W[:, ix['leg' + S]] *= 1 - f
-    def put(m): W[m] = 0; W[m, ix['yok']] = 1
+    def put(m): m = m & ~kn; W[m] = 0; W[m, ix['yok']] = 1
+    if kn.any(): put((y > 1.32) & (np.abs(x - c['neck'][0]) < .07) & (z > .13))   # çene
     ky, kr, kz = c['kafa']; put((y > ky) & (np.hypot(x - c['neck'][0], z - kz) < kr)); put((y > c['neck'][1] + .11) | (y > ky) & (np.abs(x - c['neck'][0]) < kr * .8) & (z > kz - .05))
     for S, K in (('L', c['kol'][0]), ('R', c['kol'][1])): put((cap(K[1], K[2])[0] > 1.02) & (L == ix['fore' + S]))
-    bad = W[:, ix['yok']] > .4; k = ~(bad[e[:, 0]] | bad[e[:, 1]]); _, l2 = connected_components(coo_matrix((np.ones(k.sum()), (e[k, 0], e[k, 1])), shape=(n, n)), False); put(np.bincount(l2)[l2] < (80 if len(T) > 40000 and 'pelerin' in c and isinstance(c['pelerin'], tuple) else 12))   # kesilen miğferden kalan kırıntılar
+    bad = W[:, ix['yok']] > .4; k = ~(bad[e[:, 0]] | bad[e[:, 1]]); _, l2 = connected_components(coo_matrix((np.ones(k.sum()), (e[k, 0], e[k, 1])), shape=(n, n)), False); kn &= np.bincount(l2)[l2] >= 150; put(np.bincount(l2)[l2] < (80 if len(T) > 40000 and 'pelerin' in c and isinstance(c['pelerin'], tuple) else 12))   # kesilen miğferden kalan kırıntılar
+if ad == 'ucurumkanat':   # eteğin üstü kemerle, altı bacakla gider: kemer hizasında katlanmaz
+    for k_ in ('skirt', 'upL', 'upR'): q_ = W[:, ix[k_]] * np.clip((y - .66) / .24, 0, 1) * (1 if k_ == 'skirt' else .8); W[:, ix[k_]] -= q_; W[:, 0] += q_
 if 'bel' in c: v = 1 + c['bel'][2] * np.exp(-((P[:, 1] - c['bel'][0]) / c['bel'][1]) ** 2) * W[:, 0][inv].clip(0, 1); P[:, 0] *= 1 + (v - 1) * .6; P[:, 2] = c['hips'][2] + (P[:, 2] - c['hips'][2]) * v   # dar bel iç giysinin içinde kalmasın
 if 'onEtek' in c: P[:, 2] += c['onEtek'] * np.clip((c['hips'][1] - P[:, 1]) / .2, 0, 1) * np.clip((P[:, 2] - .02) / .07, 0, 1) * W[:, ix['skirt']][inv]   # eteğin önü uyluğun önünde kalsın
 W /= W.sum(1, keepdims=True).clip(1e-6); o = M.Out(j, im); ms = o.mesh(P, N, U, T, W[inv]); sg = {}

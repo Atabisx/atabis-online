@@ -84,7 +84,7 @@ def armor_model(i):
 
 
 # 9.415: zırhın görünüşü giyenin cinsiyetine göre (classes.json 'kadin'): 'model' erkek, 'modelK' kadın. Göğüs bölümü olan modeller kadınlarındır. Eşya ve güç aynıdır.
-ZIRH_KADIN = {'zirh_hacli': 'zirh_nobetci', 'zirh_simsek': 'zirh_fang', 'zirh_alev': 'zirh_kizilhac', 'zirh_ejderplaka': 'zirh_yildiz', 'zirh_samuray': 'zirh_kanli', 'zirh_kemik': 'zirh_gece', 'zirh_obsidyen': 'zirh_dikenli', 'zirh_karasovalye': 'zirh_ikiz', 'zirh_tutulma': 'zirh_isis', 'zirh_kizilbosluk': 'zirh_valkur', 'zirh_dikengolge': 'zirh_dikenli', 'zirh_lanetli': 'zirh_kanli', 'zirh_buz': 'zirh_yildiz', 'zirh_ucurum': 'zirh_valkur', 'zirh_kozmik': 'zirh_isis',
+ZIRH_KADIN = {'zirh_hacli': 'zirh_nobetci', 'zirh_simsek': 'zirh_fang', 'zirh_alev': 'zirh_kizilhac', 'zirh_ejderplaka': 'zirh_yildiz', 'zirh_samuray': 'zirh_kanli', 'zirh_kemik': 'zirh_gece', 'zirh_obsidyen': 'zirh_dikenli', 'zirh_karasovalye': 'zirh_ikiz', 'zirh_tutulma': 'zirh_isis', 'zirh_kizilbosluk': 'zirh_valkur', 'zirh_dikengolge': 'zirh_dikenli', 'zirh_lanetli': 'zirh_kanli', 'zirh_buz': 'zirh_yildiz', 'zirh_ucurum': 'zirh_ucurumkanat', 'zirh_kozmik': 'zirh_isis',
               'zirh_paladin': 'zirh_yildiz', 'zirh_altin_pul': 'zirh_kanli', 'zirh_agir_plaka': 'zirh_kizilhac', 'zirh_auric': 'zirh_kanli', 'zirh_altin_paladin': 'zirh_kizilhac', 'zirh_azur': 'zirh_yildiz', 'zirh_lav': 'zirh_kizil_pul', 'zirh_buyucu': 'zirh_fang', 'zirh_ejderderi': 'zirh_fang'}
 ZIRH_ERKEK = {'zirh_kizil_pul': 'zirh_lav', 'zirh_yildiz': 'zirh_azur', 'zirh_fang': 'zirh_simsek', 'zirh_nobetci': 'zirh_hacli', 'zirh_kizilhac': 'zirh_alev', 'zirh_kanli': 'zirh_samuray', 'zirh_gece': 'zirh_hacli', 'zirh_ikiz': 'zirh_karasovalye', 'zirh_dikenli': 'zirh_obsidyen'}
 
@@ -1431,6 +1431,13 @@ if __name__ == '__main__':
         if (d.get('lv') or 1) < LV0: d['lv'] = LV0
     for mp in maps:
         if not mp.get('village') and (mp.get('minLevel') or 1) < LV0: mp['minLevel'] = LV0
+    # Buz Savaş Beyi (9.417; Frostbound Warlord, tools/klipaktar.py): Kış Ovası'nın sıradan yaratığı, buz kılıcıyla çapraz savurur
+    bs = mob_stats(72); bk = next(mp for mp in maps if mp['name'] == 'Kış Ovası')
+    bs.update({'name': 'Buz Savaş Beyi', 'shape': 'humanoid', 'color': '#8fb8ff', 'scale': 1.0, 'aggro': 9, 'speed': 5.0, 'range': 3.0, 'cd': 2000, 'boss': False, 'hitR': 1.5,
+               'hp': 24000, 'atk': 520, 'exp': int(bs['exp'] * 2.2), 'style': {'model': 'buz_lordu'},
+               'drops': [['kutsama', 0.02], ['efsun_degis', 0.01]] + [[k, 0.02] for k in bk['stoneDrops']], 'potions': [['p_hp3', 0.25], ['p_mp3', 0.2]]})
+    mobs['buz_savas_beyi'] = bs
+    bk['spawns'] = [{'mob': 'buz_savas_beyi', 'count': n, 'zone': z} for n, z in ((3, [50, 48, 14]), (3, [6, 46, 13]), (3, [50, 2, 14]), (2, [2, 2, 12]))]
     # Orman Köyü (9.360): kullanıcının Meshy haritası, parçalı ve dokulu (tools/mapmeshy.py); güvenli köy, NPC'ler meydanda. Merkez (25,25), 1 birim = 60 m
     maps.append({'id': len(maps), 'name': 'Orman Köyü', 'minLevel': 1, 'theme': 'orman_koyu', 'village': False, 'safe': True, 'tpOk': True, 'noRoad': True, 'tier': 0, 'seed': 6161,
                  'bounds': [-35, 85], 'spawns': [], 'bosses': [], 'stoneDrops': [], 'stones': 0, 'spawn': [34, 43],

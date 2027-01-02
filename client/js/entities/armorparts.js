@@ -246,7 +246,10 @@ export async function buildArmorParts(body, frameQuat, item, key, opt = {}) {
   body.updateWorldMatrix(true, false);
   const qb = new THREE.Quaternion(); body.matrixWorld.decompose(new THREE.Vector3(), qb, new THREE.Vector3());
   const toMesh = (v) => v.applyQuaternion(frameQuat).applyQuaternion(qb.clone().invert()).normalize();
-  const F = toMesh(V(0, 0, 1)), U = toMesh(V(0, 1, 0)), S = V().crossVectors(U, F).normalize();
+  // yön iskeletin bağlanma duruşundan alınır: zırh yüklenirken karakter dönse, koşsa, ışınlansa da ters giyilmez
+  const eks = (v) => { const a = [Math.abs(v.x), Math.abs(v.y), Math.abs(v.z)], k = a.indexOf(Math.max(...a)); return a[k] > 0.9 * v.length() ? V(k === 0 ? Math.sign(v.x) : 0, k === 1 ? Math.sign(v.y) : 0, k === 2 ? Math.sign(v.z) : 0) : null; };
+  const eU = eks(P(I.neck).sub(P(I.hips))), eS = eU && P(I.L.arm).sub(P(I.R.arm)).projectOnPlane(eU).normalize(), ek0 = eU && eS.lengthSq() > 0.5;   // omuz çizgisi: gövdesi dosyada çapraz duran karakterlerde de tam yön
+  const U = ek0 ? eU : toMesh(V(0, 1, 0)), F = ek0 ? V().crossVectors(eS, eU).normalize() : toMesh(V(0, 0, 1)), S = V().crossVectors(U, F).normalize();
   const pa = P(I.L.arm), pb = P(I.R.arm), u = pa.distanceTo(pb), Ph = P(I.hips), Pn = P(I.neck), P2 = P(I.sp2);
   const H = Pn.distanceTo(Ph);
   const at = (a, b, k) => a.clone().lerp(b, k);
