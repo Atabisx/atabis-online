@@ -579,6 +579,17 @@ def build_items():
         items['zirh_' + k_].pop('stoneDrop', None); items['zirh_' + k_]['desc'] = 'Bütün sınıflar giyer. Artık düşmez; aynı görünüş Kostümcüde kostüm olarak satılır.'
         items['kostum_' + k_] = {'name': name_, 'slot': 'costume', 'lv': 1, 'price': 2000000, 'rarity': 3, 'color': c_, 'model': 'zirh_' + k_, 'cins': cins_, 'giyim': True,
                                  'desc': ('Erkek' if cins_ == 'e' else 'Kadın') + ' karakterler giyer. Zırhının görünüşünü değiştirir, zırhın gücü aynen kalır. Kostümcüden alınır.'}
+    # 9.420: kolye zinciri sadece kullanıcının dokuz kolyesi; ilki metin taşından düşer ve başlangıçta verilir
+    KOLYE = [('orkide', 'Orkide Kolyesi', 70, 450, 240, '#e0307a'), ('kaya', 'Rüzgârlı Kaya Kolyesi', 74, 510, 272, '#b8b4a8'), ('zumrut', 'Rünlü Zümrüt Tılsım Kolye', 78, 570, 305, '#4fd890'),
+             ('kizil_selale', 'Kızıl Şelale Kolyesi', 82, 635, 340, '#e02a3a'), ('safir_hale', 'Safir Hale Kolyesi', 86, 700, 375, '#3a6aff'), ('kelebek', 'Ametist Kelebek Kolyesi', 90, 770, 410, '#a04aff'),
+             ('jaguar', 'Turkuaz Jaguar Kolyesi', 94, 845, 450, '#5fd8d0'), ('gece_goz', 'Gece Gözü Kolyesi', 97, 920, 490, '#8a5aff'), ('ejder', 'Altın Ejder Kolyesi', 99, 1000, 535, '#f0b840')]
+    for n_, (k_, name_, lv_, hp_, mp_, c_) in enumerate(KOLYE):
+        items['kolye_' + k_] = {'name': name_, 'slot': 'necklace', 'lv': lv_, 'rarity': 2 if n_ < 5 else 3, 'color': c_, 'price': lv_ * 20000, 'model': 'kolye_' + k_, 'hp': hp_, 'mp': mp_, 'leaves': 5}
+    items['kolye_orkide']['stoneDrop'] = [70, 84]
+    chain(['kolye_' + z_[0] for z_ in KOLYE])
+    for k_, v_ in items.items():   # eski kolyeler elde kalmasın: +9'da yeni zincirin kendinden güçlü ilk basamağına dönüşür
+        if v_.get('slot') == 'necklace' and v_.get('evolve') and not k_.startswith('kolye_'): v_['evolve'] = next('kolye_' + z_[0] for z_ in KOLYE if z_[3] > v_['hp'])
+    for k_ in ('necklace14', 'necklace14_L'): items[k_]['evolve'] = next('kolye_' + z_[0] for z_ in KOLYE if z_[3] > items[k_]['hp'])
     # 9.401: kullanıcının Kor takımı (Molten Aegis, Emberhorn Helm) kalkan ve miğfer zincirinin sonu
     items['kor_kalkan'] = {'name': 'Kor Kalkanı', 'slot': 'shield', 'lv': 100, 'rarity': 3, 'color': '#ff5a2a', 'price': 2500000, 'model': 'kor_kalkan', 'def': 145, 'hp': 360, 'leaves': 5}
     items['kor_migfer'] = {'name': 'Kor Boynuzlu Miğfer', 'slot': 'helmet', 'lv': 100, 'rarity': 3, 'color': '#ff5a2a', 'price': 2500000, 'model': 'kor_migfer', 'def': 125, 'leaves': 5}

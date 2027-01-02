@@ -2680,6 +2680,10 @@ Sunucu etkinliği: geri sayım → meteor düşüşü → parçalanma → krater
 - **Nurcan** (`nurcan`, taban sınıf `sura`; Dark Thorn Queen Ultra). `tools/charmeshy.py` + `tools/rig/nurcan.json`: `_rad`/`_kol` dikenli kollukları kola bağlar, `_duz` adım atmış bacakları eteğinden ayırıp dik duruşa çevirir, `_etek` eteğin bacağı izleme payıdır. Başlangıç silahı **Diken Tacı Kılıcı** `nurcan_kilic` (Kan Yası modeli). Zırhlar görünüşünü değiştirmez (`noParts`).
 - Kendi dört becerisi: **Diken Yolu** `r_diken` (kanama), **Dikenli Kırbaç** `r_kirbac` (kendine çeker), **Kanlı Gül** `r_gul` (hapseder, %14 can emer), **Kraliçenin Bahçesi** `r_bahce`. Sarmaşık ve güller kodla çizilir (`fx.js` `vineGeo`, `roseGeo`).
 
+### 9.420 Kolye dönüşümü: kullanıcının dokuz kolyesi
+- Zincir `KOLYE` (gen_data.py): Orkide (Sv. 70, can 450) → Rüzgârlı Kaya → Rünlü Zümrüt → Kızıl Şelale → Safir Hale → Ametist Kelebek → Turkuaz Jaguar → Gece Gözü → Altın Ejder (Sv. 99, can 1000). Modeller `kolye_*` (`tools/meshypet.py`).
+- İlki Sv. 70-84 metin taşından düşer, yeni karakter onunla (+0) başlar. Eski dönüşümdeki kolyeler +9'da yeni zincirin kendinden güçlü ilk basamağına dönüşür.
+
 ### 9.419 Zırhlar ve kostümler karakterde bozulmadan durur
 - `armorparts.js`: iç giysi ve etek altındaki bacak `geriIt` ile kumaşın gerisinde çizilir; omuzdan, dirsekten, etekten taşmaz.
 - `YAPIS` / `YUMUSAK`: Mavi Alev, Kara Haçlı, Dikenli ve Isis etekleri bacakla birlikte sallanır, bacak kumaşı delmez.
