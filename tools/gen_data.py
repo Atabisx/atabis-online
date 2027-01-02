@@ -80,13 +80,29 @@ EVO_ARMORS = {9: 'zirh_paladin', 10: 'zirh_altin_paladin', 11: 'zirh_yildiz', 12
 
 
 def armor_model(i):
-    return ['zirh_hacli', 'zirh_simsek', 'zirh_alev', 'zirh_ejderplaka', 'zirh_samuray'][min(i // 3, 4)]   # erkek görünüşü; kadınınki ZIRH_KADIN
+    return ['zirh_simsek', 'zirh_simsek', 'zirh_alev', 'zirh_ejderplaka', 'zirh_samuray'][min(i // 3, 4)]   # erkek görünüşü; kadınınki ZIRH_KADIN
 
 
 # 9.415: zırhın görünüşü giyenin cinsiyetine göre (classes.json 'kadin'): 'model' erkek, 'modelK' kadın. Göğüs bölümü olan modeller kadınlarındır. Eşya ve güç aynıdır.
-ZIRH_KADIN = {'zirh_hacli': 'zirh_nobetci', 'zirh_simsek': 'zirh_fang', 'zirh_alev': 'zirh_kizilhac', 'zirh_ejderplaka': 'zirh_yildiz', 'zirh_samuray': 'zirh_kanli', 'zirh_kemik': 'zirh_gece', 'zirh_obsidyen': 'zirh_dikenli', 'zirh_karasovalye': 'zirh_ikiz', 'zirh_tutulma': 'zirh_isis', 'zirh_kizilbosluk': 'zirh_valkur', 'zirh_dikengolge': 'zirh_dikenli', 'zirh_lanetli': 'zirh_kanli', 'zirh_buz': 'zirh_yildiz', 'zirh_ucurum': 'zirh_ucurumkanat', 'zirh_kozmik': 'zirh_isis',
+ZIRH_KADIN = {'zirh_hacli': 'zirh_nobetci', 'zirh_simsek': 'zirh_fang', 'zirh_alev': 'zirh_kizilhac', 'zirh_ejderplaka': 'zirh_yildiz', 'zirh_samuray': 'zirh_kanli', 'zirh_kemik': 'zirh_fang', 'zirh_obsidyen': 'zirh_dikenli', 'zirh_karasovalye': 'zirh_ikiz', 'zirh_tutulma': 'zirh_isis', 'zirh_kizilbosluk': 'zirh_valkur', 'zirh_dikengolge': 'zirh_dikenli', 'zirh_lanetli': 'zirh_kanli', 'zirh_buz': 'zirh_yildiz', 'zirh_ucurum': 'zirh_ucurumkanat', 'zirh_kozmik': 'zirh_isis',
               'zirh_paladin': 'zirh_yildiz', 'zirh_altin_pul': 'zirh_kanli', 'zirh_agir_plaka': 'zirh_kizilhac', 'zirh_auric': 'zirh_kanli', 'zirh_altin_paladin': 'zirh_kizilhac', 'zirh_azur': 'zirh_yildiz', 'zirh_lav': 'zirh_kizil_pul', 'zirh_buyucu': 'zirh_fang', 'zirh_ejderderi': 'zirh_fang'}
 ZIRH_ERKEK = {'zirh_kizil_pul': 'zirh_lav', 'zirh_yildiz': 'zirh_azur', 'zirh_fang': 'zirh_simsek', 'zirh_nobetci': 'zirh_hacli', 'zirh_kizilhac': 'zirh_alev', 'zirh_kanli': 'zirh_samuray', 'zirh_gece': 'zirh_hacli', 'zirh_ikiz': 'zirh_karasovalye', 'zirh_dikenli': 'zirh_obsidyen'}
+# 9.418: zırh dönüşüm zinciri: (eşya ve erkek modeli, kadın modeli, seviye, savunma, can)
+ZIRH_ZINCIR = [('zirh_dikengolge', 'zirh_fang', 70, 170, 760),
+               ('zirh_lanetli', 'zirh_fang', 76, 182, 800),
+               ('zirh_buyucu', 'zirh_kizilhac', 80, 192, 830),
+               ('zirh_buz', 'zirh_kizilhac', 84, 196, 840),
+               ('zirh_simsek', 'zirh_ucurumkanat', 85, 200, 860),
+               ('zirh_ucurum', 'zirh_ucurumkanat', 88, 212, 890),
+               ('zirh_azur', 'zirh_valkur', 90, 217, 900),
+               ('zirh_kizilbosluk', 'zirh_valkur', 92, 224, 920),
+               ('zirh_alev', 'zirh_isis', 93, 229, 935),
+               ('zirh_tutulma', 'zirh_isis', 94, 235, 950),
+               ('zirh_lav', 'zirh_dikenli', 95, 241, 965),
+               ('zirh_obsidyen', 'zirh_dikenli', 96, 247, 980),
+               ('zirh_samuray', 'zirh_kanli', 97, 254, 1000),
+               ('zirh_kozmik', 'zirh_kanli', 98, 264, 1030),
+               ('zirh_karasovalye', 'zirh_ikiz', 99, 290, 1100)]
 
 
 def price(i, factor):
@@ -550,7 +566,19 @@ def build_items():
     for k_, name_, lv_, df_, hp_, c_ in (('zirh_obsidyen', 'Dikenli Obsidyen Zırhı', 95, 235, 900, '#d0307a'), ('zirh_karasovalye', 'Kara Ruh Zırhı', 99, 290, 1100, '#7a4dff')):
         items[k_] = {'name': name_, 'slot': 'armor', 'lv': lv_, 'rarity': 3, 'color': c_, 'price': lv_ * 25000, 'model': k_, 'def': df_, 'hp': hp_, 'leaves': 5,
                      'desc': "Bütün sınıflar giyer; erkek ve kadın karakterde görünüşü ayrıdır. Sadece evrimle elde edilir. Her yükseltme 5'er Mor, Mavi ve Kırmızı Yaprak ister."}
-    chain(['armor0_L', 'armor9', 'armor3_L', 'zirh_kemik', 'armor6_L', 'armor12', 'zirh_obsidyen', 'zirh_karasovalye'])
+    # 9.418: zırh zinciri sadece kullanıcının yeni takımları: 15 basamak; kadında 8 görünüş (ZIRH_ZINCIR: erkek modeli = eşya, kadın modeli, sv, savunma, can)
+    for k_, _, lv_, df_, hp_ in ZIRH_ZINCIR: items[k_].update(lv=lv_, hp=hp_); items[k_]['def'] = df_
+    chain([z_[0] for z_ in ZIRH_ZINCIR])
+    # zincirden çıkan eski basamaklar elde kalmasın: +9 olunca yeni zincirin ilk basamağına dönüşür
+    zk_ = [z_[0] for z_ in ZIRH_ZINCIR]
+    for k_ in ('armor0_L', 'armor9', 'armor3_L', 'zirh_kemik', 'armor6_L', 'armor12'): items[k_]['evolve'] = zk_[0]; items[k_]['evolved'] = True   # evolved: yaratıklardan düşmez
+    for k_, v_ in items.items():   # başka eski zırh zinciri kalmaz: +9'da yeni zincirin kendinden güçlü ilk basamağına geçer
+        if v_.get('slot') == 'armor' and v_.get('evolve') and k_ not in zk_: v_['evolve'] = next((q_ for q_ in zk_ if items[q_]['def'] > v_['def']), zk_[-1])
+    # 9.418: üç takım kostüm oldu: zırhın üstünde görünür, güç vermez; zırh olarak artık düşmez
+    for k_, name_, c_, cins_ in (('hacli', 'Kara Haçlı Paltosu Kostümü', '#5a4a30', 'e'), ('nobetci', 'Kızıl Nöbetçi Kostümü', '#8a2a34', 'k'), ('gece', 'Kızıl Gece Elbisesi Kostümü', '#a01020', 'k')):
+        items['zirh_' + k_].pop('stoneDrop', None); items['zirh_' + k_]['desc'] = 'Bütün sınıflar giyer. Artık düşmez; aynı görünüş Kostümcüde kostüm olarak satılır.'
+        items['kostum_' + k_] = {'name': name_, 'slot': 'costume', 'lv': 1, 'price': 2000000, 'rarity': 3, 'color': c_, 'model': 'zirh_' + k_, 'cins': cins_, 'giyim': True,
+                                 'desc': ('Erkek' if cins_ == 'e' else 'Kadın') + ' karakterler giyer. Zırhının görünüşünü değiştirir, zırhın gücü aynen kalır. Kostümcüden alınır.'}
     # 9.401: kullanıcının Kor takımı (Molten Aegis, Emberhorn Helm) kalkan ve miğfer zincirinin sonu
     items['kor_kalkan'] = {'name': 'Kor Kalkanı', 'slot': 'shield', 'lv': 100, 'rarity': 3, 'color': '#ff5a2a', 'price': 2500000, 'model': 'kor_kalkan', 'def': 145, 'hp': 360, 'leaves': 5}
     items['kor_migfer'] = {'name': 'Kor Boynuzlu Miğfer', 'slot': 'helmet', 'lv': 100, 'rarity': 3, 'color': '#ff5a2a', 'price': 2500000, 'model': 'kor_migfer', 'def': 125, 'leaves': 5}
@@ -592,6 +620,7 @@ def build_items():
         if v.get('slot') != 'armor' or not m: continue
         if m in ZIRH_ERKEK: v['modelK'] = m; v['model'] = ZIRH_ERKEK[m]
         elif m in ZIRH_KADIN: v['modelK'] = ZIRH_KADIN[m]
+    for k_, kd_, *_ in ZIRH_ZINCIR: items[k_]['model'], items[k_]['modelK'] = k_, kd_
     return items
 
 
@@ -868,7 +897,7 @@ def build(items):
                 'weapons': [k for k, v in items.items() if v['slot'] == 'weapon' and v.get('tier') in tiers and not k.endswith('_L')],
                 'armor': [k for k, v in items.items() if v['slot'] in ('armor', 'helmet', 'shoes', 'bracelet', 'earring', 'shield', 'necklace')
                           and v.get('tier') in tiers and not k.endswith('_L')],
-                'cosmetics': [k for k, v in items.items() if v['slot'] in ('wings', 'pet') and v['price'] < 5000000],
+                'cosmetics': [k for k, v in items.items() if v.get('giyim')] + [k for k, v in items.items() if v['slot'] in ('wings', 'pet') and v['price'] < 5000000],
             }
         maps.append(entry)
     # balık tutma haritası: yaratık yok, sadece ışınlayıcıyla gelinir

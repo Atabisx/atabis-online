@@ -815,6 +815,8 @@ function createWorld(io) {
       if (!def || !R.EQUIP_SLOTS.includes(def.slot)) return;
       if (!p.gm && def.classes && !def.classes.includes(p.class)) { notice(p, `${def.name} senin sınıfına uygun değil.`); return; }
       if (!p.gm && !R.skinOk(def, p)) { notice(p, `${def.name} yalnızca ${def.type === 'staff' ? 'asa kullanan karakterler (Uçurum İmparatoriçesi, Diken Kraliçesi)' : 'Uçurum İmparatoriçesi'} içindir.`); return; }
+      // 9.418: kostümün cinsiyeti (cins: 'e' erkek, 'k' kadın)
+      if (def.cins && (def.cins === 'k') !== !!(R.CLASSES[p.skin] || R.CLASSES[p.class] || {}).kadin) { notice(p, `${def.name} yalnızca ${def.cins === 'k' ? 'kadın' : 'erkek'} karakterler içindir.`); return; }
       if (!p.gm && p.level < (def.lv || 1)) { notice(p, `${def.name} için en az ${def.lv}. seviye olmalısın.`); return; }
       const old = p.equip[def.slot];
       p.inventory.splice(idx, 1);

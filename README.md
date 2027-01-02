@@ -2680,6 +2680,11 @@ Sunucu etkinliği: geri sayım → meteor düşüşü → parçalanma → krater
 - **Nurcan** (`nurcan`, taban sınıf `sura`; Dark Thorn Queen Ultra). `tools/charmeshy.py` + `tools/rig/nurcan.json`: `_rad`/`_kol` dikenli kollukları kola bağlar, `_duz` adım atmış bacakları eteğinden ayırıp dik duruşa çevirir, `_etek` eteğin bacağı izleme payıdır. Başlangıç silahı **Diken Tacı Kılıcı** `nurcan_kilic` (Kan Yası modeli). Zırhlar görünüşünü değiştirmez (`noParts`).
 - Kendi dört becerisi: **Diken Yolu** `r_diken` (kanama), **Dikenli Kırbaç** `r_kirbac` (kendine çeker), **Kanlı Gül** `r_gul` (hapseder, %14 can emer), **Kraliçenin Bahçesi** `r_bahce`. Sarmaşık ve güller kodla çizilir (`fx.js` `vineGeo`, `roseGeo`).
 
+### 9.418 Yeni zırh zinciri (15 basamak) ve üç giyim kostümü
+- **Zincir** `ZIRH_ZINCIR` (gen_data.py): kullanıcının son takımları, Diken Gölgesi (Sv. 70) → Kara Ruh (Sv. 99). Savunma her basamakta artar (170 → 290). Kadında 8 görünüş (ilk yedisi ikişer basamak), erkekte 15.
+- Eski zincirdeki zırhlar silinmedi: +9 olunca yeni zincirin kendinden güçlü ilk basamağına dönüşür. Yeni karakter Diken Gölgesi Zırhı +0 ile başlar.
+- **Kostümler** (`giyim`, `cins`): `kostum_hacli` (erkek), `kostum_nobetci`, `kostum_gece` (kadın); Kostümcüde 2.000.000 Yang. Zırhın yerine görünür, güç vermez. Aynı görünüşlü zırhlar artık metin taşından düşmez.
+
 ### 9.417 Buz Savaş Beyi, Eclipsara kadın zırhı; ters giyilen zırh düzeltmesi
 - **Buz Savaş Beyi** `buz_savas_beyi` (model `buz_lordu`, Frostbound Warlord; Sv. 72, can 24.000, 3,1 m): Kış Ovası'nda 11 tane, dört bölgede. İskeletsiz modele `tools/klipaktar.py` iskelet kurar ve Gece Zırhlı Savaş Lordu'nun hareketlerini aktarır; kılıç kendi kemiğinde durur.
 - **Eclipsara** `zirh_ucurumkanat`: Uçurum Beyi Zırhı'nın kadın görünüşü (önce Valkyrie idi). `takimzirh.py` `don` (çapraz duran bedeni düzeltir), kanatlar gövdeye bağlı.

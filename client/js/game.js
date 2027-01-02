@@ -1417,7 +1417,8 @@ function applyLook(p, look) {
   if (!p.model || !calib) return;
   for (const m of p.equipMeshes) { m.parent && m.parent.remove(m); if (m.userData && m.userData.armor && !m.userData.shared && m.geometry) m.geometry.dispose(); }
   p.equipMeshes = [];
-  const w = ITEMS[p.look.weapon], a = cinsEsya(ITEMS[p.look.armor], kadinMi((p.look && p.look.skin) || p.skin, p.cls)), h = ITEMS[p.look.helmet];
+  const kstm = ITEMS[p.look.costume];   // 9.418: giyim kostümü (palto, elbise) zırhın yerine görünür; zırhın gücü sunucuda aynen sayılır
+  const w = ITEMS[p.look.weapon], a = kstm && kstm.giyim ? kstm : cinsEsya(ITEMS[p.look.armor], kadinMi((p.look && p.look.skin) || p.skin, p.cls)), h = ITEMS[p.look.helmet];
   let wMesh = null;
   if (w) { wMesh = weaponMesh(w); attach(p, calib.sword, wMesh); wMesh.visible = !p.rod; }
   p.wMesh = wMesh; p.wMeshL = null; { const sp = w && w.model && ITEM_MODELS[w.model]; p.ikiel = sp && sp.ikiel ? sp : null; }
@@ -5268,7 +5269,7 @@ function loginShowcase() {
   const eq = {}; for (const [slot, base] of [['weapon', wt], ['armor', 'armor'], ['helmet', 'helmet'], ['shield', 'shield']]) { const k = top(base); if (k) eq[slot] = { key: k }; }
   lobbyShowChar({ id: 'login', name: '', class: loginCls, level: 1, equip: eq });
 }
-const lookFromEquip = (e) => ({ weapon: e && e.weapon ? e.weapon.key : null, armor: e && e.armor ? e.armor.key : null, helmet: e && e.helmet ? e.helmet.key : null, shield: e && e.shield ? e.shield.key : null, mask: e && e.mask ? e.mask.key : null });
+const lookFromEquip = (e) => ({ weapon: e && e.weapon ? e.weapon.key : null, armor: e && e.armor ? e.armor.key : null, helmet: e && e.helmet ? e.helmet.key : null, shield: e && e.shield ? e.shield.key : null, mask: e && e.mask ? e.mask.key : null, costume: e && e.costume ? e.costume.key : null });
 // c: { id, name, class, level, equip } — sunakta gösterilecek karakter (null: kimse)
 export async function lobbyShowChar(c) {
   if (lobby.lineOn) clearLine();
