@@ -2680,6 +2680,11 @@ Sunucu etkinliği: geri sayım → meteor düşüşü → parçalanma → krater
 - **Nurcan** (`nurcan`, taban sınıf `sura`; Dark Thorn Queen Ultra). `tools/charmeshy.py` + `tools/rig/nurcan.json`: `_rad`/`_kol` dikenli kollukları kola bağlar, `_duz` adım atmış bacakları eteğinden ayırıp dik duruşa çevirir, `_etek` eteğin bacağı izleme payıdır. Başlangıç silahı **Diken Tacı Kılıcı** `nurcan_kilic` (Kan Yası modeli). Zırhlar görünüşünü değiştirmez (`noParts`).
 - Kendi dört becerisi: **Diken Yolu** `r_diken` (kanama), **Dikenli Kırbaç** `r_kirbac` (kendine çeker), **Kanlı Gül** `r_gul` (hapseder, %14 can emer), **Kraliçenin Bahçesi** `r_bahce`. Sarmaşık ve güller kodla çizilir (`fx.js` `vineGeo`, `roseGeo`).
 
+### 9.419 Zırhlar ve kostümler karakterde bozulmadan durur
+- `armorparts.js`: iç giysi ve etek altındaki bacak `geriIt` ile kumaşın gerisinde çizilir; omuzdan, dirsekten, etekten taşmaz.
+- `YAPIS` / `YUMUSAK`: Mavi Alev, Kara Haçlı, Dikenli ve Isis etekleri bacakla birlikte sallanır, bacak kumaşı delmez.
+- Dikenli Obsidyen'in omuz boynuzları omuza sabit; kol inince yüze yatmaz.
+
 ### 9.418 Yeni zırh zinciri (15 basamak) ve üç giyim kostümü
 - **Zincir** `ZIRH_ZINCIR` (gen_data.py): kullanıcının son takımları, Diken Gölgesi (Sv. 70) → Kara Ruh (Sv. 99). Savunma her basamakta artar (170 → 290). Kadında 8 görünüş (ilk yedisi ikişer basamak), erkekte 15.
 - Eski zincirdeki zırhlar silinmedi: +9 olunca yeni zincirin kendinden güçlü ilk basamağına dönüşür. Yeni karakter Diken Gölgesi Zırhı +0 ile başlar.
